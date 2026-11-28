@@ -183,7 +183,8 @@ An author imports an ontology with its own imports resolved from a catalog, and 
 **Documents:**
 
 - [`lending-baseline.ttl`](lending-baseline.ttl) and [`facility-baseline.ttl`](facility-baseline.ttl), the baseline
-- [`facility-persistence.ttl`](facility-persistence.ttl), the persistence configuration
+- [`facility-persistence.ttl`](facility-persistence.ttl), the persistence configuration, with three targets. A facility is a composite aggregate and a borrower a named-graph aggregate. A branch is built as the borrower is, in a graph of its own, `urn:g:branch/{root}`, with the dataset's epoch guard and what a branch needs and nothing more, so no identity claim, key or privacy profile. A persistence step writes a branch, and the surface part's join `facility-branch` can be shown through the writer's own path
+- [`facility-world.trig`](facility-world.trig), the sample world the simulators start from when it is loaded as a TriG file. It holds the dataset's epoch, the vocabulary graph, two borrowers and two branches, each in the graph its target places it in with its version row at position 1, and no facility
 - [`facility-vocabulary.ttl`](facility-vocabulary.ttl), the vocabulary that scopes a key
 - [`facility-step-create.trig`](facility-step-create.trig), a step that creates `facility-1` in an empty world, with the operation `create-if-absent`
 - [`facility-step-replace.trig`](facility-step-replace.trig), a step that changes the margin of `facility-1` with the operation `cas-replace`, which keeps a patch log. Sending it from position 1 instead of 2 shows the guard refusing a write made from an earlier position
@@ -195,7 +196,7 @@ An author imports an ontology with its own imports resolved from a catalog, and 
 **Steps:**
 
 1. Make a workspace from the sample, open the Persistence view and choose **Canvas** in the detail pane. It says `No persistence compilation yet`. Press **Compile**.
-2. Choose the target **Facility**. The canvas draws the root Facility, its owned Drawdown, three references drawn dashed, `arrangedBy`, `borrower` and `lender`, and seven landing places, among them `urn:g:facilities`, `urn:g:meta/6`, `urn:g:keys` and the patch logs `{newRev}/add` and `{newRev}/del`.
+2. The picker lists three targets, **Borrower**, **Branch** and **Facility**. Choose **Facility**. The canvas draws the root Facility, its owned Drawdown, three references drawn dashed, `arrangedBy`, `borrower` and `lender`, and seven landing places, among them `urn:g:facilities`, `urn:g:meta/6`, `urn:g:keys` and the patch logs `{newRev}/add` and `{newRev}/del`.
 3. Open the **Simulator** tab and choose the target **Facility**. The sample world holds 0 steps.
 4. Step 1, a create. Fill the facility reference, commitment, margin, arranged by, borrower, lenders and a drawdown, or press **Generate from the shape**, which fills what the boundary shape requires and nothing else. Press **Run**. The outcome is `Applied`, the delta lists the graphs written, and the canvas lights five landing places.
 5. Step 2, a replace. Choose **Replace**, change the margin and press **Run**. The removed patch log is written, six places are lit, and the delta shows the old margin removed.
@@ -203,6 +204,8 @@ An author imports an ontology with its own imports resolved from a catalog, and 
 7. Press **Step back** twice to return to the empty world.
 8. **Delete** is a write kind the same profile offers, run as a tombstone. No stored step holds one, and the pane builds it from the profile. **Append** is off, since the profile has no append operation a step runs.
 9. To give the object as Turtle, choose **Turtle** under Object source. A blank node is refused before anything is sent.
+10. To write a branch, choose the target **Branch** and give its root and the object as Turtle, since a named-graph aggregate has no boundary shape for a form. The delta lists the branch's graph, `urn:g:branch/` and the root percent-encoded, and the version row in `urn:g:meta/1`.
+11. **Load a world from TriG** replaces the sample world and its steps with the quads of a file, after a confirmation. Load [`facility-world.trig`](facility-world.trig), and the borrowers and branches the surface part reads are in the world.
 
 ### Facility agreement, surface steps
 
@@ -231,7 +234,30 @@ The facility sample's surface part promotes a borrower's sector onto the facilit
 3. Read the answer. It holds the compile job's checks, each contract's rows before and after, the rows the edit asserted and retracted, and which contracts' read sets it touched, with the engine named.
 4. Send the others and compare. Each file's header says what its edit does, for example that the `repay` step removes every drawdown, that the `borrower` and `sector` steps change the sector the drawdowns' rows read, and that the `subtype` and `vocabulary` steps reach a drawdown through the class hierarchy.
 5. Send `facility-surface-step-projection.trig` as a `simulate` run of target `projection`. [A projection step](../README.md#a-projection-step) lists its parts, one for each of the six projections.
-6. The studio has no surface simulator pane yet, so these steps are sent through the run request and are checked by the worker and service suites, `mise run check:workers` and `mise run check:config-studio`.
+6. The same steps are shown in the studio by [the surface simulator](#facility-agreement-surface-simulator). They are checked by the worker and service suites, `mise run check:workers` and `mise run check:config-studio`.
+
+### Facility agreement, surface simulator
+
+**Demonstrates:** one edit followed from the persistence simulator into the surface simulator, on the one sample world the tab holds, which both panes read and move. An applied persistence step sends the surface run and the projection run with its delta, the surface pane lists each contract with its kind, whether the edit touched its read set and the rows asserted and retracted, and the surface canvas lights the contracts the edit touched and counts the rows each target holds.
+
+**Documents:**
+
+- [`facility-world.trig`](facility-world.trig), the world to load, and [`facility-persistence.ttl`](facility-persistence.ttl) with its branch target
+- [`surface-simulator-journey.json`](../../../apps/config-studio/e2e/fixtures/surface-simulator-journey.json), the requests the browser sends for the journeys, a persistence step, a surface step and a projection step each, with the frames a worker answered
+
+**Studio sample:** Facility agreement, every part (`facility`)
+
+**Steps:**
+
+1. Make a workspace from the sample. In the Surface view choose **Canvas** and press **Compile**. The runs use the latest finished surface compilation.
+2. Open the Persistence view, choose **Canvas** and press **Compile**, then open the **Simulator** tab and choose the target **Facility**. Press **Load a world from TriG**, choose `facility-world.trig` and confirm.
+3. Choose **Turtle** under Object source and give the facility as Turtle with a `drawnUnder` for its drawdown and a `bookingBranchCode`, since the form of the boundary shape has neither. Press **Run**. The step applies, and the surface and projection runs are sent with its delta at once.
+4. Open the Surface view and its **Simulator** tab. The pane holds the result. Each contract is one row of the list with its kind, `touched` or `not touched`, and `+n -m` rows. `drawdown-sector` asserts the sector on the drawdown, `facility-branch` links the facility to `branch-london`, and `borrower-sector`, an index, is `not kept`, with the reason the write gives. Open a contract to see its rows, asserted marked `+` and retracted `-`. A projection's findings are beside it.
+5. The canvas lights the contracts the edit touched, and each target says how many rows it holds after the step with the numbers asserted and retracted. Click a target, for example `drawdown sector`, and its rows are listed in the pane.
+6. In **Hand edit** give the graph `urn:g:facilities`, add `<https://example.org/lending#facility-1-drawdown-1> a ex:RevolvingDrawdown .` and remove the same drawdown typed `ex:Drawdown`, and press **Apply the edit**. The step is listed in both panes as an edit by hand, and the promotion retracts its row. Then give the graph `urn:g:vocabulary` and add `ex:RevolvingDrawdown rdfs:subClassOf ex:Drawdown .`, and the row comes back.
+7. **Step back** in either pane removes the last step and its surface result.
+8. Load the world again, choose the target **Branch** and create a facility booked at the code `HAM`, then the branch `branch-hamburg` with that code. The second step's `facility-branch` row links the facility to the new branch. Pick the first step in the list to see that it linked nothing.
+9. Edit the surface part and the pane marks the compilation `out of date`. Press **Compile** in the pane, then **Both** under Run again, and the result records the new job. The switch **Send each persistence step to the runs** stops and restarts the sending for the workspace, and is kept in this browser.
 
 ### Facility agreement, surface canvas
 

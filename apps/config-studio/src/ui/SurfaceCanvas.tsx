@@ -17,6 +17,8 @@ import type { Issue } from "../rdf/report";
 import { fingerprint, readCompiled as readSent, writeCompiled } from "../persistence/landing";
 import { noteCompiled, useCompilationEpoch } from "../persistence/compilation";
 import { readSurface, type SurfaceLoad } from "../surface/compilation";
+import { pickedStep, setSim, useSim } from "../persistence/simulatorStore";
+import { contractsOfResults, targetRows, type TargetRows } from "../surface/simulator";
 import { EDIT_WORDS, bindingsOf, contractOf, contractsOf, drawContracts, type DrawEdge, type DrawNode, type EditTarget, type PathPlace } from "../surface/drawing";
 import { placeFindings, worst } from "../surface/findings";
 import { boxesFor, schemeOf, staleMark } from "../surface/scheme";
@@ -36,7 +38,9 @@ import { PARTS } from "../state";
 const LAYOUT: LayoutOptions = { direction: "LR", columnGap: 130, rowGap: 30 };
 const EDGE_TYPES = { link: RoutedEdge };
 
-type BoxData = { node: DrawNode; issues: Issue[]; selected: boolean; stale: boolean; build?: (place: PathPlace) => void; edit?: (target: EditTarget) => void };
+/** What the surface simulator's picked step says of a node (SVA-Q69): the rows a target holds after it with those asserted and retracted, and whether it touched the contract the node belongs to. */
+type Instances = { rows: number; asserted: number; retracted: number };
+type BoxData = { node: DrawNode; issues: Issue[]; selected: boolean; stale: boolean; build?: (place: PathPlace) => void; edit?: (target: EditTarget) => void; instances?: Instances; lit?: boolean };
 
 const WIDTH = 224;
 /** The size the layout reserves, counting the rows a long line wraps to. */
@@ -54,8 +58,9 @@ function Box({ data }: NodeProps<Node<BoxData>>) {
   const marks = [t && !t.declared ? "undeclared" : undefined, t?.disagrees ? "range disagrees" : undefined].filter(Boolean);
   return (
     <div
-      className={`canvas-node surface-node ${n.kind}${data.selected ? " selected" : ""}${level ? ` found-${level.toLowerCase()}` : ""}${marks.length ? " marked" : ""}${data.stale ? " stale" : ""}`}
+      className={`canvas-node surface-node ${n.kind}${data.selected ? " selected" : ""}${level ? ` found-${level.toLowerCase()}` : ""}${marks.length ? " marked" : ""}${data.stale ? " stale" : ""}${data.lit ? " lit" : ""}`}
       data-kind={n.kind}
+      data-lit={data.lit === undefined ? undefined : String(data.lit)}
       data-title={n.title}
       title={[n.tag + ": " + n.title, ...n.lines, ...data.issues.map((i) => i.message)].join("\n")}
       style={{ width: sizeOf(n).width }}
@@ -69,6 +74,11 @@ function Box({ data }: NodeProps<Node<BoxData>>) {
       </div>
       <strong className="surface-title">{n.title}</strong>
       {n.lines.map((l, i) => <div key={i} className="small muted surface-line">{l}</div>)}
+      {data.instances && (
+        <div className="small surface-instances" aria-label={`Rows of ${n.title}`} data-rows={data.instances.rows}>
+          {data.instances.rows} {data.instances.rows === 1 ? "row" : "rows"} <span className="count-added">+{data.instances.asserted}</span> <span className="count-removed">-{data.instances.retracted}</span>
+        </div>
+      )}
       {n.edit && data.edit && (
         <button
           className="btn ghost sm surface-build nodrag" aria-label={`Edit ${EDIT_WORDS[n.edit.kind]} of ${n.title}`} title={`Edit the ${EDIT_WORDS[n.edit.kind]} on the canvas`}
@@ -95,6 +105,8 @@ function Box({ data }: NodeProps<Node<BoxData>>) {
     </div>
   );
 }
+
+const instanceCounts = (t: TargetRows): Instances => ({ rows: t.rows.length, asserted: t.asserted.length, retracted: t.retracted.length });
 
 const NODE_TYPES = { box: Box };
 
@@ -123,6 +135,15 @@ export function SurfaceCanvas({ selected }: { selected?: string }) {
   const compiledElsewhere = useCompilationEpoch();
   const [compiling, setCompiling] = useState(false);
   const [problem, setProblem] = useState<string>();
+  // The picked step of the shared sample world, which the surface simulator holds the results of, lights the contracts it touched and counts the rows of each target (SVA-Q69).
+  const sim = useSim(id);
+  const results = useMemo(() => {
+    const step = pickedStep(sim);
+    return step ? sim.surface.results[step.number] : undefined;
+  }, [sim]);
+  const instances = useMemo(() => contractsOfResults(results), [results]);
+  const touched = useMemo(() => new Set(instances.filter((c) => c.touched).map((c) => c.key)), [instances]);
+  const keyOf = (contract: string | undefined) => (contract ? graph.value(contract, SRF("contractKey")) : undefined);
 
   // The ontology is the baseline and the imports and dependencies the workspace holds, as the ontology view reads it.
   const baselineGraph = model.state.baseline?.graph;
@@ -212,9 +233,13 @@ export function SurfaceCanvas({ selected }: { selected?: string }) {
   const nodes = useMemo<Node[]>(
     () => drawn.nodes.map((n) => ({
       id: n.id, type: "box", position: { x: 0, y: 0 },
-      data: { node: n, issues: placement.byElement.get(n.id) ?? [], selected: n.id === focused || (n.select !== undefined && n.select === selected && n.kind !== "class"), stale: n.kind === "scheme" && boxes(n.scheme!)?.stale === true, build: begin, edit: editStatement } satisfies BoxData,
+      data: {
+        node: n, issues: placement.byElement.get(n.id) ?? [], selected: n.id === focused || (n.select !== undefined && n.select === selected && n.kind !== "class"), stale: n.kind === "scheme" && boxes(n.scheme!)?.stale === true, build: begin, edit: editStatement,
+        ...(results && n.kind === "target" && n.target && n.target.iri !== "" ? { instances: instanceCounts(targetRows(instances, { kind: n.target.kind, iri: n.target.iri })) } : {}),
+        ...(results && n.kind !== "target" && n.kind !== "class" && n.kind !== "scheme" && n.contract ? { lit: touched.has(keyOf(n.contract) ?? "") } : {}),
+      } satisfies BoxData,
     })),
-    [drawn, placement, focused, selected, boxes], // eslint-disable-line react-hooks/exhaustive-deps
+    [drawn, placement, focused, selected, boxes, results, instances, touched], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const edges = useMemo<Edge[]>(
     () => drawn.edges.map((e): Edge<RoutedEdgeData> => {
@@ -263,6 +288,11 @@ export function SurfaceCanvas({ selected }: { selected?: string }) {
     if (n.kind === "scheme") return n.scheme && boxes(n.scheme)?.state === "ready" && setOpened(n.scheme);
     if (n.kind === "contract") return n.select && studio.open("surface", n.select);
     if (n.edit) return editStatement(n.edit);
+    // Where the picked step holds results, a click on a target lists its rows in the simulator's pane (SVA-Q69), and the baseline is one press away there.
+    if (n.kind === "target" && results && n.target && n.target.iri !== "") {
+      setSim(id, (cur) => ({ surface: { ...cur.surface, target: { kind: n.target!.kind, iri: n.target!.iri } } }));
+      return studio.showSimulator();
+    }
     if (n.kind === "target") return n.target?.declared && go("w", id, "baseline", n.target.iri);
     if (n.select) studio.open("surface", n.select);
   };

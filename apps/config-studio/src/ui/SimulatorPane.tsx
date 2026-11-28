@@ -4,13 +4,15 @@
 // world, the object and the operation's declared parameters, the worker runs it, and the world moves forward only when the outcome is applied. The
 // delta lights the landing places it wrote on the canvas beside the pane.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Play, RotateCcw, Undo2, Plus, Trash2 } from "lucide-react";
 import { jobId } from "../api";
 import { readFiles, Spinner } from "./kit";
 import { OutputExplorer } from "./OutputExplorer";
 import { RunPane, useRunController } from "./RunPane";
 import { useStudio } from "./Workspace";
+import { LoadWorld, SurfaceRunnerContext } from "./SurfaceSimulatorPane";
+import { editOfDelta } from "../surface/simulator";
 import { generateObject, instancesIn } from "../persistence/objectGenerate";
 import { read, useCompilationEpoch, type Load } from "../persistence/compilation";
 import type { LandingPlaces, LandingTarget } from "../persistence/landing";
@@ -20,7 +22,7 @@ import {
   type FieldSpec, type FormSpec, type FormValues, type OwnedSpec, type OwnedValues, type Triples,
 } from "../persistence/objectForm";
 import {
-  REQUEST_LIMIT_BYTES, TIME, WRITES, aggregateLines, applyDelta, buildStep, graphsOf, initialWorld, litOf, operationsFor, placesByIri, positionOf, readDelta, readOutcome, worldSize, worldTrig,
+  REQUEST_LIMIT_BYTES, TIME, WRITES, aggregateLines, applyDelta, buildStep, graphsOf, initialWorld, litOf, operationsFor, placesByIri, positionOf, readDelta, readOutcome, runnableTargets, worldSize, worldTrig,
   type Delta, type StepRecord, type StepOutcome, type WriteKind,
 } from "../persistence/simulator";
 import { draftOf, setSim, stepBack, useSim, type Draft } from "../persistence/simulatorStore";
@@ -268,6 +270,7 @@ export function SimulatorPane() {
   const sim = useSim(workspace);
   const { controller, state } = useRunController();
   const compiledElsewhere = useCompilationEpoch();
+  const surfaceRunner = useContext(SurfaceRunnerContext);
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [refresh, setRefresh] = useState(0);
   const baselineGraph = studio.model.state.baseline?.graph;
@@ -284,7 +287,7 @@ export function SimulatorPane() {
   }, [workspace, refresh, compiledElsewhere]);
 
   const doc = load.state === "ready" ? load.doc : undefined;
-  const targets = useMemo(() => (doc?.targets ?? []).filter((t) => t.operations.some((o) => WRITES.some((w) => operationsFor(t, w.write).includes(o)))), [doc]);
+  const targets = useMemo(() => runnableTargets(doc), [doc]);
   const target: LandingTarget | undefined = targets.find((t) => t.id === sim.target) ?? targets[0];
   const world = sim.world ?? initialWorld(target);
   // The world starts when a target first gives it a dataset, and is the tab's from then on.
@@ -334,13 +337,12 @@ export function SimulatorPane() {
     const outcome = readOutcome(partsByRole.outcome);
     const delta: Delta | undefined = readDelta(partsByRole.delta);
     if (outcome?.outcome === "applied" && delta) {
-      setSim(workspace, (s) => ({
-        world: applyDelta(was.world, delta),
-        steps: [...s.steps, { ...was.record, ...(outcome.revision ? { revision: outcome.revision } : {}), before: was.world }],
-        lit: litOf(delta),
-      }));
+      // The step keeps the quads it added and removed, which the surface simulator is sent as the step's edit as soon as the step applies, where a finished compilation exists (SVA-Q64 (c)).
+      const step: StepRecord = { ...was.record, ...(outcome.revision ? { revision: outcome.revision } : {}), before: was.world, edit: editOfDelta(delta) };
+      setSim(workspace, (s) => ({ world: applyDelta(was.world, delta), steps: [...s.steps, step], lit: litOf(delta) }));
+      void surfaceRunner?.send({ step, source: "persistence" });
     } else setSim(workspace, { lit: delta ? litOf(delta) : [] });
-  }, [state, partsByRole, workspace]);
+  }, [state, partsByRole, workspace, surfaceRunner]);
 
   const run = () => {
     if (!controller || !target || !operation || !("trig" in built) || load.state !== "ready") return;
@@ -396,11 +398,13 @@ export function SimulatorPane() {
             <button className="btn sm" disabled={sim.steps.length === 0 || busy} onClick={() => stepBack(workspace)}>
               <Undo2 size={13} /> Step back
             </button>
+            <LoadWorld workspace={workspace} steps={sim.steps.length} />
             {sim.steps.length > 0 && (
               <ol className="small sim-steps" aria-label="Steps taken">
                 {sim.steps.map((s) => (
-                  <li key={s.number}>
-                    {s.operation} on {localName(s.root)}
+                  <li key={s.number} data-step={s.number}>
+                    {s.hand ? `edit by hand of ${s.root}` : <>{s.operation} on {localName(s.root)}</>}
+                    {s.hand ? <span className="chip warn"> by hand</span> : null}
                     {s.revision ? <span className="muted"> to {s.revision}</span> : null}
                   </li>
                 ))}

@@ -679,6 +679,27 @@ table.axiom-rows.nested th { position: static; }
 .chip.verdict.refused, .chip.outcome.refused { border-color: var(--bad); }
 .chip.outcome.lostRace { border-color: var(--warn); }
 .landing-node.place.lit { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-2, var(--ok)); background: var(--surface); }
+/* the surface simulator (SVA-S3): the contracts a step touched are lit as the places a persistence step wrote are, a target says how many rows it holds, and the rows are marked */
+.surface-node.lit { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-2, var(--ok)); background: var(--surface); }
+.surface-node .surface-instances { margin-top: 2px; }
+.count-added { color: var(--ok); font-variant-numeric: tabular-nums; }
+.count-removed { color: var(--bad); font-variant-numeric: tabular-nums; }
+.sim-rows { display: flex; flex-direction: column; gap: 6px; }
+.sim-rows .sim-lines { max-height: 220px; }
+.sim-lines .row-added { color: var(--ok); }
+.sim-lines .row-removed { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+.sim-contracts { padding: 0; gap: 4px; }
+.sim-contract { border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+.sim-contract[data-touched="true"] { border-color: var(--ok); }
+.sim-contract summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sim-contract details[open] summary { margin-bottom: 6px; }
+.sim-slots { display: flex; flex-direction: column; gap: 4px; }
+.sim-slot.failed { color: var(--bad); }
+.sim-target { border: 1px solid var(--baseline-c); border-radius: 8px; overflow: hidden; }
+.sim-pick { height: auto; padding: 1px 6px; text-align: left; white-space: normal; }
+.sim-pick[aria-pressed="true"] { border-color: var(--accent); }
+.run-pane.surface-simulator fieldset { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin: 0; width: 100%; box-sizing: border-box; }
+
 .landing-lit { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ok); }
 
 /* The expression editor (SVA-S1 part 3) */
@@ -737,3 +758,4 @@ table.axiom-rows.nested th { position: static; }
 .stmt-mark { height: auto; min-height: 18px; padding: 2px 8px; border-radius: 8px; white-space: normal; font-size: 11.5px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
 .stmt-findings { flex-basis: 100%; margin: 0; padding: 0; list-style: none; }
 .path-trail-hop.given .hop-name { font-style: italic; }
+.run-pane.surface-simulator .run-display > * { flex-shrink: 0; }

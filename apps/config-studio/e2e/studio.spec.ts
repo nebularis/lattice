@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 // The author's journey through the studio, against the fake service in fake-service.ts.
 
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { FakeService, STAGED_FIRST, STAGED_SECOND } from "./fake-service";
 import { FIXTURE as SAMPLE_FIXTURE, type Recorded as SampleRuns } from "./sampleRuns";
 import { EX, FACILITY, FIXTURE, ROOT, STEPS, type Recorded } from "./journey";
+import { ACCEPTANCE_FACILITY, BOOKED_FACILITY, BRANCH_ROOT, DRAWDOWN, FIXTURE as SURFACE_FIXTURE, HAMBURG, WORLD_FILE, type Recorded as SurfaceJourney } from "./surfaceJourney";
 
 const PROFILE = "https://example.org/lending#LoanApplicationStrongProfile";
 
@@ -2171,7 +2172,7 @@ test("the persistence view offers a canvas that says there is no compilation and
 
   // The first target is the borrower. Pick the facility.
   const target = canvas.getByRole("combobox", { name: "Target" });
-  await expect(target.getByRole("option")).toHaveText(["Borrower", "Facility"]);
+  await expect(target.getByRole("option")).toHaveText(["Borrower", "Branch", "Facility"]);
   await target.selectOption({ label: "Facility" });
   await expect(landingNode(canvas, "root")).toContainText("Facility");
   await expect(landingNode(canvas, "owned")).toContainText("Drawdown");
@@ -2202,7 +2203,7 @@ test("the lenses draw the profile's targets and the scope node's, and a place is
 
   await lenses.getByRole("button", { name: "Profile" }).click();
   const profile = canvas.getByRole("combobox", { name: "Profile" });
-  await expect(profile.getByRole("option")).toHaveText(["BorrowerAccessProfile", "BorrowerEpoch", "BorrowerIdentity", "BorrowerPrivacy", "FacilityBoundaryProfile", "FacilityConcurrencyProfile", "FacilityEpoch", "FacilityReceiptProfile"]);
+  await expect(profile.getByRole("option")).toHaveText(["BorrowerAccessProfile", "BorrowerEpoch", "BorrowerIdentity", "BorrowerPrivacy", "BranchAccessProfile", "BranchEpoch", "FacilityBoundaryProfile", "FacilityConcurrencyProfile", "FacilityEpoch", "FacilityReceiptProfile"]);
   await profile.selectOption({ label: "FacilityEpoch" });
   await expect(landingNode(canvas, "target")).toHaveCount(1);
   await expect(landingNode(canvas, "target")).toContainText("Facility");
@@ -2211,7 +2212,7 @@ test("the lenses draw the profile's targets and the scope node's, and a place is
 
   await lenses.getByRole("button", { name: "Scope node" }).click();
   const scope = canvas.getByRole("combobox", { name: "Scope node" });
-  await expect(scope.getByRole("option")).toHaveText(["BorrowerEntity", "FacilityClass"]);
+  await expect(scope.getByRole("option")).toHaveText(["BorrowerEntity", "BranchEntity", "FacilityClass"]);
   await scope.selectOption({ label: "BorrowerEntity" });
   await expect(landingNode(canvas, "target")).toContainText("Borrower");
   await expect(landingNode(canvas, "place")).toHaveCount(5);
@@ -3040,4 +3041,360 @@ test("the simulator keeps its sample world while the author looks at another vie
   await page.goto(`/#/w/${ws}/persistence`);
   await page.getByRole("tab", { name: "Simulator" }).click();
   await expect(page.getByRole("region", { name: "Simulator", exact: true }).getByLabel("Steps in the sample world")).toHaveText("0 steps");
+});
+
+
+// --- the surface simulator (SVA-S3) ---------------------------------------------------------------------------------------------------------
+
+// The screenshots for the maintainer are taken where S3_SHOTS names a folder, at twice the pixels, and never in the repository.
+test.describe("the surface simulator", () => {
+  test.use({ deviceScaleFactor: 2 });
+  const shots = process.env.S3_SHOTS;
+  const shoot = async (page: Page, name: string, target?: Locator) => {
+    if (!shots) return;
+    mkdirSync(shots, { recursive: true });
+    await (target ?? page).screenshot({ path: join(shots, `${name}.png`) });
+  };
+  const journey = () => JSON.parse(readFileSync(join(import.meta.dirname, SURFACE_FIXTURE), "utf-8")) as SurfaceJourney;
+  const bodiesOf = (label: string, run: "surface" | "projection") => journey().steps.filter((s) => s.run === run && s.label === label).map((s) => s.body);
+
+  /** The facility workspace with its surface part compiled on the canvas and its persistence part compiled, which the two simulators run. */
+  async function ready(page: Page, fake: FakeService): Promise<{ ws: string; canvas: Locator }> {
+    const { ws, canvas } = await facilitySurfaceCanvas(page, fake);
+    await canvas.getByRole("button", { name: "Compile", exact: true }).click();
+    await expect(canvas.getByText(/^Lowered schemes from the compilation/)).toBeVisible();
+    await page.goto(`/#/w/${ws}/persistence`);
+    await page.getByRole("group", { name: "Detail pane" }).getByRole("button", { name: "Canvas" }).click();
+    await page.getByRole("region", { name: "Persistence canvas" }).getByRole("button", { name: "Compile", exact: true }).click();
+    await expect(landingNode(page.getByRole("region", { name: "Persistence canvas" }), "place").first()).toBeVisible();
+    return { ws, canvas };
+  }
+
+  /** Opens the persistence simulator and loads the facility sample's world file into it, after the confirmation. */
+  async function loadWorld(page: Page, pane: Locator) {
+    await pane.getByLabel("World file").setInputFiles(join(import.meta.dirname, WORLD_FILE));
+    const dialog = page.getByRole("dialog", { name: "Replace the sample world" });
+    await expect(dialog).toContainText("facility-world.trig holds");
+    await dialog.getByRole("button", { name: "Replace the world" }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+
+  const persistencePane = (page: Page) => page.getByRole("region", { name: "Simulator", exact: true });
+  const surfacePane = (page: Page) => page.getByRole("region", { name: "Surface simulator", exact: true });
+
+  async function createAsTurtle(pane: Locator, target: string, root: string, turtle: string) {
+    await pane.getByRole("combobox", { name: "Simulator target" }).selectOption({ label: target });
+    await pane.getByRole("textbox", { name: "Root" }).fill(root);
+    await pane.getByRole("group", { name: "Object source" }).getByRole("button", { name: "Turtle" }).click();
+    await pane.getByRole("textbox", { name: "Object as Turtle" }).fill(turtle);
+    await pane.getByRole("button", { name: "Run", exact: true }).click();
+  }
+
+  const openSurfaceSimulator = async (page: Page, ws: string) => {
+    await page.goto(`/#/w/${ws}/surface`);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    await expect(surfacePane(page)).toBeVisible();
+  };
+
+  test("a facility created in the persistence pane shows the rows each contract asserted in the surface pane, lights the canvas and lists a target's rows", async ({ page }) => {
+    const fake = new FakeService();
+    const { ws } = await ready(page, fake);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    const pane = persistencePane(page);
+    await expect(pane.getByRole("combobox", { name: "Simulator target" })).toBeVisible();
+    await loadWorld(page, pane);
+    await expect(pane.getByLabel("Steps in the sample world")).toHaveText("0 steps");
+    await expect(pane.getByLabel("Size of the sample world")).toContainText("quads,");
+    expect(fake.runs.filter((r) => r.kind === "simulate")).toEqual([]);
+
+    // Create the facility, which applies and sends the surface and projection runs with its delta before the author opens the surface pane.
+    await createAsTurtle(pane, "Facility", ROOT, ACCEPTANCE_FACILITY);
+    await expect(pane.getByRole("region", { name: "The outcome" }).locator(".chip.outcome")).toHaveText("Applied");
+    await expect(pane.getByLabel("Steps in the sample world")).toHaveText("1 step");
+    await expect.poll(() => fake.runs.filter((r) => r.kind === "simulate" && r.target !== "persistence").length).toBe(2);
+    const sent = fake.runs.filter((r) => r.kind === "simulate");
+    expect(sent.map((r) => r.target)).toEqual(["persistence", "surface", "projection"]);
+    expect(sent[1].body).toBe(bodiesOf("acceptance: create the facility (surface)", "surface")[0]);
+    expect(sent[2].body).toBe(bodiesOf("acceptance: create the facility (projection)", "projection")[0]);
+    expect(sent[1].body).toBe(sent[2].body);
+    expect(sent[1].mediaType).toBe("application/trig");
+
+    // The surface pane already holds the result.
+    await openSurfaceSimulator(page, ws);
+    const pane2 = surfacePane(page);
+    await expect(pane2.getByRole("status", { name: "Surface run" })).toContainText("complete");
+    await expect(pane2.getByRole("status", { name: "Projection run" })).toContainText("complete");
+    await expect(pane2.getByRole("status", { name: "Surface run" })).toContainText("Compile job");
+    const list = pane2.getByRole("region", { name: "Contracts" });
+    await expect(list.locator("li.sim-contract")).toHaveCount(8);
+    const row = (key: string) => list.locator(`li.sim-contract[data-key="${key}"]`);
+    await expect(row("drawdown-sector")).toHaveAttribute("data-touched", "true");
+    await expect(row("drawdown-sector")).toContainText("Promotion");
+    await expect(row("drawdown-sector").getByLabel("Counts of drawdown-sector")).toHaveText("+2 -0");
+    await expect(row("borrower-sector")).toContainText("Index");
+    await expect(row("borrower-sector")).toContainText("not kept");
+    await expect(row("facility-margin")).toContainText("Projection, derivation");
+    await expect(row("facility-branch")).toHaveAttribute("data-touched", "true");
+    await expect(row("facility-covenant-test")).toHaveAttribute("data-touched", "false");
+    await shoot(page, "1-surface-pane-after-a-persistence-step", page.locator("aside.side"));
+
+    // A contract opens to its rows, asserted and retracted marked.
+    await row("drawdown-sector").locator("summary").click();
+    const rows = row("drawdown-sector").locator('[data-mark="asserted"]');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first()).toContainText(`<${DRAWDOWN}> <https://example.org/lending/exec#drawdownSector> <${EX}FoodProcessing>`);
+    await expect(row("drawdown-sector").locator('[data-mark="retracted"]')).toHaveCount(0);
+    await row("facility-branch").locator("summary").click();
+    await expect(row("facility-branch").locator('[data-mark="asserted"]')).toContainText(`<${ROOT}> <${EX}bookedAt> <${EX}branch-london>`);
+    await shoot(page, "2-a-contract-opened-to-its-rows", page.locator("aside.side"));
+
+    // The parts of each run stay readable in the output explorer.
+    await pane2.getByLabel("The surface run's parts").locator("summary").click();
+    await expect(pane2.getByRole("region", { name: /^surface part 1, artefact/ })).toContainText("drawdown-sector/rows-before.trig");
+    await pane2.getByLabel("The projection run's parts").locator("summary").click();
+    await expect(pane2.getByRole("region", { name: /^projection part \d+, report/ })).toBeVisible();
+
+    // The canvas lights the contracts the step touched and counts the rows each target holds.
+    const canvas = page.getByRole("region", { name: "Surface canvas" });
+    await expect(surfaceNode(canvas, "contract").filter({ hasText: "drawdown-sector" })).toHaveAttribute("data-lit", "true");
+    await expect(surfaceNode(canvas, "contract").filter({ hasText: "facility-covenant-test" })).toHaveAttribute("data-lit", "false");
+    await expect(surfaceNode(canvas, "contract").filter({ hasText: "borrower-sector" })).toHaveAttribute("data-lit", "false");
+    const sector = surfaceNode(canvas, "target").filter({ hasText: "drawdown sector" });
+    await expect(sector.getByLabel("Rows of drawdown sector")).toContainText("2 rows +2 -0");
+    await sector.click();
+    const listed = pane2.getByRole("region", { name: "Rows of drawdownSector" });
+    await expect(listed).toContainText("2 rows after the step");
+    await expect(listed.locator('[data-mark="asserted"]')).toHaveCount(2);
+    await listed.scrollIntoViewIfNeeded();
+    await shoot(page, "3-the-canvas-lit-with-a-targets-rows-listed");
+  });
+
+  test("a facility booked at a branch code and then the branch, both created in the persistence pane, and the join links the facility to the branch", async ({ page }) => {
+    const fake = new FakeService();
+    const { ws } = await ready(page, fake);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    const pane = persistencePane(page);
+    await loadWorld(page, pane);
+    await createAsTurtle(pane, "Facility", ROOT, BOOKED_FACILITY);
+    await expect(pane.getByLabel("Steps in the sample world")).toHaveText("1 step");
+    await createAsTurtle(pane, "Branch", BRANCH_ROOT, HAMBURG);
+    await expect(pane.getByLabel("Steps in the sample world")).toHaveText("2 steps");
+    await expect(pane.getByRole("region", { name: "The outcome" }).locator(".chip.outcome")).toHaveText("Applied");
+    await expect(pane.getByRole("list", { name: "Steps taken" }).getByRole("listitem")).toHaveText([/^create-if-absent on facility-1/, /^create-if-absent on branch-hamburg/]);
+    // A branch is written by a persistence step, in a graph of its own as a borrower is.
+    await expect(pane.getByRole("region", { name: "The delta" }).getByRole("region", { name: /^Landing place Data graph/ })).toContainText("urn:g:branch/");
+    await expect.poll(() => fake.runs.filter((r) => r.kind === "simulate" && r.target !== "persistence").length).toBe(4);
+    expect(fake.runs.filter((r) => r.target === "surface").map((r) => r.body)).toEqual([...bodiesOf("branch: create the facility booked at HAM (surface)", "surface"), ...bodiesOf("branch: create the branch HAM (surface)", "surface")]);
+
+    await openSurfaceSimulator(page, ws);
+    const pane2 = surfacePane(page);
+    const list = pane2.getByRole("region", { name: "Contracts" });
+    const row = (key: string) => list.locator(`li.sim-contract[data-key="${key}"]`);
+    // The last step is picked, the branch, and the join links the facility to it.
+    await expect(pane2.getByLabel("The picked step", { exact: true })).toContainText("Step 2, create-if-absent on branch-hamburg");
+    await expect(row("facility-branch")).toHaveAttribute("data-touched", "true");
+    await expect(row("facility-branch").getByLabel("Counts of facility-branch")).toHaveText("+1 -0");
+    await row("facility-branch").locator("summary").click();
+    await expect(row("facility-branch").locator('[data-mark="asserted"]')).toContainText(`<${ROOT}> <${EX}bookedAt> <${BRANCH_ROOT}>`);
+    await shoot(page, "5-the-join-after-a-branch-is-created", page.locator("aside.side"));
+    // The first step, the facility, had no branch to link to.
+    await pane2.getByRole("list", { name: "Steps of the sample world" }).getByRole("button", { name: /^1\. create-if-absent on facility-1/ }).click();
+    await expect(pane2.getByLabel("The picked step", { exact: true })).toContainText("Step 1, create-if-absent on facility-1");
+    await expect(row("facility-branch")).toHaveAttribute("data-touched", "false");
+    await row("facility-branch").locator("summary").click();
+    await expect(row("facility-branch")).toContainText("No row.");
+  });
+
+  test("a hand edit of the vocabulary retypes a drawdown, both panes list it as an edit by hand, and either steps it back with its result", async ({ page }) => {
+    const fake = new FakeService();
+    const { ws } = await ready(page, fake);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    const pane = persistencePane(page);
+    await loadWorld(page, pane);
+    await createAsTurtle(pane, "Facility", ROOT, ACCEPTANCE_FACILITY);
+    await expect(pane.getByLabel("Steps in the sample world")).toHaveText("1 step");
+    await openSurfaceSimulator(page, ws);
+    const pane2 = surfacePane(page);
+    const hand = pane2.getByRole("group", { name: "Hand edit" });
+    // A graph that is no IRI and Turtle that does not parse are refused before anything is sent.
+    await hand.getByRole("textbox", { name: "Edit graph" }).fill("facilities");
+    await hand.getByRole("textbox", { name: "Quads to add" }).fill("ex:a ex:b ex:c .");
+    await hand.getByRole("button", { name: "Apply the edit" }).click();
+    await expect(hand.getByRole("alert")).toContainText("not an IRI");
+    await hand.getByRole("textbox", { name: "Edit graph" }).fill("urn:g:facilities");
+    await hand.getByRole("textbox", { name: "Quads to add" }).fill("ex:a ex:b");
+    await hand.getByRole("button", { name: "Apply the edit" }).click();
+    await expect(hand.getByRole("alert")).toContainText("not Turtle");
+    expect(fake.runs.filter((r) => r.kind === "simulate" && r.target === "surface")).toHaveLength(1);
+
+    // The first edit retypes the first drawdown, so the promotion's row in the facilities graph goes.
+    await hand.getByRole("textbox", { name: "Quads to add" }).fill(`<${DRAWDOWN}> a ex:RevolvingDrawdown .`);
+    await hand.getByRole("textbox", { name: "Quads to remove" }).fill(`<${DRAWDOWN}> a ex:Drawdown .`);
+    await hand.getByRole("button", { name: "Apply the edit" }).click();
+    const steps = pane2.getByRole("list", { name: "Steps of the sample world" });
+    await expect(steps.getByRole("listitem")).toHaveCount(2);
+    await expect(steps.getByRole("listitem").nth(1)).toContainText("edit by hand of urn:g:facilities");
+    await expect(steps.getByRole("listitem").nth(1)).toContainText("by hand");
+    const list = pane2.getByRole("region", { name: "Contracts" });
+    const sector = list.locator('li.sim-contract[data-key="drawdown-sector"]');
+    await expect(sector.getByLabel("Counts of drawdown-sector")).toHaveText("+0 -1");
+    expect(fake.runs.filter((r) => r.target === "surface").map((r) => r.body)[1]).toBe(bodiesOf("acceptance: retype the first drawdown (surface)", "surface")[0]);
+
+    // The second edit is of the vocabulary, which says a revolving drawdown is a drawdown, and the row comes back.
+    await hand.getByRole("textbox", { name: "Edit graph" }).fill("urn:g:vocabulary");
+    await hand.getByRole("textbox", { name: "Quads to add" }).fill("ex:RevolvingDrawdown rdfs:subClassOf ex:Drawdown .");
+    await hand.getByRole("textbox", { name: "Quads to remove" }).fill("");
+    await hand.getByRole("button", { name: "Apply the edit" }).click();
+    await expect(steps.getByRole("listitem")).toHaveCount(3);
+    await expect(sector.getByLabel("Counts of drawdown-sector")).toHaveText("+1 -0");
+    await sector.locator("summary").click();
+    await expect(sector.locator('[data-mark="asserted"]')).toContainText(`<${DRAWDOWN}>`);
+    expect(fake.runs.filter((r) => r.target === "surface").map((r) => r.body)[2]).toBe(bodiesOf("acceptance: say a revolving drawdown is a drawdown (surface)", "surface")[0]);
+    await shoot(page, "4-a-hand-edit", page.locator("aside.side"));
+
+    // The persistence pane lists both edits as edits by hand.
+    await page.goto(`/#/w/${ws}/persistence`);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    const steps2 = persistencePane(page).getByRole("list", { name: "Steps taken" }).getByRole("listitem");
+    await expect(steps2).toHaveCount(3);
+    await expect(steps2.nth(1)).toContainText("by hand");
+    await expect(steps2.nth(2)).toContainText("edit by hand of urn:g:vocabulary");
+    // Stepping back in the persistence pane removes the vocabulary edit and its surface result.
+    await persistencePane(page).getByRole("button", { name: "Step back" }).click();
+    await expect(persistencePane(page).getByLabel("Steps in the sample world")).toHaveText("2 steps");
+    await openSurfaceSimulator(page, ws);
+    await expect(steps.getByRole("listitem")).toHaveCount(2);
+    await expect(sector.getByLabel("Counts of drawdown-sector")).toHaveText("+0 -1");
+    // And in the surface pane, which removes the retype and goes back to the result of the facility.
+    await pane2.getByRole("button", { name: "Step back" }).click();
+    await expect(steps.getByRole("listitem")).toHaveCount(1);
+    await expect(sector.getByLabel("Counts of drawdown-sector")).toHaveText("+2 -0");
+    await page.goto(`/#/w/${ws}/persistence`);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    await expect(persistencePane(page).getByLabel("Steps in the sample world")).toHaveText("1 step");
+  });
+
+  test("the switch stops the runs for each persistence step, run again sends them for the picked step, and the switch is remembered for the workspace", async ({ page }) => {
+    const fake = new FakeService();
+    const { ws } = await ready(page, fake);
+    await openSurfaceSimulator(page, ws);
+    const pane2 = surfacePane(page);
+    const sw = pane2.getByRole("checkbox", { name: "Send each persistence step" });
+    await expect(sw).toBeChecked();
+    await sw.uncheck();
+    await page.goto(`/#/w/${ws}/persistence`);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    const pane = persistencePane(page);
+    await loadWorld(page, pane);
+    await createAsTurtle(pane, "Facility", ROOT, ACCEPTANCE_FACILITY);
+    await expect(pane.getByLabel("Steps in the sample world")).toHaveText("1 step");
+    await expect(pane.getByRole("region", { name: "The outcome" }).locator(".chip.outcome")).toHaveText("Applied");
+    await openSurfaceSimulator(page, ws);
+    await expect(pane2.getByRole("checkbox", { name: "Send each persistence step" })).not.toBeChecked();
+    await expect(pane2.getByRole("status", { name: "No result" })).toContainText("switch");
+    expect(fake.runs.filter((r) => r.kind === "simulate" && r.target !== "persistence")).toEqual([]);
+    // Run again for the picked step is the author's own action, and sends both runs whatever the switch says.
+    await pane2.getByRole("button", { name: "Both" }).click();
+    await expect(pane2.getByRole("status", { name: "Surface run" })).toContainText("complete");
+    await expect(pane2.getByRole("status", { name: "Projection run" })).toContainText("complete");
+    expect(fake.runs.filter((r) => r.kind === "simulate" && r.target !== "persistence").map((r) => r.target)).toEqual(["surface", "projection"]);
+    expect(fake.runs.find((r) => r.target === "surface")!.body).toBe(bodiesOf("acceptance: create the facility (surface)", "surface")[0]);
+    await expect(pane2.getByRole("region", { name: "Contracts" }).locator("li.sim-contract")).toHaveCount(8);
+    // The switch is remembered for the workspace in this browser, and the world, which is this tab's alone, starts again.
+    await page.reload();
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    await expect(surfacePane(page).getByRole("checkbox", { name: "Send each persistence step" })).not.toBeChecked();
+    await expect(surfacePane(page).getByLabel("Steps in the sample world")).toHaveText("0 steps");
+    await surfacePane(page).getByRole("checkbox", { name: "Send each persistence step" }).check();
+    await page.reload();
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    await expect(surfacePane(page).getByRole("checkbox", { name: "Send each persistence step" })).toBeChecked();
+  });
+
+  test("a compilation that is out of date is marked, and the step is run again on the compilation made after", async ({ page }) => {
+    const fake = new FakeService();
+    const { ws, canvas } = await ready(page, fake);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    const pane = persistencePane(page);
+    await loadWorld(page, pane);
+    await createAsTurtle(pane, "Facility", ROOT, ACCEPTANCE_FACILITY);
+    await expect.poll(() => fake.runs.filter((r) => r.kind === "simulate" && r.target !== "persistence").length).toBe(2);
+    await openSurfaceSimulator(page, ws);
+    const pane2 = surfacePane(page);
+    await expect(pane2.getByRole("status", { name: "Surface run" })).toContainText("Compile job");
+    const first = (await pane2.getByRole("status", { name: "Surface run" }).getAttribute("data-job"))!;
+    await expect(pane2.getByRole("status", { name: "Out of date" })).toHaveCount(0);
+
+    // An edit of the surface part marks the compilation, and the result stays the one the first job gave.
+    await pickContract(page, "borrower-exposure");
+    await surfaceNode(canvas, "statement").click();
+    await editorRegion(canvas, "Construction editor").getByRole("button", { name: "Remove the construction" }).click();
+    await expect(pane2.getByRole("status", { name: "Out of date" })).toBeVisible();
+    await expect(pane2.getByRole("status", { name: "Surface run" })).toHaveAttribute("data-job", first);
+
+    // Compile in the pane, and run the step again. The result records the job it ran on, which is the new one.
+    await pane2.getByRole("button", { name: "Compile", exact: true }).click();
+    await expect(pane2.getByRole("status", { name: "Out of date" })).toHaveCount(0);
+    await expect.poll(() => fake.submitted.filter((s) => s.kind === "compile" && s.target === "surface").length).toBe(2);
+    await pane2.getByRole("button", { name: "Both" }).click();
+    await expect.poll(() => fake.runs.filter((r) => r.kind === "simulate" && r.target !== "persistence").length).toBe(4);
+    await expect(pane2.getByRole("status", { name: "Surface run" })).not.toHaveAttribute("data-job", first);
+    await expect(pane2.getByRole("status", { name: "Projection run" })).not.toHaveAttribute("data-job", first);
+    await expect(pane2.getByRole("status", { name: "Surface run" })).toHaveAttribute("data-job", /.+/);
+    expect(fake.runs.filter((r) => r.target === "surface").map((r) => r.job).length).toBe(2);
+    const jobs = fake.runs.filter((r) => r.target === "surface").map((r) => r.job);
+    expect(jobs[0]).not.toBe(jobs[1]);
+    expect(fake.runs.filter((r) => r.target === "surface")[0].body).toBe(fake.runs.filter((r) => r.target === "surface")[1].body);
+  });
+
+  test("a run that fails shows its message and leaves the other run's result whole", async ({ page }) => {
+    const fake = new FakeService();
+    const { ws } = await ready(page, fake);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    const pane = persistencePane(page);
+    await loadWorld(page, pane);
+    await createAsTurtle(pane, "Facility", ROOT, ACCEPTANCE_FACILITY);
+    await expect.poll(() => fake.runs.filter((r) => r.kind === "simulate" && r.target !== "persistence").length).toBe(2);
+    await openSurfaceSimulator(page, ws);
+    const pane2 = surfacePane(page);
+    // A step the fake has no frames for, a hand edit of a graph no journey edits, is one failed frame for each run.
+    const hand = pane2.getByRole("group", { name: "Hand edit" });
+    await hand.getByRole("textbox", { name: "Edit graph" }).fill("urn:g:elsewhere");
+    await hand.getByRole("textbox", { name: "Quads to add" }).fill("ex:a ex:b ex:c .");
+    await hand.getByRole("button", { name: "Apply the edit" }).click();
+    await expect(pane2.getByRole("status", { name: "Surface run" })).toContainText("failed");
+    await expect(pane2.getByRole("status", { name: "Surface run" })).toContainText("The fake service has frames only for the steps");
+    await expect(pane2.getByRole("status", { name: "Projection run" })).toContainText("failed");
+    // The first step's result is whole.
+    await pane2.getByRole("list", { name: "Steps of the sample world" }).getByRole("button", { name: /^1\./ }).click();
+    await expect(pane2.getByRole("status", { name: "Surface run" })).toContainText("complete");
+    await expect(pane2.getByRole("region", { name: "Contracts" }).locator("li.sim-contract")).toHaveCount(8);
+  });
+
+  test("a world file is loaded after a confirmation and replaces the world and its steps, and a file that is not a world is refused", async ({ page }) => {
+    const fake = new FakeService();
+    const { ws } = await ready(page, fake);
+    await page.getByRole("tab", { name: "Simulator" }).click();
+    const pane = persistencePane(page);
+    await loadWorld(page, pane);
+    await createAsTurtle(pane, "Facility", ROOT, ACCEPTANCE_FACILITY);
+    await expect(pane.getByLabel("Steps in the sample world")).toHaveText("1 step");
+    // Keeping the world leaves it as it was.
+    await pane.getByLabel("World file").setInputFiles(join(import.meta.dirname, WORLD_FILE));
+    const dialog = page.getByRole("dialog", { name: "Replace the sample world" });
+    await expect(dialog).toContainText("the 1 step it holds with their results go with it");
+    await dialog.getByRole("button", { name: "Keep the world" }).click();
+    await expect(pane.getByLabel("Steps in the sample world")).toHaveText("1 step");
+    // From the surface pane the same file replaces it.
+    await openSurfaceSimulator(page, ws);
+    const pane2 = surfacePane(page);
+    await pane2.getByLabel("World file").setInputFiles(join(import.meta.dirname, WORLD_FILE));
+    await page.getByRole("dialog", { name: "Replace the sample world" }).getByRole("button", { name: "Replace the world" }).click();
+    await expect(pane2.getByLabel("Steps in the sample world")).toHaveText("0 steps");
+    await expect(pane2.getByRole("status", { name: "No result" })).toContainText("no step yet");
+    // A file that is not TriG is refused with its parser's message.
+    await pane2.getByLabel("World file").setInputFiles({ name: "bad.trig", mimeType: "application/trig", buffer: Buffer.from("this is { not trig") });
+    await expect(pane2.getByRole("alert")).toContainText("bad.trig. The file is not TriG");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
 });

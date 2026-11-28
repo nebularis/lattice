@@ -30,6 +30,10 @@ SURFACE = FIXTURES / "compiled-surface-facility.json"
 WRITE = os.environ.get("LATTICE_WRITE_COMPILED_FIXTURE") == "1"
 
 
+def profile_text(facility: dict[str, tuple[str, str, str]]) -> str:
+    return facility["compiled-profile.ttl"][1]
+
+
 @pytest.fixture(scope="module")
 def facility() -> dict[str, tuple[str, str, str]]:
     config = Graph()
@@ -44,11 +48,13 @@ def test_the_job_gives_the_compiled_profile_and_no_landing_places(facility):
     assert "landing-places.json" not in facility
 
 
-def test_the_compiled_profile_states_the_places_of_both_targets(facility):
+def test_the_compiled_profile_states_the_places_of_the_three_targets(facility):
     profile = Graph().parse(data=facility["compiled-profile.ttl"][1], format="turtle")
     dal = NAMESPACES["persistence"]
     places = {str(s) for s in profile.subjects(RDF.type, profile.resource(dal + "GraphPlace").identifier)}
-    assert sum("/Facility/" in p for p in places) == 7 and sum("/Borrower/" in p for p in places) == 5
+    assert sum("/Facility/" in p for p in places) == 7 and sum("/Borrower/" in p for p in places) == 5 and sum("/Branch/" in p for p in places) == 4
+    # A branch is a named-graph aggregate with its own graph, as a borrower is, so its data lands in the graph its template names for the root (SVA-S3).
+    assert "urn:g:branch/{root}" in profile_text(facility)
 
 
 def test_the_browser_fixture_is_the_facility_sample_as_the_compiler_gives_it(facility):
@@ -69,7 +75,7 @@ RUN_WORKER_FIXTURES = ROOT / "platform" / "config-studio-transforms" / "src" / "
 def test_the_run_workers_fixture_holds_the_facility_operations_as_the_compiler_gives_them(facility):
     """The simulator's tests (SVA-P3) run the facility's generated SPARQL, which the browser fixture above does not keep. They read these files
     beside the compiled profile of that fixture. Written with `LATTICE_WRITE_COMPILED_FIXTURE=1`, and without it they must equal the job."""
-    wanted = {path: text for path, (_, text, group) in facility.items() if group == "Facility"}
+    wanted = {path: text for path, (_, text, group) in facility.items() if group in ("Facility", "Branch")}
     if WRITE:
         for path, text in wanted.items():
             target = RUN_WORKER_FIXTURES / path

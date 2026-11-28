@@ -11,6 +11,7 @@ import { join } from "node:path";
 import type { Page, Route } from "@playwright/test";
 import { DataFactory, Parser, Store, Writer } from "n3";
 import { FIXTURE as JOURNEY_FIXTURE } from "./journey";
+import { FIXTURE as SURFACE_JOURNEY_FIXTURE, type Recorded as SurfaceJourney } from "./surfaceJourney";
 import { FIXTURE as SAMPLE_FIXTURE, type Recorded as SampleRuns } from "./sampleRuns";
 
 const assets = process.env.LATTICE_STUDIO_ASSETS ?? join(import.meta.dirname, "../../../.build/config-studio");
@@ -267,14 +268,20 @@ const RUN_MAX_SECONDS: Record<string, number> = { sample: 120, simulate: 15 };
 const RUN_MAX_BYTES = 5 * 1024 * 1024;
 
 /**
- * The frames of a `simulate` run, which the fake cannot compute since it runs no Jena. It answers a persistence step whose body is one of the journey's,
- * with the frames the run worker gave for that body, which fixtures/simulator-facility-journey.json holds and the worker's own test keeps current
- * (SimulatorJourneyTest). Any other step is one failed frame that says so, so a request that differs from the journey's is never answered with a result.
+ * The frames of a `simulate` run, which the fake cannot compute since it runs no Jena and no mork_rdf. It answers a step whose body is one of the journeys' with the frames a worker gave
+ * for that body. A persistence step is one of the persistence simulator's journey (fixtures/simulator-facility-journey.json, kept current by SimulatorJourneyTest) or of the surface
+ * simulator's (fixtures/surface-simulator-journey.json, kept current by SurfaceSimulatorJourneyTest for the persistence and surface steps and by
+ * test_config_studio_surface_simulator_journey.py for the projection steps). Any other step is one failed frame that says so, so a request that differs from the journeys' is never
+ * answered with a result.
  */
 function simulatorFrames(run: string, target: string, body: string): RunFrame[] {
-  const recorded = (JSON.parse(readFileSync(join(import.meta.dirname, JOURNEY_FIXTURE), "utf-8")) as { steps: { body: string; frames: RunFrame[] }[] }).steps;
-  const step = target === "persistence" ? recorded.find((s) => s.body === body) : undefined;
-  if (!step) return [{ run, seq: 0, last: true, status: "failed", message: "The fake service has frames only for the steps of the simulator journey in fixtures/simulator-facility-journey.json, and this step is not one of them." }];
+  const read = <T>(file: string) => JSON.parse(readFileSync(join(import.meta.dirname, file), "utf-8")) as T;
+  const recorded = [
+    ...(target === "persistence" ? read<{ steps: { body: string; frames: RunFrame[] }[] }>(JOURNEY_FIXTURE).steps : []),
+    ...read<SurfaceJourney>(SURFACE_JOURNEY_FIXTURE).steps.filter((s) => s.run === target) as unknown as { body: string; frames: RunFrame[] }[],
+  ];
+  const step = recorded.find((s) => s.body === body);
+  if (!step) return [{ run, seq: 0, last: true, status: "failed", message: "The fake service has frames only for the steps of the simulator journeys in fixtures/simulator-facility-journey.json and fixtures/surface-simulator-journey.json, and this step is not one of them." }];
   return step.frames.map((f) => ({ ...f, run }));
 }
 
@@ -472,7 +479,7 @@ export class FakeService {
     const tab = url.searchParams.get("tab") ?? "";
     const deadline = url.searchParams.get("deadline");
     const wait = url.searchParams.get("wait") === "true";
-    if (!((kind === "sample" && target === "mapping") || (kind === "simulate" && (target === "persistence" || target === "surface")))) return refuse(400, "kind and target do not make a run");
+    if (!((kind === "sample" && target === "mapping") || (kind === "simulate" && (target === "persistence" || target === "surface" || target === "projection")))) return refuse(400, "kind and target do not make a run");
     if (!/^[a-z0-9]{1,32}$/.test(tab)) return refuse(400, "tab is 1 to 32 of a-z0-9");
     const now = Date.now();
     let ends = now + RUN_MAX_SECONDS[kind] * 1000;
@@ -483,7 +490,8 @@ export class FakeService {
     }
     const job = this.jobs.get(jobId);
     if (!job || job.ws !== ws || this.deletedJobs.includes(jobId)) return refuse(404, "the workspace does not hold the job");
-    const part = kind === "sample" ? "mapping" : target;
+    // The part of a projection run is the surface part, as the contract states.
+    const part = kind === "sample" ? "mapping" : target === "projection" ? "surface" : target;
     if (job.kind !== "compile" || job.target !== part || !job.finished) return refuse(409, `the job is not a finished compilation of the ${part} part`);
     const mediaType = (request.headers()["content-type"] ?? "").split(";")[0].trim();
     if (!(kind === "sample" ? RUN_SAMPLE_TYPES : ["application/trig"]).includes(mediaType)) return refuse(415, "the media type is not one the kind takes");

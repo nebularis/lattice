@@ -291,8 +291,8 @@ describe("lighting the canvas", () => {
     for (const t of both.targets) t.profiles.push("urn:p:both");
     const together = drawing(both, "profile", "urn:p:both");
     const shared = together.nodes.find((n) => n.kind === "place" && n.place!.kind === "transaction-claim")!;
-    expect(shared.targets).toEqual(["Borrower", "Facility"]);
-    expect(shared.place!.iris).toEqual([place("Borrower", "txn-urn%3Ag%3Atxn"), place("Facility", "txn-urn%3Ag%3Atxn")]);
+    expect(shared.targets).toEqual(["Borrower", "Branch", "Facility"]);
+    expect(shared.place!.iris).toEqual([place("Borrower", "txn-urn%3Ag%3Atxn"), place("Branch", "txn-urn%3Ag%3Atxn"), place("Facility", "txn-urn%3Ag%3Atxn")]);
     for (const iri of shared.place!.iris) {
       const via: Delta = { places: [{ place: iri, role: "TxnRole", graphs: [] }], unplaced: [] };
       expect(together.nodes.filter((n) => n.kind === "place" && isLit(n.place!, litOf(via))).map((n) => n.place!.kind)).toEqual(["transaction-claim"]);

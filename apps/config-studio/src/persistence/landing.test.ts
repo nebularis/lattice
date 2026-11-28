@@ -24,6 +24,7 @@ function read(turtle: string): LandingPlaces {
 const doc = read(text);
 const facility = doc.targets.find((t) => t.id === "Facility")!;
 const borrower = doc.targets.find((t) => t.id === "Borrower")!;
+const branch = doc.targets.find((t) => t.id === "Branch")!;
 const copy = (): LandingPlaces => structuredClone(doc);
 const graph = () => Graph.parse(text);
 
@@ -42,6 +43,7 @@ describe("reading the compiled profile", () => {
   it("gives a target for each compiled profile, with its deployment, the profiles that won and the scope nodes that matched", () => {
     expect(doc.targets.map((t) => [t.id, t.class, t.deployment])).toEqual([
       ["Borrower", "https://example.org/lending#Borrower", null],
+      ["Branch", "https://example.org/lending#Branch", null],
       ["Facility", "https://example.org/lending#Facility", null],
     ]);
     expect(facility.profiles).toEqual([
@@ -73,6 +75,24 @@ describe("reading the compiled profile", () => {
       ["transaction-claim", "urn:g:txn"],
       ["key-claim", "urn:g:keys"],
     ]);
+    // A branch is built as a borrower is, a graph of its own for each branch and the dataset's epoch as a facility's, and it claims no key (SVA-S3).
+    expect(graphs(branch)).toEqual([
+      ["data-graph", "urn:g:branch/{root}"],
+      ["version-row", "urn:g:meta/1"],
+      ["receipt", "urn:g:txlog/{month}"],
+      ["transaction-claim", "urn:g:txn"],
+    ]);
+  });
+
+  it("gives the branch the strategy, the scope and the profiles it is built with, and no shape for a form", () => {
+    expect(branch.class).toBe("https://example.org/lending#Branch");
+    expect(branch.aggregate.strategy).toBe("NamedGraphBoundary");
+    expect(branch.aggregate).toMatchObject({ rootShape: null, owned: [], references: [] });
+    expect(branch.scopes).toEqual(["https://example.org/lending#BranchEntity"]);
+    expect(branch.matchedScopes).toEqual(["https://example.org/lending#BranchEntity"]);
+    expect(branch.profiles).toEqual(["https://example.org/lending#BranchAccessProfile", "https://example.org/lending#BranchEpoch"]);
+    expect(branch.operations.map((o) => o.operation)).toEqual(expect.arrayContaining(["create-if-absent", "cas-replace", "tombstone-delete"]));
+    expect(branch.operations.some((o) => o.operation.startsWith("key-claim"))).toBe(false);
   });
 
   it("names a place's operations as the ones that write it, never one that only reads", () => {
@@ -195,7 +215,7 @@ describe("a profile compiled before it stated where data lands", () => {
 
   it("predates the landing places where it has targets and no place", () => {
     expect(readLanding(old)).toEqual({ state: "predates" });
-    expect(Graph.parse(old).subjects(TYPE, DAL("CompiledProfile"))).toHaveLength(2);
+    expect(Graph.parse(old).subjects(TYPE, DAL("CompiledProfile"))).toHaveLength(3);
   });
 
   it("has nothing to say of a graph with no target, which is not an old one", () => {
@@ -209,11 +229,11 @@ describe("a profile compiled before it stated where data lands", () => {
 
 describe("the picker lists only what the compile job holds", () => {
   it("lists the targets, the profiles that won and the scope nodes that match", () => {
-    expect(choices(doc, "aggregate").map((c) => c.label)).toEqual(["Borrower", "Facility"]);
+    expect(choices(doc, "aggregate").map((c) => c.label)).toEqual(["Borrower", "Branch", "Facility"]);
     expect(choices(doc, "profile").map((c) => c.label)).toEqual([
-      "BorrowerAccessProfile", "BorrowerEpoch", "BorrowerIdentity", "BorrowerPrivacy", "FacilityBoundaryProfile", "FacilityConcurrencyProfile", "FacilityEpoch", "FacilityReceiptProfile",
+      "BorrowerAccessProfile", "BorrowerEpoch", "BorrowerIdentity", "BorrowerPrivacy", "BranchAccessProfile", "BranchEpoch", "FacilityBoundaryProfile", "FacilityConcurrencyProfile", "FacilityEpoch", "FacilityReceiptProfile",
     ]);
-    expect(choices(doc, "scope").map((c) => c.label)).toEqual(["BorrowerEntity", "FacilityClass"]);
+    expect(choices(doc, "scope").map((c) => c.label)).toEqual(["BorrowerEntity", "BranchEntity", "FacilityClass"]);
   });
 
   it("lists nothing for a document with no target", () => {
@@ -301,17 +321,17 @@ describe("the profile and scope node lenses", () => {
   it("draws a place two targets share once, joined to each, though the profile mints its IRI for each target", () => {
     // Each target has its own node for the transaction claim's graph, and the places are merged by role and graph, never by IRI.
     const claims = graph().subjects(TYPE, DAL("GraphPlace")).filter((s) => graph().value(s, DAL("inGraph")) === "urn:g:txn");
-    expect(claims).toHaveLength(2);
-    expect(new Set(claims.map((c) => c.value)).size).toBe(2);
+    expect(claims).toHaveLength(3);
+    expect(new Set(claims.map((c) => c.value)).size).toBe(3);
     const shared = copy();
     // The sample gives each target its own profiles. Give them one in common.
     for (const t of shared.targets) t.profiles.push("https://example.org/lending#Common");
     const d = drawing(shared, "profile", "https://example.org/lending#Common");
-    expect(d.nodes.filter((n) => n.kind === "target")).toHaveLength(2);
+    expect(d.nodes.filter((n) => n.kind === "target")).toHaveLength(3);
     const txn = d.nodes.filter((n) => n.place?.kind === "transaction-claim");
     expect(txn).toHaveLength(1);
-    expect(txn[0].targets).toEqual(["Borrower", "Facility"]);
-    expect(d.edges.filter((e) => e.target === txn[0].id).map((e) => e.source).sort()).toEqual(["target:Borrower", "target:Facility"]);
+    expect(txn[0].targets).toEqual(["Borrower", "Branch", "Facility"]);
+    expect(d.edges.filter((e) => e.target === txn[0].id).map((e) => e.source).sort()).toEqual(["target:Borrower", "target:Branch", "target:Facility"]);
     // The receipt and the keys graph are shared as well, and a place only one writes is drawn once and for that one.
     expect(d.nodes.filter((n) => n.place?.kind === "receipt")).toHaveLength(1);
     expect(d.nodes.filter((n) => n.place?.kind === "patch-log-add")).toHaveLength(1);

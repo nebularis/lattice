@@ -51,6 +51,7 @@ import { CollapseButton, Code, ColumnsContext, Diff, Modal, ResizeHandle, Severi
 import { DOCK, LIST, NAV_WIDTH, RAIL, columnKey, dockDefaultCollapsed, dockDefaultWidth, maxWidth, resolveWidth } from "./columns";
 import { SampleContext, SamplePane, useSampleSession } from "./RunPane";
 import { SimulatorPane } from "./SimulatorPane";
+import { SurfaceRunnerContext, SurfaceSimulatorPane, useSurfaceRunnerSession } from "./SurfaceSimulatorPane";
 import { Overview } from "./Overview";
 
 export interface Studio {
@@ -65,6 +66,8 @@ export interface Studio {
   partOf: (node: string) => Part | undefined;
   /** Navigate to a node of a configuration, optionally flashing one of its fields. */
   open: (part: Part, node?: string, field?: string) => void;
+  /** Shows the simulator in the dock, which the surface canvas does where a click on a target lists its rows. */
+  showSimulator: () => void;
 }
 
 const StudioContext = createContext<Studio | null>(null);
@@ -114,6 +117,8 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
   // The sample and its last run are the workspace's, so the pane in the dock and the view beside it read the same session. It is given the mapping part and the
   // revisions of the other parts as they are, and nothing it is given runs anything.
   const sample = useSampleSession(id);
+  // What sends the surface simulator's runs for each applied persistence step lives here and not in a pane, so a step made in the persistence view is sent whichever pane is open (SVA-Q64 (c)).
+  const runner = useSurfaceRunnerSession(id);
   const mappingPart = state.configs.mapping?.current;
   const sampleContext = CONFIG_PARTS.filter((p) => p !== "mapping").map((p) => state.configs[p]?.revision ?? "").join(" ");
   useEffect(() => {
@@ -127,7 +132,7 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
   const dockCollapsed = dockState.collapsed ?? dockDefaultCollapsed(windowWidth);
   // the default does not follow what is collapsed, so collapsing a column gives its room to the middle and never to the dock
   const dockOthers = navWidth + listWidth;
-  const simulating = view === "persistence";
+  const simulating = view === "persistence" || view === "surface";
   const dockShows = mode === "mapping" ? (dock === "sample" ? "sample" : "inspector") : simulating ? (dock === "simulator" ? "simulator" : "inspector") : "inspector";
   const dockOpenWidth = resolveWidth(dockState.width, { min: DOCK.min, default: dockDefaultWidth(windowWidth, NAV_WIDTH + LIST.default, mode === "mapping" || simulating) }, windowWidth, dockOthers);
   const dockWidth = dockCollapsed ? RAIL : dockOpenWidth;
@@ -195,6 +200,10 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
     partOf: (n) => PARTS.find((p) => state.configs[p]!.current.has(n)),
     // A proposal is reviewed in the meaning view.
     open: (part, n, field) => go("w", id, part === "review" ? "meaning" : part, ...(n ? [n] : []), ...(field ? [field] : [])),
+    showSimulator: () => {
+      setDock("simulator");
+      if (dockCollapsed) updateDock({ collapsed: false });
+    },
   };
   const config = state.configs[activePart]!;
   const editing = (PARTS as string[]).includes(view);
@@ -202,6 +211,7 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
   return (
     <StudioContext.Provider value={studio}>
       <SampleContext.Provider value={sample}>
+      <SurfaceRunnerContext.Provider value={runner}>
       <ColumnsContext.Provider value={columns}>
       <div className="shell" style={{ "--nav-w": `${navWidth}px`, "--dock-w": `${dockWidth}px` } as CSSProperties}>
         <header className="topbar">
@@ -337,10 +347,15 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
               <SamplePane />
             </div>
           )}
-          {/* kept mounted while the persistence view shows, for the same reason */}
-          {simulating && (
+          {/* kept mounted while the persistence view shows, for the same reason, and the surface view has its own */}
+          {view === "persistence" && (
             <div className="dock-sample" hidden={dockCollapsed || dockShows !== "simulator"}>
               <SimulatorPane />
+            </div>
+          )}
+          {view === "surface" && (
+            <div className="dock-sample" hidden={dockCollapsed || dockShows !== "simulator"}>
+              <SurfaceSimulatorPane />
             </div>
           )}
           {!dockCollapsed && (
@@ -370,6 +385,7 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
           </button>
         </div>
       )}
+      </SurfaceRunnerContext.Provider>
       </SampleContext.Provider>
     </StudioContext.Provider>
   );

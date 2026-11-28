@@ -214,7 +214,7 @@ def test_eligibility_compiles_a_query_and_shapes_per_condition_and_profile():
 # --- persistence -----------------------------------------------------------------------------------
 
 
-def test_persistence_validates_and_compiles_both_aggregates():
+def test_persistence_validates_and_compiles_the_three_aggregates():
     g = run("validate", "persistence")
     assert g.value(JOB, CST.conforms) == Literal(True)
     assert findings(g, SH.Violation) == [] and findings(g, SH.Warning) == []
@@ -223,11 +223,13 @@ def test_persistence_validates_and_compiles_both_aggregates():
     assert findings(g, SH.Warning) == []
     files = artefacts(g, JOB)
     groups = {group for _, _, group in files.values()}
-    assert {"profile", "Facility", "Borrower"} <= groups
+    assert {"profile", "Facility", "Borrower", "Branch"} <= groups
     assert "Borrower/key-claim-write_borrower-tax-identifier-unique.rq" in files
     assert "Facility/key-claim-write_facility-reference-per-branch.rq" in files
     # The composite boundary generates the payload check, the named-graph boundary does not.
-    assert "Facility/payload-check.rq" in files and "Borrower/payload-check.rq" not in files
+    assert "Facility/payload-check.rq" in files and "Borrower/payload-check.rq" not in files and "Branch/payload-check.rq" not in files
+    # A branch claims no key, since it is found by the code it states and its identity is the IRI its writer gives it.
+    assert not [path for path in files if path.startswith("Branch/key-claim")]
     profile = Graph().parse(data=files["compiled-profile.ttl"][1], format="turtle")
     assert (None, None, None) in profile
 

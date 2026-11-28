@@ -258,6 +258,11 @@ export function operationsFor(target: LandingTarget, write: WriteKind): TargetOp
     .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || compare(a.operation, b.operation));
 }
 
+/** The targets of a compilation a step can write, those with an operation of a kind a step runs. */
+export function runnableTargets(doc: LandingPlaces | undefined): LandingTarget[] {
+  return (doc?.targets ?? []).filter((t) => t.operations.some((o) => WRITES.some((w) => operationsFor(t, w.write).includes(o))));
+}
+
 export const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;
 
 /**
@@ -488,4 +493,8 @@ export interface StepRecord {
   time: string;
   revision?: string;
   before: World;
+  /** The quads the step added and removed in each graph it changed, which the surface simulator is sent as the step's edit (SVA-S3). */
+  edit?: DeltaGraph[];
+  /** An edit the author made by hand in the surface pane (SVA-Q65 (b)), which no write of the sample's targets made. Its `root` is the graph it edited. */
+  hand?: boolean;
 }

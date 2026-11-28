@@ -9,6 +9,14 @@ Borrower/replace-whole.rq
 Borrower/revision-multi-txn-audit.rq
 Borrower/tombstone-delete.rq
 Borrower/txn-multi-revision-audit.rq
+Branch/cas-replace.rq
+Branch/create-if-absent.rq
+Branch/fork-detection-audit.rq
+Branch/gap-scan-audit.rq
+Branch/replace-whole.rq
+Branch/revision-multi-txn-audit.rq
+Branch/tombstone-delete.rq
+Branch/txn-multi-revision-audit.rq
 Facility/cas-replace.rq
 Facility/create-if-absent.rq
 Facility/fork-detection-audit.rq

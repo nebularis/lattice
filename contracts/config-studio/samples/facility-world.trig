@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: MPL-2.0
+#
+# The sample world the simulators start from, for the facility sample (SVA-S3). It is loaded as a TriG file by the persistence pane or the surface pane, and replaces the
+# world they share and the steps it holds. It holds what the surface part reads and no persistence step of the sample writes, the reference data of the facility sample, so
+# that a facility created in the persistence pane finds its borrower, its branch and the vocabulary the surface part's contracts read, and none of the six projections reads
+# an empty second carrier.
+#
+# The graphs are those of the facility sample's persistence part. A borrower is a named-graph aggregate and a branch is built as it is, so each is in a graph of its own, the
+# template of its data graph with the root's IRI percent-encoded as ENCODE_FOR_URI does, and has a version row in the graph its target places that in, at position 1. The dataset
+# graph holds the epoch the facility's guard reads, which a world starts with when a target gives it a dataset. The vocabulary graph holds the sector concepts as the
+# vocabulary configuration states them, since the compiler reads the end of a path with its triples and a step reads only the world it is sent. The world holds no facility, so
+# the first step creates one. It holds no graph a request reserves, none whose IRI starts with urn:lattice:studio:step, and no derived partition. Every IRI is a placeholder
+# under example.org.
+
+@prefix ex:   <https://example.org/lending#> .
+@prefix pat:  <https://www.nebularis.org/neuro-semantic/lattice/persistence-store#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:g:dataset> {
+    <urn:g:dataset> pat:epoch "1"^^xsd:long .
+}
+
+<urn:g:vocabulary> {
+    ex:FoodProcessing a skos:Concept ; skos:broader ex:Manufacturing ; skos:inScheme ex:SectorScheme2026 , ex:SectorScheme2027 ; skos:prefLabel "Food processing"@en .
+    ex:Retail a skos:Concept ; skos:broader ex:Consumer ; skos:inScheme ex:SectorScheme2026 , ex:SectorScheme2027 ; skos:prefLabel "Retail"@en .
+}
+
+<urn:g:borrower/https%3A%2F%2Fexample.org%2Flending%23acme-foods> {
+    ex:acme-foods a ex:Borrower ; ex:borrowerSector ex:FoodProcessing .
+}
+
+<urn:g:borrower/https%3A%2F%2Fexample.org%2Flending%23fjord-retail> {
+    ex:fjord-retail a ex:Borrower ; ex:borrowerSector ex:Retail .
+}
+
+<urn:g:branch/https%3A%2F%2Fexample.org%2Flending%23branch-london> {
+    ex:branch-london a ex:Branch ; ex:branchCode "LDN" .
+}
+
+<urn:g:branch/https%3A%2F%2Fexample.org%2Flending%23branch-frankfurt> {
+    ex:branch-frankfurt a ex:Branch ; ex:branchCode "FRA" .
+}
+
+<urn:g:meta/52> {
+    ex:acme-foods a pat:VersionRow ; pat:epoch "1"^^xsd:long ; pat:seq "1"^^xsd:long ; pat:head <urn:rev:acme-foods/1> .
+    ex:fjord-retail a pat:VersionRow ; pat:epoch "1"^^xsd:long ; pat:seq "1"^^xsd:long ; pat:head <urn:rev:fjord-retail/1> .
+}
+
+<urn:g:meta/1> {
+    ex:branch-london a pat:VersionRow ; pat:epoch "1"^^xsd:long ; pat:seq "1"^^xsd:long ; pat:head <urn:rev:branch-london/1> .
+    ex:branch-frankfurt a pat:VersionRow ; pat:epoch "1"^^xsd:long ; pat:seq "1"^^xsd:long ; pat:head <urn:rev:branch-frankfurt/1> .
+}
