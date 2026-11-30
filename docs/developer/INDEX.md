@@ -76,7 +76,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | spc-package-split | unit |  | merged 2026-09-20 |  | [status](status/spc-package-split.md) |
 | studio-publication | multi-slice unit in four phases | PB | built 2026-10-31 | PB-1 | [plan](plans/studio-publication.md), [status](status/studio-publication.md) |
 | studio-quality | multi-slice unit | SQ | built 2026-10-31 | SQ-1 | [plan](plans/studio-quality.md), [status](status/studio-quality.md) |
-| studio-visual-authoring | multi-slice unit | SVA | built 2026-11-28 | SVA-R0 | [plan](plans/studio-visual-authoring.md), [status](status/studio-visual-authoring.md), 51 Validation Packs |
+| studio-visual-authoring | multi-slice unit | SVA | building 2026-11-30 | SVA-R0 | [plan](plans/studio-visual-authoring.md), [status](status/studio-visual-authoring.md), 51 Validation Packs |
 | studio-worker-liveness | multi-slice unit | WL | built 2026-11-06 | WL-0 | [plan](plans/studio-worker-liveness.md), [status](status/studio-worker-liveness.md) |
 | surface-mork-unified-projection | unit |  | merged 2026-09-22 |  | [status](status/surface-mork-unified-projection.md) |
 | surface-outstanding-items | unit |  | merged 2026-09-22 |  | [status](status/surface-outstanding-items.md) |
@@ -544,7 +544,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | SVA-P1 | landing places in a compile job, and the exploded view, read-only | studio-visual-authoring | built 2026-11-17 | SVA-O1 | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-P1a | the compiled profile states where a target's data lands | studio-visual-authoring | built 2026-11-19 | SVA-P1 | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-P1b | the studio reads the compiled profile for where data lands | studio-visual-authoring | built 2026-11-19 | SVA-P1a | docs/developer/status/studio-visual-authoring.md#slices |
-| SVA-P2 | edits on the persistence canvas | studio-visual-authoring | planned | SVA-P1 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P2 | edits on the persistence canvas | studio-visual-authoring | building 2026-11-30 | SVA-P1 | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-P3 | the persistence simulation executor | studio-visual-authoring | built 2026-11-19 | SVA-R3 | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-P3a | the caller libraries' confirmation read | studio-visual-authoring | built 2026-11-19 | SVA-P3 | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-P1c | a general class of landing place | studio-visual-authoring | built 2026-11-19 | SVA-P1a | docs/developer/status/studio-visual-authoring.md#slices |

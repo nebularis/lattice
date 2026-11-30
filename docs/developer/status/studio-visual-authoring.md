@@ -3,7 +3,7 @@
 # Baseline management, canvases and run panes for the studio - Status
 
 **Unit ID:** `studio-visual-authoring`
-**Status:** built 2026-11-28. SVA-Q1 to SVA-Q16 answered
+**Status:** building 2026-11-30. SVA-Q1 to SVA-Q16 answered
 **Last updated:** 2026-11-12
 **Plan:** [studio-visual-authoring.md](../plans/studio-visual-authoring.md)
 **Sketch:** [studio-visual-authoring.md](../sketches/studio-visual-authoring.md)
@@ -49,7 +49,7 @@ The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the ske
 | SVA-P1 | landing places in a compile job, and the exploded view, read-only | built 2026-11-17, building 2026-11-17 | SVA-O1 |
 | SVA-P1a | the compiled profile states where a target's data lands | built 2026-11-19, building 2026-11-18 | SVA-P1 |
 | SVA-P1b | the studio reads the compiled profile for where data lands | built 2026-11-19, building 2026-11-19 | SVA-P1a |
-| SVA-P2 | edits on the persistence canvas | planned | SVA-P1 |
+| SVA-P2 | edits on the persistence canvas | building 2026-11-30 | SVA-P1 |
 | SVA-P3 | the persistence simulation executor | built 2026-11-19, building 2026-11-19 | SVA-R3 |
 | SVA-P3a | the caller libraries' confirmation read | built 2026-11-19, building 2026-11-19 | SVA-P3 |
 | SVA-P1c | a general class of landing place | built 2026-11-19, building 2026-11-19 | SVA-P1a |
@@ -308,3 +308,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-11-28: the maintainer answered SVA-Q64 to SVA-Q69 as leaned, and chose that the facility sample gains a branch target. The build started.
 - 2026-11-28: SVA-S3 built, [Validation Pack](../validation/SVA-S3.md). The surface simulator pane follows each applied persistence step with its surface and projection runs, takes a hand edit and a world loaded from TriG, runs the latest surface compilation marked stale, lists the results by contract, and draws each target's rows on the canvas. The facility sample gains a branch target and a world file, so a branch created in the persistence pane is linked by the join.
 - 2026-11-30: TD-257 paid. The column handle's journey pressed the dock's arrow key before the list's return to its minimum had reached the dock's limits, and with the list at its maximum the dock's maximum is its minimum, so the press moved nothing. The journey now waits for each key's value and for the dock's room to grow. Two full runs of the journeys passed 93 of 93. SVA-P2 is next, with its design questions first.
+- 2026-11-30: SVA-P2 marked building, design questions first.
