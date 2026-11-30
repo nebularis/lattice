@@ -16,7 +16,7 @@ The sketch and the plan were written the same day from a reading of the studio's
 
 The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the sketch records, and asked for the unit to be built autonomously on its branch, committed and pushed there, with no merge from or into another branch. On SVA-Q3 the maintainer asked how many triples the body limit holds, how large a step is and whether the limit comes from the MQTT frames, which the sketch's section 8.2 now answers.
 
-**Next action:** SVA-S3 is built and waits on the maintainer's review. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
+**Next action:** SVA-P2, edits on the persistence canvas, starting with its design questions for the maintainer. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
 
 ## Slices
 
@@ -307,3 +307,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-11-28: SVA-S3 marked building, design questions first.
 - 2026-11-28: the maintainer answered SVA-Q64 to SVA-Q69 as leaned, and chose that the facility sample gains a branch target. The build started.
 - 2026-11-28: SVA-S3 built, [Validation Pack](../validation/SVA-S3.md). The surface simulator pane follows each applied persistence step with its surface and projection runs, takes a hand edit and a world loaded from TriG, runs the latest surface compilation marked stale, lists the results by contract, and draws each target's rows on the canvas. The facility sample gains a branch target and a world file, so a branch created in the persistence pane is linked by the join.
+- 2026-11-30: TD-257 paid. The column handle's journey pressed the dock's arrow key before the list's return to its minimum had reached the dock's limits, and with the list at its maximum the dock's maximum is its minimum, so the press moved nothing. The journey now waits for each key's value and for the dock's room to grow. Two full runs of the journeys passed 93 of 93. SVA-P2 is next, with its design questions first.

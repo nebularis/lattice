@@ -1903,7 +1903,12 @@ test("a handle moves with the arrow keys, Home and End, and a collapsed column t
     await page.keyboard.press("End");
     await expect(h).toHaveAttribute("aria-valuenow", String(max));
     await page.keyboard.press("Home");
+    await expect(h).toHaveAttribute("aria-valuenow", String(min));
   }
+  // Each column's maximum is what the window leaves beside the others, so the dock can grow only once the list's return to its minimum has reached
+  // the dock's limits. Without this wait a press could land while the dock's maximum was still its minimum, and move nothing (TD-257).
+  await expect.poll(async () => Number(await dock.getAttribute("aria-valuemax"))).toBeGreaterThanOrEqual(316);
+  await expect.poll(async () => Number(await list.getAttribute("aria-valuemax"))).toBeGreaterThanOrEqual(Number(await list.getAttribute("aria-valuemin")) + 16);
   // the arrow that moves a boundary toward the middle shrinks the dock's column and the one away from it grows it
   await dock.focus();
   await page.keyboard.press("ArrowLeft");
