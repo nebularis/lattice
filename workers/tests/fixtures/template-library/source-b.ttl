@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MPL-2.0
+# Two rows, each keeping its text in a node of its own.
+
+@prefix b:  <http://example.org/b#> .
+@prefix ex: <http://example.org/b/records/> .
+
+ex:r1 a b:Row ; b:key "R-1" ; b:text [ b:caption "First row" ; b:comment "Typed in by hand" ] .
+ex:r2 a b:Row ; b:key "R-2" ; b:text [ b:caption "Second row" ; b:comment "Copied from a sheet" ] .

@@ -160,6 +160,98 @@ class DependenciesTest {
         assertFalse(pinned.contains(second));
     }
 
+    private static String unit(int i) {
+        return "https://example.org/unit/chain/" + i;
+    }
+
+    private static String digest(int i) {
+        return String.format("%016x", i + 1);
+    }
+
+    private static String chainVersion(int i) {
+        return unit(i) + "/rev/1-" + digest(i);
+    }
+
+    /** Publishes unit {@code i}'s only version through the writer, pinning each of the versions {@code pinned} names. */
+    private void publishPinning(int i, int... pinned) {
+        Model m = ModelFactory.createDefaultModel();
+        Resource v = m.createResource(chainVersion(i));
+        v.addProperty(Cst.Fnd.hasIdentity, m.createResource(unit(i)));
+        for (int p : pinned) {
+            v.addProperty(Cst.pins, m.createResource(chainVersion(p)));
+        }
+        assertEquals(200, f.writes.send(Command.publish(WS, unit(i), chainVersion(i), m)).status());
+    }
+
+    private Model submitted(String kind) {
+        Map<String, String> headers = Map.of("content-type", Fixture.TURTLE);
+        // A mapping's dry run reads its sample source from one document.
+        boolean dryRun = kind.equals("dry-run");
+        String query = "kind=" + kind + "&target=" + (dryRun ? "mapping" : "surface") + (kind.equals("publish") ? "&unit=" + UNIT : "");
+        String body = dryRun ? CONFIG + "<urn:x:doc> a cst:ImportDocument ; cst:documentContent \"<urn:a> <urn:b> <urn:c> .\" ; cst:documentMediaType \"text/turtle\" .\n" : CONFIG;
+        ApiResponse r = f.send("POST", BASE + "/jobs", query, headers, body.getBytes(StandardCharsets.UTF_8));
+        assertEquals(202, r.status());
+        return f.store.graph(Graphs.job(r.headers().get("Location").substring("/api/jobs/".length())));
+    }
+
+    private static Set<String> contextsOf(Model job) {
+        return job.listObjectsOfProperty(Cst.contextGraph).toList().stream().map(o -> o.asResource().getURI())
+            .filter(g -> g.startsWith(Graphs.VERSION_PREFIX)).collect(Collectors.toSet());
+    }
+
+    @Test
+    void aJobReadsEachVersionAFollowedLineagePinsAsWellAsTheLineagesOwn() {
+        // The second library reads the first, so its version pins the first's, and the workspace depends on the second alone.
+        publishPinning(0);
+        publishPinning(1, 0);
+        publishPinning(2, 1, 0);
+        assertEquals(200, depend(null, unit(1)).status());
+        Set<String> chain = Set.of(Graphs.version(unit(1), digest(1)), Graphs.version(unit(0), digest(0)));
+        for (String kind : List.of("validate", "compile", "dry-run", "publish")) {
+            assertEquals(chain, contextsOf(submitted(kind)), kind);
+        }
+        // A dependency on a version reads its pins too, and a version two others pin is read once.
+        assertEquals(200, depend(null, chainVersion(2), unit(1)).status());
+        assertEquals(Set.of(Graphs.version(unit(2), digest(2)), Graphs.version(unit(1), digest(1)), Graphs.version(unit(0), digest(0))),
+            contextsOf(submitted("compile")));
+        // A pin the registry does not hold names no graph, and a job that reads nothing is unaffected.
+        publishPinning(3, 9);
+        assertEquals(200, depend(null, unit(3)).status());
+        assertEquals(Set.of(Graphs.version(unit(3), digest(3))), contextsOf(submitted("validate")));
+    }
+
+    @Test
+    void aCycleOfPinsEndsWhereItCloses() {
+        publishPinning(0, 1);
+        publishPinning(1, 0);
+        assertEquals(200, depend(null, unit(0)).status());
+        Model job = submitted("compile");
+        assertEquals(Set.of(Graphs.version(unit(0), digest(0)), Graphs.version(unit(1), digest(1))), contextsOf(job));
+        assertTrue(job.contains(job.createResource(job.listSubjectsWithProperty(RDF.type, Cst.Job).next().getURI()), Cst.status, Cst.Queued));
+    }
+
+    @Test
+    void aChainOfPinsDeeperThanTheBoundFailsTheJobWithAMessage() {
+        int depth = 40;
+        for (int i = depth - 1; i >= 0; i--) {
+            if (i == depth - 1) {
+                publishPinning(i);
+            } else {
+                publishPinning(i, i + 1);
+            }
+        }
+        assertEquals(200, depend(null, unit(0)).status());
+        Model job = submitted("validate");
+        Resource node = job.listSubjectsWithProperty(RDF.type, Cst.Job).next();
+        assertTrue(job.contains(node, Cst.status, Cst.Failed));
+        String message = node.getProperty(Cst.failureMessage).getString();
+        assertTrue(message.contains("more than 32 deep"), message);
+        assertTrue(contextsOf(job).isEmpty(), "a failed job reads nothing");
+        // A chain within the bound is read whole.
+        assertEquals(200, depend(null, unit(depth - 32)).status());
+        assertEquals(32, contextsOf(submitted("validate")).size());
+    }
+
     @Test
     void theWriterAcceptsAVersionGraphAsContextAndRefusesAMalformedOne() {
         String good = Graphs.version(UNIT, D1);

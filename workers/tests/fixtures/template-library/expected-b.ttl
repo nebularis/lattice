@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# What scheme-b.ttl writes over source-b.ttl, compiled with the base http://example.org/out/.
+
+@prefix tgt: <http://example.org/tgt#> .
+
+<http://example.org/out/entry/R-1> a tgt:Entry ; tgt:name "First row" ; tgt:note "Typed in by hand" .
+<http://example.org/out/entry/R-2> a tgt:Entry ; tgt:name "Second row" ; tgt:note "Copied from a sheet" .

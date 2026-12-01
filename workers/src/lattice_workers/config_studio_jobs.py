@@ -258,10 +258,22 @@ def _mapping_findings(result: _Result, config: Graph, baseline: Graph, root: str
     as an uncertain mapping, is information. Returns whether nothing is an error."""
     from mork_propose.check import check_graph
 
+    # A draft that follows a library's lineage compiles as its published version would, which pins the lineage to a version. The
+    # copy is rewritten and the saved part never is. A library nobody has published, which the context holds no version of, keeps
+    # its name and gets mork_rdf's own finding.
+    config = _followed(config, baseline)
     checked = check_graph(_merge(baseline, config), base=_MAPPING_BASE, at=now, target_vocabulary=_spec(root, "mapping"), compiled_out=compiled)
     for _, severity, code, about, message in checked.findings:
         result.finding(_MAPPING_SEVERITY.get(severity, SH.Info), message, code, URIRef(str(about)) if about else None)
     return not any(f[1] == "error" for f in checked.findings)
+
+
+def _followed(config: Graph, context: Graph) -> Graph:
+    """`config` with each reference to a lineage `context` holds a version of rewritten to that version, by the function
+    publication pins with (`config_studio_publish.follow`), so a compile reads what the published version would be read as."""
+    from .config_studio_publish import follow
+
+    return follow(config, None, context)[0]
 
 
 def _compile_mapping(result: _Result, config: Graph, baseline: Graph, root: str, now: datetime) -> None:
@@ -270,7 +282,14 @@ def _compile_mapping(result: _Result, config: Graph, baseline: Graph, root: str,
     its scheme's namespace."""
     from mork_rdf import to_rdf
 
-    _compile_rml(result, _merge(baseline, config))
+    merged = _merge(baseline, config)
+    # A scheme that reads a library over XML, JSON or CSV waits for SVA-M2b, which is told once, on the scheme.
+    held = _waiting_for_backends(merged)
+    for scheme in sorted(held, key=str):
+        result.finding(
+            SH.Warning, "the scheme reads a library, and the RML, XSLT and JOLT backends resolve no library's template yet, so none is written for it. "
+            "Its SPARQL form is compiled as for any scheme", "LibraryNotResolvedByBackend", scheme)
+    _compile_rml(result, merged, held)
 
     compiled: list = []
     result.conforms(_mapping_findings(result, config, baseline, root, now, compiled))
@@ -280,21 +299,61 @@ def _compile_mapping(result: _Result, config: Graph, baseline: Graph, root: str,
         queries = sorted(c.queries, key=lambda q: (q.stratum, q.box != "tbox", q.mapping, q.kind))
         text = "\n\n".join(f"# {q.kind} for {q.mapping}, stratum {q.stratum}, {q.box}\n{q.text}" for q in queries)
         result.artefact(f"{name}.rq", "application/sparql-query", text + "\n", c.scheme)
-    _compile_transforms(result, _merge(baseline, config), now)
+    _compile_transforms(result, merged, now, held)
 
 
 # The media type of each transform, by the format it reads. Its attribution table is `{path}.attribution.json` beside it.
 _TRANSFORMS = {"xml": ("xsl", "application/xslt+xml"), "json": ("jolt.json", "application/json")}
 
 
-def _compile_transforms(result: _Result, g: Graph, now: datetime) -> None:
+def _waiting_for_backends(g: Graph) -> frozenset:
+    """The schemes of `g` that read a library, with `mork:readsLibrary`, and whose mappings read a JSON, XML, CSV or YAML source.
+    `mork2rml` and `mork_transforms` resolve no library's template (SVA-M2b), so what they would write for one leaves out every
+    template the library holds and is silently wrong. A scheme over an RDF source is compiled by `mork_rdf`, which does resolve them.
+    A mapping's source is its concept's representation scheme, which a template it instantiates may give in its place."""
+    waiting = set()
+    for scheme in g.subjects(RDF.type, URIRef(_MORK + "MappingScheme")):
+        if not isinstance(scheme, URIRef) or (scheme, URIRef(_MORK + "readsLibrary"), None) not in g:
+            continue
+        pending, seen = list(g.subjects(URIRef(_MORK + "mappingScheme"), scheme)), set()
+        while pending:
+            mapping = pending.pop()
+            if mapping in seen:
+                continue
+            seen.add(mapping)
+            pending += [t for t in g.objects(mapping, URIRef(_MORK + "templateMapping"))]
+            for concept in g.objects(mapping, URIRef(_MORK + "mappingFor")):
+                for representation in g.objects(concept, URIRef("http://www.w3.org/2004/02/skos/core#inScheme")):
+                    if any(f in _RML_FORMATS for f in g.objects(representation, URIRef(_MORK + "format"))):
+                        waiting.add(scheme)
+    return frozenset(waiting)
+
+
+def _without_schemes(g: Graph, schemes: Iterable[Any]) -> Graph:
+    """`g` less each given scheme and its mappings, and less every library and its templates, which no backend that writes
+    for the source's own format reads on its own."""
+    gone = set(schemes) | set(g.subjects(RDF.type, URIRef(_MORK + "MappingLibrary")))
+    gone |= {m for scheme in gone for m in g.subjects(URIRef(_MORK + "mappingScheme"), scheme)}
+    out = Graph()
+    for prefix, namespace in g.namespaces():
+        out.bind(prefix, namespace, override=False)
+    for t in g:
+        if t[0] not in gone:
+            out.add(t)
+    return out
+
+
+def _compile_transforms(result: _Result, g: Graph, now: datetime, held: Optional[frozenset] = None) -> None:
     """Each scheme over an XML or JSON source compiled with mork_transforms to an XSLT 3.0 stylesheet or a JOLT chain
     (ADR-A148), with the table that attributes what a run writes to its mappings, which the transforms worker reads. What
     a backend refuses or warns of is a finding on its mapping, and the reader's notes are the SPARQL backend's already."""
     from mork_transforms import attribution, compile_xslt, plan, source_formats
     from mork_transforms.jolt import compile_jolt
 
+    held = _waiting_for_backends(g) if held is None else held
     for scheme in sorted(g.subjects(RDF.type, URIRef(_MORK + "MappingScheme")), key=str):
+        if scheme in held:
+            continue
         name = re.sub(r"[^A-Za-z0-9_-]+", "-", str(scheme).rsplit("#", 1)[-1].rsplit("/", 1)[-1]).strip("-") or "scheme"
         for fmt in sorted(source_formats(g, scheme)):
             p = plan(g, scheme, fmt, base=_MAPPING_BASE, at=now)
@@ -372,9 +431,17 @@ _MORK = "http://www.nebularis.org/ontologies/Mork#"
 _RML_FORMATS = {URIRef(_MORK + f) for f in ("JSON", "XML", "CSV", "YAML")}
 
 
-def _compile_rml(result: _Result, g: Graph) -> None:
+def _compile_rml(result: _Result, g: Graph, held: Optional[frozenset] = None) -> None:
     import mork2rml
 
+    held = _waiting_for_backends(g) if held is None else held
+    if held or (None, RDF.type, URIRef(_MORK + "MappingLibrary")) in g:
+        # What is left once the schemes that read a library, and every library's templates, are put aside. A library's
+        # templates are read through the scheme that instantiates them, so none is a mapping to write on its own. Where that
+        # leaves no mapping, nothing is written.
+        g = _without_schemes(g, held)
+        if held and next(g.subject_objects(URIRef(_MORK + "mappingScheme")), None) is None:
+            return
     representations = sorted(s for s, f in g.subject_objects(URIRef(_MORK + "format")) if f in _RML_FORMATS)
     if not representations:
         return

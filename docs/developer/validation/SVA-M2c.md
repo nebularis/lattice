@@ -1,0 +1,60 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
+# Validation Pack: SVA-M2c, a template library as a unit of the studio
+
+**Unit:** [`studio-visual-authoring`](../status/studio-visual-authoring.md), slice SVA-M2c, built on 2026-12-01 in autonomous mode, from [section 10.2 of the sketch](../sketches/studio-visual-authoring.md), the lead-in "What SVA-M2c builds" and the answers to SVA-Q79 to SVA-Q82, each as written.
+
+## Invariant
+
+A draft that follows a library compiles as its published version would, because compilation and publication rewrite a followed lineage with one function. A job reads every version its workspace's dependencies reach by pins, each once, so a library that reads another compiles from a dependency on the first alone. A backend that resolves no library's template writes nothing for a scheme that reads one, and says so. The saved part is never rewritten by a compile. A template library is a unit of its own and never also a mapping scheme.
+
+## What changed
+
+- **The unit**, `contracts/config-studio/publication-units.ttl`. `cst:MappingLibraryUnit`, labelled "Template library", authored in the `mapping` part, with `mork:MappingLibrary` as its root class and `mork:mappingScheme` as its member property.
+- **One function for pinning**, `workers/src/lattice_workers/config_studio_publish.py`. `follow(content, root, context, registry, refuse)` rewrites each reference to a lineage to the version the context holds of it, or the registry gives, keeps a reference to a member of a version, and returns the versions it reached. `pin` is `follow` with the registry and with the refusal of a reference to an unpublished unit, and adds `cst:pins` for what it reached.
+- **The compile**, `workers/src/lattice_workers/config_studio_jobs.py`. `_mapping_findings`, which a validation, a compilation and a dry run of a mapping all use, reads a copy of the part rewritten by `follow` over the job's context. `_waiting_for_backends` finds the schemes that read a library over an XML, JSON, CSV or YAML source, and `_compile_mapping` records one `LibraryNotResolvedByBackend` warning on each. `_compile_rml` and `_compile_transforms` write nothing for them, and `_compile_rml` leaves every library's templates out of what it compiles.
+- **The closure**, `platform/config-studio-service`, `api/PinClosure.java` and `StudioApi.jobDescription`. A validation, compilation, dry run or publish job names each version reachable from the dependencies by `cst:pins`. `publishJob` fails a job whose description carries a failure message, as it fails one it could not hand to a worker.
+- **The sample library**, `workers/tests/fixtures/template-library`. `library.ttl`, two schemes over two RDF sources the library does not name, their sources and the graphs they write.
+- **The contract README**, a Template libraries section, the closure in Publication and a note under mapping compilation.
+- **Tests.** 18 in `workers/tests/test_config_studio_library.py`, 4 in `PinClosureTest.java` and 3 new in `DependenciesTest.java`.
+
+## Choices the brief did not settle
+
+1. **How a library is kept from matching as a mapping scheme unit.** A root matches a unit when one of its stated types is one of the unit's root classes, in the worker (`unit_of`) and in the browser (`unitsIn`). A library is typed `mork:MappingLibrary` and not `mork:MappingScheme`, and no reasoning is done, so the two units' root classes share no member and a library matches the one unit. A test holds this for the library and for a scheme. A root a person types as both would match both units, and `unit_of` would take the first by IRI, which is the library's. The shapes of MORK do not forbid that and nothing here does.
+2. **The rewrite is in `_mapping_findings`**, so a validation and a dry run read a followed library as a compilation does. The brief names only the compile, and a validation that disagreed with the compile that follows it would be a second reading.
+3. **The rewrite reads the merged baseline as its context.** `run_job` and the worker's dry run already merge the context into the baseline, so `follow` reads the versions from there and no signature of a job function changed.
+4. **A pin the registry does not hold is left out of the closure** and not an error, since a version is published only after what it pins, and the compile then says `LibraryNotGiven`. A pin of anything but a version is left out, as the bundle leaves it out.
+5. **The bound on the depth is 32 versions, counting the dependency.** A chain longer than that is a job written and failed at once, with a `cst:failureMessage` and no worker. A cycle is not an error, since each graph is read once. The bound is `PinClosure.MAX_DEPTH`.
+6. **The finding's code is `LibraryNotResolvedByBackend`**, a warning on the scheme. It is made once for each scheme, whichever of RML, XSLT and JOLT would have been written. A scheme over an RDF source is not held back, and a scheme that reads no library is compiled as before.
+7. **A scheme is "over" XML, JSON, CSV or YAML** when a mapping of it, or a template one of its mappings instantiates, is `mork:mappingFor` a concept in a representation scheme of that format. YAML is included since `mork2rml` compiles it.
+8. **A library's templates are left out of the RML** whenever a library is in the input, since `mork2rml` compiles every mapping that names a scheme and would write a template with no path as its own triples map. This changes what a part that holds both a library and a scheme over JSON writes, which it could not before.
+9. **The sample library's templates are leaves.** The brief asks for children that stand in for the template's through `mork:templateBinding`. A child of a library's template that states no path is classified on its own and refused with `NoValue`, so a placeholder child cannot be left without a path, and `mork_rdf` is not this slice's to change. The library holds a root template with no path and a template each for the name and the note, and a scheme gives its paths in children of its own that instantiate those with `mork:templateMapping`. The options are in the report.
+10. **The scheme's source concept is named under the scheme's IRI** in both sample schemes, so a published version of the scheme holds it. A concept named elsewhere is not part of the scheme's aggregate, and the published version then compiles without it. This is how the mapping scheme unit already reads, and it is noted for the Libraries section.
+11. **The fixtures are under the worker's tests**, as MPL-2.0 test data, and not in `ontology/mork/examples`, so MORK's version does not move.
+12. **The acceptance is in the worker's tests**, through the worker over an in-memory store, with the closure the service gives written out as the job's context. The service's side is tested in Java, and no test runs both.
+13. **The Maven proxy.** `~/.m2/settings.xml` named port 34095 and `HTTPS_PROXY` 33483, so the port in the settings was changed to 33483. This is in the user's home and not in the repository.
+
+## Acceptance
+
+A scheme compiles against a library held as a dependency, pinned when it is published. `test_a_scheme_compiles_against_a_library_held_as_a_dependency_pinned_when_it_is_published` publishes the library from one workspace. A second workspace holds it as a dependency on its lineage and compiles `scheme-a.ttl`, which instantiates the library's templates, with no finding, and each compiled artefact names the library's version it was derived from. The second workspace publishes the scheme. Its version names the library's version where the draft named the lineage, and states it with `cst:pins`. A compile of the published version, with the library's version as the closure gives it, writes the very queries the draft's compile wrote, and the same compile without the library says `LibraryNotGiven`. A dependency on the version itself reads the same graph, which the test compares, and `DependenciesTest` holds that the service names the version and the versions it pins.
+
+## Results
+
+Each result below is from the full output.
+
+- `mise run check:workers`: 405 passed in 173.93 s (387 before, 18 added).
+- `mise run check:config-studio` exited 0 on its second run, after the first failed one of the new Java tests, which submitted a dry run with the wrong target and was corrected. It ran 588 Python tests, the authoring domain's 21, the app's 816 in 45 files (the app's own `check`, which the task runs last), and the Java modules. The surefire reports of that run show no failure and no error: config-studio-authoring 9, config-studio-core 26, config-studio-service 261, config-studio-transforms 87 and config-studio-writer 10.
+- `mise run check:mork-rdf` passed, 360 tests. `mise run check:mork` passed, 482.
+- `mise run check:identifiers` passed, 0 unresolved. `mise run check:published-decisions` passed, 6 tests.
+- The writing rules found nothing in this pack and the contract README.
+- The reviewer's re-run is not done.
+
+## Placement
+
+T0
+
+## The reviewer's re-run
+
+The reviewer ran the checks again on 2026-12-01, with nothing else running: `check:workers` 405 passed, `check:mork-rdf` 360, `check:mork` 482, and `check:config-studio` exited 0 with 588 Python tests, the app's 816 and the authoring domain's 21, the Java modules' surefire reports showing no failure (config-studio-authoring 9, config-studio-core 26, config-studio-service 261, config-studio-writer 10, config-studio-transforms 80). `check:identifiers` and `check:published-decisions` (6) passed, and the writing rules found nothing in this pack and the contract README.
+
+The reviewer confirmed with a probe that a child of a template that states no path is refused by `mork_rdf` with `NoValue`, and that the mappings instantiating it are then left unclassified. The same shape fails within one scheme with no library, so the limit is older than libraries. MORK's README section 5.5 and ADR-A156 describe a template whose instantiation supplies its paths, so the compiler falls short of what the vocabulary says. The slice's templates for inputs not yet seen are therefore leaf templates, each instantiated with `mork:templateMapping` and given its path, and the fix waits on the maintainer.

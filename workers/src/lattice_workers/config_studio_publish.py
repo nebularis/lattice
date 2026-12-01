@@ -97,11 +97,14 @@ def version_graph(version: str) -> str:
     return VERSION_PREFIX + _encode(version)
 
 
-def pin(content: Graph, root: URIRef, context: Graph, registry: Callable[[str], Graph]) -> Graph:
-    """The aggregate with every reference to a published unit pinned (ADR-A149 decision 5). A reference to a lineage,
-    followed, is rewritten to its current version, and a reference to a node a published version holds, such as a concept
-    of a scheme's edition, is kept. Either way the root names the version with `cst:pins`. A reference to the root of a
-    unit nobody has published fails, since a version may depend only on versions."""
+def follow(content: Graph, root: URIRef | None, context: Graph, registry: Callable[[URIRef], URIRef | None] | None = None,
+           refuse: bool = False) -> tuple[Graph, set[URIRef]]:
+    """`content` with each reference to a published unit resolved to the version it names, and the versions so reached. A
+    reference to a lineage, followed, is rewritten to the version `context` holds of it, or that `registry` gives when
+    `context` holds none, and a reference to a node a version in `context` holds, such as a concept of a scheme's edition,
+    is kept and counts the version it belongs to. A reference to the root of a unit nobody has published is kept, or, with
+    `refuse`, fails, since a version may depend only on versions. `root` is the unit being published, which refers to itself.
+    Publication pins by this function (`pin`), and a compile reads a draft as publication would pin it by the same one."""
     owned = set(content.subjects())
     versions: dict[URIRef, URIRef] = {}  # each version the context holds, by its lineage
     holders: dict[URIRef, URIRef] = {}  # the version each member of a version in the context belongs to
@@ -116,23 +119,36 @@ def pin(content: Graph, root: URIRef, context: Graph, registry: Callable[[str], 
     def current(lineage: URIRef) -> URIRef | None:
         if lineage in versions:
             return versions[lineage]
-        v = registry(registry_graph(str(lineage))).value(lineage, CST.current)
-        return v if isinstance(v, URIRef) else None
+        return registry(lineage) if registry is not None else None
 
     out = Graph()
     for prefix, namespace in content.namespaces():
         out.bind(prefix, namespace, override=False)
-    pins: set[URIRef] = set()
+    reached: set[URIRef] = set()
     for s, p, o in content:
         if isinstance(o, URIRef) and o not in owned and o != root and p != RDF.type:
             if (published := current(o)) is not None:
                 o = published
-                pins.add(published)
+                reached.add(published)
             elif o in holders:
-                pins.add(holders[o])
-            elif unit_of(context, o) is not None:
+                reached.add(holders[o])
+            elif refuse and unit_of(context, o) is not None:
                 raise ValueError(f"{root} refers to {o}, which is not published. Publish it first")
         out.add((s, p, o))
+    return out, reached
+
+
+def pin(content: Graph, root: URIRef, context: Graph, registry: Callable[[str], Graph]) -> Graph:
+    """The aggregate with every reference to a published unit pinned (ADR-A149 decision 5). A reference to a lineage,
+    followed, is rewritten to its current version, and a reference to a node a published version holds, such as a concept
+    of a scheme's edition, is kept (`follow`). Either way the root names the version with `cst:pins`. A reference to the
+    root of a unit nobody has published fails, since a version may depend only on versions."""
+
+    def registered(lineage: URIRef) -> URIRef | None:
+        v = registry(registry_graph(str(lineage))).value(lineage, CST.current)
+        return v if isinstance(v, URIRef) else None
+
+    out, pins = follow(content, root, context, registered, refuse=True)
     for v in pins:
         out.add((root, PINS, v))
     return out

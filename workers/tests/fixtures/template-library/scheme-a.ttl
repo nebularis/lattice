@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MPL-2.0
+# A scheme over a source of items with a title and a remark, which instantiates the library's entry template and gives the
+# paths. It declares the prefix of its own source and nothing of the library's.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix a:    <http://example.org/a#> .
+@prefix lib:  <http://example.org/library#> .
+@prefix mm:   <http://example.org/mapping#> .
+
+<http://example.org/mapping/item-scheme> a mork:MappingScheme ;
+    mork:compilationMode mork:DraftMode ;
+    mork:readsLibrary <http://example.org/library/records> ;
+    sh:declare [ sh:prefix "a" ; sh:namespace "http://example.org/a#"^^xsd:anyURI ] .
+
+a:Item a mork:Entity .
+# The concept is named under its scheme's IRI, so it is part of the scheme when the scheme is published.
+<http://example.org/mapping/item-scheme/Concept_Item> a mork:DataConcept ; mork:representedAs a:Item .
+
+mm:Map_Item a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme <http://example.org/mapping/item-scheme> ;
+    mork:templateMapping lib:EntryTemplate ;
+    mork:mappingFor <http://example.org/mapping/item-scheme/Concept_Item> ;
+    mork:dataRef "a:code" ;
+    mork:compositeNarrowerMapping mm:Map_ItemTitle , mm:Map_ItemRemark .
+
+mm:Map_ItemTitle a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/mapping/item-scheme> ;
+    mork:templateMapping lib:EntryName ;
+    mork:dataRef "a:title" .
+
+mm:Map_ItemRemark a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/mapping/item-scheme> ;
+    mork:templateMapping lib:EntryNote ;
+    mork:dataRef "a:remark" .

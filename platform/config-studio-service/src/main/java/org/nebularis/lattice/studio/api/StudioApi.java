@@ -1033,12 +1033,20 @@ public final class StudioApi {
 
     private ApiResponse publishJob(String id, String job, Model description, Model config) {
         String jobIri = Graphs.job(job);
+        // A description that carries a failure is one the service could not make whole, so the job is written and then failed.
+        var refusal = description.getProperty(description.createResource(jobIri), Cst.failureMessage);
+        String failure = refusal == null ? null : refusal.getString();
+        description.removeAll(description.createResource(jobIri), Cst.failureMessage, null);
         org.apache.jena.query.Dataset graphs = org.apache.jena.query.DatasetFactory.create();
         graphs.addNamedModel(jobIri, description);
         graphs.addNamedModel(Graphs.jobInput(job), config);
         Reply reply = writes.send(Command.submitJob(id, job, graphs));
         if (!reply.applied()) {
             return refusal(reply);
+        }
+        if (failure != null) {
+            failed(id, job, description, failure);
+            return ApiResponse.turtle(202, Turtle.write(description)).with("Location", "/api/jobs/" + job);
         }
         try {
             bus.publish(jobIri, org.nebularis.lattice.studio.jobs.Lanes.isLong(description, jobIri));
@@ -1047,14 +1055,19 @@ public final class StudioApi {
                 Thread.currentThread().interrupt();
             }
             LOG.error("publishing {} failed", jobIri, e);
-            description.removeAll(description.createResource(jobIri), Cst.status, null);
-            description.createResource(jobIri).addProperty(Cst.status, Cst.Failed)
-                .addProperty(Cst.failureMessage, "the job could not be handed to the worker: " + e.getClass().getSimpleName());
-            org.apache.jena.query.Dataset failed = org.apache.jena.query.DatasetFactory.create();
-            failed.addNamedModel(jobIri, description);
-            writes.send(Command.jobUpdate(id, job, failed));
+            failed(id, job, description, "the job could not be handed to the worker: " + e.getClass().getSimpleName());
         }
         return ApiResponse.turtle(202, Turtle.write(description)).with("Location", "/api/jobs/" + job);
+    }
+
+    /** Marks a submitted job failed with {@code message}, as the service may when no worker can take it. */
+    private void failed(String id, String job, Model description, String message) {
+        String jobIri = Graphs.job(job);
+        description.removeAll(description.createResource(jobIri), Cst.status, null);
+        description.createResource(jobIri).addProperty(Cst.status, Cst.Failed).addProperty(Cst.failureMessage, message);
+        org.apache.jena.query.Dataset failed = org.apache.jena.query.DatasetFactory.create();
+        failed.addNamedModel(jobIri, description);
+        writes.send(Command.jobUpdate(id, job, failed));
     }
 
     /** An analysis reads the document as saved, so the request has no body, and the job's input is the document's graph. */
@@ -1260,11 +1273,14 @@ public final class StudioApi {
             }
         }
         if (List.of("validate", "compile", "dry-run", "publish").contains(kind)) {
-            for (String dependency : workspace.dependencies()) {
-                String graph = dependencyGraph(dependency);
-                if (graph != null) {
-                    job.addProperty(Cst.contextGraph, m.createResource(graph));
-                }
+            // Each version the dependencies reach by cst:pins, once, beside the dependencies' own (ADR-A149 decision 7).
+            PinClosure.Result closure = PinClosure.of(
+                workspace.dependencies().stream().map(this::dependencyGraph).filter(java.util.Objects::nonNull).toList(),
+                this::pinnedGraphs, PinClosure.MAX_DEPTH);
+            closure.graphs().forEach(graph -> job.addProperty(Cst.contextGraph, m.createResource(graph)));
+            if (closure.failure() != null) {
+                // Carried to publishJob, which fails the job with it and never hands the job to a worker.
+                job.addProperty(Cst.failureMessage, closure.failure());
             }
             workspace.imports().keySet().forEach(root -> job.addProperty(Cst.contextGraph, m.createResource(Graphs.importedGraphOf(root))));
         }
@@ -1732,6 +1748,14 @@ public final class StudioApi {
         }
         var v = VERSION_IRI.matcher(current.getResource().getURI());
         return v.matches() && v.group(1).equals(iri) ? Graphs.version(iri, v.group(2)) : null;
+    }
+
+    /** The graphs of the versions a version's graph pins that the registry holds. A pin of anything but a version is left out. */
+    private List<String> pinnedGraphs(String graph) {
+        Model m = store.graph(graph);
+        return m.listObjectsOfProperty(Cst.pins).toList().stream()
+            .filter(o -> o.isURIResource() && VERSION_IRI.matcher(o.asResource().getURI()).matches())
+            .map(o -> dependencyGraph(o.asResource().getURI())).filter(java.util.Objects::nonNull).toList();
     }
 
     private Instant now() {
