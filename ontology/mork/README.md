@@ -16,8 +16,8 @@ A compiler reads the mapping graph and writes executable artefacts, such as RML 
 
 | Document | Ontology IRI | Version IRI | Imports |
 |---|---|---|---|
-| `spec/Mork.ttl` | <http://www.nebularis.org/ontologies/Mork> | <http://www.nebularis.org/ontologies/Mork/0.22.0> | <http://www.w3.org/2004/02/skos/core>, <http://www.w3.org/ns/shacl>, <http://www.w3.org/2003/11/swrl>, <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.21.1> |
-| `spec/Executable.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/executable> | <https://www.nebularis.org/neuro-semantic/lattice/executable/0.22.0> | <http://www.nebularis.org/ontologies/Mork>, <http://www.w3.org/ns/prov-o-20130430>, <https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.21.1> |
+| `spec/Mork.ttl` | <http://www.nebularis.org/ontologies/Mork> | <http://www.nebularis.org/ontologies/Mork/0.21.1> | <http://www.w3.org/2004/02/skos/core>, <http://www.w3.org/ns/shacl>, <http://www.w3.org/2003/11/swrl>, <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.21.1> |
+| `spec/Executable.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/executable> | <https://www.nebularis.org/neuro-semantic/lattice/executable/0.21.1> | <http://www.nebularis.org/ontologies/Mork>, <http://www.w3.org/ns/prov-o-20130430>, <https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.21.1> |
 
 | Prefix | Namespace |
 |---|---|
@@ -7188,7 +7188,7 @@ Not applicable.
 
 ## 12. Release Notes
 
-- **0.22.0**.
+- **Unreleased**.
   - no effect. A set of templates can be kept apart from the schemes that instantiate them. New: `mork:MappingLibrary`, a subclass of `mork:MappingScheme` whose mappings are templates, and `mork:readsLibrary`, by which a scheme names each library it reads, with shapes that refuse a library mapping that is also in a scheme that is not a library, a template of a library that names a template outside its library and the libraries it reads, and a scheme that reads itself through `mork:readsLibrary`, and that warn of a template of a library with no `skos:prefLabel` or `skos:definition`. A scheme that names no library means what it meant before.
   - no effect. An assertion that states `mork:dataMember` writes a member that is a blank node and has a stable name (`mork:memberName`) as the value of that name, and never as a blank node. No term or shape changes, and the compiler's description of a check records the severity its rows are reported as.
   - no effect. A datum may be made for each node a path reaches, the members of a collection. New: `mork:MemberExpression`, `mork:MemberIdentity` and the properties `mork:memberRef`, `mork:memberName` and `mork:dataMember`, with shapes for a datum made for each member and for the placement of a member name and `mork:dataMember`. `mork:SourceNodeIdentityShape` now allows `mork:MemberIdentity` and states its rules for `mork:SourceNodeIdentity` alone.
