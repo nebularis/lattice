@@ -3,7 +3,7 @@
 # Baseline management, canvases and run panes for the studio - Status
 
 **Unit ID:** `studio-visual-authoring`
-**Status:** built 2026-12-01. SVA-Q1 to SVA-Q16 answered
+**Status:** building 2026-12-01. SVA-Q1 to SVA-Q16 answered
 **Last updated:** 2026-11-12
 **Plan:** [studio-visual-authoring.md](../plans/studio-visual-authoring.md)
 **Sketch:** [studio-visual-authoring.md](../sketches/studio-visual-authoring.md)
@@ -69,7 +69,7 @@ The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the ske
 | SVA-S2c | projections lowered and run in a surface step | built 2026-11-25 | SVA-S2g, SVA-S2h, SVA-S2i, SVA-S2j |
 | SVA-S3 | the surface simulator pane | built 2026-11-28 | SVA-S1, SVA-S2, SVA-P4 |
 | SVA-M1 | the mapping schemes listed on the left | built 2026-11-12, building 2026-11-12 |  |
-| SVA-M2a | MORK's template library, with `mork_rdf` | planned |  |
+| SVA-M2a | MORK's template library, with `mork_rdf` | building 2026-12-01 |  |
 | SVA-M2b | template libraries in `mork2rml`, `mork_transforms` and MCN | planned | SVA-M2a |
 | SVA-M2c | a library as a unit, and a compile that reads libraries | planned | SVA-M2a |
 | SVA-M2d | the Libraries section | planned | SVA-M1, SVA-M2c |
@@ -311,3 +311,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-11-30: SVA-P2 marked building, design questions first.
 - 2026-12-01: the maintainer answered SVA-Q70 to SVA-Q72 as leaned. The build started.
 - 2026-12-01: SVA-P2 built, [Validation Pack](../validation/SVA-P2.md). The persistence canvas shows an edited value as not yet compiled, opens the profile that decided an element, offers each place's closed choices from the shapes, adds, changes and removes a key claim, and edits a shared profile in place or as an override for one target, each gesture one edit through the form's own writer. TD-268 opened, the compiler's order of uniqueness constraints.
+- 2026-12-01: SVA-M2a marked building, design questions first.
