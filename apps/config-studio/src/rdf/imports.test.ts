@@ -251,6 +251,12 @@ const read = (relative: string): string | undefined => {
   }
 };
 const LATTICE = "https://www.nebularis.org/neuro-semantic/";
+/** The version IRI a document of the repository states, so the tests follow a release instead of pinning its number. */
+const versionOf = (relative: string): string => {
+  const found = /owl:versionIRI <([^>]+)>/.exec(read(relative) ?? "");
+  if (!found) throw new Error(`${relative} states no version IRI`);
+  return found[1];
+};
 
 // Drops the catalog and the roots, then adds each file the plan says the catalog names, until the
 // plan asks for no more.
@@ -297,14 +303,14 @@ describe("LATTICE's own catalog", () => {
     }
     expect(plan.problems.filter((p) => p.iri?.startsWith(LATTICE))).toEqual([]);
     const importedLattice = new Set(plan.edges.filter((e) => e.to.startsWith(LATTICE)).map((e) => e.to));
-    expect(importedLattice.has(`${LATTICE}lattice/foundation/0.21.1`)).toBe(true);
-    expect(importedLattice.has(`${LATTICE}lattice/persistence/0.22.1`)).toBe(true);
+    expect(importedLattice.has(versionOf("foundation/spec/foundation.ttl"))).toBe(true);
+    expect(importedLattice.has(versionOf("persistence/spec/persistence.ttl"))).toBe(true);
   });
 
   it("finds the chain from a per-directory stub catalog", () => {
     const { files, run } = dropFor(["persistence/spec/persistent-foundation.ttl"], "persistence/spec/catalog-v001.xml");
     const plan = run(files);
-    expect(plan.nodes.find((n) => n.iri === `${LATTICE}lattice/foundation/0.21.1`)?.status).toBe("catalog");
+    expect(plan.nodes.find((n) => n.iri === versionOf("foundation/spec/foundation.ttl"))?.status).toBe("catalog");
   });
 
   it("expects an import outside LATTICE to be missing", () => {
@@ -319,9 +325,9 @@ describe("LATTICE's own catalog", () => {
     const { files, run } = dropFor(only);
     files.delete("foundation/spec/foundation.ttl");
     const plan = run(files);
-    const iri = `${LATTICE}lattice/foundation/0.21.1`;
+    const iri = versionOf("foundation/spec/foundation.ttl");
     expect(plan.nodes.find((n) => n.iri === iri)?.status).toBe("missing");
     expect(plan.problems).toContainEqual(expect.objectContaining({ kind: "catalog-file-not-dropped", iri, path: "foundation/spec/foundation.ttl" }));
-    expect(plan.nodes.find((n) => n.iri === `${LATTICE}lattice/persistence/0.22.1`)?.status).toBe("catalog");
+    expect(plan.nodes.find((n) => n.iri === versionOf("persistence/spec/persistence.ttl"))?.status).toBe("catalog");
   });
 });
