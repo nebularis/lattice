@@ -48,7 +48,7 @@ class Tab:
         self._subscribed.clear()
         self._started = time.monotonic()
         self._process = subprocess.Popen([node, str(HELPER), "--base", self.base_url, "--principal", self.principal, "--tab", self.tab],
-                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
         threading.Thread(target=self._read, args=(self._process,), daemon=True).start()
         if not self._subscribed.wait(timeout):
             self.stop()

@@ -81,7 +81,7 @@ The tests run with `mise run check:mork-rdf`. The package installs with the rest
 
 ### 4.1 The mapping graph and its scheme
 
-The compiler compiles one `mork:MappingScheme` at a time. A mapping node belongs to the scheme when it names it with `mork:mappingScheme`, as MORK's class axiom entails it is then a `mork:DataMapping`. Nodes of other schemes in the same graph are ignored, so one graph can hold several schemes.
+The compiler compiles one `mork:MappingScheme` at a time. A mapping node belongs to the scheme when it names it with `mork:mappingScheme`, as MORK's class axiom entails it is then a `mork:DataMapping`. Nodes of other schemes in the same graph are ignored, so one graph can hold several schemes, except the templates of the libraries the scheme reads (§8.1).
 
 ### 4.2 The source side in RDF
 
@@ -111,6 +111,7 @@ The shapes read the mapping graph under RDFS, so pySHACL would close the mapping
 | `target_vocabulary` | a graph typing the target terms. It decides a generic match's stratum (§5.1) and adds the term-kind check (§10.3). Without it neither applies |
 | `shapes` | MORK's specification and shapes, `layer.load()` by default |
 | `min_confidence` | drops a mapping whose effective confidence is below it, with its descendants (§9.4) |
+| `libraries` | the graphs of the template libraries the compiler is given beside the scheme, each in a graph of its own or already in the mapping graph. The scheme reads only those it names (§8.1) |
 
 ## 5. Reading a scheme
 
@@ -482,6 +483,17 @@ A template that is neither a root (it iterates nothing) nor a child is abstract,
 
 Definition 3.7's second and third strategies correlate children by an ordered collection and by `mork:mappingIndex`. Both matter where children have an order that a tree source gives, such as a JSON array's positions. A `CONSTRUCT` writes a set, so the compiler takes the union, as `mork2rml` does.
 
+### 8.1 Libraries
+
+A scheme may instantiate a template that is a mapping of a `mork:MappingLibrary` it names with `mork:readsLibrary`, which ADR-A156 (Proposed) decides and README section 5.5 of MORK describes. The compiler is given the scheme and the libraries as its input. A library's mappings are templates, so the compiler never compiles one on its own.
+
+- **Which template.** A template is resolved from the scheme or from a library the scheme names, and a library's own templates from the libraries it names. Reading is not transitive. A mapping that names a template of any other scheme is refused by name (`TemplateNotRead`), with the template and the schemes it belongs to, and so is a mapping whose template is refused. A library the scheme names that is not a `mork:MappingLibrary` of the input is `LibraryNotGiven`. A library given and not named is never read, and a member of a library that no instantiation reaches writes nothing.
+- **How it is read.** The template is merged as one of the scheme is (§8), and compiled under each instantiation. Its children keep their IRIs, a child of the instantiation correlates with one through `mork:templateBinding` as within a scheme, and a template that instantiates another is merged whole whatever order the IRIs sort in. Its paths and names are read with the prefixes its library declares, whoever instantiates it, and an expression of its identity or value is read with them too, so a scheme need not declare the prefixes a library uses.
+- **Equal to a copy.** A scheme that instantiates from a library compiles to the same queries as the same scheme with the templates copied in, each under its own IRI, which a test holds on the examples of MORK's `examples/Library`.
+- **A library alone.** Compiling a library writes no query and reports `LibraryNotCompiled`, as information in every mode.
+- **Validation.** MORK's shapes read the libraries with the scheme, so a library with a cycle in what it reads is an error and a template without a label or a definition is a warning.
+- **Digest.** The mapping digest is that of every graph given, the libraries a scheme does not name included.
+
 ## 9. Time, governance and confidence
 
 ### 9.1 In force and superseded
@@ -514,6 +526,9 @@ A finding has a code, the mapping it is about, a message and a severity. Info lo
 |---|---|---|
 | `MorkShape` | error or warning | the mapping graph violates one of MORK's shapes |
 | `EmptyScheme` | error | no mapping node names the scheme |
+| `TemplateNotRead` | error | a mapping names a template of a scheme that its scheme does not read with `mork:readsLibrary`, or one whose template is refused (§8.1) |
+| `LibraryNotGiven` | error | a scheme names a library that the input does not hold as a `mork:MappingLibrary` (§8.1) |
+| `LibraryNotCompiled` | info | the scheme compiled is a library, whose templates are compiled through the schemes that instantiate them (§8.1) |
 | `NotInForce`, `Superseded` | info | out of force at `at` |
 | `OtherBackend` | info | a generative mapping, for the SHACL, SWRL, projection or RML backend, or a mapping for a concept whose representation scheme's `mork:format` is not `mork:RDF` |
 | `Uncertain` | error | an uncertain or incomplete mapping |
@@ -755,6 +770,7 @@ The run reports three focus nodes. `ex:dune-2` has no ISBN (`IdentityUnbound`). 
 - **Validation.** Validating against the closed specification finds what full inference finds, on five mapping graphs, one of which breaks a shape.
 - **The skolem rule.** The vectors give exactly their expected triples, one name is re-derived by hand from §12.2, names do not depend on the triples' order, survive an unrelated addition and change with their own description, identical siblings stay two, and each irregular component is reported.
 - **Sinks.** A run streamed to N-Triples writes what a run in memory returns, on the catalogue and on a stratified run whose lookup reads an earlier stratum's classes.
+- **Libraries.** [`tests/test_library.py`](tests/test_library.py) compiles the examples of `ontology/mork/examples/Library`. A scheme that reads a library that reads another compiles to the queries, the findings and the confidence of the same scheme with the templates copied in, and writes the graph the example expects. A template binding across the boundary stands in for a template child, a path is read with its library's prefixes whatever the scheme declares, a template of a library the scheme does not name or one a named library only reads is refused by name, a library named and not given is a finding, a refusal fails a production scheme, a library compiled alone writes nothing and says so, and the shapes' warning and errors reach the findings. The inputs in any order and a repeat compile to the same text and digest.
 - **MORK's examples.** `ontology/mork/examples/Zoo/PropertyGeneration.ttl` and `UncertainMappings.ttl` compile to the classes, properties, axioms and typed individuals their notes describe.
 
 ## 17. Decisions for ratification
@@ -807,5 +823,7 @@ Taken while building, under the maintainer's direction to compile rather than in
 ## 19. Relation to mork2rml, and what comes next
 
 `mork2rml` and this compiler read the same vocabulary for different sources. They agree on classification order, identity by concept name and data reference, template merging and the treatment of generative mappings. They differ where the source differs: RML needs join conditions and a logical source per triples map, and SPARQL needs neither. When `mork2rml` moves to the W3C community group's RML, the reader of `read.py` is the natural shared front end (MR-Q5), leaving each backend only its own writer.
+
+A template of a library (§8.1) is resolved by this compiler alone for now. `mork2rml` and `mork_transforms` read a template within its scheme until they resolve a library's, and the three backends are then to agree on the library example.
 
 The first user is the contract builder's ODRL import (CB5), which compiles a reviewed ODRL-to-Instrument mapping scheme with this compiler and turns the target graph into proposals for review.

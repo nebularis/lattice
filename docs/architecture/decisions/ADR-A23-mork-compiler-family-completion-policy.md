@@ -95,3 +95,16 @@ ADR-A18's addendum of the same date lowers an expansion that states a constructi
 4. **MORK gains five terms.** `mork:MemberExpression`, `mork:MemberIdentity`, `mork:memberRef`, `mork:memberName` and `mork:dataMember`, with shapes for a datum made for each member and for where a member name and `mork:dataMember` may be stated. The shape that states the rules of `mork:SourceNodeIdentity` now states them for that identity alone. `mork:MemberIdentity` is the second individual of `mork:IdentityRule`.
 
 **Consequences.** The compiled queries of a node for each member are the same for the same scheme, and a sample of the carrier class run through them gives the nodes, the links and the values, with the excluded instances, the empty collections and the members without a name reported. The identity spells the member, so a member without stable text is a hazard that the contract decides with `srf:memberName` or a key that leaves the member out. Until a reader of the findings acts on them, the reviews ADR-A41 asks for are findings and no more.
+
+## Addendum (2026-12-01, Proposed with ADR-A156): mork_rdf resolves a library's template
+
+**Status of this addendum:** Proposed.
+
+ADR-A156 gives MORK a class for a library of templates and a property by which a scheme names the libraries it reads. The policy above does not count a vocabulary no compiler reads as complete, so a compiler reads them with the term.
+
+1. **`mork_rdf` resolves a library's template.** It is given the scheme and the libraries as its input, and a template is resolved from the scheme or from a library the scheme names with `mork:readsLibrary`, and from no other. A template of a library the scheme does not name is the finding `TemplateNotRead`, an error that refuses the mapping that names it, by name, and a library the scheme names that the input does not hold as a `mork:MappingLibrary` is `LibraryNotGiven`. The template is merged as one of the scheme is, with its library's prefixes, its children under their own IRIs and `mork:templateBinding` across the boundary, so the compiled queries are those of the scheme with the template copied in.
+2. **A library compiled on its own writes no query.** The finding `LibraryNotCompiled` says so as information, and the compilation does not fail in any mode.
+3. **The shapes warn as well as refuse.** The compiler's validation reports a warning the shapes raise, which it dropped before, since a graph that only warns conforms.
+4. **`mork2rml` and `mork_transforms` follow.** They read a template within its scheme as before until they resolve a library's, so a scheme that instantiates from a library is compiled correctly by `mork_rdf` alone for now, and the three backends are to agree on the library example once they do.
+
+**Consequences.** The compiler's input is the scheme and the libraries it may read, and the compiled queries do not depend on a library the scheme does not name. A compilation of a scheme that reads a library validates the libraries' shapes with it. The mapping digest is that of every graph given.

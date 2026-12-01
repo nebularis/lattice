@@ -1,5 +1,5 @@
 {
-  "ontology": "sha256:46d39e34ec5fc69e0581988ba63cf9496563df3a284b257000e6818fa6c1244b",
+  "ontology": "sha256:e196fcb2cba5564c862c582dd7794d6af1271397818b4231d46ea3b14fa930ad",
   "term:http://www.nebularis.org/ontologies/Mork#Accepted": "sha256:8870d9332ef893aaeb8a7025fac7684df3c14b09f46d447c6236dd9c1d9c900e",
   "term:http://www.nebularis.org/ontologies/Mork#AnonymousElement": "sha256:9a9d86aab337bf55f07a042b943509c008f88280535fd2667dcee858841cef3d",
   "term:http://www.nebularis.org/ontologies/Mork#AnyNumberOfMatches": "sha256:a61a75df5634c1f3f3dd671bc485199f6601bbabbee6fed4958bf05e9a949ba6",
@@ -77,6 +77,7 @@
   "term:http://www.nebularis.org/ontologies/Mork#Lookup": "sha256:6988e95510da3e662c6f625c126f5e734ed57977eef09587b89b9a26016c85be",
   "term:http://www.nebularis.org/ontologies/Mork#LookupComparison": "sha256:c3adcf3e7bbd13f272b1daac2d50f40107889172fee39dc8ccad1227b2e96df2",
   "term:http://www.nebularis.org/ontologies/Mork#LookupExpression": "sha256:5d199a906a6b02b415a3d3bf263702f963a52c41db095dbddaa97b52977ddca8",
+  "term:http://www.nebularis.org/ontologies/Mork#MappingLibrary": "sha256:eaa15169315049ee6fd3e10c7c52e9e1d7b4946d942950b28a86c6ef4daa7c7c",
   "term:http://www.nebularis.org/ontologies/Mork#MappingReview": "sha256:aeac9d2afdc22ebb5079f6012250ef16f7899596f87be0cff3ab04b94b1eb2c1",
   "term:http://www.nebularis.org/ontologies/Mork#MappingScheme": "sha256:1c31730c0e3f8922de3de449cd3fb55734ff84487b892bc7f2649bb31d73e772",
   "term:http://www.nebularis.org/ontologies/Mork#MemberExpression": "sha256:7a511894930d96142d7b10778b3f5ba37426983e83c45557109f4bc27773278b",
@@ -366,6 +367,7 @@
   "term:http://www.nebularis.org/ontologies/Mork#queryLanguage": "sha256:ee0a27dba33578956a2433aa18aa7328fa6a247e5b56e53ee49a8b2d0ee7e5ed",
   "term:http://www.nebularis.org/ontologies/Mork#queryText": "sha256:eb6c42baef92761844f0e5d9efd19710fe062c38a5760c00489732b15cfddf1c",
   "term:http://www.nebularis.org/ontologies/Mork#readAt": "sha256:b2de6aa37e4bc9d6366e0eeb74015900bf50ce4bde3202df8be7f6f833e70c51",
+  "term:http://www.nebularis.org/ontologies/Mork#readsLibrary": "sha256:c0d31c03d281315f36565a73b27acb83d394a9e2ef86903760730c35bc5df867",
   "term:http://www.nebularis.org/ontologies/Mork#readsOutputOf": "sha256:853eb3fbdf9b232610068419bfdb8ebc6215594f8cbd3b9221605d920b99ffcf",
   "term:http://www.nebularis.org/ontologies/Mork#reference": "sha256:504f2e52388955977e6091761d912900937e93de2f3e817591d2ac153f1fe3cf",
   "term:http://www.nebularis.org/ontologies/Mork#referenceDataMapping": "sha256:f917349a52071724be7896490c8f92e2dfeb308d305ec833e171559cd1e074a1",

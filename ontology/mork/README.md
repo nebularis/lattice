@@ -16,8 +16,8 @@ A compiler reads the mapping graph and writes executable artefacts, such as RML 
 
 | Document | Ontology IRI | Version IRI | Imports |
 |---|---|---|---|
-| `spec/Mork.ttl` | <http://www.nebularis.org/ontologies/Mork> | <http://www.nebularis.org/ontologies/Mork/0.21.1> | <http://www.w3.org/2004/02/skos/core>, <http://www.w3.org/ns/shacl>, <http://www.w3.org/2003/11/swrl>, <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.21.1> |
-| `spec/Executable.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/executable> | <https://www.nebularis.org/neuro-semantic/lattice/executable/0.21.1> | <http://www.nebularis.org/ontologies/Mork>, <http://www.w3.org/ns/prov-o-20130430>, <https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.21.1> |
+| `spec/Mork.ttl` | <http://www.nebularis.org/ontologies/Mork> | <http://www.nebularis.org/ontologies/Mork/0.22.0> | <http://www.w3.org/2004/02/skos/core>, <http://www.w3.org/ns/shacl>, <http://www.w3.org/2003/11/swrl>, <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.21.1> |
+| `spec/Executable.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/executable> | <https://www.nebularis.org/neuro-semantic/lattice/executable/0.22.0> | <http://www.nebularis.org/ontologies/Mork>, <http://www.w3.org/ns/prov-o-20130430>, <https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.21.1> |
 
 | Prefix | Namespace |
 |---|---|
@@ -93,7 +93,7 @@ flowchart LR
 
 The class diagram below shows the core of the vocabulary. The other parts are in section 5, next to the explanation of the terms they draw.
 
-<!-- start: {"generated": "class-diagram", "part": "Schemes and mappings", "classes": ["mork:MappingScheme", "mork:RepresentationScheme", "mork:OntologicalScheme", "mork:TaxonomyScheme", "mork:DataConcept", "mork:DataMapping", "mork:Datum", "mork:Hypothesis", "mork:UncertainMapping", "mork:WeightedMatch", "mork:IndexedMapping", "mork:Digraph", "mork:Objectification", "mork:DeferredContext"]} -->
+<!-- start: {"generated": "class-diagram", "part": "Schemes and mappings", "classes": ["mork:MappingScheme", "mork:MappingLibrary", "mork:RepresentationScheme", "mork:OntologicalScheme", "mork:TaxonomyScheme", "mork:DataConcept", "mork:DataMapping", "mork:Datum", "mork:Hypothesis", "mork:UncertainMapping", "mork:WeightedMatch", "mork:IndexedMapping", "mork:Digraph", "mork:Objectification", "mork:DeferredContext"]} -->
 
 **Schemes and mappings**
 
@@ -125,6 +125,7 @@ classDiagram
     class IndexedMapping
     class JoinCardinality
     class JoinCondition
+    class MappingLibrary
     class MappingScheme {
         mappingVersion (xsd:string)
     }
@@ -164,6 +165,8 @@ classDiagram
     Datum --> JoinCardinality : linkCardinality
     Datum --> JoinCondition : joinsOn
     MappingScheme --> CompilationMode : compilationMode
+    MappingScheme --> MappingLibrary : readsLibrary
+    MappingScheme <|-- MappingLibrary
     RepresentationScheme --> SerializationFormat : format
     class ObjectProperty_broaderMapping["Object Property - broaderMapping"]
     class ObjectProperty_conceptScheme["Object Property - conceptScheme"]
@@ -647,6 +650,38 @@ mm:Map_Title a mork:DataMapping ;
 
 A template saves work for the proposer as well as for the maintainer. A model asked for one template and a hundred light instantiations writes far less than one asked for a hundred complete mappings.
 
+#### A library of templates
+
+A template written once can serve many schemes. A `mork:MappingLibrary` is a `mork:MappingScheme` whose mappings are all templates, so a template that nothing instantiates yet is still known as one. A scheme, a library included, names each library it reads with `mork:readsLibrary` and the library's IRI, and one of its mappings may then name a template of that library with `mork:templateMapping`. A scheme reads only the libraries it names. A compiler given several libraries never takes a template from one the scheme does not name, so what a scheme means does not depend on what else is loaded. Which version of a library is read is not stated in MORK. Whoever gives the compiler its input decides it, for example a workspace that follows or pins the scheme that holds the library.
+
+```turtle-example
+mm:Common a mork:MappingLibrary .
+
+mm:LabelTemplate a mork:DataMapping ;
+    mork:mappingScheme mm:Common ;
+    skos:prefLabel "Label"@en ;
+    skos:definition "Writes a source value as the title of the node it sits beneath."@en ;
+    mork:exactRBoxMatch tgt:title .
+
+mm:Catalogue a mork:MappingScheme ;
+    mork:readsLibrary mm:Common .
+
+mm:Map_Title a mork:DataMapping ;
+    mork:mappingScheme mm:Catalogue ;
+    mork:templateMapping mm:LabelTemplate ;
+    mork:dataRef "src:title" .
+```
+
+A scheme that instantiates from a library compiles to the queries it gives with the template copied into the scheme under its own IRI. A library's members are not compiled on their own, since a compiler reads one only through an instantiation and compiling a library alone writes nothing. A template's children keep their IRIs and are compiled under each instantiation, and `mork:templateBinding` correlates an instantiation's child with a child of the template across the boundary as it does within one scheme.
+
+A template's paths mean what its author wrote, whoever instantiates it. A path or a name in a template is read with the prefixes its library declares (`sh:declare`), and never with the instantiating scheme's, so a scheme need not declare the prefixes a library's paths use. A template meant for many sources states no path of its own and leaves it to the instantiation, as `mm:LabelTemplate` does. A template written for one source states its path, in its library's prefixes.
+
+A library holds templates only. A template may name a template of its own library, or of a library its library reads, so one library can build on another, and it may name a lookup through `mork:referenceDataMapping`. A template names no template of any other scheme, and a library that reads a library that reads it back is refused, as is a cycle of templates across libraries (7.2).
+
+A template carries the annotations a card for it is built from. `skos:prefLabel` names it and `skos:definition` says what it writes, and a template without either is a warning, so a library can be drafted before it is annotated. `skos:scopeNote` says when to use it and `skos:example` gives an example, and both are optional. A mapping is a `skos:Concept`, so these need no term of MORK's.
+
+The example files in [`examples/Library`](examples/Library) hold a library that reads another, a scheme that instantiates from them, its source and reference data, the graph it writes, and the same scheme with the templates copied in.
+
 ### 5.6 Lookups
 
 A lookup finds a target value in reference data by matching a source value against a property of the reference nodes. A source's controlled codes become a target's concepts this way, with every row of the table a node that can be reviewed.
@@ -1040,6 +1075,7 @@ flowchart LR
 |---|---|
 | strata and matches | classifies each node by the same case analysis, and refuses a node that fits none. A narrow match is refused. A broad match compiles with a warning. A generic match takes its stratum from a target vocabulary |
 | the DAG | a node's parent is the node that lists it with `compositeNarrowerMapping` or that it names with `compositeBroaderMapping` or `broaderApplicative`, and a node beneath several parents is compiled in each context |
+| libraries | a template is resolved from the scheme or from a library the scheme names with `mork:readsLibrary`, read with its library's own prefixes, and a template of a library the scheme does not name is refused by name. A library compiled on its own writes no query and says so |
 | identity and values | the identity rules of 5.4, a value kept as its RDF term with no coercion, and correspondences between source and target individuals as a table |
 | lookups | read only from a separate reference graph, so a source cannot forge a code, with the comparison of 5.6 |
 | deferred references | the resolution of 5.7, with the run divided into strata by what each query reads, so a query that reads another mapping's output runs later |
@@ -1635,6 +1671,16 @@ Superclasses and restrictions are written in **Subclass of.** and **Equivalent t
 **Label.** lookup expression
 
 **Subclass of.** `mork:TemplateExpression`, `mork:lookupSource some mork:TemplateExpression`, `mork:lookupScheme some skos:ConceptScheme`
+
+#### `mork:MappingLibrary`
+
+**Definition.** A mapping scheme whose mappings are templates for other schemes to instantiate, so a compiler never compiles its members on their own. A scheme names each library it reads with `mork:readsLibrary`, and may name a template of a library it names with `mork:templateMapping`. Which version of a library is read is decided outside MORK, by whoever gives the compiler its input.
+
+**Label.** mapping library
+
+**Subclass of.** `mork:MappingScheme`
+
+**Scope note.** A library is read with its own declared prefixes and may itself read other libraries. Nothing is a library unless it is declared one, since a template that no mapping names yet cannot otherwise be told from a mapping.
 
 #### `mork:MappingScheme`
 
@@ -3516,6 +3562,16 @@ The object properties of MORK first, then those of Executable.
 **Subproperty of.** `owl:topObjectProperty`
 
 **Scope note.** By convention, propertyMappingAssertions is not used to make assertions, but rather its subProperties are instead.
+
+#### `mork:readsLibrary`
+
+**Definition.** Names a library of templates that a mapping scheme reads, by the library's IRI, so that a mapping of the scheme may name a template of that library with mork:templateMapping. A library may read other libraries in the same way. Which version of a library is read is decided outside MORK, by whoever gives the compiler its input.
+
+**Label.** reads library
+
+**Domain.** `mork:MappingScheme`
+
+**Range.** `mork:MappingLibrary`
 
 #### `mork:referenceDataMapping`
 
@@ -6037,6 +6093,7 @@ The Axiom Index is generated from this section.
 | `mork:Lookup` | Class | Subclass of `mork:DataMapping` and (`mork:dataRef` some `xsd:string`), `mork:DataMapping`. |
 | `mork:LookupComparison` | Class |  |
 | `mork:LookupExpression` | Class | Subclass of `mork:lookupScheme` some `skos:ConceptScheme`, `mork:lookupSource` some `mork:TemplateExpression`, `mork:TemplateExpression`. |
+| `mork:MappingLibrary` | Class | Subclass of `mork:MappingScheme`. |
 | `mork:MappingReview` | Class |  |
 | `mork:MappingScheme` | Class | Subclass of `skos:ConceptScheme`. |
 | `mork:MemberExpression` | Class | Subclass of `mork:TemplateExpression`. |
@@ -6250,6 +6307,7 @@ The Axiom Index is generated from this section.
 | `mork:projectionTargetOntology` | Object property | Domain `mork:OntologicalProjection`. |
 | `mork:propertyMappingAssertions` | Object property | Subproperty of `owl:topObjectProperty`. |
 | `mork:proposedFor` | Object property | Domain `mork:ProposalRun`. |
+| `mork:readsLibrary` | Object property | Domain `mork:MappingScheme`. Range `mork:MappingLibrary`. |
 | `mork:readsOutputOf` | Object property | Domain `mork:CompiledQuery`. |
 | `mork:referenceDataMapping` | Object property | Range `mork:dataRef` some `xsd:string`. Subproperty of `mork:templateMapping`. |
 | `mork:referenceDataPath` | Object property | Subproperty of `mork:pathMatch`. |
@@ -6476,6 +6534,10 @@ Section 6 states no restriction table, so no `shapes/structural.ttl` is generate
 | `mork:JoinConditionShape` | a join condition that states no `mork:parentRef` or no `mork:ownRef`, or states one twice, or that is empty or not a string, or states a comparison that is not one of the three or a datatype twice |
 | `mork:JoinDatumShape` | a join datum that states no join cardinality of the two, no `mork:reportsUnmatched` that is a boolean, a link cardinality that is not one of the two or is stated twice, an unmatched severity that is not a warning or information or is stated twice, an identity rule other than `mork:SourceNodeIdentity`, no R-Box match to write its link with, or a condition that is not a `mork:JoinCondition` |
 | `mork:JoinPlacementShape` | a datum that states a join cardinality, a link cardinality, `mork:reportsUnmatched` or an unmatched severity and no `mork:joinsOn`, so it is no join |
+| `mork:LibraryMemberShape` | a mapping of a library that also belongs to a scheme that is not a library, since a library's mappings are templates and are never compiled on their own |
+| `mork:LibraryTemplateReadShape` | a template of a library that names a template that is neither in its own library nor in a library its library reads |
+| `mork:LibraryReadingAcyclicityShape` | a scheme that reads itself through `mork:readsLibrary`, so a library that reads a library that reads it back is refused. A cycle of `mork:templateMapping` across libraries is found by `mork:PrecedenceAcyclicityShape`, which reads the edges whichever scheme their ends are in |
+| `mork:LibraryTemplateAnnotationShape` | a template of a library with no `skos:prefLabel` or no `skos:definition`, as a warning. `skos:scopeNote` and `skos:example` are optional |
 
 The order relations are transitive, which OWL 2 DL forbids from also being asymmetric or irreflexive, so their acyclicity is checked here and not in the ontology. Each shape follows the relation and the named properties it is derived from, so a cycle is found whether or not the relation has been materialised.
 
@@ -7018,6 +7080,79 @@ mork:JoinPlacementShape a sh:NodeShape ;
 			}
 		"""
 	] .
+
+# Template libraries. Each shape targets the libraries, which are few, and reports the member that offends as the value, so
+# a library with a thousand templates costs one focus node and the queries start from the library, the end that is bound.
+
+mork:LibraryMemberShape a sh:NodeShape ;
+	sh:targetClass mork:MappingLibrary ;
+	sh:sparql [
+		sh:message "A library's mappings are templates and are never compiled on their own, so a mapping of a library belongs to no scheme that is not a library. {?value} belongs to {?other}." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value ?other WHERE {
+				?value mork:mappingScheme $this , ?other .
+				FILTER (?other != $this)
+				FILTER NOT EXISTS { ?other a mork:MappingLibrary }
+			}
+		"""
+	] .
+
+mork:LibraryTemplateReadShape a sh:NodeShape ;
+	sh:targetClass mork:MappingLibrary ;
+	sh:sparql [
+		sh:message "A template of a library names a template only in its own library or in a library its library reads. {?value} names {?template}, which is in neither." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value ?template WHERE {
+				?value mork:mappingScheme $this ; mork:templateMapping ?template .
+				FILTER EXISTS { ?template mork:mappingScheme ?home }
+				FILTER NOT EXISTS { ?template mork:mappingScheme $this }
+				FILTER NOT EXISTS { $this mork:readsLibrary ?read . ?template mork:mappingScheme ?read }
+			}
+		"""
+	] .
+
+mork:LibraryReadingAcyclicityShape a sh:NodeShape ;
+	sh:targetSubjectsOf mork:readsLibrary ;
+	sh:sparql [
+		sh:message "The scheme reads itself: mork:readsLibrary forms a cycle, so no library can be read before the library that reads it." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				$this mork:readsLibrary+ $this .
+			}
+		"""
+	] .
+
+# A template carries the annotations a card for it is built from. Their absence is a warning, so a library can be drafted
+# before it is annotated.
+
+mork:LibraryTemplateAnnotationShape a sh:NodeShape ;
+	sh:targetClass mork:MappingLibrary ;
+	sh:severity sh:Warning ;
+	sh:sparql [
+		sh:message "A template of a library states a skos:prefLabel. {?value} states none." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+			SELECT $this ?value WHERE {
+				?value mork:mappingScheme $this .
+				FILTER NOT EXISTS { ?value skos:prefLabel ?label }
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A template of a library states a skos:definition. {?value} states none." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+			SELECT $this ?value WHERE {
+				?value mork:mappingScheme $this .
+				FILTER NOT EXISTS { ?value skos:definition ?definition }
+			}
+		"""
+	] .
 ```
 -->
 
@@ -7032,6 +7167,7 @@ Example files are written by hand and are not extracted. The Zoo files show defe
 - [`examples/Mork2RML/loan_mapping.ttl`](examples/Mork2RML/loan_mapping.ttl) and its compiled [`loan_mapping.rml`](examples/Mork2RML/loan_mapping.rml) show a JSON source compiled by `mork2rml`.
 - [`examples/Meta_RML/RMLMap.ttl`](examples/Meta_RML/RMLMap.ttl) and [`GPTAttempt.ttl`](examples/Meta_RML/GPTAttempt.ttl) are an RML mapping and a model's attempt to write one.
 - [`examples/MorkSharp/MorkConfig.ttl`](examples/MorkSharp/MorkConfig.ttl) is a mapping configuration for the C# tooling.
+- [`examples/Library`](examples/Library) holds two template libraries, one reading the other, a scheme that instantiates from them and the same scheme with the templates copied in, with the source, the reference data and the graph the compilers write (5.5).
 - The library catalogue of [`tools/mork_rdf/tests/fixtures`](../../tools/mork_rdf/tests/fixtures) maps an RDF source into a works vocabulary with one mapping for each construct, and the compiler's README follows it to the SPARQL.
 - The Teaching Pack's cassettes in [`mtp/data/cassettes`](mtp/data/cassettes) are worked mappings in MCN.
 
@@ -7052,7 +7188,8 @@ Not applicable.
 
 ## 12. Release Notes
 
-- **Unreleased**.
+- **0.22.0**.
+  - no effect. A set of templates can be kept apart from the schemes that instantiate them. New: `mork:MappingLibrary`, a subclass of `mork:MappingScheme` whose mappings are templates, and `mork:readsLibrary`, by which a scheme names each library it reads, with shapes that refuse a library mapping that is also in a scheme that is not a library, a template of a library that names a template outside its library and the libraries it reads, and a scheme that reads itself through `mork:readsLibrary`, and that warn of a template of a library with no `skos:prefLabel` or `skos:definition`. A scheme that names no library means what it meant before.
   - no effect. An assertion that states `mork:dataMember` writes a member that is a blank node and has a stable name (`mork:memberName`) as the value of that name, and never as a blank node. No term or shape changes, and the compiler's description of a check records the severity its rows are reported as.
   - no effect. A datum may be made for each node a path reaches, the members of a collection. New: `mork:MemberExpression`, `mork:MemberIdentity` and the properties `mork:memberRef`, `mork:memberName` and `mork:dataMember`, with shapes for a datum made for each member and for the placement of a member name and `mork:dataMember`. `mork:SourceNodeIdentityShape` now allows `mork:MemberIdentity` and states its rules for `mork:SourceNodeIdentity` alone.
   - no effect. A datum may take a node of a second class of the source by equality of values, a join. New: `mork:JoinCondition` and `mork:JoinCardinality` with its individuals `mork:AtMostOneMatch` and `mork:AnyNumberOfMatches`, and the properties `mork:joinsOn`, `mork:parentRef`, `mork:ownRef`, `mork:joinCardinality` (how many nodes one value finds), `mork:linkCardinality` (how many one parent finds in all, any number where unset), `mork:reportsUnmatched` and `mork:unmatchedSeverity` (a warning where unset), with shapes that refuse a join datum that states no cardinality, no `mork:reportsUnmatched`, another identity or no R-Box match, a condition that lacks a path or states a comparison that is not one of the three, and a cardinality, a link cardinality, `mork:reportsUnmatched` or an unmatched severity with no condition. A condition states its own comparison and datatype, with `mork:lookupComparison` and `mork:lookupDatatype`, and one that states no comparison means a term comparison. A join datum states neither property and a shape refuses one that does, so a datum's comparison is never a fallback. A mapping that states none of them means what it meant before, and a lookup is unchanged.

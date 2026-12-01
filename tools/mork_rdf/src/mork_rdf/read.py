@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MPL-2.0
 """Reads a MORK mapping scheme into one `Spec` per mapping node, the labelling of README §5: what each node targets,
-where its values come from, and where it sits in the DAG. Templates are merged here (§8), and time, supersession,
-uncertainty and confidence are applied here (§9), so the compiler sees only the mappings in force."""
+where its values come from, and where it sits in the DAG. Templates are merged here (§8), a template of a library the
+scheme names is resolved here with its library's prefixes (§8.1), and time, supersession, uncertainty and confidence are
+applied here (§9), so the compiler sees only the mappings in force."""
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import Enum
@@ -94,6 +96,7 @@ class Reading:
     specs: dict          # node -> Spec, the mappings in force
     findings: list
     templates: set       # nodes that are only templates, compiled through their instantiations
+    node_prefixes: dict = field(default_factory=dict)  # a node of a library, or an expression of one, -> the prefixes its library declares (§8.1)
 
 
 _TBOX = {"exact": MORK.exactTBoxMatch, "broad": MORK.broadTBoxCategoryMatch, "narrow": MORK.narrowTBoxCategoryMatch}
@@ -140,6 +143,124 @@ def prefixes(g: Graph, scheme: URIRef) -> dict:
             if prefix is not None and namespace is not None:
                 out[prefix] = str(namespace)
     return out
+
+
+# The classes of a template expression and of a typed value expression, which an identity or a value expression is made of.
+_EXPRESSIONS = tuple(MORK[n] for n in (
+    "TemplateExpression", "ConcatExpression", "InterpolationExpression", "LiteralExpression", "RefExpression", "LookupExpression",
+    "MemberExpression", "TypedRefExpression", "TypedLiteralExpression", "SumExpression", "DifferenceExpression", "ProductExpression",
+    "QuotientExpression", "RoundingExpression", "ChoiceExpression"))
+_NAME_PLACEHOLDER = re.compile(r"\$\{([^}]+)\}|\{\$([^}]+)\}")
+
+
+def _schemes_of(g: Graph, node) -> list:
+    return sorted({o for o in g.objects(node, MORK.mappingScheme) if isinstance(o, URIRef)}, key=str)
+
+
+def _reach(g: Graph, scheme: URIRef, own: list, findings: list) -> tuple[dict, set]:
+    """The mappings of the libraries a scheme reads that its mappings use (§8.1), each with the library it is a member of,
+    and the mappings refused for naming a template that is not readable. A template is resolved from the scheme itself, or
+    from a library the scheme names with `mork:readsLibrary`, and a template of a library the scheme does not name is a
+    finding that refuses the mapping that names it, by name. Reading is not transitive, so a library's own templates are
+    resolved from the libraries it names. The members reached are each template named from where it is read, and the children
+    of a library's template, which keep their IRIs. A library's other members are not read, so a library holds a template
+    nothing uses without it reaching any query."""
+    readable: dict = {}
+
+    def libraries(home) -> set:
+        if home not in readable:
+            found = set()
+            for library in sorted({o for o in g.objects(home, MORK.readsLibrary) if isinstance(o, URIRef)}, key=str):
+                if (library, RDF.type, MORK.MappingLibrary) in g:
+                    found.add(library)
+                else:
+                    findings.append(Finding("LibraryNotGiven", str(home), f"it reads {library.n3()} with mork:readsLibrary, and the input holds no mork:MappingLibrary of that IRI"))
+            readable[home] = found
+        return readable[home]
+
+    libraries(scheme)
+    reached: dict = {}
+    refused: set = set()
+    seen = set(own)
+    pending = [(node, scheme) for node in reversed(own)]
+    while pending:
+        node, home = pending.pop()
+        for template in sorted(g.objects(node, MORK.templateMapping), key=str):
+            if not isinstance(template, URIRef):
+                continue
+            homes = _schemes_of(g, template)
+            if home in homes:
+                found = home
+            elif (usable := sorted(set(homes) & libraries(home), key=str)):
+                found = usable[0]
+            else:
+                if homes:
+                    refused.add(node)
+                    findings.append(Finding("TemplateNotRead", str(node), f"it names the template {template.n3()} of {', '.join(h.n3() for h in homes)}, which {home.n3()} does not read with mork:readsLibrary"))
+                continue
+            if found != scheme and template not in seen:
+                reached[template] = found
+                seen.add(template)
+                pending.append((template, found))
+        if home != scheme:
+            children = (set(g.objects(node, MORK.compositeNarrowerMapping)) | set(g.objects(node, MORK.referenceDataMapping))
+                        | set(g.subjects(MORK.compositeBroaderMapping, node)) | set(g.subjects(MORK.broaderApplicative, node)))
+            for child in sorted((c for c in children if isinstance(c, URIRef)), key=str):
+                if child not in seen and (child, MORK.mappingScheme, home) in g:
+                    reached[child] = home
+                    seen.add(child)
+                    pending.append((child, home))
+    return reached, refused
+
+
+def _library_prefixes(g: Graph, reached: dict) -> tuple[dict, dict]:
+    """Each library's prefixes, and for each node read with them the same: a mapping of the library and each expression an
+    identity or a value expression of it is made of, which the compiler reads a path in (§8.1). A node two libraries both
+    reach is read with the prefixes of the first by IRI."""
+    by_library = {library: prefixes(g, library) for library in sorted(set(reached.values()), key=str)}
+    out: dict = {}
+    for node, library in sorted(reached.items(), key=lambda kv: str(kv[0])):
+        out.setdefault(node, by_library[library])
+        roots = list(g.objects(node, MORK.identityTemplateMapping)) + list(g.subjects(MORK.resolvesIdentityFor, node)) + list(g.objects(node, MORK.valueExpression))
+        stack = sorted((r for r in roots if isinstance(r, (URIRef, BNode))), key=str)
+        while stack:
+            expression = stack.pop()
+            if expression in out or not any((expression, RDF.type, t) in g for t in _EXPRESSIONS):
+                continue
+            out[expression] = by_library[library]
+            stack += sorted((o for _, o in g.predicate_objects(expression) if isinstance(o, (URIRef, BNode))), key=str)
+    return by_library, out
+
+
+def _spelled(text: Optional[str], parsed) -> Optional[str]:
+    """A path as text that needs no prefix to be read, the path written back from its tree with every IRI in full."""
+    return paths.write(parsed) if text is not None and parsed is not None else text
+
+
+def _name_template(text: Optional[str], declared: dict, parse_path) -> Optional[str]:
+    """A name template with each placeholder's path written with its IRIs in full. A placeholder that does not parse is left
+    as written, for the compiler to refuse by name."""
+    if text is None:
+        return None
+
+    def full(match):
+        path = match.group(1) or match.group(2)
+        try:
+            written = paths.write(parse_path(path, declared))
+        except paths.PathError:
+            return match.group(0)
+        return "${" + written + "}"
+
+    return _NAME_PLACEHOLDER.sub(full, text)
+
+
+def _name(text: Optional[str], declared: dict) -> Optional[str]:
+    """A concept name whose prefix is one the library declares, as the IRI it gives."""
+    if text is None:
+        return None
+    prefix, _, rest = text.partition(":")
+    return declared[prefix] + rest if rest and prefix in declared else text
+
 
 
 def _effective(g: Graph, node, at: datetime) -> bool:
@@ -239,9 +360,15 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
     findings: list[Finding] = []
     mode = _MODES.get(_iri(g, scheme, MORK.compilationMode), "draft")
     declared = prefixes(g, scheme)
-    nodes = _mapping_nodes(g, scheme)
-    if not nodes:
+    if (scheme, RDF.type, MORK.MappingLibrary) in g:
+        findings.append(Finding("LibraryNotCompiled", str(scheme), "a library's mappings are templates, compiled through the schemes that instantiate them, so nothing is compiled for the library itself", Severity.INFO))
+        return Reading(scheme, mode, declared, {}, findings, set())
+    own = _mapping_nodes(g, scheme)
+    if not own:
         findings.append(Finding("EmptyScheme", str(scheme), "the scheme holds no mapping node (none names it with mork:mappingScheme)"))
+    reached, refused = _reach(g, scheme, own, findings)
+    library_prefixes, node_prefixes = _library_prefixes(g, reached)
+    nodes = sorted(set(own) | set(reached), key=str)
 
     # --- what is in force at `at` (§9.1) ---------------------------------------------------------------------------
     superseded = set()
@@ -319,18 +446,26 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
 
     specs: dict[URIRef, Spec] = {}
     for node in candidates:
+        # A mapping of a library is read with the prefixes its library declares, whoever instantiates it (§8.1), and its texts
+        # are kept with every IRI in full, so a scheme that takes them in needs none of the library's prefixes.
+        here = library_prefixes[reached[node]] if node in reached else declared
         data_ref_text = _text(g, node, MORK.dataRef)
         try:
-            data_ref = parse_path(data_ref_text, declared) if data_ref_text is not None else None
+            data_ref = parse_path(data_ref_text, here) if data_ref_text is not None else None
         except paths.PathError as error:
             findings.append(Finding("BadPath", str(node), str(error)))
             continue
         member_ref_text = _text(g, node, MORK.memberRef)
         try:
-            member_ref = parse_path(member_ref_text, declared) if member_ref_text is not None else None
+            member_ref = parse_path(member_ref_text, here) if member_ref_text is not None else None
         except paths.PathError as error:
             findings.append(Finding("BadPath", str(node), str(error)))
             continue
+        name_template = _text(g, node, MORK.conceptFQNameTemplate) or _text(g, node, MORK.conceptNameTemplate)
+        concept_name = _text(g, node, MORK.conceptName) or _text(g, node, MORK.individualName)
+        if node in reached:
+            data_ref_text, member_ref_text = _spelled(data_ref_text, data_ref), _spelled(member_ref_text, member_ref)
+            name_template, concept_name = _name_template(name_template, here, parse_path), _name(concept_name, here)
         weighting = _one(g, node, MORK.weighting)
         specs[node] = Spec(
             node=node,
@@ -342,8 +477,8 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
             data_ref=data_ref,
             data_ref_text=data_ref_text,
             data_inline=_one(g, node, MORK.dataInline) if isinstance(_one(g, node, MORK.dataInline), Literal) else None,
-            concept_name=_text(g, node, MORK.conceptName) or _text(g, node, MORK.individualName),
-            name_template=_text(g, node, MORK.conceptFQNameTemplate) or _text(g, node, MORK.conceptNameTemplate),
+            concept_name=concept_name,
+            name_template=name_template,
             individual_iri=URIRef(v) if (v := _text(g, node, MORK.individualIRI)) else None,
             identity=_identity(g, node),
             deferred=_iri(g, node, MORK.deferredMapping),
@@ -361,7 +496,7 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
             guard=_one(g, node, MORK.appliesWhen),
             identity_rule=_iri(g, node, MORK.identityRule),
             value=_iri(g, node, MORK.valueExpression),
-            joins=_joins(g, node, parse_path, declared, findings),
+            joins=_joins(g, node, parse_path, here, findings),
             join_cardinality=_iri(g, node, MORK.joinCardinality),
             link_cardinality=_iri(g, node, MORK.linkCardinality),
             unmatched_severity=_iri(g, node, MORK.unmatchedSeverity),
@@ -373,14 +508,34 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
         )
 
     # --- templates (§8) ----------------------------------------------------------------------------------------------
-    for node, spec in list(specs.items()):
-        if spec.template is not None and spec.template in specs:
-            specs[node] = _merge(g, spec, specs[spec.template], specs)
+    # A template is merged into its instantiations after it has taken in its own template, so a library's template that
+    # instantiates another is merged whole whatever order the IRIs sort in.
+    merged: set = set()
+
+    def merge(node, chain=()):
+        spec = specs[node]
+        if node in merged or node in chain or spec.template is None or spec.template not in specs:
+            return
+        template = spec.template
+        merge(template, chain + (node,))
+        if template in refused and node not in refused:
+            refused.add(node)
+            findings.append(Finding("TemplateNotRead", str(node), f"its template {template.n3()} is refused, which its own finding says why"))
+        merged.add(node)
+        specs[node] = _merge(g, specs[node], specs[template], specs)
+
+    for node in sorted(specs, key=str):
+        merge(node)
 
     # --- classification (§5.1) ---------------------------------------------------------------------------------------
+    # A library's mappings are templates and are compiled only through an instantiation, so none is a root to compile.
     abstract = {t for t in templates if t in specs and not specs[t].sources and not specs[t].parents}
+    abstract |= {n for n in reached if n in specs and not specs[n].parents}
     for node in list(specs):
         spec = specs[node]
+        if node in refused:
+            del specs[node]  # its finding is already made
+            continue
         if node in abstract:
             continue  # a template is classified only as part of each instantiation it is merged into
         kind, finding = _classify(g, spec, specs)
@@ -407,7 +562,8 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
                 del specs[node]
                 changed = True
 
-    return Reading(scheme, mode, declared, specs, findings, abstract | {c for c in template_children if c in specs})
+    return Reading(scheme, mode, declared, specs, findings, abstract | {c for c in template_children if c in specs} | {n for n in reached if n in specs},
+                   {n: p for n, p in node_prefixes.items()})
 
 
 def _merge(g: Graph, instance: Spec, template: Spec, specs: dict) -> Spec:

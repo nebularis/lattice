@@ -537,3 +537,76 @@ mork:JoinPlacementShape a sh:NodeShape ;
 			}
 		"""
 	] .
+
+# Template libraries. Each shape targets the libraries, which are few, and reports the member that offends as the value, so
+# a library with a thousand templates costs one focus node and the queries start from the library, the end that is bound.
+
+mork:LibraryMemberShape a sh:NodeShape ;
+	sh:targetClass mork:MappingLibrary ;
+	sh:sparql [
+		sh:message "A library's mappings are templates and are never compiled on their own, so a mapping of a library belongs to no scheme that is not a library. {?value} belongs to {?other}." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value ?other WHERE {
+				?value mork:mappingScheme $this , ?other .
+				FILTER (?other != $this)
+				FILTER NOT EXISTS { ?other a mork:MappingLibrary }
+			}
+		"""
+	] .
+
+mork:LibraryTemplateReadShape a sh:NodeShape ;
+	sh:targetClass mork:MappingLibrary ;
+	sh:sparql [
+		sh:message "A template of a library names a template only in its own library or in a library its library reads. {?value} names {?template}, which is in neither." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value ?template WHERE {
+				?value mork:mappingScheme $this ; mork:templateMapping ?template .
+				FILTER EXISTS { ?template mork:mappingScheme ?home }
+				FILTER NOT EXISTS { ?template mork:mappingScheme $this }
+				FILTER NOT EXISTS { $this mork:readsLibrary ?read . ?template mork:mappingScheme ?read }
+			}
+		"""
+	] .
+
+mork:LibraryReadingAcyclicityShape a sh:NodeShape ;
+	sh:targetSubjectsOf mork:readsLibrary ;
+	sh:sparql [
+		sh:message "The scheme reads itself: mork:readsLibrary forms a cycle, so no library can be read before the library that reads it." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				$this mork:readsLibrary+ $this .
+			}
+		"""
+	] .
+
+# A template carries the annotations a card for it is built from. Their absence is a warning, so a library can be drafted
+# before it is annotated.
+
+mork:LibraryTemplateAnnotationShape a sh:NodeShape ;
+	sh:targetClass mork:MappingLibrary ;
+	sh:severity sh:Warning ;
+	sh:sparql [
+		sh:message "A template of a library states a skos:prefLabel. {?value} states none." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+			SELECT $this ?value WHERE {
+				?value mork:mappingScheme $this .
+				FILTER NOT EXISTS { ?value skos:prefLabel ?label }
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A template of a library states a skos:definition. {?value} states none." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+			SELECT $this ?value WHERE {
+				?value mork:mappingScheme $this .
+				FILTER NOT EXISTS { ?value skos:definition ?definition }
+			}
+		"""
+	] .

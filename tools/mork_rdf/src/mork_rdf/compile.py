@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Iterable, Optional
 
 import pyoxigraph as ox
 from rdflib import Graph, Literal, URIRef
@@ -82,6 +82,11 @@ class _Compiler:
         self._member: Optional[_Frame] = None  # the frame whose identity is being formed, for a MemberExpression to read (§7.12)
         # A relative IRI an identity forms resolves against the base (SPARQL 1.1 §17.4.2.8).
         self.prologue = f"BASE {paths.iri(base)}\n"
+
+    def prefixes_of(self, node) -> dict:
+        """The prefixes a path or a name in `node` is read with: its library's where it is a mapping of a library or an
+        expression of one, and the scheme's otherwise (README §8.1)."""
+        return self.r.node_prefixes.get(node, self.r.prefixes)
 
     # --- variables ---------------------------------------------------------------------------------------------------
 
@@ -183,7 +188,7 @@ class _Compiler:
             text = next(iter(g.objects(node, MORK.dataRef)), None)
             if text is None:
                 raise _Refusal("ExpressionIncomplete", f"{node.n3()} is a reference with no mork:dataRef")
-            return self._ref(str(text), focus, patterns, refs, in_iri)
+            return self._ref(str(text), focus, patterns, refs, in_iri, node)
         if (node, RDF.type, MORK.ConcatExpression) in g:
             left, right = next(iter(g.objects(node, MORK.concatLeft)), None), next(iter(g.objects(node, MORK.concatRight)), None)
             if left is None or right is None:
@@ -221,9 +226,9 @@ class _Compiler:
             return f"STR({concept})"
         raise _Refusal("ExpressionUnknown", f"{node.n3()} is not a template expression the compiler knows")
 
-    def _ref(self, text: str, focus: str, patterns: list, refs: list, in_iri: bool) -> str:
+    def _ref(self, text: str, focus: str, patterns: list, refs: list, in_iri: bool, node=None) -> str:
         try:
-            path = paths.parse(text, self.r.prefixes)
+            path = paths.parse(text, self.prefixes_of(node))
         except paths.PathError as error:
             raise _Refusal("BadPath", str(error)) from error
         value = self.var("v")
@@ -342,7 +347,7 @@ class _Compiler:
             return frame
         if path_text is not None:
             try:
-                path = paths.parse(path_text, self.r.prefixes)
+                path = paths.parse(path_text, self.prefixes_of(spec.node))
             except paths.PathError as error:
                 raise _Refusal("BadPath", str(error)) from error
             frame.focus = self.var("f")
@@ -650,7 +655,12 @@ class _Compiler:
         """A check naming each node that guarded siblings on one path share and that no guard of theirs admits, since such
         siblings divide their path's nodes, and a node none of them takes is mapped by none (§7.7)."""
         def path_of(child: Spec) -> Optional[str]:
-            return next((str(p) for c in sorted(self.g.objects(child.node, MORK.mappingFor), key=str) for p in self.g.objects(c, MORK.path)), None)
+            text = next((str(p) for c in sorted(self.g.objects(child.node, MORK.mappingFor), key=str) for p in self.g.objects(c, MORK.path)), None)
+            try:
+                # Written with every IRI in full, so siblings of two libraries that spell one path alike are grouped by what it means.
+                return paths.write(paths.parse(text, self.prefixes_of(child.node))) if text is not None else None
+            except paths.PathError:
+                return text
 
         groups: dict = {}
         for child in (self.r.specs[c] for c in spec.children if c in self.r.specs):
@@ -919,7 +929,7 @@ class _Compiler:
         if MORK.TypedRefExpression in types:
             text = str(one(MORK.dataRef))
             try:
-                written = paths.write(paths.parse(text, self.r.prefixes))
+                written = paths.write(paths.parse(text, self.prefixes_of(node)))
             except paths.PathError as error:
                 raise _Refusal("BadPath", str(error)) from error
             if written not in bound:
@@ -1060,8 +1070,13 @@ def compile_scheme(
     target_vocabulary: Optional[Graph] = None,
     shapes: Optional["MorkLayer"] = None,
     min_confidence: Optional[float] = None,
+    libraries: Iterable[Graph] = (),
 ) -> CompiledMapping:
     """Compiles one mapping scheme of `g` for an RDF source (README §4).
+
+    `libraries` are the graphs of the template libraries the compiler is given beside the scheme, each held in a graph of
+    its own or already in `g`. The scheme reads only the libraries it names with `mork:readsLibrary` (§8.1), so a library
+    given and not named is never read, and which version of a library is given is the caller's decision.
 
     `base` is the namespace minted IRIs fall under, `at` the instant the mappings in force are read at, which is an
     input and never the clock (PRI-56), and `target_vocabulary` types the target terms, for generic matches and the
@@ -1074,6 +1089,12 @@ def compile_scheme(
     if not re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", base) or not base.endswith(("/", "#")):
         raise CompileError(f"`base` must be an absolute IRI ending in / or #: {base!r}")
     scheme = URIRef(scheme)
+    libraries = tuple(libraries)
+    if libraries:
+        given = Graph()
+        for part in (g, *libraries):
+            given += part
+        g = given
     vocab = target_vocabulary if target_vocabulary is not None else Graph()
     shape_findings = validate(g, shapes if shapes is not None else load())
     reading = read(g, scheme, at, vocab, min_confidence)

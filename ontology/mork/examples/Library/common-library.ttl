@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# A library of two templates that any catalogue-like scheme can build on, a label and a lookup of a code list. Neither
+# names a source path, so each leaves its path to the mapping that instantiates it. The catalogue library
+# (catalogue-library.ttl) reads this one.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix tgt:  <http://example.org/tgt#> .
+@prefix lib:  <http://example.org/library#> .
+
+lib:Common a mork:MappingLibrary ;
+    skos:prefLabel "Common templates"@en ;
+    sh:declare [ sh:prefix "tgt" ; sh:namespace "http://example.org/tgt#"^^xsd:anyURI ] .
+
+lib:LabelTemplate a mork:DataMapping ;
+    mork:mappingScheme lib:Common ;
+    skos:prefLabel "Label"@en ;
+    skos:definition "Writes a source value as the title of the node it sits beneath."@en ;
+    skos:scopeNote "Use it for any value that names its subject. The instantiation gives the path to the value."@en ;
+    skos:example "A book's title, a work's name."@en ;
+    mork:exactRBoxMatch tgt:title .
+
+lib:CodeLookupTemplate a mork:DataMapping , mork:Lookup ;
+    mork:mappingScheme lib:Common ;
+    skos:prefLabel "Code list lookup"@en ;
+    skos:definition "Finds the concept of a code list whose notation equals a source value, and writes that concept as the genre."@en ;
+    skos:scopeNote "Use it where a source holds a code and the target holds the concept the code stands for. The instantiation gives the path to the code."@en ;
+    mork:exactRBoxMatch tgt:genre ;
+    mork:exactTBoxMatch skos:Concept ;
+    mork:referenceDataPath skos:notation .

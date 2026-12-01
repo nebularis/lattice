@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# The scheme of shop-scheme.ttl with the templates it reads copied in, each under its own IRI and as a member of the scheme,
+# and the prefixes of the libraries declared on the scheme. It names no library. Compiled, it gives the queries
+# shop-scheme.ttl gives, which is what instantiating from a library means. The annotations are left out.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix src:  <http://example.org/src#> .
+@prefix tgt:  <http://example.org/tgt#> .
+@prefix lib:  <http://example.org/library#> .
+@prefix mm:   <http://example.org/mapping#> .
+
+mm:Shop a mork:MappingScheme ;
+    mork:compilationMode mork:DraftMode ;
+    sh:declare [ sh:prefix "src" ; sh:namespace "http://example.org/src#"^^xsd:anyURI ] ,
+               [ sh:prefix "cat" ; sh:namespace "http://example.org/src#"^^xsd:anyURI ] .
+
+src:Book a mork:Entity .
+mm:Concept_Book a mork:DataConcept ; mork:representedAs src:Book .
+
+mm:Map_Book a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:Shop ;
+    mork:mappingFor mm:Concept_Book ;
+    mork:exactTBoxMatch tgt:Work ;
+    mork:conceptName "book" ;
+    mork:dataRef "src:isbn" ;
+    mork:compositeNarrowerMapping mm:Map_Title , mm:Map_Genre , mm:Map_Medium .
+
+mm:Map_Title a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateMapping lib:BookTitleTemplate .
+
+mm:Map_Genre a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateMapping lib:GenreTemplate .
+
+mm:Map_Medium a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateMapping lib:MediumTemplate ;
+    mork:compositeNarrowerMapping mm:Map_EbookRow .
+
+mm:Map_EbookRow a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateBinding lib:EbookRow ;
+    mork:mappingFor src:Ebook ;
+    mork:exactABoxMatch tgt:EBook .
+
+# --- the templates of the common library, copied in -----------------------------------------------------------------------
+
+lib:LabelTemplate a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:exactRBoxMatch tgt:title .
+
+lib:CodeLookupTemplate a mork:DataMapping , mork:Lookup ;
+    mork:mappingScheme mm:Shop ;
+    mork:exactRBoxMatch tgt:genre ;
+    mork:exactTBoxMatch skos:Concept ;
+    mork:referenceDataPath skos:notation .
+
+# --- the templates of the catalogue library, copied in ------------------------------------------------------------------
+
+lib:BookTitleTemplate a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateMapping lib:LabelTemplate ;
+    mork:dataRef "cat:title" .
+
+lib:GenreTemplate a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateMapping lib:CodeLookupTemplate ;
+    mork:dataRef "cat:genre" .
+
+lib:MediumTemplate a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:exactRBoxMatch tgt:medium ;
+    mork:dataRef "cat:format" ;
+    mork:compositeNarrowerMapping lib:PaperbackRow , lib:HardbackRow , lib:EbookRow .
+
+lib:PaperbackRow a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:mappingFor src:Paperback ;
+    mork:exactABoxMatch tgt:Print .
+
+lib:HardbackRow a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:mappingFor src:Hardback ;
+    mork:exactABoxMatch tgt:Print .
+
+lib:EbookRow a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:mappingFor src:Ebook ;
+    mork:exactABoxMatch tgt:Digital .

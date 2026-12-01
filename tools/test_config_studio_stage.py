@@ -367,7 +367,7 @@ def test_a_legalruleml_documents_rdf_is_what_the_oasis_stylesheet_makes_of_it_on
         pytest.skip("the transforms jar is not built, run mise run bootstrap:mork-transforms")
     made = tmp_path / "made.rdf"
     done = subprocess.run(["java", "-cp", str(jar), "net.sf.saxon.Transform", f"-s:{folder / 'examples' / (name + '.lrml')}", f"-xsl:{folder / 'xslt' / 'triplifyMerger-ids-noxi.xsl'}", f"-o:{made}"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr
     assert isomorphic(Graph().parse(made, format="xml"), Graph().parse(folder / "examples" / f"{name}.ttl"))
 

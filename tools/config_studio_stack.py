@@ -509,7 +509,7 @@ class Stack:
             return "the broker listens, but Erlang is not on the path or its release is not under infra, so its limits are not read"
         env = {**os.environ, "RABBITMQ_NODENAME": self.rabbitmq_node, "ERLANG_HOME": str(Path(erl).resolve().parent.parent)}
         done = subprocess.run(command([str(ctl), "-n", self.rabbitmq_node, "eval", BROKER_LIMITS_EXPRESSION]), env=env, capture_output=True,
-                              text=True, check=False, timeout=60)
+                              text=True, encoding="utf-8", check=False, timeout=60)
         if done.returncode != 0:
             return f"rabbitmqctl did not answer (exit {done.returncode}): " + (done.stderr.strip().splitlines() or ["no message"])[-1]
         return done.stdout.strip()

@@ -3,7 +3,7 @@
 # Baseline management, canvases and run panes for the studio - Status
 
 **Unit ID:** `studio-visual-authoring`
-**Status:** building 2026-12-01. SVA-Q1 to SVA-Q16 answered
+**Status:** built 2026-12-01. SVA-Q1 to SVA-Q16 answered
 **Last updated:** 2026-11-12
 **Plan:** [studio-visual-authoring.md](../plans/studio-visual-authoring.md)
 **Sketch:** [studio-visual-authoring.md](../sketches/studio-visual-authoring.md)
@@ -16,7 +16,7 @@ The sketch and the plan were written the same day from a reading of the studio's
 
 The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the sketch records, and asked for the unit to be built autonomously on its branch, committed and pushed there, with no merge from or into another branch. On SVA-Q3 the maintainer asked how many triples the body limit holds, how large a step is and whether the limit comes from the MQTT frames, which the sketch's section 8.2 now answers.
 
-**Next action:** SVA-P2 is built and waits on the maintainer's review. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
+**Next action:** SVA-P2 and SVA-M2a are built and wait on the maintainer's review. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
 
 ## Slices
 
@@ -69,7 +69,7 @@ The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the ske
 | SVA-S2c | projections lowered and run in a surface step | built 2026-11-25 | SVA-S2g, SVA-S2h, SVA-S2i, SVA-S2j |
 | SVA-S3 | the surface simulator pane | built 2026-11-28 | SVA-S1, SVA-S2, SVA-P4 |
 | SVA-M1 | the mapping schemes listed on the left | built 2026-11-12, building 2026-11-12 |  |
-| SVA-M2a | MORK's template library, with `mork_rdf` | building 2026-12-01 |  |
+| SVA-M2a | MORK's template library, with `mork_rdf` | built 2026-12-01 |  |
 | SVA-M2b | template libraries in `mork2rml`, `mork_transforms` and MCN | planned | SVA-M2a |
 | SVA-M2c | a library as a unit, and a compile that reads libraries | planned | SVA-M2a |
 | SVA-M2d | the Libraries section | planned | SVA-M1, SVA-M2c |
@@ -313,3 +313,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-12-01: SVA-P2 built, [Validation Pack](../validation/SVA-P2.md). The persistence canvas shows an edited value as not yet compiled, opens the profile that decided an element, offers each place's closed choices from the shapes, adds, changes and removes a key claim, and edits a shared profile in place or as an override for one target, each gesture one edit through the form's own writer. TD-268 opened, the compiler's order of uniqueness constraints.
 - 2026-12-01: SVA-M2a marked building, design questions first.
 - 2026-12-01: the maintainer accepted ADR-A149 and answered SVA-Q73 to SVA-Q78, each as leaned, MORK's version moving alone under ADR-A129's addendum. The build started.
+- 2026-12-01: SVA-M2a built, [Validation Pack](../validation/SVA-M2a.md). MORK gains `mork:MappingLibrary` and `mork:readsLibrary`, four shapes, and a README section on a library of templates, with examples of a library that reads another. `mork_rdf` is given the libraries beside the scheme and resolves a template from the scheme or a library it names, with its library's prefixes, and compiles to the queries of the scheme with the template copied in. ADR-A156 and an addendum to ADR-A23 are Proposed. MORK moved from 0.21.1 to 0.22.0, which clashes with the tag `mork-v0.22.0` on `main`, so the number is to be moved again when `main` is merged into this branch. `mork2rml` and `mork_transforms` follow in SVA-M2b.

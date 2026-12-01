@@ -956,8 +956,10 @@ A term of `Mork.ttl` may be left without a code when it is never written directl
 
 | Term | Reason |
 |---|---|
+| `mork:MappingLibrary` | a library is written and read in MCN by a later change, which gives it a type code and carries the annotations of its templates. Until then it is written with its CURIE |
+| `mork:readsLibrary` | the property by which a scheme names the libraries it reads, which the same change gives a code. Until then it is written with its CURIE |
 
-No term is listed at this version. Every class, object property, datatype property and named individual of `Mork.ttl` has a code or a reserved token.
+Every other class, object property, datatype property and named individual of `Mork.ttl` has a code or a reserved token.
 
 ---
 

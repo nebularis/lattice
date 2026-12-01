@@ -241,13 +241,13 @@ def test_the_variables_are_read_from_mise_toml(tmp_path: Path) -> None:
 def test_a_refusal_is_the_hooks_json_decision_and_the_exit_status_is_0() -> None:
     script = str(Path(guard.__file__))
     env = {"CLAUDE_PROJECT_DIR": ROOT, "PATH": ""}
-    refused = subprocess.run([sys.executable, script], input=json.dumps(call("Read", file_path=f"{FOLDER}/password")), capture_output=True, text=True, env=env)
+    refused = subprocess.run([sys.executable, script], input=json.dumps(call("Read", file_path=f"{FOLDER}/password")), capture_output=True, text=True, encoding="utf-8", env=env)
     assert (refused.returncode, refused.stderr) == (0, "")
     assert json.loads(refused.stdout) == {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                                                  "permissionDecisionReason": guard.MESSAGE.format(what="path to read", folder=FOLDER)}}
-    passed = subprocess.run([sys.executable, script], input=json.dumps(call("Bash", command="ls")), capture_output=True, text=True, env=env)
+    passed = subprocess.run([sys.executable, script], input=json.dumps(call("Bash", command="ls")), capture_output=True, text=True, encoding="utf-8", env=env)
     assert (passed.returncode, passed.stdout, passed.stderr) == (0, "", "")
-    assert subprocess.run([sys.executable, script], input="{", capture_output=True, text=True, env=env).returncode == 0
+    assert subprocess.run([sys.executable, script], input="{", capture_output=True, text=True, encoding="utf-8", env=env).returncode == 0
 
 
 # The false refusals of 2026-11-26, under a root whose path holds `studio-sploot`, one that holds `lattice` and a plain one.
@@ -461,7 +461,7 @@ def shim_mise(folder: Path) -> str:
 def run_hook(project: str, path: str, stdin: str = "") -> subprocess.CompletedProcess:
     sh = shutil.which("sh")
     assert sh
-    return subprocess.run([sh, "-c", hook_command()], input=stdin, capture_output=True, text=True, env={"CLAUDE_PROJECT_DIR": project, "PATH": path})
+    return subprocess.run([sh, "-c", hook_command()], input=stdin, capture_output=True, text=True, encoding="utf-8", env={"CLAUDE_PROJECT_DIR": project, "PATH": path})
 
 
 def project_with(folder: Path, source: str) -> str:

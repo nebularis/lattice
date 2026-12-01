@@ -17,7 +17,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <http://www.nebularis.org/ontologies/Mork> a owl:Ontology ;
-    owl:versionIRI <http://www.nebularis.org/ontologies/Mork/0.21.1> ;
+    owl:versionIRI <http://www.nebularis.org/ontologies/Mork/0.22.0> ;
     owl:imports <http://www.w3.org/2003/11/swrl>, <http://www.w3.org/2004/02/skos/core>, <http://www.w3.org/ns/shacl>, <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.21.1> ;
     dct:description """MORK states a mapping between a source and a target ontology as data. A mapping is a node in a graph that says which source element corresponds to which target element, in which stratum of the target (its classes, its properties or its individuals), how closely, how confidently and under what governance. Mappings compose into a directed acyclic graph, so that the order in which they must run is derived and never written down.
 
@@ -361,6 +361,12 @@ mork:LookupExpression a owl:Class ;
     rdfs:label "lookup expression" ;
     rdfs:comment "Resolves a value against a concept scheme by matching on a specified datatype property. Evaluates by finding the concept in lookupScheme whose lookupProperty value equals the evaluated lookupSource." ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty mork:lookupScheme ; owl:someValuesFrom skos:ConceptScheme ], [ a owl:Restriction ; owl:onProperty mork:lookupSource ; owl:someValuesFrom mork:TemplateExpression ], mork:TemplateExpression .
+
+mork:MappingLibrary a owl:Class ;
+    rdfs:label "mapping library" ;
+    rdfs:comment "A mapping scheme whose mappings are templates for other schemes to instantiate, so a compiler never compiles its members on their own. A scheme names each library it reads with mork:readsLibrary, and may name a template of a library it names with mork:templateMapping. Which version of a library is read is decided outside MORK, by whoever gives the compiler its input." ;
+    skos:scopeNote "A library is read with its own declared prefixes and may itself read other libraries. Nothing is a library unless it is declared one, since a template that no mapping names yet cannot otherwise be told from a mapping." ;
+    rdfs:subClassOf mork:MappingScheme .
 
 mork:MappingReview a owl:Class ;
     rdfs:label "mapping review" ;
@@ -1923,6 +1929,12 @@ mork:readAt a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:comment "The instant at which a compiled mapping read the mappings in force, given by its caller and never read from a clock." ;
     rdfs:domain mork:CompiledMapping ;
     rdfs:range xsd:dateTime .
+
+mork:readsLibrary a owl:ObjectProperty ;
+    rdfs:label "reads library" ;
+    rdfs:comment "Names a library of templates that a mapping scheme reads, by the library's IRI, so that a mapping of the scheme may name a template of that library with mork:templateMapping. A library may read other libraries in the same way. Which version of a library is read is decided outside MORK, by whoever gives the compiler its input." ;
+    rdfs:domain mork:MappingScheme ;
+    rdfs:range mork:MappingLibrary .
 
 mork:readsOutputOf a owl:ObjectProperty ;
     rdfs:label "reads output of" ;
