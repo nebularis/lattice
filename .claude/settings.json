@@ -14,21 +14,21 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Grep|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v vyd-hook >/dev/null 2>&1 && vyd-hook --client claude-code --ask 'mise run graph:ask -- find' || echo '{}'",
-            "timeout": 5
-          }
-        ]
-      },
-      {
         "matcher": "Bash|PowerShell|Read|Grep|Glob",
         "hooks": [
           {
             "type": "command",
             "command": "f=\"$CLAUDE_PROJECT_DIR/tools/secret_read_guard.py\"; if [ ! -f \"$f\" ]; then w=\"the script is missing\"; elif ! command -v mise >/dev/null 2>&1; then w=\"mise is not found\"; elif o=$(mise exec -- python \"$f\"); then printf '%s' \"$o\"; exit 0; else w=\"the run exited non-zero\"; fi; printf '{\"systemMessage\": \"secret_read_guard did not run (%s), so this call was not checked\"}\\n' \"$w\"; echo \"secret_read_guard did not run ($w), so this call was not checked\" >&2; exit 0",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v vyd-hook >/dev/null 2>&1 && vyd-hook --client claude-code --ask 'mise run graph:ask -- find' || echo '{}'",
             "timeout": 5
           }
         ]

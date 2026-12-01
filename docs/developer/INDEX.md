@@ -35,7 +35,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | formal-methods-track-e | phase | FME | built 2026-11-09 | FME-1.0 | [plan](plans/formal-methods-track-e.md), [status](status/formal-methods-track-e.md), 1 Validation Packs |
 | formal-methods-track-h | phase | FMH | built 2026-11-01 | FMH-2.12 | [plan](plans/formal-methods-track-h.md), [status](status/formal-methods-track-h.md), 45 Validation Packs |
 | formal-methods | epic | FM | built 2026-11-02 | FM-D0 | [plan](plans/formal-methods.md), [status](status/formal-methods.md), 1 Validation Packs |
-| git-hooks | unit | GH | built 2026-11-03 | GH-0 | [plan](plans/git-hooks.md), [status](status/git-hooks.md) |
+| git-hooks | unit | GH | built 2026-11-18 | GH-0 | [plan](plans/git-hooks.md), [status](status/git-hooks.md) |
 | governance-surfaces | unit |  | merged 2026-09-20 |  | [status](status/governance-surfaces.md) |
 | identity-minting | unit | IM | built 2026-09-24 | IM-0 | [plan](plans/identity-minting.md), [status](status/identity-minting.md), 4 Validation Packs |
 | implementation-handover-historical | unit |  | dropped 2026-09-20 |  | [status](status/implementation-handover-historical.md) |
@@ -44,11 +44,12 @@ Every unit with a status record, its state from the record's Status line, and it
 | iri-patterns-post-3866b21-remediation | unit |  | merged 2026-09-23 |  | [status](status/iri-patterns-post-3866b21-remediation.md) |
 | knowledge-index | unit |  | building 2026-10-26 |  | [status](status/knowledge-index.md) |
 | lattice-tutorial | multi-slice unit |  | building 2026-11-06 | TUT-0 | [plan](plans/lattice-tutorial.md), [status](status/lattice-tutorial.md) |
-| ledger | unit | LG | built 2026-11-09 | LG-2 | [plan](plans/ledger.md), [status](status/ledger.md), 5 Validation Packs |
+| ledger | unit | LG | built 2026-11-17 | LG-2 | [plan](plans/ledger.md), [status](status/ledger.md), 18 Validation Packs |
 | llm-training-mtp | unit |  | merged 2026-09-20 |  | [status](status/llm-training-mtp.md) |
 | mork-package-split | unit |  | merged 2026-09-20 |  | [status](status/mork-package-split.md) |
 | mork-transforms | multi-slice unit |  | built 2026-10-30 |  | [plan](plans/mork-transforms.md), [status](status/mork-transforms.md) |
 | mtp-execution | unit |  | merged 2026-09-20 |  | [status](status/mtp-execution.md) |
+| multi-store-architecture | unit | MSA | built 2026-11-17 | MSA-I1 | [plan](plans/multi-store-architecture.md), [status](status/multi-store-architecture.md), 6 Validation Packs |
 | multi-store-conformance | unit | MSC | merged 2026-10-29 |  | [plan](plans/multi-store-conformance.md), [status](status/multi-store-conformance.md), 5 Validation Packs |
 | normative-rule-substrate | multi-slice unit | NRS | blocked | NRS-2 | [plan](plans/normative-rule-substrate.md), [status](status/normative-rule-substrate.md) |
 | ontology-remediation | phase | OR | built 2026-10-28 | OR-0 | [plan](plans/ontology-remediation.md), [status](status/ontology-remediation.md) |
@@ -83,11 +84,11 @@ Every unit with a status record, its state from the record's Status line, and it
 | temporal-binding-consumer-hardening | unit |  | built 2026-09-25 |  | [plan](plans/temporal-binding-consumer-hardening.md), [status](status/temporal-binding-consumer-hardening.md) |
 | toolchain-jdk25-python314 | unit |  | merged 2026-09-23 |  | [plan](plans/toolchain-jdk25-python314.md), [status](status/toolchain-jdk25-python314.md) |
 | v-rig-studio | multi-slice unit | VS | planned | VS-1 | [plan](plans/v-rig-studio.md), [status](status/v-rig-studio.md) |
-| v-rig | unit | VR | merged 2026-11-08 |  | [plan](plans/v-rig.md), [status](status/v-rig.md), 7 Validation Packs |
+| v-rig | unit | VR | merged 2026-11-08 | VR-8 | [plan](plans/v-rig.md), [status](status/v-rig.md), 7 Validation Packs |
 | validation-pause-handover | unit |  | dropped 2026-09-20 |  | [status](status/validation-pause-handover.md) |
 | validation-status | unit |  | merged 2026-09-20 |  | [status](status/validation-status.md) |
 | vocabulary-temporal-binding | unit |  | built 2026-09-25 | VTB-1 | [status](status/vocabulary-temporal-binding.md) |
-| vyvid-migration | multi-slice unit | VM | built 2026-11-09 | VM-0 | [plan](plans/vyvid-migration.md), [status](status/vyvid-migration.md), [review](review/vyvid-migration-review.md), 9 Validation Packs |
+| vyvid-migration | multi-slice unit | VM | built 2026-11-12 | VM-0 | [plan](plans/vyvid-migration.md), [status](status/vyvid-migration.md), [review](review/vyvid-migration-review.md), 9 Validation Packs |
 | windows-portability | unit | XP | built 2026-11-07 | XP-0 | [plan](plans/windows-portability.md), [status](status/windows-portability.md) |
 | word-authoring-poc | multi-slice unit | WA | built 2026-10-10 | WA-0 | [plan](plans/word-authoring-poc.md), [status](status/word-authoring-poc.md), 12 Validation Packs |
 | work-board | multi-slice unit | WB | built 2026-11-04 | WB-0 | [plan](plans/work-board.md), [status](status/work-board.md) |
@@ -344,6 +345,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | GH-3 | GH-3 | git-hooks | built 2026-10-24 |  | docs/developer/status/git-hooks.md#position |
 | GH-4 | GH-4 | git-hooks | built 2026-10-24 |  | docs/developer/status/git-hooks.md#position |
 | GH-5 | test suites leave the hooks: the studio's browser gate runs by convention before a merge, and a hook runs quick static checks only | git-hooks | built 2026-11-03 |  | docs/developer/status/git-hooks.md#position |
+| GH-6 | the knowledge index leaves the post-merge hook: the index rebuilds itself when next asked, and the hook regenerates the work board's regions only | git-hooks | built 2026-11-18 |  | docs/developer/status/git-hooks.md#position |
 | IM-0 | ADR-A82 amendment, ADR-A84, licence tracking, contracts and schemas, anchor vectors, specification skeleton | identity-minting | built 2026-09-24 |  | docs/developer/status/identity-minting.md#is-this-unit-complete |
 | IM-1 | Vocabulary, compiler recipe emission, `dal:claimsConstraint` checks, `export-recipes` | identity-minting | built 2026-09-24 |  | docs/developer/status/identity-minting.md#is-this-unit-complete |
 | IM-2 | Pinned Unicode 16.0 tables, Python library, vector generation | identity-minting | built 2026-09-24 |  | docs/developer/status/identity-minting.md#is-this-unit-complete |
@@ -364,6 +366,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-DOC1 | published decisions | improved-ontology-documentation | verified 2026-10-19 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-DOC2 | site sections | improved-ontology-documentation | merged 2026-10-20 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-DOC3 | tutorial and Field Guide review | improved-ontology-documentation | planned | OD-DOC2, `lattice-tutorial` merged | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-DOC4 | the layer interactions record, with its register entries and STD-326 | improved-ontology-documentation | planned |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4 | downstream extension | improved-ontology-documentation | planned | OD-RC3 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC5 | package promotion | improved-ontology-documentation | planned | OD-RC4 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC6 | XML catalogue folded in | improved-ontology-documentation | planned | OD-RC5, a new ADR on ADR-A88 | docs/developer/status/improved-ontology-documentation.md#slices |
@@ -409,14 +412,47 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | TUT-10 | the guide's modules 12, 13 and the quick reference | lattice-tutorial | briefed 2026-11-06 | TUT-6 | docs/developer/status/lattice-tutorial.md#position |
 | LG-0 | examples, as data the model must accept or refuse, from licensing, lending and grants | ledger | merged 2026-10-27 |  | docs/developer/status/ledger.md#board |
 | LG-1 | the configuration document, the README in ADR-A126's layout with account definitions, the tree, owner kinds and the merge rule scheme | ledger | merged 2026-10-27 |  | docs/developer/status/ledger.md#board |
-| LG-2 | the runtime document, postings, balance records, their keys and PROV, the two phases at one position | ledger | built 2026-11-08 |  | docs/developer/status/ledger.md#board |
+| LG-2 | the runtime document, postings, balance records, their keys and PROV, the two phases at one position | ledger | verified 2026-11-09 |  | docs/developer/status/ledger.md#board |
 | LG-3 | Behaviour's migration, the import, effects onto accounts, threshold regimes over a balance | ledger | planned | LG-2 | docs/developer/status/ledger.md#board |
 | LG-4 | allocation with conservation, one amount split into postings by a merge rule, the conservation law as a shape | ledger | planned | LG-3 | docs/developer/status/ledger.md#board |
 | LG-5 | a benchmark, a generated corpus of account trees and draws at the performance section's volumes, part built ahead of LG-4 | ledger | blocked | LG-4 | docs/developer/status/ledger.md#board |
 | LG-6 | the fold investigation of the ledger-folds-and-stores sketch, probes P1 to P6, arms A, B, B0 and C, sharing LG-5's corpus | ledger | planned | LG-5 | docs/developer/status/ledger.md#board |
-| LG-7 | the ledger laws mechanised in `tools/proofs/ledger/`, ahead of LG-2 | ledger | built 2026-11-08 |  | docs/developer/status/ledger.md#board |
-| LG-8 | the proofs widened on HOL-Library, LO1 over multisets, LR3 to LR5, LC3 for every step, LM1 | ledger | merged 2026-11-09 |  | docs/developer/status/ledger.md#board |
-| LG-9 | the proofs' second widening, LR2 over multisets, an executable path, the running balance, a merge over whole units, and the parts that wait on LG-Q11, LG-Q12, LG-Q13, LG-Q15 and LG-Q16 | ledger | planned |  | docs/developer/status/ledger.md#board |
+| LG-7 | the ledger laws mechanised in `tools/proofs/ledger/`, ahead of LG-2 | ledger | verified 2026-11-09 |  | docs/developer/status/ledger.md#board |
+| LG-8 | the proofs widened on HOL-Library, LO1 over multisets, LR3 to LR5, LC3 for every step, LM1 | ledger | merged 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-9 | the target kernel in the README and the 19 claims proved again on it, restated 2026-11-15 in place of the second widening | ledger | built 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-10 | the residual rule's published definition corrected, one unit at a time to the first proposals in order | ledger | merged 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-11 | conversion leaves the ledger, the conversion terms removed | ledger | planned |  | docs/developer/status/ledger.md#board |
+| LG-12 | which draws an account accepts, a shape for compatibility and representability | ledger | planned | LG-11 | docs/developer/status/ledger.md#board |
+| LG-13 | the insurance example's cap named for what it is, annual-cap | ledger | merged 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-14 | a benchmark of the credit kinds' read cost on every backend | ledger | merged 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-15 | LG-14's gaps closed: native Jena on TDB2, checkpoints, the drawn account's clamp, the loop timed apart, the shortcut | ledger | merged 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-16 | the cut the writer records, measured in the credit kinds benchmark: credits at two levels of a path, and an ancestor read as a sum less its cuts | ledger | merged 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-17 | LG-16's gaps closed: like-for-like read forms, a cut that copies its position, a ceiling above a stated amount, the sketch's tree in an engine, the cost of writing, concurrent writers on Oxi | ledger | merged 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-18 | LG-17's follow-ups measured: one writer per ledger against guarded writers, with balances kept by the writer and with batched commits, and the readings of a balance by effective day as known | ledger | merged 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-19 | the benchmark's corpora refuse a debit beyond availability, and LG-14 to LG-18 are run again on them | ledger | merged 2026-11-16 | LG-18 | docs/developer/status/ledger.md#board |
+| LG-20 | the laws the target kernel gains, in seven groups by definition, restated 2026-11-15 in place of the third widening | ledger | built 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-21 | the target kernel written first, each changed definition once in its decided form, tried on generated cases and reviewed, before any further proof | ledger | merged 2026-11-16 |  | docs/developer/status/ledger.md#board |
+| LG-22 | LG-19's follow-ups: rows named by the share they hold, request lists that continue the preload's stream, a refused request measured, two probes for the unexplained results, and current figur | ledger | merged 2026-11-16 | LG-19 | docs/developer/status/ledger.md#board |
+| LG-23 | the rounding difference declared, its mapping to the kernel stated once, each way of giving and taking a unit proved to settle to the nearest, and cases that hold it | ledger | built 2026-11-17 |  | docs/developer/status/ledger.md#board |
+| LG-24 | the merge policy node, what an account declares for a merge moved to a policy the account definition refers to | ledger | verified 2026-11-17 |  | docs/developer/status/ledger.md#board |
+| MSA-I1 | `spikes/multi-store-shape-census`. 505 node shapes, none closed and bounded, so 0% of sample subjects against the proposed 80%. 134 fail only on closure and reach 43.4% of subjects. Validati | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I2 | the read-set census | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I3 | the classification. 27 of 30 dimensions stable as they stand, 3 split by value, and resolution's reasoning filter makes semantic selection read a capability. Validation Pack | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I4 | four operations lowered. No construct belongs to one dialect, every resource has a relational counterpart, three implicit choices and the event's logical key found. Validation Pack | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I5 | the prover spike | multi-store-architecture | planned | the shared types | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I6 | the protocol models | multi-store-architecture | planned | MSA-I2 | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I7 | the ledger benchmark with a PostgreSQL arm | multi-store-architecture | planned | the ledger's LG-2 | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I8 | one ledger family in PostgreSQL behind the port | multi-store-architecture | planned | MSA-I5, MSA-I6, MSA-I7, MSA-I10 | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I9 | `spikes/multi-store-stream-probes`. A single active consumer is no fence (a cut consumer applied 6 writes after takeover), no deduplication without named producers, and the client's `storeOf | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I10 | two families in one mapping vocabulary | multi-store-architecture | planned | MSA-I1, the ledger's LG-2 | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I11 | the logical port. Every generated studio write moves onto it as a unit, and the port needs five things the guide's lacks. Jobs and same-request promotion maintenance remain outside it. Valid | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-I12 | `spikes/multi-store-emitted-topology`. One declaration emits both JSON copies byte for byte and states a binding the copies disagree on. Quanta differ from compose's. Validation Pack | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-F1 | the studio's stream writer stores only offsets it has applied, by stream and offset through the environment, so a stop skips no confirmed write (MSAI9-06) | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-F2 | a batch the store refuses for a reason that a retry cannot change is answered and the stream goes on, and only a store that cannot be reached is retried (MSAI11-05) | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-F3 | a command id resent with a different body is refused, its digest compared with the one its claim holds (MSAI11-02) | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-F4 | the queue topology states each queue's dead-letter binding once, and the Python worker and the Java service declare the same broker objects from it (MSAI12-01) | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-F5 | the event's logical key names one event, not one append, in the persistence contract (MSAI4-04) | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
+| MSA-F6 | a test that a command writing several aggregates, whose later guard fails, leaves nothing a reader acts on and is completed by a resend (MSAI11-01) | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
 | MSC-1 | `platform/sparql-testkit`, `tools/testing/jena`, `tools/testing/sparql_probes` with the aggregate matrix executed on Jena (352 cells as recorded), `check:conformance`, CAP-91 to CAP-94, an A | multi-store-conformance | merged 2026-10-29 |  | docs/developer/status/multi-store-conformance.md#position |
 | MSC-2 | Jena in the persistence engines, `check:persistence-conformance` on rdflib, Oxigraph and Jena (4727 passed), nine Jena failures triaged into TSD-50 to TSD-53 with expectations per engine, on | multi-store-conformance | merged 2026-10-29 |  | docs/developer/status/multi-store-conformance.md#position |
 | MSC-3 | Jena in the compilers' engines, conformance per engine for the compilers and Eligibility's reference tests, all passing on Jena first time. TSD-60, TSD-61 (rdflib departures), TD-105 (the pr | multi-store-conformance | merged 2026-10-29 |  | docs/developer/status/multi-store-conformance.md#position |
@@ -604,6 +640,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | VR-5 | P2 and P3, the generated theory and the test vectors | v-rig | merged 2026-11-08 |  | docs/developer/status/v-rig.md#board |
 | VR-6 | P4, findings as RDF with stable ids and the report rendered from them | v-rig | merged 2026-11-08 |  | docs/developer/status/v-rig.md#board |
 | VR-7 | the seam for a read case | v-rig | merged 2026-11-08 |  | docs/developer/status/v-rig.md#board |
+| VR-8 | competency questions on dates, periods and reporting and on the ledger's decided design, asked of the mini-rig | v-rig | briefed 2026-11-16 |  | docs/developer/status/v-rig.md#board |
 | VTB-1 | ADR-A85 proposal, architecture mirror, fixture/test/traceability skeleton | vocabulary-temporal-binding | built 2026-09-25 |  | docs/developer/status/vocabulary-temporal-binding.md#planned-slices |
 | VTB-2 | 12 fixtures (11 positive/negative + 1 consumer), `structural.ttl`, `constraints.ttl` | vocabulary-temporal-binding | verified 2026-09-25 |  | docs/developer/status/vocabulary-temporal-binding.md#planned-slices |
 | VTB-3 | `tools/vocabulary` resolver + determinism/precedence/conflict tests | vocabulary-temporal-binding | verified 2026-09-25 |  | docs/developer/status/vocabulary-temporal-binding.md#planned-slices |
@@ -620,6 +657,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | VM-9 | the quanta by Вивід's own kind, the pin at v0.2.23 | vyvid-migration | built 2026-11-08 |  | docs/developer/status/vyvid-migration.md#position |
 | VM-10 | the getting-started guide names the local setup of Вивід | vyvid-migration | built 2026-11-09 |  | docs/developer/status/vyvid-migration.md#position |
 | VM-11 | the pin at v0.2.27, and the documents follow it | vyvid-migration | built 2026-11-09 |  | docs/developer/status/vyvid-migration.md#position |
+| VM-12 | `bootstrap:erlang`, for the studio's stack in a cloud session | vyvid-migration | built 2026-11-12 |  | docs/developer/status/vyvid-migration.md#position |
 | XP-0 | plan, status record, STD-322, STD-323, TD-153 | windows-portability | built 2026-11-07 |  | docs/developer/status/windows-portability.md#position |
 | XP-1 | the `mise` skill split between the domain and LATTICE | windows-portability | built 2026-11-07 |  | docs/developer/status/windows-portability.md#position |
 | XP-2 | the small fixes: a task dependency, line endings, junctions, the hook's interpreter | windows-portability | built 2026-11-07 |  | docs/developer/status/windows-portability.md#position |

@@ -26,9 +26,9 @@ Persistence targets classes, graphs and shapes by IRI reference only. It is opti
 
 | Document | Ontology IRI | Version IRI | Imports |
 |---|---|---|---|
-| `spec/persistence.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/persistence> | <https://www.nebularis.org/neuro-semantic/lattice/persistence/0.22.1> | none |
-| `spec/persistent-foundation.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/persistent-foundation> | <https://www.nebularis.org/neuro-semantic/lattice/persistent-foundation/0.22.1> | <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.21.1>, <https://www.nebularis.org/neuro-semantic/lattice/persistence/0.22.1> |
-| `spec/persistence-store.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/persistence-store> | <https://www.nebularis.org/neuro-semantic/lattice/persistence-store/0.22.1> | none |
+| `spec/persistence.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/persistence> | <https://www.nebularis.org/neuro-semantic/lattice/persistence/0.24.0> | none |
+| `spec/persistent-foundation.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/persistent-foundation> | <https://www.nebularis.org/neuro-semantic/lattice/persistent-foundation/0.24.0> | <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0>, <https://www.nebularis.org/neuro-semantic/lattice/persistence/0.24.0> |
+| `spec/persistence-store.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/persistence-store> | <https://www.nebularis.org/neuro-semantic/lattice/persistence-store/0.24.0> | none |
 
 | Prefix | Namespace |
 |---|---|
@@ -8116,8 +8116,10 @@ version, so that Persistence can enforce Foundation's natural keys (§5.11).
 
 ## 12. Release Notes
 
-- **Unreleased**.
+- **0.24.0**.
   - no effect. A compiled profile states where each write lands. New: `dal:LandingPlace`, where a realisation keeps the resource a write access names, and its subclass `dal:GraphPlace` for the SPARQL realisation, `dal:GraphRole` with its eleven individuals (`dal:DataRole`, `dal:MetaRole`, `dal:TxnRole`, `dal:LogRole`, `dal:EventRole`, `dal:KeysRole`, `dal:QuarantineRole`, `dal:RetentionRole`, `dal:PinnedRole`, `dal:DatasetRole` and `dal:PatchRole`), `dal:landsIn`, whose range is `dal:LandingPlace`, `dal:inGraphRole`, `dal:inGraph` and `dal:inGraphNamed`. Each access that inserts or deletes gains one `dal:landsIn`, and a read access has none. A patch log's added and removed triples are now two accesses to `dal:PatchContent`, told apart by the new `dal:patchDirection`, `dal:Added` or `dal:Removed`, which the new `dal:PatchDirection` closes. A key claim's access gains `dal:forConstraint`. The compiled profile gains `dal:matchedScope`, and each resolved dimension gains `dal:wonThrough`. `ResourceAccessShape` and the new `GraphPlaceShape` and `ResolvedDimensionShape` hold the compiled profile to them. A reader that counted a profile's accesses sees one more for each patch log a profile writes, and no reader in the repository counts them.
+- **0.23.0**.
+  - no effect. Imports re-pinned to release 0.22.0, with no other change.
 - **0.22.0**.
   - State digest and bulk load. New: `dal:recordsStateDigest`, `dal:StateDigestRecord`, `dal:StateDigestRead` and `pat:stateDigest`. A family under `dal:ChangedTriples` also generates `replace-whole` (no effect).
   - The rows replace. New: `dal:ReplaceForm`, `dal:TemplateReplace`, `dal:RowsReplace`, `dal:replaceForm` on `dal:ConcurrencyProfile`, `dal:providesSnapshotUpdateSemantics` on `dal:CapabilitySpec`, and `dal:TripleRows` as a `dal:PayloadEncoding`. A configuration that declares none of them compiles to the same operations as before, and every compiled profile gains the resolved `replaceForm` dimension (no effect).

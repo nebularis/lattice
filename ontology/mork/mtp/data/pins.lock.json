@@ -1,5 +1,5 @@
 {
-  "ontology": "sha256:c25394c7a738f40a55f07ddb76dab66de43eb12cd2075bce2ee2c6a2a0943a4a",
+  "ontology": "sha256:a4f508d0f6359b61e7c1a15de4c48812915087301a9e3a9c0c3cf869afb8228e",
   "term:http://www.nebularis.org/ontologies/Mork#Accepted": "sha256:8870d9332ef893aaeb8a7025fac7684df3c14b09f46d447c6236dd9c1d9c900e",
   "term:http://www.nebularis.org/ontologies/Mork#AnonymousElement": "sha256:9a9d86aab337bf55f07a042b943509c008f88280535fd2667dcee858841cef3d",
   "term:http://www.nebularis.org/ontologies/Mork#AnyNumberOfMatches": "sha256:a61a75df5634c1f3f3dd671bc485199f6601bbabbee6fed4958bf05e9a949ba6",

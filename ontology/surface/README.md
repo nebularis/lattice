@@ -478,10 +478,10 @@ A contract must be able to name any class or property in the estate without impo
 
 <https://www.nebularis.org/neuro-semantic/surface>
 	rdf:type owl:Ontology ;
-	owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/surface/0.21.1> ;
-	owl:imports <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.21.1> ,
-				<https://www.nebularis.org/neuro-semantic/lattice/vocabulary/0.21.1> ,
-				<https://www.nebularis.org/neuro-semantic/lattice/quantification/0.21.1> .
+	owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/surface/0.23.0> ;
+	owl:imports <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0> ,
+				<https://www.nebularis.org/neuro-semantic/lattice/vocabulary/0.22.0> ,
+				<https://www.nebularis.org/neuro-semantic/lattice/quantification/0.22.0> .
 
 rdf:Property rdf:type owl:Class .
 rdfs:Class rdf:type owl:Class .
@@ -1501,8 +1501,8 @@ Injectivity is not assumed. `LocalNameFromValue` is injective only while value l
 
 <https://www.nebularis.org/neuro-semantic/surface-vocab>
 	a owl:Ontology ;
-	owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/surface-vocab/0.21.1> ;
-	owl:imports <https://www.nebularis.org/neuro-semantic/lattice/surface/0.21.1> .
+	owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/surface-vocab/0.23.0> ;
+	owl:imports <https://www.nebularis.org/neuro-semantic/lattice/surface/0.23.0> .
 
 srf:NominalClass a srf:IndexForm ; rdfs:comment "One generated class per value, defined as the carrier restricted to that value." .
 srf:MembershipAssertion a srf:IndexForm ; rdfs:comment "Asserted typing of each carrier instance into the generated class for its value." .
@@ -3137,7 +3137,7 @@ ex:index-1 a srf:IndexContract ;
 
 ## 14. Release notes
 
-- **Unreleased**.
+- **0.23.0**.
   - no effect. A node's value written from the member with `srf:fromMember` is, where the member is a blank node that has a stable name (`srf:memberName`), the name's value, and a blank node is never copied into the output. No term or law changes.
   - no effect. An expansion projection may state a constructed node on its result-target role binding, beside its expansion statement, and the node is made for each member. New: `srf:MemberNode`, an individual of `srf:IdentityChoice`, and the properties `srf:keyMember`, `srf:memberName` and `srf:fromMember`. New laws `srf:P22` to `srf:P25`, with a shape for each part of them. `srf:P10`, `srf:P11`, `srf:P12` and `srf:P18` say that a construction and an expansion are stated together only on one binding, that a key may be the member, and that a written value may be the member. `srf:ConstructedNode`'s shapes now allow the new identity, and `srf:WrittenValue` no longer requires `srf:fromBinding` and states exactly one of it and `srf:fromMember`.
   - may invalidate. A graph construction that states an expansion, or a node that states a key member, a member name or the member as its identity, or writes a value from the member, outside an expansion, fails the new shapes, and the compiler refuses to read it. The example is a line for each member of a bundle's list.
@@ -3150,6 +3150,8 @@ ex:index-1 a srf:IndexContract ;
   - no effect. A derivation projection states its operation. New: `srf:ProjectionExpression` with `srf:SumExpression`, `srf:DifferenceExpression`, `srf:ProductExpression` and `srf:QuotientExpression` under `srf:ArithmeticExpression`, `srf:TypedLiteralExpression`, `srf:RoundingExpression` and `srf:ChoiceExpression`, `srf:ComparisonOperator` with its six individuals, and the properties `srf:derivedAs`, `srf:bindsDatatype`, `srf:resultDatatype`, `srf:leftOperand`, `srf:rightOperand`, `srf:typedValue`, `srf:roundedOperand`, `srf:roundingScale`, `srf:comparisonOperator`, `srf:comparedLeft`, `srf:comparedRight`, `srf:whenTrue` and `srf:whenFalse`. New laws `srf:P6` to `srf:P9`, with a shape for each part of them.
   - may invalidate. A derivation projection that states no expression on its result-target role binding fails the new shape, and the compiler refuses to read it. A projection of another kind that states one fails too. The example derivation states its operation, the product of its monthly price and its billing periods a year, and the datatype of each evidence binding.
   - no effect. Six SPARQL constraints of the shapes no longer use a `VALUES` clause, which SHACL forbids in a constraint and a validator such as pySHACL refuses, so the shapes load in one. Each is written with `FILTER` and `IN` and reports what it reported.
+- **0.22.0**.
+  - no effect. Imports re-pinned to release 0.22.0, with no other change.
 - **0.21.0**.
   - no effect. Imports re-pinned to release 0.21.0, with no other change.
 - **0.20.0**.

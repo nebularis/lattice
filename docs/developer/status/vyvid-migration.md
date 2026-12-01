@@ -6,7 +6,7 @@
 **Plan:** [vyvid-migration.md](../plans/vyvid-migration.md)
 **Sketch:** [vyvid-migration.md](../sketches/vyvid-migration.md)
 **Mode:** default. Write, then hand off, unless the maintainer says otherwise.
-**Status:** built 2026-11-09. Merged into `main` by squash on 2026-11-06. Every slice verified, with Windows pending the maintainer's run on a Windows machine. ADR-A152 and its addenda accepted, trust point 3 run.
+**Status:** built 2026-11-12. Merged into `main` by squash on 2026-11-06. Every slice verified, with Windows pending the maintainer's run on a Windows machine. ADR-A152 and its addenda accepted, trust point 3 run.
 
 ## Position
 
@@ -24,6 +24,7 @@
 | VM-9 | the quanta by Вивід's own kind, the pin at v0.2.23 | built 2026-11-08, building 2026-11-08 |  |
 | VM-10 | the getting-started guide names the local setup of Вивід | built 2026-11-09, building 2026-11-09 |  |
 | VM-11 | the pin at v0.2.27, and the documents follow it | built 2026-11-09, building 2026-11-09 |  |
+| VM-12 | `bootstrap:erlang`, for the studio's stack in a cloud session | built 2026-11-12, building 2026-11-12 |  |
 
 ## Next action
 
@@ -124,3 +125,6 @@ Every command run in this worktree with the binding untrusted, which gives knowl
 - 2026-11-05: v0.2.10 pinned, since v0.2.9 lacks the fixes, and the walkthrough dated at the merge with the gap `check:skills` closes removed from its section 8.
 - 2026-11-05: `fix/studio-worker-heartbeat` merged `main` in. Both branches had written a TD-146, the worker unit's row was committed first, so this unit's row on the writing rules is now TD-149 in the register and in this unit's documents.
 - 2026-11-06: `fix/studio-worker-heartbeat` merged `main` in. Both branches had written a BL-14 and a TD-150, the worker unit's were committed first, so this unit's are now BL-15 and TD-152.
+- 2026-11-15: the pin at v0.2.35, whose `vyd check registers` and Turtle term pointers pay TD-119. MEC-74 and MEC-75 now name `Mork.ttl` terms, no register entry points at the whole of a long file, and the row is removed.
+- 2026-11-17: the pin at v0.2.36, whose guard checks at push only the commits the destination repository does not already hold, judged by the remote-tracking refs of every remote that names it, so a branch that merged `main` is no longer stopped for `main`'s commits, and a push to `origin-ssh` counts what `origin` fetched.
+- 2026-11-18: the pin at v0.2.37, whose index is stale when a file an entry points into is gone as well as when a file it reads is newer, so a merge that only deletes still rebuilds it at the next question. The post-merge hook no longer rebuilds the index (GH-6 of `git-hooks`).
