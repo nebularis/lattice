@@ -53,6 +53,8 @@ import { SampleContext, SamplePane, useSampleSession } from "./RunPane";
 import { SimulatorPane } from "./SimulatorPane";
 import { SurfaceRunnerContext, SurfaceSimulatorPane, useSurfaceRunnerSession } from "./SurfaceSimulatorPane";
 import { Overview } from "./Overview";
+import { usePicked } from "../persistence/canvasStore";
+import { localName } from "@lattice/authoring-domain";
 
 export interface Studio {
   id: string;
@@ -68,6 +70,8 @@ export interface Studio {
   open: (part: Part, node?: string, field?: string) => void;
   /** Shows the simulator in the dock, which the surface canvas does where a click on a target lists its rows. */
   showSimulator: () => void;
+  /** Shows the inspector in the dock, which the persistence canvas does where a click opens the node that decided an element (SVA-Q71 (a)). */
+  showInspector: () => void;
 }
 
 const StudioContext = createContext<Studio | null>(null);
@@ -202,6 +206,10 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
     open: (part, n, field) => go("w", id, part === "review" ? "meaning" : part, ...(n ? [n] : []), ...(field ? [field] : [])),
     showSimulator: () => {
       setDock("simulator");
+      if (dockCollapsed) updateDock({ collapsed: false });
+    },
+    showInspector: () => {
+      setDock("inspector");
       if (dockCollapsed) updateDock({ collapsed: false });
     },
   };
@@ -450,6 +458,28 @@ function SaveButton({ model, dirty }: { model: WorkspaceModel; dirty: Record<Par
   );
 }
 
+/** The nodes that decided the element the persistence canvas last picked, each with the dimension it won (SVA-Q71 (a)). Opening one shows it in the inspector. */
+function DecidedBy() {
+  const { id, open } = useStudio();
+  const picked = usePicked(id);
+  if (!picked) return null;
+  return (
+    <section className="panel decided" aria-label="Decided by">
+      <div className="field-label">Decided by, for {picked.title}</div>
+      {picked.decided.length === 0 && <p className="small muted">{picked.note}</p>}
+      <ul className="landing-list" style={{ listStyle: "none", paddingLeft: 0 }}>
+        {picked.decided.map((d) => (
+          <li key={`${d.title}|${d.node}`} className="small">
+            <strong>{d.title}</strong>{" "}
+            {d.node ? <button className="btn ghost sm" onClick={() => open("persistence", d.node!)}>{d.name}</button> : <span className="muted">{d.name}</span>}
+            {d.through.length > 0 && <span className="muted"> through {d.through.map(localName).join(", ")}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Inspector({ part, node }: { part: Part; node?: string }) {
   const { model } = useStudio();
   const config = model.state.configs[part]!;
@@ -460,6 +490,7 @@ function Inspector({ part, node }: { part: Part; node?: string }) {
   const after = useMemo(() => config.current.toTurtle(), [config.current]);
   return (
     <>
+      {part === "persistence" && <DecidedBy />}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === "turtle"} onClick={() => setTab("turtle")}>
           Turtle

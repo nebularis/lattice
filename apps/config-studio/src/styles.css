@@ -759,3 +759,10 @@ table.axiom-rows.nested th { position: static; }
 .stmt-findings { flex-basis: 100%; margin: 0; padding: 0; list-style: none; }
 .path-trail-hop.given .hop-name { font-style: italic; }
 .run-pane.surface-simulator .run-display > * { flex-shrink: 0; }
+
+/* The persistence canvas's edits (SVA-P2): what is not yet compiled on an element, the button of a place's menu, and the choice a shared profile asks for. */
+.landing-pending { margin-top: 6px; padding: 4px 6px; border: 1px dashed var(--warn); border-radius: 6px; background: var(--warn-2); font-size: 11.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.landing-node.place .landing-pending, .landing-node.root .landing-pending { white-space: normal; }
+.landing-menu { margin-top: 6px; align-self: flex-start; }
+.edit-entry { margin: 0 0 14px; }
+.edit-shared { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--warn); border-radius: 6px; background: var(--warn-2); }

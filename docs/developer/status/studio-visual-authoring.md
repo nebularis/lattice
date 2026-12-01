@@ -3,7 +3,7 @@
 # Baseline management, canvases and run panes for the studio - Status
 
 **Unit ID:** `studio-visual-authoring`
-**Status:** building 2026-11-30. SVA-Q1 to SVA-Q16 answered
+**Status:** built 2026-12-01. SVA-Q1 to SVA-Q16 answered
 **Last updated:** 2026-11-12
 **Plan:** [studio-visual-authoring.md](../plans/studio-visual-authoring.md)
 **Sketch:** [studio-visual-authoring.md](../sketches/studio-visual-authoring.md)
@@ -16,7 +16,7 @@ The sketch and the plan were written the same day from a reading of the studio's
 
 The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the sketch records, and asked for the unit to be built autonomously on its branch, committed and pushed there, with no merge from or into another branch. On SVA-Q3 the maintainer asked how many triples the body limit holds, how large a step is and whether the limit comes from the MQTT frames, which the sketch's section 8.2 now answers.
 
-**Next action:** SVA-P2, edits on the persistence canvas, starting with its design questions for the maintainer. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
+**Next action:** SVA-P2 is built and waits on the maintainer's review. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
 
 ## Slices
 
@@ -49,7 +49,7 @@ The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the ske
 | SVA-P1 | landing places in a compile job, and the exploded view, read-only | built 2026-11-17, building 2026-11-17 | SVA-O1 |
 | SVA-P1a | the compiled profile states where a target's data lands | built 2026-11-19, building 2026-11-18 | SVA-P1 |
 | SVA-P1b | the studio reads the compiled profile for where data lands | built 2026-11-19, building 2026-11-19 | SVA-P1a |
-| SVA-P2 | edits on the persistence canvas | building 2026-11-30 | SVA-P1 |
+| SVA-P2 | edits on the persistence canvas | built 2026-12-01 | SVA-P1 |
 | SVA-P3 | the persistence simulation executor | built 2026-11-19, building 2026-11-19 | SVA-R3 |
 | SVA-P3a | the caller libraries' confirmation read | built 2026-11-19, building 2026-11-19 | SVA-P3 |
 | SVA-P1c | a general class of landing place | built 2026-11-19, building 2026-11-19 | SVA-P1a |
@@ -310,3 +310,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-11-30: TD-257 paid. The column handle's journey pressed the dock's arrow key before the list's return to its minimum had reached the dock's limits, and with the list at its maximum the dock's maximum is its minimum, so the press moved nothing. The journey now waits for each key's value and for the dock's room to grow. Two full runs of the journeys passed 93 of 93. SVA-P2 is next, with its design questions first.
 - 2026-11-30: SVA-P2 marked building, design questions first.
 - 2026-12-01: the maintainer answered SVA-Q70 to SVA-Q72 as leaned. The build started.
+- 2026-12-01: SVA-P2 built, [Validation Pack](../validation/SVA-P2.md). The persistence canvas shows an edited value as not yet compiled, opens the profile that decided an element, offers each place's closed choices from the shapes, adds, changes and removes a key claim, and edits a shared profile in place or as an override for one target, each gesture one edit through the form's own writer. TD-268 opened, the compiler's order of uniqueness constraints.

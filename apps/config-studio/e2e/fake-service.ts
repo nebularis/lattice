@@ -13,6 +13,7 @@ import { DataFactory, Parser, Store, Writer } from "n3";
 import { FIXTURE as JOURNEY_FIXTURE } from "./journey";
 import { FIXTURE as SURFACE_JOURNEY_FIXTURE, type Recorded as SurfaceJourney } from "./surfaceJourney";
 import { FIXTURE as SAMPLE_FIXTURE, type Recorded as SampleRuns } from "./sampleRuns";
+import { FIXTURE as CANVAS_FIXTURE, type Recorded as CanvasEdits } from "./canvasEdits";
 
 const assets = process.env.LATTICE_STUDIO_ASSETS ?? join(import.meta.dirname, "../../../.build/config-studio");
 const CST = "https://www.nebularis.org/neuro-semantic/lattice/config-studio#";
@@ -298,6 +299,12 @@ interface RunFrame {
   conforms?: boolean;
 }
 
+/** The compilations of what the persistence canvas's gestures write, and of the facility sample with a shared profile, which the worker's own test keeps current (see canvasEdits.ts). */
+function recordedCanvasEdits(): { compileBody: string; conforms: boolean; findings: CanvasEdits["edits"][number]["findings"]; profile: string | null }[] {
+  const held = JSON.parse(readFileSync(join(import.meta.dirname, CANVAS_FIXTURE), "utf-8")) as CanvasEdits;
+  return [...held.edits.filter((e) => e.compileBody), ...held.bases.filter((b) => b.id === "shared")];
+}
+
 /** The recorded compilations and sample runs of the journeys, which the workers' own tests keep current (see sampleRuns.ts). */
 function recordedSamples(): SampleRuns {
   return JSON.parse(readFileSync(join(import.meta.dirname, SAMPLE_FIXTURE), "utf-8")) as SampleRuns;
@@ -446,6 +453,14 @@ export class FakeService {
       const written = compiled.artefacts.map((a) => ` ; cst:artefact [ cst:path ${JSON.stringify(a.path)} ; cst:mediaType ${JSON.stringify(a.mediaType)} ; cst:group ${JSON.stringify(a.group)} ; cst:content ${JSON.stringify(a.content)} ]`).join("");
       const results = compiled.findings.map((f) => `<urn:r> sh:result [ sh:resultSeverity sh:${f.severity} ; sh:resultMessage ${JSON.stringify(f.message)} ; cst:code ${JSON.stringify(f.code)} ; sh:focusNode <${f.focus}> ] .`).join("\n");
       return `${PREFIX}${head} ; cst:status cst:Succeeded ; cst:conforms ${compiled.conforms} ; cst:report <urn:r> ; cst:finishedAt "2026-10-27T10:00:01Z"^^xsd:dateTime${written} .\n<urn:r> a sh:ValidationReport .\n${results}\n`;
+    }
+    // A compilation of a configuration a gesture of the persistence canvas wrote, or of the facility sample with a shared profile, is what the compiler gave for it, which fixtures/canvas-edits.json holds
+    // and the worker's own test keeps equal to what the compiler gives (workers/tests/test_config_studio_canvas_edits.py).
+    const canvas = job.kind === "compile" && job.target === "persistence" ? recordedCanvasEdits().find((e) => e.compileBody === job.body) : undefined;
+    if (canvas) {
+      const results = canvas.findings.map((f) => `<urn:r> sh:result [ sh:resultSeverity sh:${f.severity} ; sh:resultMessage ${JSON.stringify(f.message)} ; cst:code ${JSON.stringify(f.code)} ; sh:focusNode <${f.focus}> ] .`).join("\n");
+      const profile = canvas.profile === null ? "" : ` ; cst:artefact [ cst:path "compiled-profile.ttl" ; cst:mediaType "text/turtle" ; cst:group "profile" ; cst:content ${JSON.stringify(canvas.profile)} ]`;
+      return `${PREFIX}${head} ; cst:status cst:Succeeded ; cst:conforms ${canvas.conforms} ; cst:report <urn:r> ; cst:finishedAt "2026-10-27T10:00:01Z"^^xsd:dateTime${profile} .\n<urn:r> a sh:ValidationReport .\n${results}\n`;
     }
     const refused = job.body.includes("NoErasure");
     const finding = refused

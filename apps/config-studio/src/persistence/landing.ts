@@ -50,6 +50,8 @@ export interface Place {
   iris: string[];
   from: string[];
   operations: string[];
+  /** For a key claim or a key merge record, the `dal:UniquenessConstraint` it serves, and an empty string for any other place. */
+  constraint: string;
 }
 
 /** A parameter an operation declares, `dal:ParameterDeclaration`, with the local name of its `dal:parameterKind` such as `IriKind` or `PayloadKind`. */
@@ -71,6 +73,16 @@ export interface TargetOperation {
   bindings: Record<string, string>;
 }
 
+/** One dimension the compiler resolved for a target, as `dal:ResolvedDimension` states it. `wonBy` and `wonThrough` are empty where the baseline default gave the value. */
+export interface ResolvedDimension {
+  /** The name the compiled profile gives it, such as `receiptModel` or `epochGuardScope`. */
+  name: string;
+  /** The local name of the resolved individual, such as `PatchLog`, and null where it is a literal or none. */
+  value: string | null;
+  wonBy: string[];
+  wonThrough: string[];
+}
+
 export interface LandingTarget {
   id: string;
   class: string;
@@ -78,6 +90,10 @@ export interface LandingTarget {
   profiles: string[];
   scopes: string[];
   matchedScopes: string[];
+  /** Every dimension the compiled profile resolved for the target, by name. */
+  dimensions: ResolvedDimension[];
+  /** The `dal:UniquenessConstraint`s the compiler applied to the target, sorted. */
+  constraints: string[];
   aggregate: Aggregate;
   places: Place[];
   operations: TargetOperation[];
@@ -180,6 +196,17 @@ function targetOf(g: Graph, node: Term): LandingTarget {
   const profiles = sortedSet(dimensions.flatMap((d) => many(g, d, "wonBy").map((t) => t.value)));
   const scopes = sortedSet(dimensions.flatMap((d) => many(g, d, "wonThrough").map((t) => t.value)));
   const matchedScopes = sortedSet(many(g, node, "matchedScope").map((t) => t.value));
+  const resolved = dimensions
+    .map((d): ResolvedDimension => {
+      const value = one(g, d, "resolvedValue");
+      return {
+        name: one(g, d, "dimension") ?? "", value: value === undefined ? null : after(value),
+        wonBy: sortedSet(many(g, d, "wonBy").map((t) => t.value)), wonThrough: sortedSet(many(g, d, "wonThrough").map((t) => t.value)),
+      };
+    })
+    .filter((d) => d.name !== "")
+    .sort((a, b) => compare(a.name, b.name));
+  const constraints = sortedSet(many(g, node, "appliedUniquenessConstraint").map((t) => t.value));
   const strategy = dimensions.find((d) => one(g, d, "dimension") === "aggregateBoundary" && one(g, d, "resolvedValue") !== undefined);
   const operations = many(g, node, "generatedOperation");
   const places = new Map<string, PlaceDraft>();
@@ -194,11 +221,11 @@ function targetOf(g: Graph, node: Term): LandingTarget {
     for (const access of many(g, op, "access")) land(g, access, name, templateId, kind, places);
   }
   return {
-    id, class: cls, deployment, profiles, scopes, matchedScopes,
+    id, class: cls, deployment, profiles, scopes, matchedScopes, dimensions: resolved, constraints,
     aggregate: aggregateOf(g, node, cls, strategy ? after(one(g, strategy, "resolvedValue")!) : null, operations),
     places: [...places.values()]
       .sort((a, b) => PLACE_KINDS.indexOf(a.kind) - PLACE_KINDS.indexOf(b.kind) || compare(a.graph, b.graph) || compare(a.constraint, b.constraint))
-      .map((p) => ({ kind: p.kind, label: p.label, graph: p.graph, named: p.named, role: p.role, iris: sortedSet(p.iris), from: sortedSet(p.from), operations: sortedSet(p.operations) })),
+      .map((p) => ({ kind: p.kind, label: p.label, graph: p.graph, named: p.named, role: p.role, iris: sortedSet(p.iris), from: sortedSet(p.from), operations: sortedSet(p.operations), constraint: p.constraint })),
     operations: listed.sort((a, b) => compare(a.operation, b.operation)),
   };
 }
@@ -375,7 +402,7 @@ export interface CanvasNode {
   /** For a place, the place with the id of each target that writes it. */
   place?: Place;
   targets?: string[];
-  /** For a node of the boundary, what the edge to it says. */
+  /** For a node of the boundary, what the edge to it says, and the ids of the targets whose boundary it is. */
   edge?: { property: string; inverse: boolean; ownership: string; mode?: ReferenceMode };
   /** For a root or a target, the compiled target. */
   target?: LandingTarget;
@@ -406,13 +433,13 @@ export function placeId(p: Place): string {
 function boundary(t: LandingTarget, drawing: Drawing): void {
   const root = `root:${t.id}`;
   const a = t.aggregate;
-  drawing.nodes.push({ id: root, kind: "root", label: localName(a.rootClass), sub: `root of ${t.id}`, rank: 0, target: t });
+  drawing.nodes.push({ id: root, kind: "root", label: localName(a.rootClass), sub: `root of ${t.id}`, rank: 0, target: t, targets: [t.id] });
   const references = (from: string, refs: ReferenceEdge[], rank: number, path: string) => {
     for (const r of refs) {
       const id = `ref:${t.id}:${path}:${r.inverse ? "^" : ""}${r.property}`;
       const label = r.class ? localName(r.class) : localName(r.property);
       const word = r.ownership === "Vocabulary" ? "vocabulary" : MODE_WORD[r.mode];
-      drawing.nodes.push({ id, kind: "reference", label, sub: `referenced by ${word}`, rank, edge: { property: r.property, inverse: r.inverse, ownership: r.ownership, mode: r.mode } });
+      drawing.nodes.push({ id, kind: "reference", label, sub: `referenced by ${word}`, rank, targets: [t.id], edge: { property: r.property, inverse: r.inverse, ownership: r.ownership, mode: r.mode } });
       const name = localName(r.property);
       drawing.edges.push({
         id: `e:${id}`, source: from, target: id, kind: "reference", label: `${name} · ${word}`, dashed: true, mode: r.mode,
@@ -425,7 +452,7 @@ function boundary(t: LandingTarget, drawing: Drawing): void {
       const here = `${path}/${e.inverse ? "^" : ""}${e.property}`;
       const id = `own:${t.id}:${here}`;
       const label = e.class ? localName(e.class) : localName(e.property);
-      drawing.nodes.push({ id, kind: "owned", label, sub: "owned by the root", rank: -depth, edge: { property: e.property, inverse: e.inverse, ownership: "Owned" } });
+      drawing.nodes.push({ id, kind: "owned", label, sub: "owned by the root", rank: -depth, targets: [t.id], edge: { property: e.property, inverse: e.inverse, ownership: "Owned" } });
       drawing.edges.push({ id: `e:${id}`, source: from, target: id, kind: "owned", label: localName(e.property), dashed: false, title: `${label} is owned through ${localName(e.property)}, so one write covers it` });
       owned(id, e.owned, depth + 1, here);
       references(id, e.references, -(depth + 1), here);
@@ -443,7 +470,7 @@ export function drawing(doc: LandingPlaces, lens: Lens, choice: string): Drawing
   for (const t of targets) {
     const from = lens === "aggregate" ? `root:${t.id}` : `target:${t.id}`;
     if (lens === "aggregate") boundary(t, out);
-    else out.nodes.push({ id: from, kind: "target", label: targetLabel(t), sub: `${t.aggregate.strategy ?? "no boundary"}`, rank: 0, target: t });
+    else out.nodes.push({ id: from, kind: "target", label: targetLabel(t), sub: `${t.aggregate.strategy ?? "no boundary"}`, rank: 0, target: t, targets: [t.id] });
     for (const p of t.places) {
       const id = placeId(p);
       const node = places.get(id);

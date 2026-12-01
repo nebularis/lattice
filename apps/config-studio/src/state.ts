@@ -64,7 +64,7 @@ export interface Conflicted {
   revision: string;
 }
 
-interface State {
+export interface State {
   summary?: WorkspaceSummary;
   baseline?: { graph: Graph; index: Baseline; revision: string };
   /** The baseline's latest validation, in the way a part's is kept on its configuration. */
@@ -93,7 +93,7 @@ function update(state: State, part: Part, change: (c: Config) => Config): State 
   return c ? { ...state, configs: { ...state.configs, [part]: change(c) } } : state;
 }
 
-function reducer(state: State, action: Action): State {
+export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "summary":
       return { ...state, summary: action.summary };

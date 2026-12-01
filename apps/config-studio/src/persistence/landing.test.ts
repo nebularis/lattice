@@ -415,3 +415,28 @@ describe("whether the picture is out of date", () => {
     expect(readCompiled("ws-3", refusing)).toEqual({ "job-c": "f3" });
   });
 });
+
+describe("what the canvas's edits read of a compiled profile (SVA-P2)", () => {
+  it("holds each dimension a target resolved, by name, with the profile that won it and the scopes it applied through, and none for a baseline default", () => {
+    const by = (name: string) => facility.dimensions.find((d) => d.name === name)!;
+    expect(by("receiptModel")).toEqual({ name: "receiptModel", value: "PatchLog", wonBy: ["https://example.org/lending#FacilityReceiptProfile"], wonThrough: ["https://example.org/lending#FacilityClass"] });
+    expect(by("aggregateBoundary").value).toBe("CompositePropertyBoundary");
+    expect(by("metaTopology")).toEqual({ name: "metaTopology", value: "SharedSharded", wonBy: [], wonThrough: [] });
+    expect(facility.dimensions.map((d) => d.name)).toEqual([...facility.dimensions.map((d) => d.name)].sort());
+    // A borrower's data access profile won several dimensions.
+    expect(borrower.dimensions.filter((d) => d.wonBy.includes("https://example.org/lending#BorrowerAccessProfile")).map((d) => d.name)).toEqual(expect.arrayContaining(["aggregateBoundary", "concurrencyProfile", "receiptModel", "metaTopology"]));
+  });
+
+  it("holds the uniqueness constraints a target was given and the constraint each key claim place serves", () => {
+    expect(facility.constraints).toEqual(["https://example.org/lending#FacilityReferencePerBranch"]);
+    expect(borrower.constraints).toEqual(["https://example.org/lending#BorrowerTaxIdentifierUnique"]);
+    expect(branch.constraints).toEqual([]);
+    expect(facility.places.filter((p) => p.kind === "key-claim").map((p) => p.constraint)).toEqual(["https://example.org/lending#FacilityReferencePerBranch"]);
+    expect(facility.places.filter((p) => p.kind !== "key-claim").every((p) => p.constraint === "")).toBe(true);
+  });
+
+  it("gives each node of the boundary and the root the target it belongs to, so that a click on it can open what decided it", () => {
+    const d = drawing(doc, "aggregate", "Facility");
+    expect(d.nodes.filter((n) => n.kind !== "place").every((n) => JSON.stringify(n.targets) === '["Facility"]')).toBe(true);
+  });
+});

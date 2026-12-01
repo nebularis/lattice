@@ -7,6 +7,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { FakeService, STAGED_FIRST, STAGED_SECOND } from "./fake-service";
 import { FIXTURE as SAMPLE_FIXTURE, type Recorded as SampleRuns } from "./sampleRuns";
 import { EX, FACILITY, FIXTURE, ROOT, STEPS, type Recorded } from "./journey";
+import { FIXTURE as CANVAS_FIXTURE, type Recorded as CanvasEdits } from "./canvasEdits";
 import { ACCEPTANCE_FACILITY, BOOKED_FACILITY, BRANCH_ROOT, DRAWDOWN, FIXTURE as SURFACE_FIXTURE, HAMBURG, WORLD_FILE, type Recorded as SurfaceJourney } from "./surfaceJourney";
 
 const PROFILE = "https://example.org/lending#LoanApplicationStrongProfile";
@@ -2295,6 +2296,233 @@ test("the canvas keeps where the author moved a node, for the workspace and the 
   await page.mouse.up();
   const stored = await page.evaluate((key) => localStorage.getItem(key), `lattice-studio:persistence-canvas:${ws}:aggregate:Facility`);
   expect(Object.keys(JSON.parse(stored!))).toContain("root:Facility");
+});
+
+// --- edits on the persistence canvas (SVA-P2) --------------------------------------------------------------------------------------------
+
+const canvasEdits = (): CanvasEdits => JSON.parse(readFileSync(join(import.meta.dirname, CANVAS_FIXTURE), "utf-8")) as CanvasEdits;
+const canvasEdit = (id: string) => canvasEdits().edits.find((e) => e.id === id)!;
+const lastCompile = (fake: FakeService) => fake.submitted.filter((s) => s.kind === "compile").at(-1)!.body;
+
+/** The facility sample's canvas, compiled, with a target picked. */
+async function compiledCanvas(page: Page, fake: FakeService, target: string): Promise<{ ws: string; canvas: Locator }> {
+  const opened = await facilityPersistenceCanvas(page, fake);
+  await opened.canvas.getByRole("button", { name: "Compile", exact: true }).click();
+  await opened.canvas.getByRole("combobox", { name: "Target" }).selectOption({ label: target });
+  await expect(landingNode(opened.canvas, "root")).toContainText(target);
+  return opened;
+}
+
+test("a click opens the node that decided an element in the dock, and the dock lists each profile with the dimension it won", async ({ page }) => {
+  const fake = new FakeService();
+  const { canvas } = await compiledCanvas(page, fake, "Facility");
+  const saved = fake.saves.length;
+  const dock = page.getByRole("region", { name: "Decided by" });
+  // A place the receipt model decided: the profile that won it, through the scope it applied through, opened in the dock.
+  await landingNode(canvas, "place").filter({ hasText: "{newRev}/add" }).click();
+  await expect(dock).toContainText("Decided by, for Patch log, the triples added");
+  await expect(dock.getByText("Receipt model")).toBeVisible();
+  await expect(dock.getByRole("button", { name: "FacilityReceiptProfile" })).toBeVisible();
+  await expect(dock).toContainText("through FacilityClass");
+  await expect(page.getByRole("complementary", { name: "Inspector" })).toContainText("dal:receiptModel dal:PatchLog");
+  // The version row was decided in parts, so each is listed with its dimension, and a default is said to be one.
+  await landingNode(canvas, "place").filter({ hasText: "urn:g:meta/6" }).click();
+  await expect(dock.locator("li")).toHaveText([/Concurrency\s*FacilityConcurrencyProfile through FacilityClass/, /Epoch guard\s*FacilityEpoch through FacilityClass/, /Meta topology\s*the compiler's baseline default/]);
+  await dock.getByRole("button", { name: "FacilityEpoch" }).click();
+  await expect(page.getByRole("complementary", { name: "Inspector" })).toContainText("dal:epochGuardScope dal:DatasetLevelGuard");
+  // The root and a target are decided by their class scope, and the boundary by the profile that won it. A place the compiler fixes has no profile.
+  await landingNode(canvas, "root").click();
+  await expect(dock.getByRole("button", { name: "FacilityClass" })).toBeVisible();
+  await landingNode(canvas, "owned").click();
+  await expect(dock.getByRole("button", { name: "FacilityBoundaryProfile" })).toBeVisible();
+  await landingNode(canvas, "place").filter({ hasText: "urn:g:txn" }).click();
+  await expect(dock).toContainText("The compiler fixes this graph");
+  expect(fake.saves).toHaveLength(saved);
+});
+
+test("a place's menu changes the receipt model, the canvas marks the new value as not yet compiled and draws the old picture, a compilation draws the new one, and one undo takes it back", async ({ page }) => {
+  const fake = new FakeService();
+  const { canvas } = await compiledCanvas(page, fake, "Facility");
+  const saved = fake.saves.length;
+  const places = landingNode(canvas, "place");
+  await expect(places).toHaveCount(7);
+  const log = places.filter({ hasText: "{newRev}/add" });
+  await expect(canvas.locator("[data-pending]")).toHaveCount(0);
+
+  await canvas.getByRole("button", { name: "Menu of Patch log, the triples added" }).click();
+  const menu = page.getByRole("dialog", { name: "Menu of Patch log, the triples added" });
+  const choices = menu.getByRole("group", { name: "Receipt model" });
+  await expect(choices.getByRole("button")).toHaveText(["No receipt", "Patch log", "Receipt only", "Snapshot per revision"]);
+  await expect(choices.getByRole("button", { name: "Patch log" })).toHaveAttribute("aria-pressed", "true");
+  await expect(menu).toContainText("Won by FacilityReceiptProfile, through FacilityClass");
+  await choices.getByRole("button", { name: "No receipt" }).click();
+  await expect(choices.getByRole("button", { name: "No receipt" })).toHaveAttribute("aria-pressed", "true");
+  await menu.getByRole("button", { name: "Close" }).click();
+
+  // The picture is the compilation's, marked out of date, and the element the edit was made from shows its value, not yet compiled. Nothing moved, was added or was removed.
+  await expect(canvas.getByRole("alert")).toContainText("out of date");
+  await expect(places).toHaveCount(7);
+  await expect(log.locator("[data-pending]")).toHaveText(/not yet compiled\s*Receipt model: No receipt/);
+  await expect(canvas.locator("[data-pending]")).toHaveCount(1);
+  const dirty = page.getByRole("complementary", { name: "Inspector" }).locator(".dot.dirty");
+  await expect(dirty).toHaveCount(1);
+
+  // A compilation draws what the compiler says, with no patch log, and clears the mark.
+  await canvas.getByRole("button", { name: "Compile", exact: true }).click();
+  await expect(places).toHaveCount(4);
+  await expect(places.filter({ hasText: "Patch log" })).toHaveCount(0);
+  await expect(canvas.locator("[data-pending]")).toHaveCount(0);
+  await expect(canvas.getByRole("alert")).toHaveCount(0);
+  expect(lastCompile(fake)).toBe(canvasEdit("facility-no-receipt").compileBody);
+
+  // One undo takes back the whole edit, and the picture is out of date again.
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(dirty).toHaveCount(0);
+  await expect(canvas.getByRole("alert")).toContainText("out of date");
+  await canvas.getByRole("button", { name: "Compile", exact: true }).click();
+  await expect(places).toHaveCount(7);
+  // Nothing was saved, since an edit reaches the service only when it is saved.
+  expect(fake.saves).toHaveLength(saved);
+});
+
+test("a place's menu offers the version row's concurrency, minimum level and epoch guard, a graph or template that is checked, and none on a place the compiler fixes", async ({ page }) => {
+  const fake = new FakeService();
+  const { canvas } = await compiledCanvas(page, fake, "Facility");
+  const places = landingNode(canvas, "place");
+  await canvas.getByRole("button", { name: "Menu of Version row, with the head and the sequence" }).click();
+  const menu = page.getByRole("dialog", { name: "Menu of Version row, with the head and the sequence" });
+  await expect(menu.getByRole("group", { name: "Concurrency strategy" }).getByRole("button")).toHaveText(["Append only", "Locking", "Optimistic", "Provided"].map((n) => new RegExp(n, "i")));
+  await expect(menu.getByRole("group", { name: "Minimum concurrency level" }).getByRole("button")).toHaveText(["Best effort", "Linearizable", "Not set"]);
+  await expect(menu.getByRole("group", { name: "Epoch guard scope" }).getByRole("button")).toHaveText([/Dataset level guard/i, /Row level guard only/i]);
+  await menu.getByRole("group", { name: "Minimum concurrency level" }).getByRole("button", { name: "Best effort" }).click();
+  await expect(places.filter({ hasText: "urn:g:meta/6" }).locator("[data-pending]")).toContainText("Minimum concurrency level: Best effort");
+  await menu.getByRole("button", { name: "Close" }).click();
+
+  // The data graph is an IRI, checked before it is set.
+  await canvas.getByRole("button", { name: "Menu of Data graph, the aggregate's triples" }).click();
+  const graph = page.getByRole("dialog", { name: "Menu of Data graph, the aggregate's triples" });
+  const field = graph.getByRole("textbox", { name: "Data graph" });
+  await expect(field).toHaveValue("urn:g:facilities");
+  await field.fill("not an iri");
+  await expect(graph.getByText("is an IRI, and")).toBeVisible();
+  await expect(graph.getByRole("button", { name: "Set" })).toBeDisabled();
+  await field.fill("urn:g:facilities-2");
+  await graph.getByRole("button", { name: "Set" }).click();
+  await graph.getByRole("button", { name: "Close" }).click();
+  await expect(places.filter({ hasText: "urn:g:facilities" }).first().locator("[data-pending]")).toContainText("Data graph: urn:g:facilities-2");
+
+  // The borrower's boundary states a template, so its menu offers that, and the transaction claim has no menu.
+  await canvas.getByRole("combobox", { name: "Target" }).selectOption({ label: "Borrower" });
+  await canvas.getByRole("button", { name: "Menu of Data graph, the aggregate's triples" }).click();
+  const template = page.getByRole("dialog", { name: "Menu of Data graph, the aggregate's triples" });
+  await expect(template.getByRole("textbox", { name: "Graph IRI template" })).toHaveValue("urn:g:borrower/{id}");
+  await template.getByRole("textbox", { name: "Graph IRI template" }).fill("urn:g:borrower");
+  await expect(template.getByText("holds {id} exactly once")).toBeVisible();
+  await template.getByRole("button", { name: "Close" }).click();
+  await expect(places.filter({ hasText: "Transaction claim" }).getByRole("button", { name: /^Menu of/ })).toHaveCount(0);
+});
+
+test("a key claim is added on the borrower from picks the shapes and the baseline give, shown on the root until compiled, drawn once compiled, changed and refused to be removed where an identity claims it", async ({ page }) => {
+  const fake = new FakeService();
+  const { canvas } = await compiledCanvas(page, fake, "Borrower");
+  const places = landingNode(canvas, "place");
+  await expect(places).toHaveCount(5);
+  await canvas.getByRole("button", { name: "Add a key claim to Borrower" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add a key claim to Borrower" });
+  const add = dialog.getByRole("button", { name: "Add the key claim" });
+  await expect(add).toBeDisabled();
+  await dialog.getByPlaceholder("Pick the properties whose values make the key").fill("legal");
+  await dialog.getByRole("option", { name: /legal name/i }).click();
+  await dialog.getByPlaceholder("Optional, the property that scopes uniqueness").fill("borrower region");
+  await dialog.getByRole("option", { name: /borrower region/i }).click();
+  await expect(dialog.getByRole("combobox", { name: "Normalisation" })).toHaveValue("https://www.nebularis.org/neuro-semantic/lattice/persistence#NfkcTrimCasefold");
+  await expect(dialog.getByRole("combobox", { name: "When a key is violated" }).getByRole("option")).toHaveText(["Quarantine", "Reject"]);
+  await add.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(landingNode(canvas, "root").locator("[data-pending]")).toContainText("Key claim added, borrower-legal-name-unique: key legal name, scoped by borrower region");
+  await expect(places).toHaveCount(5);
+
+  await canvas.getByRole("button", { name: "Compile", exact: true }).click();
+  expect(lastCompile(fake)).toBe(canvasEdit("borrower-key-claim").compileBody);
+  await expect(places).toHaveCount(6);
+  await expect(places.filter({ hasText: "Key claim, BorrowerLegalNameUnique" })).toBeVisible();
+  await expect(canvas.locator("[data-pending]")).toHaveCount(0);
+
+  // A menu on the key claim place changes its parts, and the key claim an identity profile claims is not removed.
+  await canvas.getByRole("button", { name: "Menu of Key claim, BorrowerLegalNameUnique" }).click();
+  const menu = page.getByRole("dialog", { name: /Menu of the key claim borrower-legal-name-unique/ });
+  await menu.getByRole("combobox", { name: "When a key is violated" }).selectOption({ label: "Quarantine" });
+  await expect(menu).toContainText("key legal name, scoped by borrower region");
+  await menu.getByRole("button", { name: "Close" }).click();
+  await expect(places.filter({ hasText: "Key claim, BorrowerLegalNameUnique" }).locator("[data-pending]")).toContainText("Key claim changed");
+  await canvas.getByRole("button", { name: "Menu of Key claim, BorrowerTaxIdentifierUnique" }).click();
+  const claimed = page.getByRole("dialog", { name: /Menu of the key claim borrower-tax-identifier-unique/ });
+  await claimed.getByRole("button", { name: "Remove the key claim" }).click();
+  await expect(claimed.getByRole("alert")).toContainText("claims");
+  await expect(claimed.getByRole("alert")).toContainText("dal:claimsConstraint");
+  await expect(claimed).toBeVisible();
+  // The one that nothing claims is removed, and one undo of each edit takes the edits back in turn.
+  await claimed.getByRole("button", { name: "Close" }).click();
+  await canvas.getByRole("button", { name: "Menu of Key claim, BorrowerLegalNameUnique" }).click();
+  await page.getByRole("dialog", { name: /Menu of the key claim borrower-legal-name-unique/ }).getByRole("button", { name: "Remove the key claim" }).click();
+  await expect(landingNode(canvas, "place").filter({ hasText: "Key claim, BorrowerLegalNameUnique" }).locator("[data-pending]")).toContainText("Key claim removed");
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".dot.dirty")).toHaveCount(0);
+});
+
+test("a menu on a place that a shared profile decided asks whether to change it for every target or to override it for this one, and the override is drawn once compiled", async ({ page }) => {
+  const fake = new FakeService();
+  await fake.install(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "New workspace" }).first().click();
+  await page.getByRole("button", { name: /^Facility agreement/ }).click();
+  await page.getByRole("button", { name: "Create workspace" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  const ws = [...fake.workspaces.keys()][0];
+  // The journey's own workspace gains a receipt profile that the borrower and the branch share, which the sample's file never holds.
+  const shared = canvasEdits().bases.find((b) => b.id === "shared")!;
+  fake.saveElsewhere(ws, "persistence", shared.persistence);
+  await page.reload();
+  await page.goto(`/#/w/${ws}/persistence`);
+  await page.getByRole("group", { name: "Detail pane" }).getByRole("button", { name: "Canvas" }).click();
+  const canvas = page.getByRole("region", { name: "Persistence canvas" });
+  await canvas.getByRole("button", { name: "Compile", exact: true }).click();
+  expect(lastCompile(fake)).toBe(shared.compileBody);
+  await canvas.getByRole("combobox", { name: "Target" }).selectOption({ label: "Branch" });
+  const places = landingNode(canvas, "place");
+  await expect(places).toHaveCount(4);
+
+  await canvas.getByRole("button", { name: "Menu of Receipt of each write" }).click();
+  const menu = page.getByRole("dialog", { name: "Menu of Receipt of each write" });
+  await expect(menu).toContainText("Won by SharedReceipts, through LendingBScope");
+  await menu.getByRole("group", { name: "Receipt model" }).getByRole("button", { name: "Patch log" }).click();
+  const asking = menu.getByRole("group", { name: "This profile is shared" });
+  await expect(asking).toContainText("SharedReceipts also applies to Borrower");
+  await expect(asking.getByRole("button", { name: "Change it for every target it applies to (Branch, Borrower)" })).toBeVisible();
+  // Nothing is written until the author chooses, and the author overrides it for the branch alone.
+  await expect(page.locator(".dot.dirty")).toHaveCount(0);
+  await asking.getByRole("button", { name: "Override it for Branch alone" }).click();
+  await expect(menu).toContainText("Overridden by BranchReceiptModelOverride");
+  await menu.getByRole("button", { name: "Close" }).click();
+  await expect(places.filter({ hasText: "Receipt of each write" }).locator("[data-pending]")).toContainText("Receipt model: Patch log");
+  await expect(places).toHaveCount(4);
+
+  await canvas.getByRole("button", { name: "Compile", exact: true }).click();
+  expect(lastCompile(fake)).toBe(canvasEdit("shared-branch-override").compileBody);
+  await expect(places).toHaveCount(6);
+  await expect(places.filter({ hasText: "Patch log" })).toHaveCount(2);
+  // The branch's receipt is now decided by the override, and the borrower's by the shared profile.
+  await places.filter({ hasText: "Receipt of each write" }).click();
+  const dock = page.getByRole("region", { name: "Decided by" });
+  await expect(dock.getByRole("button", { name: "BranchReceiptModelOverride" })).toBeVisible();
+  await expect(dock).toContainText("through BranchReceiptModelOverrideScope");
+  await canvas.getByRole("combobox", { name: "Target" }).selectOption({ label: "Borrower" });
+  await expect(places).toHaveCount(5);
+  await places.filter({ hasText: "Receipt of each write" }).click();
+  await expect(dock.getByRole("button", { name: "SharedReceipts" })).toBeVisible();
+  // One undo removes the override's profile, its class scope and the value.
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".dot.dirty")).toHaveCount(0);
 });
 
 // --- the surface canvas, every kind of contract (SVA-S1) ---------------------------------------------------------------------------
