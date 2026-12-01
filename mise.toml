@@ -829,17 +829,17 @@ run = "python tools/config_studio_stack.py migrate"
 
 [tasks."studio:integration"]
 description = "Start each declared studio topology of test/studio-integration on ports, data and names of its own, run the smoke scenario and stop it, leaving nothing behind (ADR-A150). `-- --runner compose` runs each component in Docker Compose instead of as a process. Uses the jars already built under platform/*/target and never builds them, so it cannot disturb a stack running from them. On demand, never a dependency of check (SQ-D7)"
-depends = ["build:config-studio-assets", "bootstrap:testing-studio-harness"]
+depends = ["build:config-studio-assets", "bootstrap:testing-studio-harness", "bootstrap:erlang"]
 run = "python -m pytest test/studio-integration -q -s -m studio_integration"
 
 [tasks."studio:liveness"]
 description = "Run the studio worker through a job longer than the broker's heartbeat, a job it lost and a message it cannot read, against a broker of the harness whose heartbeat is two seconds (plan studio-worker-liveness, WL-1). Needs the jars built under platform/*/target, as studio:integration does. On demand, never a dependency of check"
-depends = ["build:config-studio-assets", "bootstrap:testing-studio-harness"]
+depends = ["build:config-studio-assets", "bootstrap:testing-studio-harness", "bootstrap:erlang"]
 run = "python -m pytest test/studio-integration/test_worker_liveness.py -q -s -m studio_liveness"
 
 [tasks."studio:runs"]
 description = "Run the run protocol's failure cases (a worker that stops, an instance that stops, a workspace locked mid run, a tab that was away, a run no worker takes, the message's properties and the limit of four) on a real stack with a broker, a run worker and two service instances of the harness's own (slice SVA-R5). Needs the jars built under platform/*/target, as studio:integration does. On demand, never a dependency of check"
-depends = ["build:config-studio-assets", "bootstrap:testing-studio-harness"]
+depends = ["build:config-studio-assets", "bootstrap:testing-studio-harness", "bootstrap:erlang"]
 run = "python -m pytest test/studio-integration/test_runs.py -q -s -m studio_runs --durations=0"
 
 [tasks."studio:status"]

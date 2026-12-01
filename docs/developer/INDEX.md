@@ -77,7 +77,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | spc-package-split | unit |  | merged 2026-09-20 |  | [status](status/spc-package-split.md) |
 | studio-publication | multi-slice unit in four phases | PB | built 2026-10-31 | PB-1 | [plan](plans/studio-publication.md), [status](status/studio-publication.md) |
 | studio-quality | multi-slice unit | SQ | built 2026-10-31 | SQ-1 | [plan](plans/studio-quality.md), [status](status/studio-quality.md) |
-| studio-visual-authoring | multi-slice unit | SVA | building 2026-12-01 | SVA-R0 | [plan](plans/studio-visual-authoring.md), [status](status/studio-visual-authoring.md), 54 Validation Packs |
+| studio-visual-authoring | multi-slice unit | SVA | built 2026-12-01 | SVA-R0 | [plan](plans/studio-visual-authoring.md), [status](status/studio-visual-authoring.md), 54 Validation Packs |
 | studio-worker-liveness | multi-slice unit | WL | built 2026-11-06 | WL-0 | [plan](plans/studio-worker-liveness.md), [status](status/studio-worker-liveness.md) |
 | surface-mork-unified-projection | unit |  | merged 2026-09-22 |  | [status](status/surface-mork-unified-projection.md) |
 | surface-outstanding-items | unit |  | merged 2026-09-22 |  | [status](status/surface-outstanding-items.md) |
@@ -602,7 +602,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | SVA-M1 | the mapping schemes listed on the left | studio-visual-authoring | built 2026-11-12 |  | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-M2a | MORK's template library, with `mork_rdf` | studio-visual-authoring | built 2026-12-01 |  | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-M2b | template libraries in `mork2rml`, `mork_transforms` and MCN | studio-visual-authoring | planned | SVA-M2a | docs/developer/status/studio-visual-authoring.md#slices |
-| SVA-M2c | a library as a unit, and a compile that reads libraries | studio-visual-authoring | building 2026-12-01 | SVA-M2a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M2c | a library as a unit, and a compile that reads libraries | studio-visual-authoring | built 2026-12-01 | SVA-M2a | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-M2d | the Libraries section | studio-visual-authoring | planned | SVA-M1, SVA-M2c | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-M2e | template cards for the proposer and the MCP server | studio-visual-authoring | planned | SVA-M2b, SVA-M2c | docs/developer/status/studio-visual-authoring.md#slices |
 | SVA-M3a | a mapping's queries over an RDF sample, as a run | studio-visual-authoring | built 2026-11-20 | SVA-P3 | docs/developer/status/studio-visual-authoring.md#slices |

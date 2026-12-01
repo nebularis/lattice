@@ -221,6 +221,28 @@ class DependenciesTest {
     }
 
     @Test
+    void aCompileOfAVersionReadsWhatItPinsAndNothingOfTheWorkspace() {
+        // The scheme's version pins the second library's, which pins the first's. The workspace follows another lineage and holds parts.
+        publishPinning(0);
+        publishPinning(1, 0);
+        publishPinning(2, 1);
+        publishPinning(5);
+        assertEquals(200, depend(null, unit(5)).status());
+        ApiResponse r = f.send("POST", BASE + "/jobs", "kind=compile&target=surface&version=" + chainVersion(2),
+            Map.of("content-type", Fixture.TURTLE), new byte[0]);
+        assertEquals(202, r.status());
+        String job = Graphs.job(r.headers().get("Location").substring("/api/jobs/".length()));
+        Model m = f.store.graph(job);
+        Set<String> contexts = m.listObjectsOfProperty(m.createResource(job), Cst.contextGraph).toList().stream()
+            .map(o -> o.asResource().getURI()).collect(Collectors.toSet());
+        // Its pins and what they pin, and not itself, which is the job's input, the workspace's dependency, its parts or its imports.
+        assertEquals(Set.of(Graphs.version(unit(1), digest(1)), Graphs.version(unit(0), digest(0))), contexts);
+        assertTrue(m.contains(m.createResource(job), Cst.fromVersion, m.createResource(chainVersion(2))));
+        // A draft's compile in the same workspace still reads the workspace's dependency.
+        assertEquals(Set.of(Graphs.version(unit(5), digest(5))), contextsOf(submitted("compile")));
+    }
+
+    @Test
     void aCycleOfPinsEndsWhereItCloses() {
         publishPinning(0, 1);
         publishPinning(1, 0);

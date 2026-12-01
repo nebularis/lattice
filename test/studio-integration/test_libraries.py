@@ -206,7 +206,6 @@ def test_a_library_that_reads_a_library_is_published_followed_compiled_pinned_an
     STATE.update(session=session, workspace=b, version=scheme_v1, queries=draft_v1)
 
 
-@pytest.mark.xfail(strict=True, reason="a compile of a version reads the closure of the workspace's dependencies and not the version's own pins, so once the lineage has moved the version's library is not given")
 def test_a_published_scheme_still_compiles_against_the_library_version_it_pinned_after_the_library_moved(studio) -> None:
     """The last step of the scenario above. It needs that test's state, so it is skipped where that did not run."""
     if not STATE:

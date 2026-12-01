@@ -509,7 +509,7 @@ A unit's references to other units are pinned when it is published (decision 5).
     cst:previousPublication <{lineage}/evt/e1/000001> .
 ```
 
-A compile job may compile a published version, with `version={version}` in place of a body, and its description names it with `cst:fromVersion`. Each artefact a compile job writes is a `fnd:DerivedArtefact` of kind `fnd:Compiled`, `prov:wasGeneratedBy` the job and `prov:wasDerivedFrom` what it compiled, the version or the job's input, and every published version it read as context (decision 10). A deployment that takes an artefact can so say which versions it came from, and fetch them as a bundle.
+A compile job may compile a published version, with `version={version}` in place of a body, and its description names it with `cst:fromVersion`. Its context is the versions that version pins and what they pin, and nothing of the workspace but its baseline, so a version compiles as it was published wherever and whenever it is compiled, and never against a draft or a later version of a unit it pinned. Each artefact a compile job writes is a `fnd:DerivedArtefact` of kind `fnd:Compiled`, `prov:wasGeneratedBy` the job and `prov:wasDerivedFrom` what it compiled, the version or the job's input, and every published version it read as context (decision 10). A deployment that takes an artefact can so say which versions it came from, and fetch them as a bundle.
 
 ### Template libraries
 

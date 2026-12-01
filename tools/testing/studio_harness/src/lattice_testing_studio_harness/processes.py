@@ -24,6 +24,17 @@ RUNS_QUEUE = "lattice.studio.runs"
 RDF_RUNS_QUEUE = "lattice.studio.runs.rdf"
 
 
+def _erl() -> Optional[str]:
+    """`erl` from the path, or else from the Erlang `mise.toml` pins, which `bootstrap:erlang` installs where a cloud session's setup
+    disables it in mise, found as the stack's own RabbitMQ finds it."""
+    erl = shutil.which("erl")
+    if erl is not None:
+        return erl
+    erlang = stack_module.bootstrap_erlang
+    folder = erlang.find(erlang.pinned((catalogue.find_root(None) / "mise.toml").read_text(encoding="utf-8")))
+    return str(folder / "erl") if folder is not None and (folder / "erl").exists() else None
+
+
 def certificate(into: Path) -> Tuple[Path, Path, Path]:
     """A server certificate, its key and the CA that signed it, in PEM, for the broker's TLS in a run, made by Erlang's `public_key`, which RabbitMQ already needs, so no platform needs openssl. The chain is signed with SHA-256, since TLS libraries refuse the default SHA-1."""
     into.mkdir(parents=True, exist_ok=True)
@@ -37,9 +48,9 @@ def certificate(into: Path) -> Tuple[Path, Path, Path]:
         f"ok = file:write_file(\"{key.as_posix()}\", public_key:pem_encode([{{KT, KD, not_encrypted}}])), "
         "halt()."
     )
-    erl = shutil.which("erl")
+    erl = _erl()
     if erl is None:
-        raise HarnessError("making the broker's certificate needs Erlang. Run this through mise, which installs it")
+        raise HarnessError("making the broker's certificate needs Erlang. Run this through mise, whose task bootstrap:erlang installs the pinned one")
     subprocess.run([erl, "-noshell", "-eval", program], check=True, capture_output=True, timeout=60)
     return cert, key, ca
 

@@ -1024,7 +1024,7 @@ public final class StudioApi {
         }
         String job = ids.get().toString();
         String jobIri = Graphs.job(job);
-        Model description = jobDescription(jobIri, id, ws, kind, target, Graphs.jobInput(job));
+        Model description = jobDescription(jobIri, id, ws, kind, target, Graphs.jobInput(job), fromVersion);
         if (fromVersion != null) {
             description.createResource(jobIri).addProperty(Cst.fromVersion, description.createResource(fromVersion));
         }
@@ -1228,6 +1228,15 @@ public final class StudioApi {
     }
 
     private Model jobDescription(String jobIri, String ws, Workspace workspace, String kind, String target, String input) {
+        return jobDescription(jobIri, ws, workspace, kind, target, input, null);
+    }
+
+    /**
+     * The description of a job. A compile of a published version, {@code fromVersion}, reads the versions that version pins and
+     * what they pin, and nothing of the workspace but its baseline, so a version compiles as it was published wherever and
+     * whenever it is compiled, and never against a draft or a later version of what it pinned (ADR-A149 decisions 5 and 10).
+     */
+    private Model jobDescription(String jobIri, String ws, Workspace workspace, String kind, String target, String input, String fromVersion) {
         Model m = org.apache.jena.rdf.model.ModelFactory.createDefaultModel();
         Resource job = m.createResource(jobIri);
         job.addProperty(RDF.type, Cst.Job);
@@ -1248,7 +1257,12 @@ public final class StudioApi {
         job.addProperty(Cst.workspace, m.createResource(Graphs.workspace(ws)));
         job.addProperty(Cst.configGraph, m.createResource(input));
         job.addProperty(Cst.baselineGraph, m.createResource(workspace.baselineGraph()));
-        if (List.of("validate", "compile", "dry-run").contains(kind)) {
+        if (fromVersion != null) {
+            String own = dependencyGraph(fromVersion);
+            PinClosure.of(own == null ? List.of() : List.of(own), this::pinnedGraphs).stream()
+                .filter(graph -> !graph.equals(own))
+                .forEach(graph -> job.addProperty(Cst.contextGraph, m.createResource(graph)));
+        } else if (List.of("validate", "compile", "dry-run").contains(kind)) {
             // A job reads the workspace's other parts as context, and validates only its target (ADR-A149).
             for (String part : Workspace.CONFIGS) {
                 if (!part.equals(target)) {
@@ -1264,7 +1278,7 @@ public final class StudioApi {
                 }
             }
         }
-        if (List.of("validate", "compile", "dry-run", "publish").contains(kind)) {
+        if (fromVersion == null && List.of("validate", "compile", "dry-run", "publish").contains(kind)) {
             // Each version the dependencies reach by cst:pins, once, beside the dependencies' own (ADR-A149 decision 7).
             PinClosure.of(
                 workspace.dependencies().stream().map(this::dependencyGraph).filter(java.util.Objects::nonNull).toList(),
