@@ -312,3 +312,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-12-01: the maintainer answered SVA-Q70 to SVA-Q72 as leaned. The build started.
 - 2026-12-01: SVA-P2 built, [Validation Pack](../validation/SVA-P2.md). The persistence canvas shows an edited value as not yet compiled, opens the profile that decided an element, offers each place's closed choices from the shapes, adds, changes and removes a key claim, and edits a shared profile in place or as an override for one target, each gesture one edit through the form's own writer. TD-268 opened, the compiler's order of uniqueness constraints.
 - 2026-12-01: SVA-M2a marked building, design questions first.
+- 2026-12-01: the maintainer accepted ADR-A149 and answered SVA-Q73 to SVA-Q78, each as leaned, MORK's version moving alone under ADR-A129's addendum. The build started.
