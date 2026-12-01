@@ -58,3 +58,36 @@ T0
 The reviewer ran the checks again on 2026-12-01, with nothing else running: `check:workers` 405 passed, `check:mork-rdf` 360, `check:mork` 482, and `check:config-studio` exited 0 with 588 Python tests, the app's 816 and the authoring domain's 21, the Java modules' surefire reports showing no failure (config-studio-authoring 9, config-studio-core 26, config-studio-service 261, config-studio-writer 10, config-studio-transforms 80). `check:identifiers` and `check:published-decisions` (6) passed, and the writing rules found nothing in this pack and the contract README.
 
 The reviewer confirmed with a probe that a child of a template that states no path is refused by `mork_rdf` with `NoValue`, and that the mappings instantiating it are then left unclassified. The same shape fails within one scheme with no library, so the limit is older than libraries. MORK's README section 5.5 and ADR-A156 describe a template whose instantiation supplies its paths, so the compiler falls short of what the vocabulary says. The slice's templates for inputs not yet seen are therefore leaf templates, each instantiated with `mork:templateMapping` and given its path, and the fix waits on the maintainer.
+
+## The follow-up, built on 2026-12-01 in autonomous mode
+
+### The closure has no bound
+
+`MAX_DEPTH`, the failure message it gave and the path that carried it into `publishJob` are removed. A published version is immutable and named by a digest of its content, its pins included, so it can pin only versions that existed before it, and a cycle can be written only by editing the store outside the writer. `PinClosure.of` visits each graph once and keeps the order of the names, so it ends without a bound even for a cycle, and the class's comment says so. This replaces choice 5 above. `PinClosureTest` holds a chain read whole in order, a version reached twice given once, a cycle written by hand that ends, a version that pins itself, and a chain of 100 versions read whole. `DependenciesTest` reads a chain of 40 into a queued job. The contract README no longer states a bound.
+
+### The integration test
+
+`test/studio-integration/test_libraries.py`, marker `studio_integration`, on the `single` topology, through the HTTP API alone as one principal. It reads fixtures that are new beside the existing ones in `workers/tests/fixtures/template-library`: `base.ttl` (a library of two leaf templates), `chain.ttl` (a library that reads it and instantiates its templates, with no path), and `chain-scheme.ttl` (a scheme that reads the chained library alone). The existing source and expected output are reused. The scenario:
+
+1. Workspace A holds both libraries in its mapping part and publishes the base library and then the chained one, each by a publish job and a publication. The chained library's version pins the base library's.
+2. Workspace B depends on the chained library's lineage alone, and compiles the scheme. The compile conforms, reports nothing, and its queries hold the templates of both libraries. Each artefact is derived from both versions, though B depends on one. A workspace C that holds the scheme and both libraries in its own part, with no dependency, writes the same queries.
+3. A dry run of B's draft over the sample source writes the expected triples.
+4. B publishes the scheme. Its version pins the chained library's version, and a compile of it with `version=` writes the same queries as the draft.
+5. A publishes a new version of the chained library, which names its entry differently. B's draft compiles against it, with the queries and the dry run's triples under the new name, and each artefact derived from the new version and the base version.
+6. A compile of B's published scheme version, with the lineage now moved, is a second test, `xfail(strict=True)`, because it fails (see below).
+
+### What it found
+
+A compile with `version=` reads its input from the registry, but its context is the closure of the workspace's dependencies, not of the version's own pins. B follows the chained library's lineage, so after step 5 the context holds the new version and the version the scheme pinned is not in it. The compile reports `LibraryNotGiven` and three `TemplateNotRead`. The service builds a job's context in `StudioApi.jobDescription` from `workspace.dependencies()` alone. Nothing was changed for it, since the brief's final step needs a decision it does not make. The options are in the report.
+
+### Result and time
+
+`mise run studio:integration` ran 5 tests, 4 passed and 1 expected failure, in 104.06 s of pytest and about 114 s of the task, which builds the staged assets first. The new scenario alone takes about 30 s, 14 s of which is the studio starting. The run left no process, container, port or run folder, which `test_smoke.py` asserts for each topology and the new test asserts for its own.
+
+`mise run check:config-studio` exited 0, with 588 Python tests, the authoring domain's 21, the app's 816, and the surefire reports showing no failure and no error: config-studio-authoring 9, config-studio-core 26, config-studio-service 261, config-studio-writer 10, config-studio-transforms 87. `check:workers` 405 passed, `check:identifiers` and `check:published-decisions` (6) passed.
+
+### Unsure
+
+The harness's certificate for the broker needs `erl` on the path, and a cloud session's setup disables Erlang in mise, so `mise run studio:integration` fails there with "making the broker's certificate needs Erlang" until `MISE_DISABLE_TOOLS=elixir` is set for the run. The task does not depend on `bootstrap:erlang` as `studio:up` does.
+
+The reviewer ran the follow-up's checks again on 2026-12-01, with nothing else running. `check:config-studio` exited 0 with 588 Python tests, the app's 816 and the authoring domain's 21, `PinClosureTest` 4 and `DependenciesTest` 9 with none failing. `mise run studio:integration`, with Erlang installed by `mise run bootstrap:erlang` and `MISE_DISABLE_TOOLS=elixir`, gave 4 passed and 1 expected failure in 105 seconds, and left no studio process, port or run folder. Erlang's `epmd` daemon outlived the suite and was stopped by hand. The reviewer read in `StudioApi` that a compile of a version takes the version's content as its configuration and the workspace's dependencies as its context, which is the cause the expected failure states, and the choice of fix waits on the maintainer.

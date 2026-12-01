@@ -231,7 +231,7 @@ class DependenciesTest {
     }
 
     @Test
-    void aChainOfPinsDeeperThanTheBoundFailsTheJobWithAMessage() {
+    void aLongChainOfPinsIsReadWhole() {
         int depth = 40;
         for (int i = depth - 1; i >= 0; i--) {
             if (i == depth - 1) {
@@ -243,13 +243,8 @@ class DependenciesTest {
         assertEquals(200, depend(null, unit(0)).status());
         Model job = submitted("validate");
         Resource node = job.listSubjectsWithProperty(RDF.type, Cst.Job).next();
-        assertTrue(job.contains(node, Cst.status, Cst.Failed));
-        String message = node.getProperty(Cst.failureMessage).getString();
-        assertTrue(message.contains("more than 32 deep"), message);
-        assertTrue(contextsOf(job).isEmpty(), "a failed job reads nothing");
-        // A chain within the bound is read whole.
-        assertEquals(200, depend(null, unit(depth - 32)).status());
-        assertEquals(32, contextsOf(submitted("validate")).size());
+        assertTrue(job.contains(node, Cst.status, Cst.Queued));
+        assertEquals(depth, contextsOf(job).size());
     }
 
     @Test

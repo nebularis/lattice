@@ -1033,20 +1033,12 @@ public final class StudioApi {
 
     private ApiResponse publishJob(String id, String job, Model description, Model config) {
         String jobIri = Graphs.job(job);
-        // A description that carries a failure is one the service could not make whole, so the job is written and then failed.
-        var refusal = description.getProperty(description.createResource(jobIri), Cst.failureMessage);
-        String failure = refusal == null ? null : refusal.getString();
-        description.removeAll(description.createResource(jobIri), Cst.failureMessage, null);
         org.apache.jena.query.Dataset graphs = org.apache.jena.query.DatasetFactory.create();
         graphs.addNamedModel(jobIri, description);
         graphs.addNamedModel(Graphs.jobInput(job), config);
         Reply reply = writes.send(Command.submitJob(id, job, graphs));
         if (!reply.applied()) {
             return refusal(reply);
-        }
-        if (failure != null) {
-            failed(id, job, description, failure);
-            return ApiResponse.turtle(202, Turtle.write(description)).with("Location", "/api/jobs/" + job);
         }
         try {
             bus.publish(jobIri, org.nebularis.lattice.studio.jobs.Lanes.isLong(description, jobIri));
@@ -1274,14 +1266,9 @@ public final class StudioApi {
         }
         if (List.of("validate", "compile", "dry-run", "publish").contains(kind)) {
             // Each version the dependencies reach by cst:pins, once, beside the dependencies' own (ADR-A149 decision 7).
-            PinClosure.Result closure = PinClosure.of(
+            PinClosure.of(
                 workspace.dependencies().stream().map(this::dependencyGraph).filter(java.util.Objects::nonNull).toList(),
-                this::pinnedGraphs, PinClosure.MAX_DEPTH);
-            closure.graphs().forEach(graph -> job.addProperty(Cst.contextGraph, m.createResource(graph)));
-            if (closure.failure() != null) {
-                // Carried to publishJob, which fails the job with it and never hands the job to a worker.
-                job.addProperty(Cst.failureMessage, closure.failure());
-            }
+                this::pinnedGraphs).forEach(graph -> job.addProperty(Cst.contextGraph, m.createResource(graph)));
             workspace.imports().keySet().forEach(root -> job.addProperty(Cst.contextGraph, m.createResource(Graphs.importedGraphOf(root))));
         }
         job.addProperty(Cst.status, Cst.Queued);
