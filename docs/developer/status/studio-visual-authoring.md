@@ -3,7 +3,7 @@
 # Baseline management, canvases and run panes for the studio - Status
 
 **Unit ID:** `studio-visual-authoring`
-**Status:** building 2026-12-02. SVA-Q1 to SVA-Q16 answered
+**Status:** built 2026-12-02. SVA-Q1 to SVA-Q16 answered
 **Last updated:** 2026-11-12
 **Plan:** [studio-visual-authoring.md](../plans/studio-visual-authoring.md)
 **Sketch:** [studio-visual-authoring.md](../sketches/studio-visual-authoring.md)
@@ -16,7 +16,7 @@ The sketch and the plan were written the same day from a reading of the studio's
 
 The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the sketch records, and asked for the unit to be built autonomously on its branch, committed and pushed there, with no merge from or into another branch. On SVA-Q3 the maintainer asked how many triples the body limit holds, how large a step is and whether the limit comes from the MQTT frames, which the sketch's section 8.2 now answers.
 
-**Next action:** SVA-V1: the import dialog's journey added to the real-stack run, then `mise run test:config-studio-browser`, `mise run studio:liveness` and `mise run check` on the branch, each result recorded here. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
+**Next action:** every slice but SVA-X3 is built. SVA-X3 waits on the multi-store work reaching `main`. Before this branch merges, the maintainer reviews it and creates its release tags.
 
 ## Slices
 
@@ -84,7 +84,7 @@ The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the ske
 | SVA-X4 | this unit's debt rows renumbered past the other branches | built 2026-11-23, building 2026-11-23 |  |
 | SVA-X5 | the secret-read guard's false refusals and its failure when it cannot run | built 2026-11-26 |  |
 | SVA-D1 | sample documents for every capability, and the examples README | built 2026-11-25 |  |
-| SVA-V1 | the real-stack browser suite, the liveness suite and `mise run check` on the branch | building 2026-12-02 |  |
+| SVA-V1 | the real-stack browser suite, the liveness suite and `mise run check` on the branch | built 2026-12-02 |  |
 
 ## Knowledge index
 
@@ -333,3 +333,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-12-02: SVA-M2e built, [Validation Pack](../validation/SVA-M2e.md). Template cards give one line per template with its slots, describe_term gives a template in MCN, tools/mork's MCP server and the studio's proposer and MCP server offer template_cards over the libraries a proposal can name, check_mapping is given the same libraries, and the teaching pack gains a cassette on instantiating a template. The template library slices SVA-M2a to SVA-M2e are built.
 - 2026-12-02: SVA-V1 marked building, as the maintainer chose. Elixir is installed in the session's environment so that check:spc runs.
 - 2026-12-02: SVA-V1's runs. The import dialog's journey passes on the real stack, the fake-service journeys 101, studio:liveness 5 and studio:integration 5. mise run check, task by task with Elixir installed, passes 34 of 37, and the three that fail, check:knowledge, check:tutorial-snippets and check:portability, fail on content main holds unchanged. Two older real-stack tests fail on the banner of a topology with no run worker, which waits on the maintainer.
+- 2026-12-02: SVA-V1 built. The maintainer chose a run worker in the harness's browser topology and the validation pill named Validation for the tests that read it. test:config-studio-browser then passed whole, the fake-service journeys 101 with 3 skipped and the real-stack suite 4 of 4, the import dialog's journey among them.

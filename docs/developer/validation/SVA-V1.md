@@ -43,13 +43,23 @@ Each result below is from the full output.
 - **What was left behind.** After each run no studio process, container, port or run folder of the harness remained, and `.build/studio-harness` held only its `_cache` of downloaded jars. Erlang's `epmd` stayed after the runs (PDD-25) and was stopped with `epmd -kill`. There is no Docker daemon in this session, so the `compose` runner was not used.
 - `mise run check` was not run, as the brief says. The writing rules were not run as a task.
 
-## Open for the maintainer
+## The maintainer's choice of 2026-12-02
 
-The two older real-stack tests fail on the banner. The options are
+The maintainer chose options 1 and 2 together.
 
-1. **Start a run worker in the browser topology**, `Topology(name="browser", run_workers=1)` in `tools/testing/studio_harness/src/lattice_testing_studio_harness/browser.py`. It makes the stack the suite runs on the one `studio:up` starts, and the experiment passed. It costs a process and the transforms jar, which `browser.py` does not package now.
-2. **Scope the two tests' locators** to the validation chip, so the banner never matches. The suite then runs with a banner showing and the page covered by it.
-3. **Dismiss the banner** at the start of each test. It leaves the suite without a worker for the runs, which the studio reports as a warning.
+- **A run worker in the browser topology.** `browser.py` in the studio harness starts `Topology(name="browser", run_workers=1)` and packages `config-studio-transforms` with the service and the writer, so the suite runs on the stack `studio:up` starts and no queue lacks a consumer.
+- **The validation pill is named.** `ValidationPill` in `apps/config-studio/src/ui/Workspace.tsx` gives each of its states `aria-label="Validation"`. The two older real-stack tests and the fake-service journey "a field's options and their meanings come from the ontology, and a change is validated unsaved" read it as `getByRole("status", { name: "Validation" })`, so a banner never matches them.
+
+### The runs after the choice
+
+- **`mise run test:config-studio-browser`**, exit 0, in 513.5 seconds. The fake-service suite, 101 passed and 3 skipped, in 5.8 minutes. The real-stack suite, 4 passed in 33.0 seconds:
+  - an author edits, sees the compiler's refusal, fixes it and compiles
+  - an author tests an interval condition and reads how a contract resolves, against the real engines
+  - the broker lets a browser in only as its principal, with the session's key, and onto its own tab's topics only
+  - the imports of a baseline are listed as missing, the plan shows how each resolves, and confirming holds the resolved one in the store
+- **The fake-service journey whose locator was scoped after that run**, run alone with `yarn playwright test -g`, 1 passed.
+- **What was left behind.** No studio process, port or run folder of the harness remained, and `.build/studio-harness` held only its `_cache`. Erlang's `epmd` stayed (PDD-25) and was stopped.
+- The vite server printed "ResizeObserver loop completed with undelivered notifications" 8 times during the fake-service suite. No journey failed on it.
 
 ## Placement
 

@@ -53,7 +53,7 @@ test("a field's options and their meanings come from the ontology, and a change 
   await privacy.getByRole("button", { name: "Personal data", exact: true }).click();
   await privacy.getByRole("button", { name: "No erasure", exact: true }).click();
 
-  await expect(page.getByRole("status")).toHaveText("1 violation");
+  await expect(page.getByRole("status", { name: "Validation" })).toHaveText("1 violation");
   await expect(privacy.getByText("Personal data has no lawful erasure path.")).toBeVisible();
   const validation = fake.submitted.filter((s) => s.kind === "validate").pop()!;
   expect(validation.target).toBe("persistence");
