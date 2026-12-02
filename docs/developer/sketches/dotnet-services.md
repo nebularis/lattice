@@ -2,9 +2,9 @@
 
 # .NET versions of the Java services, and what generation can save
 
-Version 0.2, draft for the maintainer's review, 2026-12-02. It replaces version 0.1 of the same day, which was written from file names and class comments. **Plan:** [dotnet-services.md](../plans/dotnet-services.md). **Status record:** [dotnet-services.md](../status/dotnet-services.md).
+Version 0.3, draft for the maintainer's review, 2026-12-02. Version 0.2 replaced a first draft written from file names and class comments, and version 0.3 corrects the section on engines on the maintainer's review. **Plan:** [dotnet-services.md](../plans/dotnet-services.md). **Status record:** [dotnet-services.md](../status/dotnet-services.md).
 
-**The position it argues.** A .NET version of the studio's service, its store writer and the two caller libraries is feasible. A faithful .NET version of the run worker's engines is not, because the simulators are Apache Jena ARQ by decision and by construction, so "all" is reachable only with one JVM process left in a .NET deployment or with the Java engines compiled for .NET. The cost of a second codebase is mostly the cost of every later change, and the Java shows what that cost looks like already: the studio is written in three languages today, several facts exist as two or three hand copies, and the one pair of libraries held to shared vectors has drifted in four places the vectors do not look. Generation of constants and types removes about a tenth of the code. What removes most of the risk is closing the contract, which today leaves much of the wire to the Java source, and writing the tests once as cases any implementation runs. Formal methods have a larger candidate than version 0.1 said, about 5,000 lines of pure logic, and the caller libraries are the first of it.
+**The position it argues.** A .NET version of the studio's service, its store writer and the two caller libraries is feasible. The run worker looks feasible too, on three conditions a spike must settle: that Saxonica's .NET edition of Saxon-HE gives the same output for our stylesheets, that a .NET port of JOLT runs the three operations our compiler emits, and that a simulation can run on Jena through the store's server or on dotNetRDF's own engine with the display naming which. The cost of a second codebase is mostly the cost of every later change, and the Java shows what that cost looks like already: the studio is written in three languages today, several facts exist as two or three hand copies, and the one pair of libraries held to shared vectors has drifted in four places the vectors do not look. Generation of constants and types removes about a tenth of the code. What removes most of the risk is closing the contract, which today leaves much of the wire to the Java source, and writing the tests once as cases any implementation runs. Formal methods have a larger candidate than version 0.1 said, about 5,000 lines of pure logic, and the caller libraries are the first of it.
 
 ## 1. How this was read
 
@@ -23,6 +23,8 @@ Version 0.1 was wrong in these places, each corrected below.
 | a generated kernel would be a few hundred lines | the pure logic is about 5,000 lines, of which the two caller libraries are 2,800 |
 | the platform libraries are skeletons whose design is still moving | five of them are skeletons that nothing in the repository runs, and their JDBC classes have never run |
 | keeping the run worker on the JVM is only a deployment choice | it also keeps the Java core and caller library alive and in step with their .NET pairs for good |
+
+Version 0.2 was wrong in turn about the engines, and the maintainer corrected it on review. It said the simulators could not be native because they are ARQ by decision. ADR-A154's decision 12 says that Jena is the engine the studio's own store runs and that each display says which engine evaluated a write, and the Python worker already answers a projection step on Oxigraph and names it. So a simulation may run on Jena through a server, or on another engine that is named. It also said no free XSLT 3.0 engine exists for .NET and no port of JOLT, and both exist.
 
 ## 2. What exists
 
@@ -114,28 +116,41 @@ Version 0.1's shares by file are withdrawn. The readers' counts, by reading:
 
 Not goals: .NET versions of the Python workers, the browser applications, the test kits and benchmarks, and the evaluator's core, which the [evaluator implementation plan](../plans/evaluator-implementation.md) owns.
 
-## 4. The engines, and what "all" can mean
+## 4. The engines, and what a spike must settle
 
-| What the Java embeds | Where | Can .NET do the same? |
+What we could read on 2026-12-02 is each package's page on NuGet and its repository. Saxonica's own download page, dotNetRDF's documentation site and the site of a second library named Jolt were not read, so what they add is still to check.
+
+| What the Java embeds | Where | The .NET candidate, and what is known |
 |---|---|---|
-| Apache Jena ARQ as the simulators' engine, in memory | the run worker's `PersistenceStep` and `SurfaceStep` | **No, by decision.** A step shows the request as ARQ prints it, names its engine as "Apache Jena ARQ 6.2.0, in memory" (ADR-A154 decision 12), pins `NOW()` by rewriting ARQ's syntax tree, and its bytes are frozen in golden frames the browser suite shares. Another engine would be another simulator |
-| Saxon-HE 12.5, XSLT 3.0 with XPath 3.1 | `mork-transforms`, and the authoring library inside the service | .NET's own XSLT is 1.0. A commercial .NET build of Saxon exists, and a build of Saxon-HE under IKVM is a hypothesis to probe. The calls used are few: compile, load, transform to text |
-| JOLT 0.1.8, stock operations | `mork-transforms` | no port that we know of. IKVM is a hypothesis. The compiler emits only `shift`, `modify-overwrite-beta` and `remove` |
-| a JSON-LD 1.1 to RDF processor | the run worker reads JOLT's output with Jena | to probe in dotNetRDF |
-| `jena-shacl` | authoring's report | dotNetRDF's SHACL, to probe |
+| Saxon-HE 12.5, XSLT 3.0 with XPath 3.1 | `mork-transforms`, and the authoring library inside the service | **SaxonCS-HE**, Saxonica's own Home Edition for .NET, on NuGet at 13.1.0 (2026-10-15). Its page says it conforms to XSLT 3.0, XQuery 3.1 and XPath 3.1, that it is converted from the Java source by Saxonica's transpiler and single-sourced with it, and that it aims at parity with Saxon-HE "subject to constraints such as limitations in the Microsoft XML parser". To settle: its licence, which the page read does not state, its target frameworks, which the page gives as .NET 10 in one place and .NET 8 in another, and byte-equal output on our fixtures, since the Java side is 12.5 and this is 13.1 |
+| JOLT 0.1.8, stock operations | `mork-transforms` | **Jolt.Net**, a C# port of the Bazaarvoice library by its own description, Apache-2.0, on Newtonsoft.Json, with `Chainr`, `Shiftr`, `Removr` and a modifier that has `concat`. Its last release and last commit are of October 2019, eight commits in all. To settle: that it reads `modify-overwrite-beta` by that name, and that it reproduces the quirks our tests pin, an escaped `@id` key, a `null` output and the order of keys. Our compiler emits only `shift`, `modify-overwrite-beta` with `=concat`, and `remove`, so a fork we keep, or those three operations written here, are both small. A second library named Jolt, with packages for System.Text.Json and Newtonsoft, was suggested and its site not read. If it is a language of its own and not a port, it cannot run the chains the compiler emits |
+| Apache Jena ARQ, in memory, as the simulators' engine | the run worker's `PersistenceStep` and `SurfaceStep` | two candidates to spike against each other. **Jena through a server**: dotNetRDF's `FusekiConnector` gives query, update and graph operations on an existing dataset, so a step runs on the engine the store runs, as decision 12 intends. **dotNetRDF's own in-memory engine**, Leviathan, which is another engine and would be named as such, as the Python worker names Oxigraph |
+| a JSON-LD 1.1 to RDF processor | the run worker reads JOLT's output with Jena | dotNetRDF lists JSON-LD. Version and coverage to settle |
+| `jena-shacl` | authoring's report | `dotNetRdf.Shacl`. SHACL-SPARQL coverage to settle |
 | XSD 1.0 validation | authoring | in the framework |
-| Jena as a client library: strict parsing, writers, `RDFConnection`, update syntax objects, `ParameterizedSparqlString` | core, the service | dotNetRDF, with two known differences. It has no builder for updates of the kind `Writer` uses, so a port emits text behind its own typed binder. The generated operations bind `$name` by substitution, which needs a binder that passes the injection test the Java suite has |
-| RabbitMQ `amqp-client` and `stream-client` | every process, the writer | `RabbitMQ.Client` and `RabbitMQ.Stream.Client`. To probe: resuming from a stored offset when a partition becomes active, the single active consumer group, and credit returned as messages are processed |
+| Jena as a client library | core, the service | **dotNetRDF** 3.5.2 (2026-06-27), MIT, .NET Standard 2.0. Its parameterised string takes `@name`, where the generated operations bind `$name`, so a binder is needed that passes the injection test the Java suite has. Whether a parsed update can be changed and written back as text is to settle, since `Writer` builds updates from syntax objects and the simulator rewrites `NOW()` in a parsed tree |
+| RabbitMQ `amqp-client` and `stream-client` | every process, the writer | `RabbitMQ.Client` and `RabbitMQ.Stream.Client`. To settle: resuming from a stored offset when a partition becomes active, the single active consumer group, and credit returned as messages are processed |
 | Helidon, used as one catch-all route with no feature of its own | the service | ASP.NET Core, as one terminal middleware. The API is already insulated behind `ApiRequest` and `ApiResponse` |
 | `nimbus-jose-jwt` | OIDC | `Microsoft.IdentityModel`, with the same eight algorithms and no others |
 
-So three levels of "all" are on offer, and the maintainer chooses.
+### The simulator spike
 
-- **A.** The service, the writer, their libraries and the caller libraries in .NET, with the JVM run worker kept as the engine host. Reachable. Its standing cost is that the Java core and caller library stay alive beside their .NET pairs, since the run worker compiles against them.
-- **B.** As A, with the run worker's shell in .NET and the Java engines compiled for .NET with IKVM. Reachable only if the probes pass for Saxon, JOLT and, hardest, ARQ itself. To our knowledge IKVM supports the Java 8 class library, and Jena 6 needs a much later one, so we expect ARQ to fail.
-- **C.** Everything native, with the simulators on a .NET engine. Reachable only by reversing ADR-A154's decision that a simulation names and runs ARQ, and by regenerating the golden frames the browser suite shares. BL-26 asks a related question of Oxigraph.
+The two candidates differ in what an author sees and in what a step costs, and only a run tells which matters.
 
-One consequence is new. Because Saxon runs inside the service, level A still needs an answer for document conversion in a .NET service: Saxon under IKVM, a licensed engine, or conversion moved to a job the JVM run worker takes.
+| | Jena through a server | dotNetRDF in memory |
+|---|---|---|
+| the engine an author is shown | Jena, the store's own, at the server's version | dotNetRDF, which the store does not run |
+| isolation of a step | a dataset a step, made and dropped, or a scratch server. The connector read offers no call to make a dataset, so that is Fuseki's administration protocol over HTTP, and the run worker reads the store today and writes nothing | free, a dataset in the process |
+| requests a persistence step | about six: load, read, one update, read, one confirmation, drop | none |
+| requests a surface step | two datasets, a reach query a source, and an update and a partition read for each clear and fill | none |
+| the budget | 15 seconds a step, with a round trip a request | no round trip |
+| pinning `NOW()` | the worker must still parse, rewrite and print the update itself | the same |
+| the union a surface read needs | built by the query, since no stock server setting gives it | built in the process |
+| risk | latency and the server's administration surface | the engine's corners on paths, `NOT EXISTS` and multi-operation updates, which no finding of ours covers |
+
+The spike runs the simulators' existing fixtures both ways and reports, for each, whether the parts equal the Java worker's where the contract defines them, the time a step takes, and what differs. Three things are the same on either route and are the real work: the request text is printed by whichever library prints it and no longer by ARQ, an exception's message is the library's, and the golden frames the browser suite shares hold both, which DN-Q15 settles.
+
+So a .NET run worker is on the table again, and the levels of version 0.2 reduce to one question, which engine a .NET simulation runs on. A JVM is in every deployment in any case, since the store is Fuseki.
 
 ## 5. Reducing the cost of two codebases
 
@@ -205,7 +220,7 @@ The registry has a second reason. Its locks are held while it publishes to the b
 
 ### 5.5 One implementation on two runtimes
 
-IKVM is weighed in section 4, for the engines only. WebAssembly would add a runtime to each host that is heavier than the code it would carry, for the libraries at least. Translating Java source to C# gives a draft once and nothing for the second change, so it is not a mechanism.
+IKVM, which compiles Java bytecode for .NET, is no longer needed for the engines, since section 4 has a .NET candidate for each. WebAssembly would add a runtime to each host that is heavier than the code it would carry, for the libraries at least. Translating Java source to C# gives a draft once and nothing for the second change, so it is not a mechanism.
 
 ### 5.6 Generate from a model, with formal methods
 
@@ -239,7 +254,7 @@ Half of this needs no .NET and stands if .NET is never built.
 
 ## 6. Risks
 
-- **The engines.** Level A leaves a JVM process and a standing Java core. Levels B and C each depend on something we expect to fail or would have to decide against an accepted decision.
+- **The engines.** Each .NET candidate is unproven on our fixtures. The JOLT port has had no commit for seven years, the Saxon editions differ by a major version between the two sides, and a simulation through a server may not fit a step's budget.
 - **Skolem names.** Two writers that name a blank node differently churn every blank node of a part each time they alternate. The form must be specified before a second writer exists.
 - **The target moves.** `studio-visual-authoring` changes these modules daily.
 - **A kit believed and thin.** The libraries' vectors already show it.
@@ -256,9 +271,9 @@ DN-Q1 to DN-Q11 are version 0.1's, with leanings revised where the reading chang
 
 **DN-Q3. Is Java the reference while both exist?** (a) Yes, with a ledger: each difference a port meets is classed as contract or accident, and an accident is fixed in Java and never copied. (b) Neither is. Leaning (a). **Open.**
 
-**DN-Q4. Which level of "all" is the goal: A, B or C of section 4?** Leaning A as the committed goal, with B's probes run in DN-0 and taken up only if they pass. C is not taken without a decision to change ADR-A154. **Open.**
+**DN-Q4. Which engine does a .NET simulation run on?** (a) Jena through the store's server or a scratch one, so an author sees the store's engine whichever worker answers. (b) dotNetRDF's in-memory engine, named in the display as the Python worker names Oxigraph. (c) The JVM run worker keeps the simulators and a .NET run worker takes the transforms and the samples. Leaning: decided by the spike of section 4, with (a) preferred if a step fits its budget, since it is what decision 12 gives as its reason. **Open.**
 
-**DN-Q5. How does a .NET service convert a document, given Saxon runs in the service today?** (a) Saxon under IKVM, if the probe passes. (b) Conversion becomes a job the run worker takes, which changes the route from synchronous to a job. (c) An engine the adopter licenses, behind the same interface. Leaning (a), falling back to (b). **Open.**
+**DN-Q5. Which XSLT and JOLT engines does .NET use, and do the two sides run the same version?** (a) SaxonCS-HE and Jolt.Net as they are, if the spike's fixtures pass. (b) SaxonCS-HE, and the three JOLT operations our compiler emits kept here, as a fork of the port or written anew, since the port is unmaintained. (c) Either, with the Java side moved to Saxon 13 so the two run one version. Leaning (b) with (c), to be confirmed by the spike. A .NET service then converts a document in process as the Java one does. **Open.**
 
 **DN-Q6. Where does .NET code live, and on what toolchain?** `packages/<library>/dotnet` for the libraries, following ADR-A84 and ADR-A132. For platform modules, (a) one solution under `platform/dotnet/`, (b) a folder in each Maven module, (c) a new root. Leaning (a), by an accepted decision. C#, the SDK pinned in `mise.toml`, and analyzers for section 5.7 as checks. **Open.**
 
