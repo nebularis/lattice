@@ -329,3 +329,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-12-02: the maintainer answered SVA-Q87 to SVA-Q90 as leaned. The build started.
 - 2026-12-02: SVA-M2d built, [Validation Pack](../validation/SVA-M2d.md). Mapping mode lists template libraries, the part's to edit and each dependency's read only, a template's form holds its annotations, a child that states no path is drawn as a slot, and "Use a template" names a template and its library and gives a slot a path by a binding. TD-269 and TD-270 opened.
 - 2026-12-02: SVA-M2e marked building, design questions first.
+- 2026-12-02: the maintainer answered SVA-Q91 to SVA-Q93 as leaned. The build started.
