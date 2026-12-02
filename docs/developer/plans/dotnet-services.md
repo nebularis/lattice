@@ -5,7 +5,7 @@
 **Unit ID:** `dotnet-services`
 **Prefix:** DN
 **Unit type:** multi-slice unit in phases, validation gate per slice, a milestone at the end of phases 6, 7 and 8
-**Status:** proposed 2026-12-02, for the maintainer's review, and revised the same day after every Java file in scope was read in full. No slice is briefed, and DN-Q1 to DN-Q16 are open.
+**Status:** proposed 2026-12-02, for the maintainer's review, revised the same day after every Java file in scope was read in full, and again on the maintainer's corrections about the engines. No slice is briefed, and DN-Q1 to DN-Q16 are open.
 **Sketch:** [dotnet-services.md](../sketches/dotnet-services.md)
 **Status record:** [dotnet-services.md](../status/dotnet-services.md)
 **Builds on:** the [Configuration Studio](../../architecture/configuration-studio.md) ([ADR-A136](../../architecture/decisions/ADR-A136-configuration-studio.md), [ADR-A149](../../architecture/decisions/ADR-A149-publication-from-the-studio.md), [ADR-A154](../../architecture/decisions/ADR-A154-runs-in-the-configuration-studio.md)) and its [contract](../../../contracts/config-studio/README.md), the standalone minting libraries ([ADR-A84](../../architecture/decisions/ADR-A84-standalone-minting-libraries.md)), the persistence caller library ([ADR-A132](../../architecture/decisions/ADR-A132-persistence-caller-library.md)), contract-first wire types ([ADR-A135](../../architecture/decisions/ADR-A135-contract-first-wire-types.md), Proposed), the transform backends ([ADR-A148](../../architecture/decisions/ADR-A148-mork-transform-backends.md)), and the testing decision ([ADR-A150](../../architecture/decisions/ADR-A150-performance-integration-and-load-testing.md))
@@ -13,11 +13,11 @@
 
 ## 1. Goal and acceptance
 
-The studio's service and store writer, their libraries and the two caller libraries have .NET versions that pass the same cases as the Java ones and can be mixed with them in one deployment, and a change to a paired component cannot leave one side behind without a check saying so. As little as possible is written twice: the contract states what the wire is, the cases are written once, the declarative layer is generated for every language that holds a copy, and pure logic is made explicit before it is ported.
+The studio's service, store writer and run worker, their libraries and the two caller libraries have .NET versions that pass the same cases as the Java ones and can be mixed with them in one deployment, and a change to a paired component cannot leave one side behind without a check saying so. As little as possible is written twice: the contract states what the wire is, the cases are written once, the declarative layer is generated for every language that holds a copy, and pure logic is made explicit before it is ported.
 
-The goal is level A of the sketch's section 4, by its leaning: the run worker stays a JVM process in a .NET deployment, because its simulators are Apache Jena ARQ by decision (ADR-A154 decision 12). Levels B and C are open under DN-Q4, and phase 8 says what each would add.
+The run worker is in the goal on three conditions the first slice settles by a spike: Saxonica's .NET edition of Saxon-HE and a .NET port of JOLT give our fixtures' output, and a simulation runs on Jena through a server or on dotNetRDF's own engine, with the display naming which (DN-Q4, DN-Q5). Where a condition fails, the JVM run worker stays for that part and the plan says so.
 
-Accepted when the kit passes on the Java topology, on a topology with the .NET service and writer, and on each mixed topology the harness declares, the caller libraries pass their vectors on .NET, and `mise run check:parity` reports no pair out of step.
+Accepted when the kit passes on the Java topology, on a topology of .NET components, and on each mixed topology the harness declares, the caller libraries pass their vectors on .NET, and `mise run check:parity` reports no pair out of step.
 
 Not in scope: the Python workers and tools, the browser applications, the test kits, the benchmarks and spikes, the evaluator's core, the writer's one-off migration, the deprecated reply route of the run worker, and the five platform libraries nothing runs until something does (DN-Q1).
 
@@ -29,7 +29,7 @@ The sketch holds the reading. Six of its findings shape the plan.
 2. **The studio is already written in three languages**, with the topology, the frame rules and the part rules each copied by hand, and the one pair held to vectors has drifted where the vectors do not reach.
 3. **The tests move by seam, not as one suite.** Of the service's 262 tests, 55 are plain HTTP cases, 130 need a runner with hooks, 30 are writer cases and 47 stay per implementation.
 4. **About 5,000 lines are pure logic**, of which the caller libraries are 2,800, and `Writer`'s handlers and the run registry's state machine are implicit today.
-5. **The simulators cannot be faithfully native**, and Saxon runs inside the service as well as the run worker.
+5. **Each engine has a .NET candidate and none is proven on our fixtures**: SaxonCS-HE for XSLT 3.0, Jolt.Net for JOLT, and Jena through a server or dotNetRDF's own engine for the simulators. Saxon runs inside the service as well as the run worker.
 6. **Strictly declarative code is about a tenth**, so generation is for agreement on the wire and not for saving lines.
 
 ## 3. The shape of the result
@@ -71,7 +71,8 @@ flowchart TB
 | `writer-dotnet` | Java | .NET | Java | the write contract and the consumer's offsets |
 | `service-dotnet` | .NET | Java | Java | the HTTP contract, the relay and the publishing side of the writes |
 | `mixed-writers` | Java | one of each | Java | two writers of different implementations on one super stream, and one name for a blank node |
-| `dotnet` | .NET | .NET | Java | the goal at level A |
+| `run-worker-dotnet` | Java | Java | .NET | the run contract, and the same frames from both run workers |
+| `dotnet` | .NET | .NET | .NET | the goal |
 
 ## 4. Phases and slices
 
@@ -81,7 +82,7 @@ Estimates are in tokens, for agent work, excluding review. They are judgements f
 
 | Slice | Delivers | Validation | Depends on | Estimate |
 |---|---|---|---|---|
-| DN-0 | probes, each a small program under `spikes/dotnet-probes` that prints a verdict, of what the sketch's section 4 and 5.7 leave unverified. dotNetRDF: strict parsing of Turtle, TriG, N-Quads, N-Triples and RDF/XML against a corpus Jena accepts and refuses, a `$name` binder that passes the Java suite's injection case, the generated operations run as emitted text, JSON-LD 1.1 to RDF, SHACL with SPARQL constraints. The stream client: resuming from a stored offset when a partition becomes active, the single active consumer group shared with a Java consumer, credit returned as messages are processed. The AMQP client: publisher confirms and direct reply-to. `string.Normalize` against the pinned Unicode 16.0.0 tables on Linux, macOS and Windows. Saxon-HE 12.5, JOLT 0.1.8 and Jena ARQ 6.2.0 under IKVM, on the fixtures of `mork-transforms` and of the simulators. The eight JWT algorithms. A raw request target and our own 413 on Kestrel | every verdict comes from a run. The sketch's section 4 is rewritten from them | DN-Q1, DN-Q4 | 500k |
+| DN-0 | probes, each a small program under `spikes/dotnet-probes` that prints a verdict, of what the sketch's section 4 and 5.7 leave unverified. dotNetRDF: strict parsing of Turtle, TriG, N-Quads, N-Triples and RDF/XML against a corpus Jena accepts and refuses, a `$name` binder that passes the Java suite's injection case, the generated operations run as emitted text, JSON-LD 1.1 to RDF, SHACL with SPARQL constraints. The stream client: resuming from a stored offset when a partition becomes active, the single active consumer group shared with a Java consumer, credit returned as messages are processed. The AMQP client: publisher confirms and direct reply-to. `string.Normalize` against the pinned Unicode 16.0.0 tables on Linux, macOS and Windows. **The engine spike**: SaxonCS-HE and Jolt.Net on the fixtures of `mork-transforms` and of the policies example, for byte-equal output against Saxon-HE 12.5 and JOLT 0.1.8, with their licences and target frameworks recorded, and the simulators' fixtures run on Jena through `FusekiConnector` and on dotNetRDF's in-memory engine, reporting for each the parts that equal the Java worker's, the time a step takes and what differs, with `NOW()` rewritten in a parsed update and printed back. The eight JWT algorithms. A raw request target and our own 413 on Kestrel | every verdict comes from a run. The sketch's section 4 is rewritten from them, and DN-Q4 and DN-Q5 are put to the maintainer with the figures | DN-Q1 | 600k |
 | DN-1 | a decision record, Proposed: where .NET code lives and its naming (DN-Q6), the SDK pinned in `mise.toml`, the level of "all" (DN-Q4), the reference and the ledger of accidents (DN-Q3), mixing (DN-Q2). The repository catalogue's rows, `bootstrap:dotnet` and `check:dotnet`, an empty solution that builds, and analyzers as checks for the traps of the sketch's section 5.7: a comparison with no stated comparer, a culture-sensitive call, an unanchored match where a whole-string one is meant | L0 build smoke through mise on Linux, macOS and Windows. A seeded trap of each kind fails `check:dotnet` | DN-0, DN-Q2 to DN-Q6 | 200k |
 
 ### Phase 1. Close the contract, on Java alone
@@ -140,15 +141,17 @@ Estimates are in tokens, for agent work, excluding review. They are judgements f
 | DN-9b | the API's routes | every HTTP case of DN-3d passes | DN-9a | 700k |
 | DN-9c | the MCP endpoint, from the generated catalogue | the MCP cases pass | DN-9b | 300k |
 | DN-9d | the job bus, the notifier, the run registry on DN-5b's shape, and the relay | the run protocol's failure cases pass with a .NET service | DN-9b, DN-5b, DN-3e | 450k |
-| DN-9e | documents: validation by XSD, the report's SHACL, and conversion as DN-Q5 decides | **Milestone M2.** The kit passes on `service-dotnet` and `dotnet` | DN-9b, DN-Q5 | 200k |
+| DN-9e | documents: validation by XSD, the report's SHACL, and conversion on the XSLT engine DN-Q5 chooses | **Milestone M2.** The kit passes on `service-dotnet` | DN-9b, DN-Q5 | 200k |
 
-### Phase 8. The run worker
+### Phase 8. The run worker in .NET
 
-By DN-Q4's leaning the run worker stays Java, and this phase is one slice. Under level B it gains a .NET shell over engines compiled for .NET, about 700 to 900 lines of glue and kernel beside the engines. Under level C it gains a .NET simulator and a decision to change ADR-A154.
+Shaped by DN-0's spike. Where an engine fails its fixtures, the slice that needs it shrinks and the JVM run worker keeps that kind of run, since the queue already says which worker answers.
 
 | Slice | Delivers | Validation | Depends on | Estimate |
 |---|---|---|---|---|
-| DN-10 | under level A, the JVM run worker documented and packaged as the engine host of a .NET deployment, with its Java dependencies named as pairs that never retire. Under level B, the run worker's shell in .NET on the engines DN-0 proved | **Milestone M3.** The `dotnet` topology of the level chosen starts from the guide alone and passes the kit | DN-9d, DN-Q4 | 150k at level A, 400k at level B |
+| DN-10a | `mork-transforms` in .NET, a library and a command line with the same arguments, exit codes and messages, on the engines DN-Q5 chooses, with the same caches | the fixtures give byte-equal output from both command lines | DN-1, DN-Q5 | 250k |
+| DN-10b | the run worker's shell and kernel: the three queues, settlement in the order the Java gives, deadlines, the generated frames, sample runs with attribution and the report | the run cases for transforms and samples pass on a .NET run worker | DN-10a, DN-8a, DN-3e | 350k |
+| DN-10c | the persistence and surface steps on the engine DN-Q4 chooses: step parsing, binding with the .NET caller library, `NOW()` pinned, landing places, the delta and the outcome with its engine named | **Milestone M3.** The kit passes on `run-worker-dotnet` and `dotnet` | DN-10b, DN-7, DN-Q4, DN-Q15 | 500k |
 
 ### Phase 9. Models, the kernel assessment, and what is left
 
@@ -157,10 +160,10 @@ By DN-Q4's leaning the run worker stays Java, and this phase is one slice. Under
 | DN-11 | a model of the write protocol (commands, guards, receipts, a retry, two writers after a rebalance) that generates write cases | the generated cases pass on Java. A seeded fault no hand-written case catches is caught, or the slice reports none was found | DN-3c, DN-Q9 | 400k |
 | DN-12 | the same for the run protocol, from DN-5b's machine | the same, against the registry's race tests | DN-5b, DN-11 | 400k |
 | DN-13 | an assessment, no code: a generated kernel for the caller libraries first and the write path second, scored on the measures EV-2 agrees, with the cost of externs and of minting's rule of no runtime dependency, handed to the evaluator plan | the maintainer reads it with EV-3's decision | EV-2 or EV-3, DN-Q9 | 150k |
-| DN-14 | Compose images and `studio:up` for the .NET components, the READMEs, the developer guide, the architecture document's section on two implementations, and the release note | a new developer starts the `dotnet` topology from the guide | DN-10 | 250k |
+| DN-14 | Compose images and `studio:up` for the .NET components, the READMEs, the developer guide, the architecture document's section on two implementations, and the release note | a new developer starts the `dotnet` topology from the guide | DN-10c | 250k |
 | DN-15 | a platform library of the five nothing runs, ported when something first runs it, each with cases written first | its cases pass on both | DN-Q1, a first user | 200k |
 
-The total is about 11 million tokens at level A: 0.7 for phase 0, 1.0 for the contract, 2.2 for the kit, 0.65 for generation, 0.75 for the kernels, 0.8 for the libraries, 1.3 for the core and writer, 2.0 for the service, 0.15 for the run worker and 1.4 for the last phase. Phases 1 to 4, 4.6 million, change no .NET file.
+The total is about 12 million tokens: 0.8 for phase 0, 1.0 for the contract, 2.2 for the kit, 0.65 for generation, 0.75 for the kernels, 0.8 for the libraries, 1.3 for the core and writer, 2.0 for the service, 1.1 for the run worker and 1.4 for the last phase. Phases 1 to 4, 4.6 million, change no .NET file.
 
 ```mermaid
 flowchart LR
@@ -199,7 +202,11 @@ flowchart LR
   D9b --> D9d["DN-9d runs and relay"]
   D5b --> D9d
   D9b --> D9e["DN-9e documents, M2"]
-  D9d --> D10["DN-10 run worker, M3"]
+  D1 --> D10a["DN-10a transforms"]
+  D10a --> D10b["DN-10b run worker shell"]
+  D8a --> D10b
+  D10b --> D10["DN-10c simulator steps, M3"]
+  D7 --> D10
   D3c --> D11["DN-11 write model"]
   D5b --> D12["DN-12 run model"]
   D11 --> D12
@@ -222,7 +229,8 @@ flowchart LR
 | Decision | Slice | Why a decision |
 |---|---|---|
 | where .NET code lives, its naming, its SDK and its analyzers | DN-1 | it adds a kind of directory and a toolchain (ADR-A29, ADR-A77) |
-| the level of "all", parity, the reference and mixing | DN-1 | a rule every later slice obeys, and at level A a JVM process that stays |
+| parity, the reference and mixing, and the engine a .NET simulation runs on | DN-1 | a rule every later slice obeys, and an engine an author is shown |
+| the XSLT and JOLT engines for .NET, their licences, and whether the Java side moves to the same Saxon version | DN-1 | dependencies, one of them unmaintained |
 | the write wire's schema, the tables and the refusal table as contract | DN-2a, DN-2b | contract artefacts adopters and three languages read |
 | the stated form of a skolem name, and its migration | DN-2c | it changes what the store holds (ADR-A149) |
 | the test profile as part of conformance | DN-3a | a surface that must never be on in a deployment |
@@ -236,7 +244,8 @@ None is drafted here. Each waits on the questions of the sketch's section 7.
 
 | Risk | Sign | What the plan does |
 |---|---|---|
-| the engines hold at level A | DN-0's IKVM probes fail, as we expect for ARQ | the goal stays level A, the Java core and caller library stay as pairs for good, and DN-Q5 falls back to conversion as a job |
+| an engine fails its fixtures | DN-0's spike finds SaxonCS-HE or the JOLT port differs from the Java engines, or a simulation through a server does not fit a step's budget | the difference is put to the maintainer with the figures. For JOLT the three operations are kept here. For the simulators the other candidate is taken, or the JVM run worker keeps the steps, and then the Java core and caller library stay as pairs |
+| the JOLT port is unmaintained | its last commit is of 2019 | the plan assumes a fork or our own three operations, never a dependency on its future |
 | dotNetRDF differs from Jena where the service relies on Jena | DN-0's parsing corpus or its binder differs | each difference becomes a case. Strict parsing decides every 400, so a difference that cannot be closed is a contract question and not a port's choice |
 | two writers name a blank node differently | DN-2c undecided when DN-8c starts | `mixed-writers` is not offered, and DN-Q2 is in effect answered (b) for writers |
 | the .NET stream client does not resume from a stored offset as the Java one does | DN-0's consumer probe differs | the writer handles the consumer update itself, with a write case for a restart, and MSA-I9's finding on offset storing is settled first |
@@ -247,4 +256,4 @@ None is drafted here. Each waits on the questions of the sketch's section 7.
 
 ## 8. Questions
 
-DN-Q1 to DN-Q16 are in the [sketch](../sketches/dotnet-services.md), section 7, each with its options and a leaning. All are open. DN-Q1 and DN-Q4 are needed before DN-0, DN-Q2, DN-Q7, DN-Q10 and DN-Q14 before phase 2, DN-Q3 and DN-Q12 before DN-2c, DN-Q13 and DN-Q16 before phase 5, and DN-Q5 before DN-9e.
+DN-Q1 to DN-Q16 are in the [sketch](../sketches/dotnet-services.md), section 7, each with its options and a leaning. All are open. DN-Q1 is needed before DN-0, whose spike informs DN-Q4 and DN-Q5, DN-Q2, DN-Q7, DN-Q10 and DN-Q14 before phase 2, DN-Q3 and DN-Q12 before DN-2c, DN-Q13 and DN-Q16 before phase 5, and DN-Q4 and DN-Q5 before DN-1 closes.

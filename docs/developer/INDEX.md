@@ -243,7 +243,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | HQ-7 | HQ-7 | computable-contract-substrate | planned |  | docs/developer/status/computable-contract-substrate.md#slice-board |
 | HQ-8 | HQ-8 | computable-contract-substrate | planned |  | docs/developer/status/computable-contract-substrate.md#slice-board |
 | HQ-9 | HQ-9 | computable-contract-substrate | planned |  | docs/developer/status/computable-contract-substrate.md#slice-board |
-| DN-0 | probes of each .NET equivalent and of the Java engines under IKVM, each run and recorded | dotnet-services | planned | DN-Q1, DN-Q4 | docs/developer/status/dotnet-services.md#slices |
+| DN-0 | probes of each .NET equivalent, and the engine spike: SaxonCS-HE, Jolt.Net, and a simulation on Jena through a server against dotNetRDF in memory | dotnet-services | planned | DN-Q1 | docs/developer/status/dotnet-services.md#slices |
 | DN-1 | a decision record on layout, toolchain, the level of all, parity and the reference, with analyzers as checks and an empty solution that builds | dotnet-services | planned | DN-0 | docs/developer/status/dotnet-services.md#slices |
 | DN-2a | the write wire as files: a schema for commands and replies, the limits, rules and name schemes as tables | dotnet-services | planned | `studio-visual-authoring` merged | docs/developer/status/dotnet-services.md#slices |
 | DN-2b | the HTTP wire as files: an OpenAPI document, the kind and target tables, the MCP catalogue, a table of refusals | dotnet-services | planned | DN-2a | docs/developer/status/dotnet-services.md#slices |
@@ -268,11 +268,13 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | DN-9c | the MCP endpoint | dotnet-services | planned | DN-9b | docs/developer/status/dotnet-services.md#slices |
 | DN-9d | the job bus, the notifier, the run registry and the relay | dotnet-services | planned | DN-9b, DN-5b, DN-3e | docs/developer/status/dotnet-services.md#slices |
 | DN-9e | documents: validation, report and conversion, milestone M2 | dotnet-services | planned | DN-9b, DN-Q5 | docs/developer/status/dotnet-services.md#slices |
-| DN-10 | the run worker at the level DN-Q4 chooses, milestone M3 | dotnet-services | planned | DN-9d, DN-Q4 | docs/developer/status/dotnet-services.md#slices |
+| DN-10a | `mork-transforms` in .NET on the engines DN-Q5 chooses | dotnet-services | planned | DN-1, DN-Q5 | docs/developer/status/dotnet-services.md#slices |
+| DN-10b | the run worker's shell and kernel in .NET | dotnet-services | planned | DN-10a, DN-8a, DN-3e | docs/developer/status/dotnet-services.md#slices |
+| DN-10c | the simulator steps on the engine DN-Q4 chooses, milestone M3 | dotnet-services | planned | DN-10b, DN-7, DN-Q4 | docs/developer/status/dotnet-services.md#slices |
 | DN-11 | a model of the write protocol that generates cases | dotnet-services | planned | DN-3c | docs/developer/status/dotnet-services.md#slices |
 | DN-12 | a model of the run protocol that generates cases | dotnet-services | planned | DN-5b, DN-11 | docs/developer/status/dotnet-services.md#slices |
 | DN-13 | an assessment of a generated kernel, the caller libraries first, for the evaluator plan | dotnet-services | planned | EV-2 or EV-3 | docs/developer/status/dotnet-services.md#slices |
-| DN-14 | Compose images, `studio:up`, the guides and the release note for the .NET components | dotnet-services | planned | DN-10 | docs/developer/status/dotnet-services.md#slices |
+| DN-14 | Compose images, `studio:up`, the guides and the release note for the .NET components | dotnet-services | planned | DN-10c | docs/developer/status/dotnet-services.md#slices |
 | DN-15 | a platform library nothing runs today, ported when something first runs it | dotnet-services | planned | a first user | docs/developer/status/dotnet-services.md#slices |
 | ES-0 | examples first, as data the model must accept or refuse | ensemble | briefed 2026-10-21 | ADR-A130 accepted | docs/developer/status/ensemble.md#board |
 | ES-1 | the layer, its README, ens:Ensemble, ens:Relation and endpoints | ensemble | briefed 2026-10-21 | ES-0 | docs/developer/status/ensemble.md#board |
