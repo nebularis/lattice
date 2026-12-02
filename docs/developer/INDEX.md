@@ -28,6 +28,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | config-studio | unit |  | merged 2026-10-30 |  | [plan](plans/config-studio.md), [status](status/config-studio.md) |
 | design-sketches-validation-summary | unit |  | merged 2026-09-20 |  | [status](status/design-sketches-validation-summary.md) |
 | documentation-link-repair | unit |  | planned |  | [plan](plans/documentation-link-repair.md), [status](status/documentation-link-repair.md) |
+| dotnet-services | multi-slice unit in phases | DN | planned | DN-0 | [plan](plans/dotnet-services.md), [status](status/dotnet-services.md) |
 | eligibility-compiler | unit |  | built 2026-09-25 |  | [plan](plans/eligibility-compiler.md), [status](status/eligibility-compiler.md) |
 | ensemble | unit | ES | briefed | ES-0 | [plan](plans/ensemble.md), [status](status/ensemble.md), 2 Validation Packs |
 | formal-methods-track-b | phase | FMB | building 2026-10-09 | FMB-1 | [plan](plans/formal-methods-track-b.md), [status](status/formal-methods-track-b.md) |
@@ -242,6 +243,32 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | HQ-7 | HQ-7 | computable-contract-substrate | planned |  | docs/developer/status/computable-contract-substrate.md#slice-board |
 | HQ-8 | HQ-8 | computable-contract-substrate | planned |  | docs/developer/status/computable-contract-substrate.md#slice-board |
 | HQ-9 | HQ-9 | computable-contract-substrate | planned |  | docs/developer/status/computable-contract-substrate.md#slice-board |
+| DN-0 | probes of each .NET equivalent, each run and recorded | dotnet-services | planned | DN-Q1 | docs/developer/status/dotnet-services.md#slices |
+| DN-1 | a decision record on layout, toolchain, parity and the engine gaps, with an empty solution that builds | dotnet-services | planned | DN-0 | docs/developer/status/dotnet-services.md#slices |
+| DN-2a | the harness names an implementation for each component of a topology | dotnet-services | planned |  | docs/developer/status/dotnet-services.md#slices |
+| DN-2b | the service's API cases as data, with a runner over a base URL | dotnet-services | planned | DN-2a | docs/developer/status/dotnet-services.md#slices |
+| DN-2c | write cases and run cases, with runners over the broker | dotnet-services | planned | DN-2a | docs/developer/status/dotnet-services.md#slices |
+| DN-3 | the parity manifest, the pair rule and `check:parity` | dotnet-services | planned |  | docs/developer/status/dotnet-services.md#slices |
+| DN-4 | the minting library for .NET, held to the vectors | dotnet-services | planned | DN-1 | docs/developer/status/dotnet-services.md#slices |
+| DN-5 | the persistence caller library for .NET, held to the vectors | dotnet-services | planned | DN-0, DN-1 | docs/developer/status/dotnet-services.md#slices |
+| DN-6a | vocabulary terms, graph IRIs and the AMQP topology generated for Java and C# | dotnet-services | planned | DN-1, `studio-visual-authoring` merged | docs/developer/status/dotnet-services.md#slices |
+| DN-6b | wire types, codecs and settings generated from the contracts | dotnet-services | planned | DN-6a, ADR-A135 accepted | docs/developer/status/dotnet-services.md#slices |
+| DN-7a | the core's store, model, commands and codec in .NET | dotnet-services | planned | DN-5, DN-6b | docs/developer/status/dotnet-services.md#slices |
+| DN-7b | `Writer` in .NET | dotnet-services | planned | DN-7a, DN-2c | docs/developer/status/dotnet-services.md#slices |
+| DN-8 | the writer process, milestone M1 | dotnet-services | planned | DN-7b, DN-2a | docs/developer/status/dotnet-services.md#slices |
+| DN-9a | the HTTP server, the refusals and the authenticators | dotnet-services | planned | DN-7a, DN-2b | docs/developer/status/dotnet-services.md#slices |
+| DN-9b | the API's routes | dotnet-services | planned | DN-9a | docs/developer/status/dotnet-services.md#slices |
+| DN-9c | the MCP endpoint | dotnet-services | planned | DN-9b | docs/developer/status/dotnet-services.md#slices |
+| DN-9d | the job bus, the run registry and the relay, milestone M2 | dotnet-services | planned | DN-9b, DN-2c | docs/developer/status/dotnet-services.md#slices |
+| DN-10 | `mork-transforms` in .NET | dotnet-services | planned | DN-1 | docs/developer/status/dotnet-services.md#slices |
+| DN-11 | the run worker, milestone M3 | dotnet-services | planned | DN-10, DN-9d | docs/developer/status/dotnet-services.md#slices |
+| DN-12 | the authoring library | dotnet-services | planned | DN-10 | docs/developer/status/dotnet-services.md#slices |
+| DN-13 | the outbox, the dataset SPI with its Fuseki adapter, and the graph access policy | dotnet-services | planned | DN-1 | docs/developer/status/dotnet-services.md#slices |
+| DN-14 | release integration and the surface workflow | dotnet-services | planned | DN-13 | docs/developer/status/dotnet-services.md#slices |
+| DN-15 | a model of the write protocol that generates cases | dotnet-services | planned | DN-2c | docs/developer/status/dotnet-services.md#slices |
+| DN-16 | a model of the run protocol that generates cases | dotnet-services | planned | DN-15 | docs/developer/status/dotnet-services.md#slices |
+| DN-17 | an assessment of the write kernel as a generated core, for the evaluator plan | dotnet-services | planned | EV-3 | docs/developer/status/dotnet-services.md#slices |
+| DN-18 | Compose images, `studio:up`, the guides and the release note for the .NET components | dotnet-services | planned | DN-11 | docs/developer/status/dotnet-services.md#slices |
 | ES-0 | examples first, as data the model must accept or refuse | ensemble | briefed 2026-10-21 | ADR-A130 accepted | docs/developer/status/ensemble.md#board |
 | ES-1 | the layer, its README, ens:Ensemble, ens:Relation and endpoints | ensemble | briefed 2026-10-21 | ES-0 | docs/developer/status/ensemble.md#board |
 | ES-2 | the Instrument hook, a measured value or evidence as a recorded fact | ensemble | planned | ES-1 | docs/developer/status/ensemble.md#board |
