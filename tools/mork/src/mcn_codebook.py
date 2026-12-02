@@ -173,6 +173,7 @@ _type("JN", "mork:JoinCondition", "Join", "one equality of a join datum")
 
 # -- Scheme --
 _type("SM", "mork:MappingScheme", "Scheme", "block header %M")
+_type("SL", "mork:MappingLibrary", "Scheme", "a mapping scheme whose mappings are templates. written in %X, its members naming it with ms")
 _type("ST", "mork:TaxonomyScheme", "Scheme", "block header %T")
 _type("SR", "mork:RepresentationScheme", "Scheme", "block header %R")
 _type("SO", "mork:OntologicalScheme", "Scheme", "block header %O")
@@ -268,6 +269,7 @@ def _prop(
 # -- Scheme membership (normally implicit via block headers) --
 _prop("ms", "mork:mappingScheme", group="Scheme membership")
 _prop("cs", "mork:conceptScheme", group="Scheme membership")
+_prop("rdl", "mork:readsLibrary", group="Scheme membership")
 _prop("rs", "mork:representationScheme", group="Scheme membership")
 _prop("os", "mork:ontologicalScheme", group="Scheme membership")
 _prop("is", "mork:intentScheme", group="Scheme membership")
@@ -506,6 +508,7 @@ _prop("epv", "mork:externalPropertyValue", kind=KIND_DATA, datatype="*", group="
 # -- Annotation --
 _prop("nn", "skos:note", kind=KIND_DATA, group="Annotation")
 _prop("sd", "skos:definition", kind=KIND_DATA, group="Annotation")
+_prop("pl", "skos:prefLabel", kind=KIND_DATA, group="Annotation")
 _prop("lb", "rdfs:label", kind=KIND_DATA, group="Annotation")
 _prop("rc", "rdfs:comment", kind=KIND_DATA, group="Annotation")
 _prop("ex", "skos:example", kind=KIND_DATA, group="Annotation")

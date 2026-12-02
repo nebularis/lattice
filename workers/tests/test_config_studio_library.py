@@ -323,15 +323,18 @@ def test_the_two_schemes_each_supply_paths_of_their_own_to_the_same_template():
     assert not list(template.subjects(URIRef(MORK + "mappingFor"), None))
 
 
-# --- XML, JSON and CSV before SVA-M2b -------------------------------------------------------------------------------------------------
+# --- XML, JSON and CSV --------------------------------------------------------------------------------------------------------------
 
 SOURCE_FORMATS = {"XML": ("xsl", "/p:items/p:item"), "JSON": ("jolt.json", "$.items[*]"), "CSV": ("rml-only", "$")}
+BACKEND_FILES = (".rml.ttl", ".xsl", ".jolt.json", ".attribution.json")
 
 
 def other_source(fmt: str, reads_library: bool, tag: str | None = None) -> Graph:
-    """A scheme over a source of `fmt`, with a library to instantiate when it reads one. `tag` names its namespaces."""
+    """A scheme over a source of `fmt`, with a library to instantiate when it reads one, in which case the template gives the
+    entry's class and name and the scheme gives neither. `tag` names its namespaces."""
     tag = tag or fmt.lower()
     library = "" if not reads_library else "mork:readsLibrary <http://example.org/library/records> ;"
+    entry = "" if reads_library else 'mork:exactTBoxMatch tgt:Entry ; mork:conceptName "entry" ;'
     return Graph().parse(format="turtle", data=f"""
         @prefix mork: <{MORK}> . @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
         @prefix sh: <http://www.w3.org/ns/shacl#> . @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -342,48 +345,42 @@ def other_source(fmt: str, reads_library: bool, tag: str | None = None) -> Graph
         src:Source a mork:RepresentationScheme ; mork:format mork:{fmt} .
         src:Item a skos:Concept ; skos:inScheme src:Source ; mork:path "{SOURCE_FORMATS[fmt][1]}" .
         m:Item a mork:Datum ; mork:mappingScheme m:Scheme ; mork:mappingFor src:Item ;
-            mork:exactTBoxMatch tgt:Entry ; mork:conceptName "entry" ; mork:dataRef "{'@id' if fmt == 'XML' else 'id'}" {"; mork:templateMapping lib:EntryTemplate" if reads_library else ""} .
+            {entry} mork:dataRef "{'@id' if fmt == 'XML' else 'id'}" {"; mork:templateMapping lib:EntryTemplate" if reads_library else ""} .
         m:Name a mork:DataMapping ; mork:mappingScheme m:Scheme ; mork:compositeBroaderMapping m:Item ;
             mork:exactRBoxMatch tgt:name ; mork:dataRef "{'p:name' if fmt == 'XML' else 'name'}" .
     """)
 
 
 @pytest.mark.parametrize("fmt", ["XML", "JSON", "CSV"])
-def test_a_scheme_that_reads_a_library_over_xml_json_or_csv_writes_no_rml_xslt_or_jolt_and_says_so_once(registered, fmt):
+def test_a_scheme_that_reads_a_library_over_xml_json_or_csv_compiles_as_it_does_with_the_templates_written_out(registered, fmt):
     store, _, graph = registered
     context = context_of(store, graph)
     suffix = SOURCE_FORMATS[fmt][0]
-    scheme = URIRef(f"http://example.org/mapping/{fmt.lower()}#Scheme")
 
-    # Without a library, the backends write for the scheme as before.
-    plain, job = compile_mapping(other_source(fmt, False), Graph())
-    files = artefacts(plain, job)
-    assert "mapping.rml.ttl" in files
-    if suffix != "rml-only":
-        assert f"Scheme.{suffix}" in files
-    assert "LibraryNotResolvedByBackend" not in {f[1] for f in findings(plain, job)}
+    by_hand, job = compile_mapping(other_source(fmt, False))
+    written = artefacts(by_hand, job)
+    assert "mapping.rml.ttl" in written and (suffix == "rml-only" or f"Scheme.{suffix}" in written)
 
-    # Reading a library, they write nothing for it and the scheme carries one warning of its own.
     held, job = compile_mapping(other_source(fmt, True), context)
-    files = artefacts(held, job)
-    assert not [p for p in files if p.endswith((".rml.ttl", ".xsl", ".jolt.json", ".attribution.json"))], sorted(files)
-    own = [f for f in findings(held, job) if f[1] == "LibraryNotResolvedByBackend"]
-    assert own == [("Warning", "LibraryNotResolvedByBackend", str(scheme))]
-    message = [str(held.value(r, SH.resultMessage)) for r in held.objects(held.value(job, CST.report), SH.result) if held.value(r, CST.code) == Literal("LibraryNotResolvedByBackend")]
-    assert len(message) == 1 and "resolve no library's template yet" in message[0]
+    read = artefacts(held, job)
+    assert "LibraryNotResolvedByBackend" not in {f[1] for f in findings(held, job)}
+    assert sorted(p for p in read if p.endswith(BACKEND_FILES)) == sorted(p for p in written if p.endswith(BACKEND_FILES))
+    for path in read:
+        if path.endswith(".rml.ttl"):
+            assert isomorphic(Graph().parse(data=read[path], format="turtle"), Graph().parse(data=written[path], format="turtle")), path
+        elif path.endswith(BACKEND_FILES):
+            assert read[path] == written[path], path
     assert held.value(job, CST.conforms) is not None
 
 
-def test_a_scheme_that_reads_a_library_beside_one_that_does_not_leaves_the_second_its_rml_and_its_stylesheet():
+def test_a_scheme_that_reads_a_library_beside_one_that_does_not_is_written_its_rml_and_its_stylesheet_as_the_other_is():
     both = other_source("XML", False, "plain") + other_source("XML", True, "reads") + fixture("library.ttl")
     out, job = compile_mapping(both)
     files = artefacts(out, job)
-    assert "example.org/mapping/plain#" in files["mapping.rml.ttl"]
-    assert "example.org/mapping/reads#" not in files["mapping.rml.ttl"]
+    assert "example.org/mapping/plain#" in files["mapping.rml.ttl"] and "example.org/mapping/reads#" in files["mapping.rml.ttl"]
     assert "library#" not in files["mapping.rml.ttl"], "a library's templates are read through an instantiation, never written on their own"
-    assert "Scheme.xsl" in files, "the scheme that reads no library is written a stylesheet, and the other none"
-    assert len([f for f in files if f.endswith(".xsl")]) == 1
-    assert [f for f in findings(out, job) if f[1] == "LibraryNotResolvedByBackend"] == [("Warning", "LibraryNotResolvedByBackend", "http://example.org/mapping/reads#Scheme")]
+    assert "Scheme.xsl" in files
+    assert not [f for f in findings(out, job) if f[1] == "LibraryNotResolvedByBackend"]
 
 
 # --- the acceptance ------------------------------------------------------------------------------------------------------------------

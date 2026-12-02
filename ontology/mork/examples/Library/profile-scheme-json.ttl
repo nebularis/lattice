@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# The people and staff schemes of profile-scheme-rdf.ttl over a JSON source (profile-source.json), instantiating the same
+# person template. Only the source differs, which the concepts' paths say, and the paths in the children.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix lib:  <http://example.org/profiles#> .
+@prefix src:  <http://example.org/jsrc#> .
+@prefix mm:   <http://example.org/jmapping#> .
+
+mm:People a mork:MappingScheme ; mork:readsLibrary lib:Profiles .
+mm:Staff a mork:MappingScheme ; mork:readsLibrary lib:Profiles .
+
+src:Source a mork:RepresentationScheme ; mork:format mork:JSON .
+src:Person a skos:Concept ; skos:inScheme src:Source ; mork:path "$.people[*]" .
+src:Employee a skos:Concept ; skos:inScheme src:Source ; mork:path "$.employees[*]" .
+
+mm:Map_Person a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:People ;
+    mork:templateMapping lib:PersonTemplate ;
+    mork:mappingFor src:Person ;
+    mork:dataRef "id" ;
+    mork:compositeNarrowerMapping mm:Map_PersonName .
+
+mm:Map_PersonName a mork:DataMapping ;
+    mork:mappingScheme mm:People ;
+    mork:templateBinding lib:NameChild ;
+    mork:dataRef "name" .
+
+mm:Map_Employee a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:Staff ;
+    mork:templateMapping lib:PersonTemplate ;
+    mork:mappingFor src:Employee ;
+    mork:dataRef "id" ;
+    mork:compositeNarrowerMapping mm:Map_EmployeeName , mm:Map_EmployeeEmail .
+
+mm:Map_EmployeeName a mork:DataMapping ;
+    mork:mappingScheme mm:Staff ;
+    mork:templateBinding lib:NameChild ;
+    mork:dataRef "name" .
+
+mm:Map_EmployeeEmail a mork:DataMapping ;
+    mork:mappingScheme mm:Staff ;
+    mork:templateBinding lib:EmailChild ;
+    mork:dataRef "mail" .

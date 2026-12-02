@@ -477,22 +477,41 @@ The datum also takes `InstanceExcluded` (§7.9), for the focus nodes its guard e
 
 ## 8. Templates
 
-An instantiation (`mork:templateMapping`) is merged with its template before classification, by Definition 3.7's first strategy: the instantiation's own values first, the template's where it gives none. Its children are its own, followed by the template's children that none of its own children correlates with through `mork:templateBinding`. Each of the template's children is compiled under every instantiation, in that instantiation's context, and a query's `path` names the instantiation, so a reviewer sees which one it came from.
+An instantiation (`mork:templateMapping`) is merged with its template before classification, by Definition 3.7's first strategy: the instantiation's own values first, the template's where it gives none. Its children are its own, followed by the template's children that none of its own children stands for. A child that stands for a template's child is merged with it as an instantiation is merged with its template, its own values first and the template child's where it gives none, at every level, so a template states the matches and the instantiation gives the paths. A template's children are classified only as part of each instantiation, never on their own. Each of the template's children is compiled under every instantiation, in that instantiation's context, and a query's `path` names the instantiation, so a reviewer sees which one it came from.
+
+A template child that no child of the instantiation stands for and that states a path is taken as it is. One that states no path, which is to say a property assertion with no value or a lookup with no `mork:dataRef`, has nothing to write, so the compiler writes nothing for it and warns (`TemplateChildNotBound`), naming the instantiation and the child. That lets a template offer parts that a source may lack.
 
 A template that is neither a root (it iterates nothing) nor a child is abstract, and is compiled only through its instantiations. A template that is itself a full mapping also compiles on its own.
 
-Definition 3.7's second and third strategies correlate children by an ordered collection and by `mork:mappingIndex`. Both matter where children have an order that a tree source gives, such as a JSON array's positions. A `CONSTRUCT` writes a set, so the compiler takes the union, as `mork2rml` does.
+**Which child stands for which.** Definition 3.7 gives three ways, in this order of precedence.
+
+1. A child of the instantiation that names a child of the template with `mork:templateBinding` stands for it.
+2. Where the children of both are given as one `skos:OrderedCollection` each, as the `mork:compositeNarrowerMapping` of the mapping, the children in the same position stand for each other, up to the length of the shorter collection. A template child that a binding names is left to it.
+3. Where children state `mork:mappingIndex`, those with the same index stand for each other.
+
+A child takes part in one correlation, and a stronger way wins. Children given as a collection are children of the mapping, as direct ones are. Two cases the definition leaves open are reported and not correlated (`ChildCorrelationOpen`): an index against a collection, since it does not say whether the first position is index 0 or 1, and an index two children of one side state, since it does not say which stands for which. A mapping whose children are a collection and also another narrower mapping, or two collections, is not read as ordered.
 
 ### 8.1 Libraries
 
 A scheme may instantiate a template that is a mapping of a `mork:MappingLibrary` it names with `mork:readsLibrary`, which ADR-A156 (Proposed) decides and README section 5.5 of MORK describes. The compiler is given the scheme and the libraries as its input. A library's mappings are templates, so the compiler never compiles one on its own.
 
 - **Which template.** A template is resolved from the scheme or from a library the scheme names, and a library's own templates from the libraries it names. Reading is not transitive. A mapping that names a template of any other scheme is refused by name (`TemplateNotRead`), with the template and the schemes it belongs to, and so is a mapping whose template is refused. A library the scheme names that is not a `mork:MappingLibrary` of the input is `LibraryNotGiven`. A library given and not named is never read, and a member of a library that no instantiation reaches writes nothing.
-- **How it is read.** The template is merged as one of the scheme is (§8), and compiled under each instantiation. Its children keep their IRIs, a child of the instantiation correlates with one through `mork:templateBinding` as within a scheme, and a template that instantiates another is merged whole whatever order the IRIs sort in. Its paths and names are read with the prefixes its library declares, whoever instantiates it, and an expression of its identity or value is read with them too, so a scheme need not declare the prefixes a library uses.
+- **How it is read.** The template is merged as one of the scheme is (§8), and compiled under each instantiation. Its children keep their IRIs, a child of the instantiation stands for one as within a scheme, and a template that instantiates another is merged whole whatever order the IRIs sort in. Its paths and names are read with the prefixes its library declares, whoever instantiates it, and an expression of its identity or value is read with them too, so a scheme need not declare the prefixes a library uses.
 - **Equal to a copy.** A scheme that instantiates from a library compiles to the same queries as the same scheme with the templates copied in, each under its own IRI, which a test holds on the examples of MORK's `examples/Library`.
 - **A library alone.** Compiling a library writes no query and reports `LibraryNotCompiled`, as information in every mode.
 - **Validation.** MORK's shapes read the libraries with the scheme, so a library with a cycle in what it reads is an error and a template without a label or a definition is a warning.
 - **Digest.** The mapping digest is that of every graph given, the libraries a scheme does not name included.
+
+### 8.2 A scheme with its templates merged in
+
+`merge_templates(g, scheme, libraries, at=None, target_vocabulary=None)` of `mork_rdf.merge` returns the scheme as an equivalent MORK graph, with its findings, in which every template it instantiates, from its own part or a library, is merged into its instantiations. No `mork:templateMapping`, `mork:templateBinding` or `mork:readsLibrary` is left, and the library and the templates are not in it. It is a step on the source, MORK in and MORK out, which a compiler for a source of any format takes first, so `mork2rml` compiles this graph in place of reading templates itself. It is pure and deterministic, and makes no choice that belongs to a backend. It decides nothing of its own. The reader decides what stands for what and which values an instantiation takes, and the function writes those decisions as triples, so a template is resolved once.
+
+- **Equal to the scheme.** Compiling the merged graph gives the queries of compiling the scheme with its templates, up to the names of the template children, which a test holds on the examples of MORK's `examples/Library`.
+- **A template child copied in.** A child no child of the instantiation stands for becomes a node of its own in each instantiation, with its own children copied under it, named `urn:mork-rdf:merged:v1:` and the SHA-256, in lower-case hex, of the IRI of the node it is placed under, a line feed and the IRI of the child. It follows ADR-A147's rule for a node derived from others, a name from the node that reaches it and the child, versioned in the IRI, and carries nothing of the child's name, since a compiler that names what it writes from a node's name would give two copies of one child the same name. A datum that is named by its node's name has the name written out with `mork:conceptName`. A node that a template child was merged into keeps its own IRI.
+- **Provenance.** A node that took values from a template, or is a copy of a template's child, says so with `prov:wasDerivedFrom` and the template or child, and, for a child, with `prov:wasInfluencedBy` and the instantiation it is under. A node that took values from a template that itself took values from another is derived from both.
+- **Paths.** A path or a name a library wrote is read with the library's prefixes, so the merge declares the prefixes of each library it reads on the scheme with `sh:declare`. A prefix that two of them declare differently is the error `PrefixClash`, since a path cannot be rewritten without knowing the format it is written in.
+- **What is left out.** The mappings of other schemes, every library and its members, and a scheme's own abstract templates with their children. What is not a mapping of a scheme or a library is kept.
+- **Not merged.** A mapping that instantiates a template and belongs to no scheme is not merged, since a merge reads a scheme.
 
 ## 9. Time, governance and confidence
 
@@ -528,6 +547,8 @@ A finding has a code, the mapping it is about, a message and a severity. Info lo
 | `EmptyScheme` | error | no mapping node names the scheme |
 | `TemplateNotRead` | error | a mapping names a template of a scheme that its scheme does not read with `mork:readsLibrary`, or one whose template is refused (§8.1) |
 | `LibraryNotGiven` | error | a scheme names a library that the input does not hold as a `mork:MappingLibrary` (§8.1) |
+| `TemplateChildNotBound` | warning | an instantiation gives nothing for a child of its template that states no path, so nothing is written for it (§8) |
+| `ChildCorrelationOpen` | warning | children whose correlation Definition 3.7 leaves open, an index against a collection or an index stated twice, which are not correlated (§8) |
 | `LibraryNotCompiled` | info | the scheme compiled is a library, whose templates are compiled through the schemes that instantiate them (§8.1) |
 | `NotInForce`, `Superseded` | info | out of force at `at` |
 | `OtherBackend` | info | a generative mapping, for the SHACL, SWRL, projection or RML backend, or a mapping for a concept whose representation scheme's `mork:format` is not `mork:RDF` |
@@ -824,6 +845,6 @@ Taken while building, under the maintainer's direction to compile rather than in
 
 `mork2rml` and this compiler read the same vocabulary for different sources. They agree on classification order, identity by concept name and data reference, template merging and the treatment of generative mappings. They differ where the source differs: RML needs join conditions and a logical source per triples map, and SPARQL needs neither. When `mork2rml` moves to the W3C community group's RML, the reader of `read.py` is the natural shared front end (MR-Q5), leaving each backend only its own writer.
 
-A template of a library (§8.1) is resolved by this compiler alone for now. `mork2rml` and `mork_transforms` read a template within its scheme until they resolve a library's, and the three backends are then to agree on the library example.
+A template of a library (§8.1) is resolved by every backend. `mork_transforms` reads through this reader, and `mork2rml` compiles the scheme with its templates merged in (§8.2), and the three backends agree on the library example, which a test of each holds.
 
 The first user is the contract builder's ODRL import (CB5), which compiles a reviewed ODRL-to-Instrument mapping scheme with this compiler and turns the target graph into proposals for review.

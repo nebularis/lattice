@@ -357,6 +357,7 @@ Multiple types are joined with `+`: `M+MD`, `C+RE`. A CURIE whose local name beg
 | Code | Class | Notes |
 |---|---|---|
 | `SM` | `mork:MappingScheme` | block header %M |
+| `SL` | `mork:MappingLibrary` | a mapping scheme whose mappings are templates. written in `%X`, its members naming it with `ms` |
 | `ST` | `mork:TaxonomyScheme` | block header %T |
 | `SR` | `mork:RepresentationScheme` | block header %R |
 | `SO` | `mork:OntologicalScheme` | block header %O |
@@ -424,6 +425,7 @@ Kind: *object* takes an IRI, inline node or payload, *data* takes a literal type
 |---|---|---|---|
 | `ms` | `mork:mappingScheme` | object |  |
 | `cs` | `mork:conceptScheme` | object |  |
+| `rdl` | `mork:readsLibrary` | object |  |
 | `rs` | `mork:representationScheme` | object |  |
 | `os` | `mork:ontologicalScheme` | object |  |
 | `is` | `mork:intentScheme` | object |  |
@@ -700,6 +702,7 @@ Kind: *object* takes an IRI, inline node or payload, *data* takes a literal type
 |---|---|---|---|
 | `nn` | `skos:note` | data | xsd:string |
 | `sd` | `skos:definition` | data | xsd:string |
+| `pl` | `skos:prefLabel` | data | xsd:string |
 | `lb` | `rdfs:label` | data | xsd:string |
 | `rc` | `rdfs:comment` | data | xsd:string |
 | `ex` | `skos:example` | data | xsd:string |
@@ -954,10 +957,8 @@ Reserved tokens begin with `.` and are valid only in object position.
 
 A term of `Mork.ttl` may be left without a code when it is never written directly, for example an abstract superproperty. Such a term is listed here with the reason, and the coverage check in [test_mcn_decoder.py](../../tools/mork/src/test_mcn_decoder.py) accepts a missing code only for a term listed here. A term written with a CURIE in code position is still decodable (§4), so a listing never limits what a document can say.
 
-| Term | Reason |
-|---|---|
-| `mork:MappingLibrary` | a library is written and read in MCN by a later change, which gives it a type code and carries the annotations of its templates. Until then it is written with its CURIE |
-| `mork:readsLibrary` | the property by which a scheme names the libraries it reads, which the same change gives a code. Until then it is written with its CURIE |
+No term is listed now.
+
 
 Every other class, object property, datatype property and named individual of `Mork.ttl` has a code or a reserved token.
 

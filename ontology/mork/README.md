@@ -648,6 +648,10 @@ mm:Map_Title a mork:DataMapping ;
     mork:dataRef "src:title" .
 ```
 
+A child of the instantiation that stands for a template's child is merged with it as the instantiation is merged with its template, its own values first and the template child's where it gives none, through every level. So a template states the matches and the shape and an instantiation gives the paths, and a template's child is read only as part of an instantiation, never on its own. A child of the template that no child of the instantiation stands for is taken as it is where it states a path. Where it states no path, the instantiation gives nothing for it, so nothing is written for that child and a compiler says which instantiation left it out, which lets a template offer a part that some sources lack.
+
+Three ways correlate the children of an instantiation with those of its template, and where a mapping states more than one the earlier of these takes precedence. First, a child of the instantiation names a child of the template with `mork:templateBinding`. Second, where the children of both are given as one `skos:OrderedCollection` each, the children in the same position stand for each other, up to the length of the shorter collection. Third, where children state a `mork:mappingIndex`, those with the same index stand for each other. A child stands for at most one template child by the second and third ways. Two cases are left open, an index on one side against a collection on the other, which does not say what position an index stands for, and an index that two children of one side state. A compiler reports each and correlates neither.
+
 A template saves work for the proposer as well as for the maintainer. A model asked for one template and a hundred light instantiations writes far less than one asked for a hundred complete mappings.
 
 #### A library of templates
@@ -672,7 +676,7 @@ mm:Map_Title a mork:DataMapping ;
     mork:dataRef "src:title" .
 ```
 
-A scheme that instantiates from a library compiles to the queries it gives with the template copied into the scheme under its own IRI. A library's members are not compiled on their own, since a compiler reads one only through an instantiation and compiling a library alone writes nothing. A template's children keep their IRIs and are compiled under each instantiation, and `mork:templateBinding` correlates an instantiation's child with a child of the template across the boundary as it does within one scheme.
+A scheme that instantiates from a library compiles to the queries it gives with the template copied into the scheme under its own IRI. A library's members are not compiled on their own, since a compiler reads one only through an instantiation and compiling a library alone writes nothing. A template's children are compiled under each instantiation, and an instantiation's child stands for one of them across the boundary as it does within one scheme.
 
 A template's paths mean what its author wrote, whoever instantiates it. A path or a name in a template is read with the prefixes its library declares (`sh:declare`), and never with the instantiating scheme's, so a scheme need not declare the prefixes a library's paths use. A template meant for many sources states no path of its own and leaves it to the instantiation, as `mm:LabelTemplate` does. A template written for one source states its path, in its library's prefixes.
 
@@ -680,7 +684,7 @@ A library holds templates only. A template may name a template of its own librar
 
 A template carries the annotations a card for it is built from. `skos:prefLabel` names it and `skos:definition` says what it writes, and a template without either is a warning, so a library can be drafted before it is annotated. `skos:scopeNote` says when to use it and `skos:example` gives an example, and both are optional. A mapping is a `skos:Concept`, so these need no term of MORK's.
 
-The example files in [`examples/Library`](examples/Library) hold a library that reads another, a scheme that instantiates from them, its source and reference data, the graph it writes, and the same scheme with the templates copied in.
+The example files in [`examples/Library`](examples/Library) hold a library that reads another, a scheme that instantiates from them, its source and reference data, the graph it writes, and the same scheme with the templates copied in. They also hold a library of one template whose children state no path, two schemes over an RDF source and two over a JSON source that give the paths in children of their own, and the same schemes with the template written out by hand.
 
 ### 5.6 Lookups
 
@@ -7189,6 +7193,7 @@ Not applicable.
 ## 12. Release Notes
 
 - **0.23.0**.
+  - no effect. A template's children are read through their instantiation. A child that stands for a template's child is merged with it, a template child that states no path and that no child stands for writes nothing and is reported, and all three ways of correlating children that the scope note of `mork:templateMapping` gives are read, `mork:templateBinding`, the order of a `skos:OrderedCollection` and `mork:mappingIndex`, in every compiler. A scheme can be written as an equivalent graph with its templates merged in. No term or shape changes.
   - no effect. A set of templates can be kept apart from the schemes that instantiate them. New: `mork:MappingLibrary`, a subclass of `mork:MappingScheme` whose mappings are templates, and `mork:readsLibrary`, by which a scheme names each library it reads, with shapes that refuse a library mapping that is also in a scheme that is not a library, a template of a library that names a template outside its library and the libraries it reads, and a scheme that reads itself through `mork:readsLibrary`, and that warn of a template of a library with no `skos:prefLabel` or `skos:definition`. A scheme that names no library means what it meant before.
   - no effect. An assertion that states `mork:dataMember` writes a member that is a blank node and has a stable name (`mork:memberName`) as the value of that name, and never as a blank node. No term or shape changes, and the compiler's description of a check records the severity its rows are reported as.
   - no effect. A datum may be made for each node a path reaches, the members of a collection. New: `mork:MemberExpression`, `mork:MemberIdentity` and the properties `mork:memberRef`, `mork:memberName` and `mork:dataMember`, with shapes for a datum made for each member and for the placement of a member name and `mork:dataMember`. `mork:SourceNodeIdentityShape` now allows `mork:MemberIdentity` and states its rules for `mork:SourceNodeIdentity` alone.

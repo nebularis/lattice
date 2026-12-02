@@ -3,7 +3,7 @@
 # Baseline management, canvases and run panes for the studio - Status
 
 **Unit ID:** `studio-visual-authoring`
-**Status:** building 2026-12-01. SVA-Q1 to SVA-Q16 answered
+**Status:** built 2026-12-02. SVA-Q1 to SVA-Q16 answered
 **Last updated:** 2026-11-12
 **Plan:** [studio-visual-authoring.md](../plans/studio-visual-authoring.md)
 **Sketch:** [studio-visual-authoring.md](../sketches/studio-visual-authoring.md)
@@ -16,7 +16,7 @@ The sketch and the plan were written the same day from a reading of the studio's
 
 The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the sketch records, and asked for the unit to be built autonomously on its branch, committed and pushed there, with no merge from or into another branch. On SVA-Q3 the maintainer asked how many triples the body limit holds, how large a step is and whether the limit comes from the MQTT frames, which the sketch's section 8.2 now answers.
 
-**Next action:** SVA-M2b, starting with its design questions for the maintainer: a template's children that state no path compiled through their instantiation, in `mork_rdf` first and then `mork2rml` and `mork_transforms`, those two resolving a library's template, and MCN reading and writing a library. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
+**Next action:** SVA-M2b is built and waits on the maintainer's review and three choices: prefixes in the merged scheme, the names of copied children, and the two cases Definition 3.7 leaves open. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
 
 ## Slices
 
@@ -70,7 +70,7 @@ The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the ske
 | SVA-S3 | the surface simulator pane | built 2026-11-28 | SVA-S1, SVA-S2, SVA-P4 |
 | SVA-M1 | the mapping schemes listed on the left | built 2026-11-12, building 2026-11-12 |  |
 | SVA-M2a | MORK's template library, with `mork_rdf` | built 2026-12-01 |  |
-| SVA-M2b | template libraries in `mork2rml`, `mork_transforms` and MCN | building 2026-12-01 | SVA-M2a |
+| SVA-M2b | template libraries in `mork2rml`, `mork_transforms` and MCN | built 2026-12-02 | SVA-M2a |
 | SVA-M2c | a library as a unit, and a compile that reads libraries | built 2026-12-01 | SVA-M2a |
 | SVA-M2d | the Libraries section | planned | SVA-M1, SVA-M2c |
 | SVA-M2e | template cards for the proposer and the MCP server | planned | SVA-M2b, SVA-M2c |
@@ -322,3 +322,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-12-01: SVA-M2c built again with its follow-up. The closure of pins has no bound, a compile of a published version reads the versions it pinned and nothing of the workspace but its baseline, as the maintainer chose, and an integration test drives a library published, followed, compiled, pinned and moved on a running studio. The studio's three harness suites depend on bootstrap:erlang and find the pinned Erlang as the stack does.
 - 2026-12-01: PDD-25 records whether the studio harness should leave Erlang's port mapper daemon running, as the maintainer asked. SVA-M2b marked building, design questions first.
 - 2026-12-01: the maintainer answered SVA-Q83, SVA-Q84 and SVA-Q86 as leaned and SVA-Q85 (b), all three ways of correlating a template's children, and asked that the merge suit a future intermediate representation. The build started.
+- 2026-12-02: SVA-M2b built, [Validation Pack](../validation/SVA-M2b.md). A template's children are classified only through their instantiation, a bound child takes what the template's child states, an unbound child that states no path writes nothing and warns, the three ways of Definition 3.7 correlate children, mork2rml compiles a scheme with its templates merged in by a function of mork_rdf, mork_transforms resolves a library, the studio compiles RML, XSLT and JOLT for a scheme that reads a library, and MCN writes a library. Three choices wait on the maintainer.

@@ -88,6 +88,21 @@ class Spec:
         return self.parents[0] if self.parents else None
 
 
+@dataclass(frozen=True)
+class Merged:
+    """One merge of a template's values into a mapping, kept so that the merge can be written out as a graph (`merge.py`).
+    `node` takes in `template`. `pairs` are the node's children that stand for a template child, with the child each stands
+    for, and `carried` the template's children no own child stands for, which the node now has as children too."""
+
+    node: URIRef
+    template: URIRef
+    before: "Spec"
+    after: "Spec"
+    pairs: tuple
+    carried: tuple
+    top: URIRef
+
+
 @dataclass
 class Reading:
     scheme: URIRef
@@ -234,7 +249,12 @@ def _library_prefixes(g: Graph, reached: dict) -> tuple[dict, dict]:
 
 def _spelled(text: Optional[str], parsed) -> Optional[str]:
     """A path as text that needs no prefix to be read, the path written back from its tree with every IRI in full."""
-    return paths.write(parsed) if text is not None and parsed is not None else text
+    if text is None or parsed is None:
+        return text
+    try:
+        return paths.write(parsed)
+    except Exception:  # a path of a format that is not RDF's has no written form here, so the text stays as written
+        return text
 
 
 def _name_template(text: Optional[str], declared: dict, parse_path) -> Optional[str]:
@@ -248,6 +268,8 @@ def _name_template(text: Optional[str], declared: dict, parse_path) -> Optional[
         try:
             written = paths.write(parse_path(path, declared))
         except paths.PathError:
+            return match.group(0)
+        except Exception:
             return match.group(0)
         return "${" + written + "}"
 
@@ -263,7 +285,76 @@ def _name(text: Optional[str], declared: dict) -> Optional[str]:
 
 
 
-def _effective(g: Graph, node, at: datetime) -> bool:
+def _members(g: Graph, collection) -> list:
+    """The members of a `skos:OrderedCollection` in order, from its `skos:memberList`."""
+    from rdflib.collection import Collection
+
+    lists = sorted(g.objects(collection, SKOS.memberList), key=str)
+    return list(Collection(g, lists[0])) if lists else []
+
+
+def _is_collection(g: Graph, node) -> bool:
+    return (node, RDF.type, SKOS.OrderedCollection) in g
+
+
+def _ordered(g: Graph, node) -> Optional[list]:
+    """The children of a mapping in order, where they are given as one `skos:OrderedCollection` and nothing else (Definition 3.7,
+    second strategy), and None where they are not. A mapping with a collection and another narrower mapping, or with two
+    collections, is not read as ordered, since the definition does not say how to join them."""
+    objects = sorted(g.objects(node, MORK.compositeNarrowerMapping), key=str)
+    collections = [o for o in objects if _is_collection(g, o)]
+    if len(collections) == 1 and len(objects) == 1:
+        return [m for m in _members(g, collections[0]) if isinstance(m, URIRef)]
+    return None
+
+
+def _index(g: Graph, node) -> Optional[int]:
+    value = _one(g, node, MORK.mappingIndex)
+    return int(value) if isinstance(value, Literal) and isinstance(value.toPython(), int) else None
+
+
+def _correlate(g: Graph, instance: URIRef, template: URIRef, own: Iterable, offered: Iterable, findings: list) -> dict:
+    """Which child of `instance` stands for which child of `template`, by Definition 3.7 (the scope note of
+    `mork:templateMapping`), in its order of precedence. An explicit `mork:templateBinding` on the instantiation's child
+    comes first. Then, where both mappings give their children as an ordered collection, the children in the same position,
+    up to the length of the shorter. Then, where children state a `mork:mappingIndex`, the children with the same index.
+    A child takes part in at most one correlation of the weaker kinds, and a template child already named by a binding is
+    left to it. Returns the instantiation's child -> the template's child. The cases the definition leaves open are
+    reported and not correlated."""
+    own, offered = set(own), set(offered)
+    pairs: dict = {}
+    for child in sorted(own, key=str):
+        for target in sorted(g.objects(child, MORK.templateBinding), key=str):
+            if target in offered:
+                pairs[child] = target
+                break
+    named = {t for c in own for t in g.objects(c, MORK.templateBinding)}
+    taken = set(named)
+    ordered_own, ordered_template = _ordered(g, instance), _ordered(g, template)
+    if ordered_own is not None and ordered_template is not None:
+        for c, t in zip(ordered_own, ordered_template):
+            if c in own and t in offered and c not in pairs and t not in taken:
+                pairs[c] = t
+                taken.add(t)
+    indexed_own = {c: _index(g, c) for c in own if _index(g, c) is not None and c not in pairs}
+    indexed_offered = {t: _index(g, t) for t in offered if _index(g, t) is not None and t not in taken}
+    if indexed_own and indexed_offered:
+        if (ordered_own is None) != (ordered_template is None):
+            findings.append(Finding("ChildCorrelationOpen", str(instance), f"its children and those of {template.n3()} are given, one by a collection and the other by indexes, and the definition does not say which position an index stands for, so none is correlated", Severity.WARNING))
+        else:
+            for number in sorted(set(indexed_own.values()) & set(indexed_offered.values())):
+                cs = sorted((c for c, i in indexed_own.items() if i == number), key=str)
+                ts = sorted((t for t, i in indexed_offered.items() if i == number), key=str)
+                if len(cs) == 1 and len(ts) == 1:
+                    pairs[cs[0]] = ts[0]
+                else:
+                    findings.append(Finding("ChildCorrelationOpen", str(instance), f"index {number} is stated by more than one child of it or of {template.n3()}, and the definition does not say which stands for which, so none is correlated", Severity.WARNING))
+    return pairs
+
+
+def _effective(g: Graph, node, at) -> bool:
+    if at is None:
+        return True
     start, end = _one(g, node, MORK.effectiveFrom), _one(g, node, MORK.effectiveUntil)
     if isinstance(start, Literal) and start.toPython() > at:
         return False
@@ -350,11 +441,15 @@ def _identity(g: Graph, node) -> Optional[URIRef]:
     return None
 
 
-def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Graph] = None, min_confidence: Optional[float] = None,
-         source_format: URIRef = MORK.RDF, parse_path=None) -> Reading:
+def read(g: Graph, scheme: URIRef, at: Optional[datetime], target_vocabulary: Optional[Graph] = None, min_confidence: Optional[float] = None,
+         source_format: Optional[URIRef] = MORK.RDF, parse_path=None, trace: Optional[dict] = None, raw: bool = False) -> Reading:
     """`source_format` is the format of the source the backend reads, and `parse_path` reads `mork:dataRef` in that
     format's path language, SPARQL's property paths for RDF (ADR-A148). A mapping for a source of another format is left
-    to its backend."""
+    to its backend.
+
+    `trace` is for `merge.py`, which writes the merge out as a graph. Given a dict, it is filled with what the merge decided.
+    Then `at` may be None, which takes every mapping as in force, `source_format` may be None, which leaves no mapping to
+    another backend, and `raw` leaves each path as the text written, since the format of the source is not known."""
     target_vocabulary = target_vocabulary if target_vocabulary is not None else Graph()
     parse_path = parse_path or paths.parse
     findings: list[Finding] = []
@@ -391,7 +486,7 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
     for node in in_force:
         if any((node, RDF.type, t) in g for t in _GENERATIVE):
             findings.append(Finding("OtherBackend", str(node), "a generative mapping, compiled by the SHACL, SWRL, projection or RML backend", Severity.INFO))
-        elif (formats := sorted({f for c in g.objects(node, MORK.mappingFor)
+        elif source_format is not None and (formats := sorted({f for c in g.objects(node, MORK.mappingFor)
                                  for sc in list(g.objects(c, SKOS.inScheme)) + list(g.objects(c, MORK.representationScheme))
                                  for f in g.objects(sc, MORK["format"])} - {source_format}, key=str)):
             findings.append(Finding("OtherBackend", str(node), f"its source is {', '.join(local(f) for f in formats)}, not {local(source_format)}", Severity.INFO))
@@ -435,7 +530,10 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
     for node in candidates:
         # mork:referenceDataMapping names a lookup beneath its parent. It is a subproperty of mork:templateMapping, but
         # the lookup is a child, never a template merged in (§7.3).
-        for child in list(g.objects(node, MORK.compositeNarrowerMapping)) + list(g.objects(node, MORK.referenceDataMapping)):
+        direct = list(g.objects(node, MORK.compositeNarrowerMapping))
+        for collection in [o for o in direct if _is_collection(g, o)]:
+            direct += _members(g, collection)  # children given as an ordered collection are children of the mapping (Definition 3.7)
+        for child in direct + list(g.objects(node, MORK.referenceDataMapping)):
             if child in present:
                 parents[child].add(node)
         for parent in list(g.objects(node, MORK.compositeBroaderMapping)) + list(g.objects(node, MORK.broaderApplicative)):
@@ -463,7 +561,7 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
             continue
         name_template = _text(g, node, MORK.conceptFQNameTemplate) or _text(g, node, MORK.conceptNameTemplate)
         concept_name = _text(g, node, MORK.conceptName) or _text(g, node, MORK.individualName)
-        if node in reached:
+        if node in reached and not raw:
             data_ref_text, member_ref_text = _spelled(data_ref_text, data_ref), _spelled(member_ref_text, member_ref)
             name_template, concept_name = _name_template(name_template, here, parse_path), _name(concept_name, here)
         weighting = _one(g, node, MORK.weighting)
@@ -509,20 +607,39 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
 
     # --- templates (§8) ----------------------------------------------------------------------------------------------
     # A template is merged into its instantiations after it has taken in its own template, so a library's template that
-    # instantiates another is merged whole whatever order the IRIs sort in.
+    # instantiates another is merged whole whatever order the IRIs sort in. An instantiation's child that stands for a
+    # template's child is merged with it the same way, at every level (Definition 3.7), and a template's children are
+    # classified only as part of an instantiation.
     merged: set = set()
+    events: list = []
 
-    def merge(node, chain=()):
-        spec = specs[node]
-        if node in merged or node in chain or spec.template is None or spec.template not in specs:
+    def combine(node, template, top, chain=()):
+        key = (node, template)
+        if key in merged or node in chain or node not in specs or template not in specs:
             return
-        template = spec.template
+        merged.add(key)
         merge(template, chain + (node,))
+        merge(node, chain + (node,))
         if template in refused and node not in refused:
             refused.add(node)
             findings.append(Finding("TemplateNotRead", str(node), f"its template {template.n3()} is refused, which its own finding says why"))
-        merged.add(node)
-        specs[node] = _merge(g, specs[node], specs[template], specs)
+        instance, offered = specs[node], specs[template]
+        pairs = _correlate(g, node, template, instance.children, offered.children, findings)
+        for child, stands_for in sorted(pairs.items(), key=lambda kv: str(kv[0])):
+            combine(child, stands_for, top, chain + (node,))
+        instance = specs[node]
+        left = {t for c in instance.children for t in g.objects(c, MORK.templateBinding)} | set(pairs.values())
+        carried = tuple(sorted((c for c in offered.children if c not in left), key=str))
+        after = _merge(instance, offered, tuple(sorted(set(instance.children) | set(carried), key=str)))
+        events.append(Merged(node, template, instance, after, tuple(sorted(pairs.items(), key=lambda kv: str(kv[0]))), carried, top))
+        specs[node] = after
+
+    def merge(node, chain=()):
+        spec = specs.get(node)
+        if spec is None or spec.template is None or spec.template not in specs or ("own", node) in merged:
+            return
+        merged.add(("own", node))
+        combine(node, spec.template, node, chain)
 
     for node in sorted(specs, key=str):
         merge(node)
@@ -531,6 +648,17 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
     # A library's mappings are templates and are compiled only through an instantiation, so none is a root to compile.
     abstract = {t for t in templates if t in specs and not specs[t].sources and not specs[t].parents}
     abstract |= {n for n in reached if n in specs and not specs[n].parents}
+    # A template's children are its pieces. A piece is classified as part of an instantiation and never on its own, so a piece
+    # that states no path, which an instantiation's child gives, is no error in the template.
+    pieces: set = set()
+    changed = True
+    while changed:
+        changed = False
+        for node, spec in specs.items():
+            if node not in pieces and spec.parents and all(p in abstract or p in pieces for p in spec.parents):
+                pieces.add(node)
+                changed = True
+    pathless: set = set()
     for node in list(specs):
         spec = specs[node]
         if node in refused:
@@ -540,10 +668,26 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
             continue  # a template is classified only as part of each instantiation it is merged into
         kind, finding = _classify(g, spec, specs)
         if finding is not None:
-            findings.append(finding)
+            if node in pieces and (finding.code == "NoValue" or (finding.code == "LookupIncomplete" and spec.data_ref is None)):
+                pathless.add(node)
+            else:
+                findings.append(finding)
             del specs[node]
         else:
             specs[node] = replace(spec, kind=kind)
+    dropped: list = []
+    for event in events:
+        holder = event.node
+        if holder in abstract or holder in pieces or holder not in specs:
+            continue
+        gone = [c for c in event.carried if c in pathless]
+        for child in gone:
+            findings.append(Finding("TemplateChildNotBound", str(holder), f"it gives nothing for {child.n3()} of its template {event.template.n3()}, which states no path, so nothing is written for it", Severity.WARNING))
+            dropped.append((holder, child))
+        if gone:
+            specs[holder] = replace(specs[holder], children=tuple(c for c in specs[holder].children if c not in gone))
+    if trace is not None:
+        trace.update(events=events, dropped=dropped, abstract=abstract, pieces=pieces, reached=reached, refused=refused, own=own, specs=dict(specs), prefixes=library_prefixes, findings=findings)
 
     # --- confidence (§9.4) -------------------------------------------------------------------------------------------
     if min_confidence is not None:
@@ -566,14 +710,12 @@ def read(g: Graph, scheme: URIRef, at: datetime, target_vocabulary: Optional[Gra
                    {n: p for n, p in node_prefixes.items()})
 
 
-def _merge(g: Graph, instance: Spec, template: Spec, specs: dict) -> Spec:
-    """An instantiation's own values first, the template's where it gives none (Definition 3.7). Its children are its
-    own, then the template's children that no own child correlates with through `mork:templateBinding`."""
+def _merge(instance: Spec, template: Spec, children: tuple) -> Spec:
+    """An instantiation's own values first, the template's where it gives none (Definition 3.7). `children` are its own,
+    then the template's that no own child stands for (`_correlate`)."""
     def pick(a, b):
         return a if a not in (None, (), {}) else b
 
-    bound = {t for c in instance.children for t in g.objects(c, MORK.templateBinding)}
-    children = tuple(sorted(set(instance.children) | {c for c in template.children if c not in bound}, key=str))
     strata = Strata(
         {**template.strata.tbox, **instance.strata.tbox},
         {**template.strata.rbox, **instance.strata.rbox},

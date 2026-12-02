@@ -111,9 +111,9 @@ class _Lowering:
             return URIRef(name)
         return URIRef(self.base + name)
 
-    def path(self, text: str) -> SourcePath:
+    def path(self, text: str, prefixes: Optional[dict] = None) -> SourcePath:
         try:
-            return self.parse(text, self.r.prefixes)
+            return self.parse(text, self.r.prefixes if prefixes is None else prefixes)
         except PathError as error:
             raise _Refusal("BadPath", str(error)) from error
 
@@ -143,7 +143,7 @@ class _Lowering:
             text = next(iter(g.objects(node, MORK.dataRef)), None)
             if text is None:
                 raise _Refusal("ExpressionIncomplete", f"{node.n3()} is a reference with no mork:dataRef")
-            return (Ref(self.path(str(text)), in_iri),)
+            return (Ref(self.path(str(text), self.r.node_prefixes.get(node)), in_iri),)  # an expression of a library is read with the library's prefixes
         if (node, RDF.type, MORK.ConcatExpression) in g:
             left, right = next(iter(g.objects(node, MORK.concatLeft)), None), next(iter(g.objects(node, MORK.concatRight)), None)
             if left is None or right is None:
@@ -297,10 +297,20 @@ def plan(g: Graph, scheme: URIRef | str, fmt: str, *, base: str, at: datetime, t
 
 def source_formats(g: Graph, scheme: URIRef | str) -> set[str]:
     """The transform formats a scheme's mappings read, "xml" or "json", from the representation scheme of each concept
-    they are `mork:mappingFor`, as the reader finds a mapping's source."""
+    they are `mork:mappingFor`, as the reader finds a mapping's source. A mapping that instantiates a template reads the
+    source its template gives where it gives none of its own, and a template may be a library's."""
     by_format = {f: name for name, (f, _) in FORMATS.items()}
-    return {by_format[f] for m in g.subjects(MORK.mappingScheme, URIRef(scheme)) for c in g.objects(m, MORK.mappingFor)
-            for sc in g.objects(c, SKOS.inScheme) for f in g.objects(sc, MORK["format"]) if f in by_format}
+    found: set[str] = set()
+    pending, seen = list(g.subjects(MORK.mappingScheme, URIRef(scheme))), set()
+    while pending:
+        mapping = pending.pop()
+        if mapping in seen:
+            continue
+        seen.add(mapping)
+        pending += list(g.objects(mapping, MORK.templateMapping))
+        found |= {by_format[f] for c in g.objects(mapping, MORK.mappingFor) for sc in g.objects(c, SKOS.inScheme)
+                  for f in g.objects(sc, MORK["format"]) if f in by_format}
+    return found
 
 
 def attribution(p: Plan) -> list[dict]:
