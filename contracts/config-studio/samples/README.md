@@ -299,7 +299,7 @@ The facility sample's surface part promotes a borrower's sector onto the facilit
 
 ## Mapping
 
-Mapping mode lists every mapping scheme of the workspace on the left, explores and edits each scheme, and runs the compiled scheme over a sample source in the dock's Sample pane when **Run** is pressed.
+Mapping mode lists every mapping scheme of the workspace on the left, with its template libraries below them, explores and edits each scheme and library, and runs the compiled scheme over a sample source in the dock's Sample pane when **Run** is pressed.
 
 ### Reading a run's output
 
@@ -368,6 +368,25 @@ Mapping mode lists every mapping scheme of the workspace on the left, explores a
 1. Open the **Your own Turtle** card and choose `catalogue-mapping.ttl`.
 2. Open the Mapping view and the Sample tab. Paste the text of `catalogue-source.ttl` into the sample box. Its format is Turtle.
 3. Press **Run**. The pane reports `Complete, 10 parts, does not conform.`, the form is the SPARQL CONSTRUCT, and each mapping's output is under its part.
+
+### A template library, made and used
+
+**Demonstrates:** a template library built in the mapping part, a template annotated with the fields a card for it is built from, a template whose children state no path, and a second scheme that uses the template, gives one of its slots a path and leaves the other empty, which the compile reports. A library is never counted as a scheme, and a library a dependency holds is listed read only with the version the workspace follows or pins.
+
+**Documents:** the start is the `START` text of [`libraries.ts`](../../../apps/config-studio/e2e/libraries.ts). It holds one scheme over a source of people, a root mapping that reads a person's id and three target terms. The library of [`profile-library.ttl`](../../../ontology/mork/examples/Library/profile-library.ttl) is a finished one to depend on.
+
+**Studio sample:** none, opened from a file
+
+**Steps:**
+
+1. Open the **Your own Turtle** card, save the `START` text of `libraries.ts` as a file and choose it. Open the Mapping view. The list has the group **Schemes** with **People**, and below it the group **Template libraries**, which is empty.
+2. Press **New template library** and name it `Profile templates`. It opens on the same tree and canvas a scheme has, and its form holds a label, the template libraries it reads and its prefixes. Declare the prefix `tgt` as `http://example.org/tgt#`.
+3. Press **Add a template** and name it `Person`. Its form starts with **About the template**, which holds the label, the definition, when to use it (`skos:scopeNote`) and any number of examples (`skos:example`). Fill the definition, the note and an example, and pick the class `Person` for **Exact T-Box match**.
+4. With `Person` picked, press **Child data mapping** and name it `Name`. Pick the property `name` for **Exact R-Box match**. The child states no path, so the tree draws it as a slot, marked as given by each instantiation. Add `Email` the same way. A template with no definition is a warning of the compile, shown beside the field once a scheme exists to compile.
+5. Open **People**, pick **Person record** and press **Use a template**. The list holds the templates of every library the scheme can read, each with its label and definition. Choose **Person**. The mapping names the template, and the scheme names the library with `mork:readsLibrary` once, however many mappings use it. **Undo** takes both back.
+6. The tree shows a slot under **Person record** for each child of the template that states no path, each with the compile's warning that nothing is written for it. Press **Give a path** on **Name** and give `src:name`. The editor makes a child of the instantiation that states the path and binds the slot with `mork:templateBinding`, and the slot shows the child that gives it. It never writes a position or an index, and it draws the slots of children that a scheme pairs by position or by index as filled by those children.
+7. Press **Compile**. The build view lists the warning `TemplateChildNotBound` for **Email** and none for **Name**.
+8. To use a library a dependency holds, make a workspace that depends on the lineage of a published library, or on one version of it. The list shows the library under **Template libraries** with **Read only** and the version the workspace follows or pins. It opens on the tree, its templates open as read only cards, and **Use a template** from a scheme offers its templates and names the lineage the workspace follows.
 
 ### ODRL
 

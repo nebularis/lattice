@@ -11,8 +11,10 @@ import { useCallback, useMemo } from "react";
 import { Handle, MarkerType, Position, type Connection, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { compact, type Graph } from "@lattice/authoring-domain";
 import { Canvas, RoutedEdge, type LayoutHints, type LayoutOptions, type MenuItem, type Point, type RoutedEdgeData } from "../canvas/kit";
-import { setParent, setSource, unlink, written, type MappingNode, type Scheme } from "../rdf/mapping";
+import type { Issue } from "../rdf/report";
+import { setParent, setSource, unlink, written, type MappingNode, type Scheme, type Slot } from "../rdf/mapping";
 
+const slotId = (instantiation: string, slot: Slot) => `slot|${instantiation}|${slot.child}`;
 const COLUMN = 280;
 const ROW = 64;
 const SOURCE_GAP = 40;
@@ -21,11 +23,12 @@ const DECISION: Record<string, string> = { Accepted: "var(--ok)", Corrected: "va
 
 type MappingData = { mapping: MappingNode; terms: string; note?: string; selected: boolean; count?: number; stale?: boolean };
 type SourceData = { label: string; path: string };
+type SlotData = { instantiation: string; slot: Slot; given?: string; warning?: string; givePath?: () => void; open: (node: string) => void };
 
 function MappingBox({ data }: NodeProps<Node<MappingData>>) {
   const m = data.mapping;
   return (
-    <div className="canvas-node" style={{ borderColor: data.selected ? "var(--accent)" : undefined, borderStyle: m.isTemplate ? "dashed" : undefined }}>
+    <div className="canvas-node" style={{ borderColor: data.selected ? "var(--accent)" : undefined, borderStyle: m.isTemplate || m.slot ? "dashed" : undefined }}>
       <Handle type="target" position={Position.Left} />
       {m.review && <span className="canvas-review" style={{ background: DECISION[m.review.decision] }} title={m.review.decision} />}
       <div className="row" style={{ gap: 6 }}>
@@ -37,6 +40,7 @@ function MappingBox({ data }: NodeProps<Node<MappingData>>) {
         )}
       </div>
       <div className="small muted canvas-terms">{data.terms || (m.template ? "through its template" : "writes nothing")}</div>
+      {m.slot && <div className="small canvas-terms" style={{ color: "var(--accent)" }}>A slot. Each instantiation gives its path.</div>}
       {data.note && <div className="small canvas-terms canvas-note" style={{ color: "var(--warn)" }}>{data.note}</div>}
       <Handle type="source" position={Position.Right} />
     </div>
@@ -53,7 +57,22 @@ function SourceBox({ data }: NodeProps<Node<SourceData>>) {
   );
 }
 
-const NODE_TYPES = { mapping: MappingBox, source: SourceBox };
+/** A child of a template that states no path, drawn under each instantiation that has not given it one, or with the child that stands for it. */
+function SlotBox({ data }: NodeProps<Node<SlotData>>) {
+  return (
+    <div className="canvas-node canvas-slot" role="group" aria-label={`Slot ${data.slot.label}`} style={{ borderStyle: "dashed", borderColor: data.given ? undefined : "var(--warn)" }}>
+      <Handle type="target" position={Position.Left} />
+      <strong>{data.slot.label}</strong>
+      <div className="small muted canvas-terms">{data.given ?? "A slot, its path given by each instantiation."}</div>
+      {data.warning && <div className="small canvas-terms canvas-note" style={{ color: "var(--warn)" }} title={data.warning}>{data.warning}</div>}
+      {data.givePath && (
+        <button className="btn sm nodrag" aria-label={`Give a path for ${data.slot.label}`} onClick={(e) => { e.stopPropagation(); data.givePath!(); }}>Give a path</button>
+      )}
+    </div>
+  );
+}
+
+const NODE_TYPES = { mapping: MappingBox, source: SourceBox, slot: SlotBox };
 const EDGE_TYPES = { link: RoutedEdge };
 
 /** The edge classes the stylesheet knows, around what an edge says. */
@@ -78,6 +97,12 @@ export function MappingCanvas(props: {
   describe?: (mapping: string) => string;
   /** What a mapping says on a line of its own under the terms it writes, such as what compiled from it and the review findings on it. */
   annotate?: (mapping: string) => string;
+  /** The slots of each instantiation, drawn under it, and the compile's finding for one left empty. Giving a path is offered where `givePath` is. */
+  slots?: Map<string, Slot[]>;
+  slotWarning?: (instantiation: string, slot: Slot) => Issue | undefined;
+  givePath?: (instantiation: string, slot: Slot) => void;
+  /** The label of a child of the scheme, to say who gives a slot its path. */
+  labelOf?: (node: string) => string;
 }) {
   const { scheme, prefixes, selected } = props;
   const storageKey = `lattice-studio:mapping-canvas:${props.workspace}:${scheme.iri}`;
@@ -91,14 +116,27 @@ export function MappingCanvas(props: {
       id: m.iri, type: "mapping", position: at,
       data: { mapping: m, terms: props.describe ? props.describe(m.iri) : written(m, prefixes).map((w) => `${w.box} ${w.term}`).join("  "), note: props.annotate?.(m.iri) || undefined, selected: m.iri === selected, count: props.counts?.(m.iri), stale: props.countsStale },
     }));
-    return [...sources, ...mappings];
-  }, [scheme, prefixes, selected, props.counts, props.countsStale, props.describe, props.annotate]); // eslint-disable-line react-hooks/exhaustive-deps
+    const slotNodes: Node[] = scheme.mappings.flatMap((m) =>
+      (props.slots?.get(m.iri) ?? []).map((slot): Node => {
+        const filler = slot.filledBy[0];
+        const given = filler ? `Given by ${scheme.mappings.find((x) => x.iri === filler.node)?.label ?? props.labelOf?.(filler.node) ?? compact(filler.node, prefixes)}, by ${filler.by}` : undefined;
+        const warning = filler ? undefined : props.slotWarning?.(m.iri, slot)?.message ?? "Left empty. The compile warns that nothing is written for it.";
+        return {
+          id: slotId(m.iri, slot), type: "slot", position: at,
+          data: { instantiation: m.iri, slot, given, warning, open: props.open, givePath: !filler && props.givePath && !props.readOnly ? () => props.givePath!(m.iri, slot) : undefined },
+        };
+      }),
+    );
+    return [...sources, ...mappings, ...slotNodes];
+  }, [scheme, prefixes, selected, props.counts, props.countsStale, props.describe, props.annotate, props.slots, props.slotWarning, props.givePath, props.readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The source concepts are the rank before the first, in the order the scheme lists them, and a mapping's rank is its depth and its order its row.
   const hints = useMemo<LayoutHints>(() => ({
     ...Object.fromEntries(scheme.sources.map((s, n) => [s.iri, { rank: -1, order: n }])),
     ...Object.fromEntries(scheme.mappings.map((m) => [m.iri, { rank: m.depth, order: m.row }])),
-  }), [scheme]);
+    // A slot is the rank after its instantiation, before the instantiation's own children, which follow its row.
+    ...Object.fromEntries(scheme.mappings.flatMap((m) => (props.slots?.get(m.iri) ?? []).map((slot, n, all) => [slotId(m.iri, slot), { rank: m.depth + 1, order: m.row + (n + 1) / (all.length + 1) }]))),
+  }), [scheme, props.slots]);
   // A source concept sits a little further left than a column, which leaves room for its links.
   const sourceIris = useMemo(() => new Set(scheme.sources.map((s) => s.iri)), [scheme]);
   const afterLayout = useCallback((positions: Map<string, Point>) => new Map([...positions].map(([id, p]) => [id, sourceIris.has(id) ? { x: p.x - SOURCE_GAP, y: p.y } : p])), [sourceIris]);
@@ -111,14 +149,15 @@ export function MappingCanvas(props: {
     for (const m of scheme.mappings) {
       if (m.parent && ids.has(m.parent)) out.push({ id: `parent|${m.iri}`, source: m.parent, target: m.iri, type: "link", markerEnd: { type: MarkerType.ArrowClosed }, data: ROUTED({ title: `${name(m.parent)} is the parent of ${m.label}` }) });
       if (m.template && ids.has(m.template)) out.push({ id: `template|${m.iri}`, source: m.template, target: m.iri, type: "link", style: { strokeDasharray: "5 4" }, data: ROUTED({ label: "template", title: `${name(m.template)} is the template of ${m.label}` }) });
+      for (const slot of props.slots?.get(m.iri) ?? []) out.push({ id: `slot|${slotId(m.iri, slot)}`, source: m.iri, target: slotId(m.iri, slot), type: "link", style: { strokeDasharray: "2 3" }, data: ROUTED({ label: "slot", title: `${slot.label} is a slot of ${m.label}, given by each instantiation` }) });
       if (m.source && scheme.sources.some((s) => s.iri === m.source)) out.push({ id: `source|${m.iri}`, source: m.source, target: m.iri, type: "link", style: { strokeDasharray: "2 3" }, data: ROUTED({ title: `${m.label} maps for ${name(m.source)}` }) });
     }
     return out;
-  }, [scheme, prefixes]);
+  }, [scheme, prefixes, props.slots]);
 
   /** A link from a mapping makes it the target's parent, and one from a source concept says what the target maps for. */
   const connect = (c: Connection) => {
-    if (!c.source || !c.target) return;
+    if (!c.source || !c.target || c.target.startsWith("slot|")) return;
     const isSource = scheme.sources.some((s) => s.iri === c.source);
     props.edit?.((g) => (isSource ? setSource(g, c.target!, c.source!) : setParent(g, c.target!, c.source!) ?? g));
   };
@@ -129,6 +168,10 @@ export function MappingCanvas(props: {
   };
 
   const nodeMenu = (node: Node): MenuItem[] | undefined => {
+    if (node.type === "slot") {
+      const data = node.data as SlotData;
+      return props.givePath && !props.readOnly && data.slot.filledBy.length === 0 ? [{ label: "Give a path", run: () => props.givePath!(data.instantiation, data.slot) }] : undefined;
+    }
     if (node.type !== "mapping") return;
     const m = (node.data as MappingData).mapping;
     return [
@@ -157,9 +200,9 @@ export function MappingCanvas(props: {
       height={Math.max(420, Math.min(900, (scheme.mappings.length + 2) * 28))}
       defaultViewport={{ x: COLUMN + 60, y: 16, zoom: 0.85 }}
       onConnect={props.readOnly ? undefined : connect}
-      onNodeClick={(n) => n.type === "mapping" && props.open(n.id)}
+      onNodeClick={(n) => (n.type === "mapping" ? props.open(n.id) : n.type === "slot" && (n.data as SlotData).slot.filledBy[0] && props.open((n.data as SlotData).slot.filledBy[0].node))}
       nodeMenu={props.readOnly ? undefined : nodeMenu}
-      edgeMenu={props.readOnly ? undefined : (edge) => [{ label: `Remove the ${edge.id.split("|")[0]} link`, run: () => removeLink(edge), danger: true }]}
+      edgeMenu={props.readOnly ? undefined : (edge) => edge.id.startsWith("slot|") ? undefined : [{ label: `Remove the ${edge.id.split("|")[0]} link`, run: () => removeLink(edge), danger: true }]}
       paneMenu={({ layOutAgain }) => [
         ...(props.readOnly ? [] : [{ label: "Add a root datum", run: () => props.add?.("Datum") }]),
         { label: "Lay the scheme out again", run: layOutAgain },

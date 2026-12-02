@@ -162,14 +162,14 @@ export function schemeOf(s: LoweredScheme): { scheme: Scheme; describe?: (mappin
   const visit = (m: string, depth: number) => {
     ordered.push({
       iri: m, label: label(m), kind: depth === 0 ? "Datum" : "DataMapping", parent: s.mappings.get(m)?.parent,
-      targets: { tbox: [], rbox: [], inverse: [], abox: [] }, isTemplate: false, depth, row: ordered.length,
+      targets: { tbox: [], rbox: [], inverse: [], abox: [] }, isTemplate: false, examples: [], binding: [], slot: false, depth, row: ordered.length,
     });
     for (const c of (children.get(m) ?? []).sort()) visit(c, depth + 1);
   };
   const roots = [...s.mappings.keys()].filter((m) => !s.mappings.get(m)!.parent).sort();
   roots.forEach((r) => visit(r, 0));
   const describe = (m: string) => compiledNote(s, m).join(", ") || "nothing compiled from it";
-  return { scheme: { iri: s.scheme, label: localName(s.scheme), labelled: true, mappings: ordered, sources: [] }, describe };
+  return { scheme: { iri: s.scheme, label: localName(s.scheme), labelled: true, mappings: ordered, sources: [], library: false, reads: [], prefixes: [] }, describe };
 }
 
 /** The review findings of a scheme by their codes, each with how many. */

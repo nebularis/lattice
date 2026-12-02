@@ -36,7 +36,8 @@ import { items, nodeFor, type Item } from "../rdf/editors";
 import { CONFIG_PARTS } from "../rdf/split";
 import { assembliesOf, formsOf } from "../rdf/builder";
 import { termsOf } from "../rdf/meaning";
-import { INS, MORK, compact, type Graph } from "@lattice/authoring-domain";
+import { schemesOf } from "../rdf/mapping";
+import { INS, compact, type Graph } from "@lattice/authoring-domain";
 import type { Issue } from "../rdf/report";
 import type { Vocabulary } from "../rdf/vocabulary";
 import { PARTS, isDirty, useWorkspace, validationSummary, type Part, type WorkspaceModel } from "../state";
@@ -283,7 +284,7 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
           {mode === "mapping" ? (
             <>
               <div className="group">Mapping</div>
-              <NavLink to="mapping" view={view} id={id} icon={<Network size={16} />} label="Schemes" count={state.configs.mapping!.current.ofType(MORK("MappingScheme")).length} issues={model.issues.mapping} dirty={dirty.mapping} />
+              <NavLink to="mapping" view={view} id={id} icon={<Network size={16} />} label="Schemes" count={schemesOf(state.configs.mapping!.current).length} issues={model.issues.mapping} dirty={dirty.mapping} />
               <div className="group">Output</div>
               <NavLink to="build" view={view} id={id} icon={<FileCode2 size={16} />} label="Build" />
               <NavLink to="publish" view={view} id={id} icon={<Send size={16} />} label="Publish" />

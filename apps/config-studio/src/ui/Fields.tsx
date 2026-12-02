@@ -45,6 +45,8 @@ export function FieldControl(props: FieldProps) {
   switch (field.kind) {
     case "text":
     case "number":
+      // Several text values, such as a template's examples, are a list of values and each is written as a value of the property.
+      if (field.kind === "text" && !field.single) return <TextList values={values.map((v) => v.value)} placeholder={`Add ${field.label.toLowerCase().replace(/s$/, "")}`} onChange={set} />;
       return <TextValue {...props} value={values[0]?.value} onCommit={(v) => set(v === "" ? [] : [v])} />;
     case "iri":
       return field.single ? (

@@ -12,6 +12,7 @@ import type { Part } from "../state";
 import { FieldControl, TermPicker } from "./Fields";
 import { PersistenceCanvas } from "./PersistenceCanvas";
 import { SurfaceCanvas } from "./SurfaceCanvas";
+import { PrefixesSection } from "./Prefixes";
 import { ConceptsSection, ExpansionSection, LineSection, ProfileTestsSection, RangesSection, ResolutionSection, TemporalSection, TestsSection } from "./Specials";
 import { Modal, SeverityIcon, Split, useDismiss } from "./kit";
 import { useStudio } from "./Workspace";
@@ -175,12 +176,13 @@ function AddNode({ part, kind, onClose }: { part: Part; kind: Kind; onClose: () 
   );
 }
 
-export function NodeEditor({ part, node, focusField }: { part: Part; node: string; focusField?: string }) {
+/** `template` puts what a template says of itself first (SVA-Q88), and `warnings` are findings the compile made about a field that name no focus the field could be found by, such as a template with no label, which the library is the focus of. */
+export function NodeEditor({ part, node, focusField, template, warnings }: { part: Part; node: string; focusField?: string; template?: boolean; warnings?: Record<string, Issue[]> }) {
   const studio = useStudio();
   const { vocab, baseline, model } = studio;
   const graph = model.state.configs[part]!.current;
   const kind = kindOf(graph, node, part);
-  const sections = useMemo(() => (kind ? sectionsFor(kind, vocab) : []), [kind?.type, vocab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sections = useMemo(() => (kind ? sectionsFor(kind, vocab, template) : []), [kind?.type, vocab, template]); // eslint-disable-line react-hooks/exhaustive-deps
   const issues = model.issues[part].filter((i) => concerns(graph, node, i));
   const placed = new Set(sections.flatMap((s) => s.fields.map((f) => f.property)));
   const loose = issues.filter((i) => !i.path || !placed.has(i.path));
@@ -230,7 +232,7 @@ export function NodeEditor({ part, node, focusField }: { part: Part; node: strin
           ) : (
             <div className="fields">
               {s.fields.map((f) => {
-                const errors = issues.filter((i) => i.path === f.property);
+                const errors = [...issues.filter((i) => i.path === f.property), ...(warnings?.[f.property] ?? [])];
                 return (
                   <div className="field" key={f.property} id={fieldId(f.property)}>
                     <div className="label">
@@ -286,6 +288,8 @@ function Special({ kind, part, node }: { kind: SpecialKind; part: Part; node: st
       return <LineSection node={node} />;
     case "profileTests":
       return <ProfileTestsSection />;
+    case "prefixes":
+      return <PrefixesSection part={part} node={node} />;
   }
 }
 

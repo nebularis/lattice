@@ -14,6 +14,7 @@ import { FIXTURE as JOURNEY_FIXTURE } from "./journey";
 import { FIXTURE as SURFACE_JOURNEY_FIXTURE, type Recorded as SurfaceJourney } from "./surfaceJourney";
 import { FIXTURE as SAMPLE_FIXTURE, type Recorded as SampleRuns } from "./sampleRuns";
 import { FIXTURE as CANVAS_FIXTURE, type Recorded as CanvasEdits } from "./canvasEdits";
+import { FIXTURE as LIBRARIES_FIXTURE, type Given, type Recorded as Libraries } from "./libraries";
 
 const assets = process.env.LATTICE_STUDIO_ASSETS ?? join(import.meta.dirname, "../../../.build/config-studio");
 const CST = "https://www.nebularis.org/neuro-semantic/lattice/config-studio#";
@@ -305,6 +306,19 @@ function recordedCanvasEdits(): { compileBody: string; conforms: boolean; findin
   return [...held.edits.filter((e) => e.compileBody), ...held.bases.filter((b) => b.id === "shared")];
 }
 
+/** A Turtle text as the set of its statements, with a blank node written as `_`, so that two texts are equal when they state the same, whatever their order, prefixes and blank node names. */
+function canonical(turtle: string): string {
+  const text = (t: { termType: string; value: string; datatype?: { value: string }; language?: string }) =>
+    t.termType === "BlankNode" ? "_" : t.termType === "Literal" ? JSON.stringify([t.value, t.datatype?.value ?? "", t.language ?? ""]) : `<${t.value}>`;
+  return new Parser().parse(turtle).map((q) => `${text(q.subject)} ${text(q.predicate)} ${text(q.object)}`).sort().join("\n");
+}
+
+/** The validations and compilations of the template library journey, which the worker's own test keeps current (see libraries.ts), found by what the browser submits. */
+function recordedLibraries(): { validate: string; compile: string; validated: Given; compiled: Libraries["states"][number]["compiled"] }[] {
+  const held = JSON.parse(readFileSync(join(import.meta.dirname, LIBRARIES_FIXTURE), "utf-8")) as Libraries;
+  return held.states.map((s) => ({ validate: canonical(s.validateBody), compile: canonical(s.compileBody), validated: s.validated, compiled: s.compiled }));
+}
+
 /** The recorded compilations and sample runs of the journeys, which the workers' own tests keep current (see sampleRuns.ts). */
 function recordedSamples(): SampleRuns {
   return JSON.parse(readFileSync(join(import.meta.dirname, SAMPLE_FIXTURE), "utf-8")) as SampleRuns;
@@ -359,6 +373,8 @@ export class FakeService {
   stagedOntologies = true;
   /** The published versions the registry serves, by version IRI, for a workspace that pins one (SVA-B5). A pinned version's IRI holds `/rev/1-`. */
   readonly published = new Map<string, string>();
+  /** The lineages the registry serves, by lineage IRI, each with the version that is its current one (SVA-M2d). A workspace that follows a lineage depends on its IRI. */
+  readonly lineages = new Map<string, string>();
   /** A status every run is refused with, after the contract's own checks passed, as a service at its limit does (SVA-R4). A `429` carries `Retry-After`. */
   runRefusal?: number;
   /** A message every run ends with as a failed last frame, as a run that could not finish does (SVA-R4). */
@@ -440,6 +456,14 @@ export class FakeService {
       return `${PREFIX}${head} ; cst:status cst:Succeeded ; cst:conforms ${result.conforms} ; cst:report <urn:r> .\n<urn:r> a sh:ValidationReport .\n${result.turtle}`;
     }
     if (job.target === "vocabulary" || job.target === "eligibility") return `${PREFIX}${head} ; cst:status cst:Succeeded ; cst:conforms true ; cst:report <urn:r> .\n${layerResults(iri, job.target, job.body)}`;
+    // A validation or a compilation of a mapping part the template library journey reaches is what the worker gave for it, which fixtures/libraries.json holds.
+    const library = (job.kind === "validate" || job.kind === "compile") && job.target === "mapping" && job.body.includes("MappingLibrary") ? ((body) => recordedLibraries().find((r) => (job.kind === "validate" ? r.validate : r.compile) === body))(canonical(job.body)) : undefined;
+    if (library) {
+      const given = job.kind === "validate" ? library.validated : library.compiled;
+      const written = job.kind === "validate" ? "" : library.compiled.artefacts.map((a) => ` ; cst:artefact [ cst:path ${JSON.stringify(a.path)} ; cst:mediaType ${JSON.stringify(a.mediaType)} ; cst:group ${JSON.stringify(a.group)} ; cst:content ${JSON.stringify(a.content)} ]`).join("");
+      const results = given.findings.map((f) => `<urn:r> sh:result [ sh:resultSeverity sh:${f.severity} ; sh:resultMessage ${JSON.stringify(f.message)} ; cst:code ${JSON.stringify(f.code)} ; sh:focusNode <${f.focus}> ] .`).join("\n");
+      return `${PREFIX}${head} ; cst:status cst:Succeeded ; cst:conforms ${given.conforms} ; cst:report <urn:r> ; cst:finishedAt "2026-10-27T10:00:01Z"^^xsd:dateTime${written} .\n<urn:r> a sh:ValidationReport .\n${results}\n`;
+    }
     // A compilation of a mapping part the journeys compile is what the compiler gave for it, which fixtures/sample-runs.json holds.
     const mapped = job.kind === "compile" && job.target === "mapping" ? recordedSamples().workspaces.find((w) => w.compileBody === job.body) : undefined;
     if (mapped) {
@@ -560,7 +584,11 @@ export class FakeService {
       const text = this.published.get(url.searchParams.get("iri") ?? "");
       return text === undefined ? route.fulfill({ status: 404, body: "not found" }) : turtle(text);
     }
-    if (parts[0] === "registry" && parts[1] === "lineage") return route.fulfill({ status: 404, body: "not found" });
+    if (parts[0] === "registry" && parts[1] === "lineage") {
+      const lineage = url.searchParams.get("iri") ?? "";
+      const current = this.lineages.get(lineage);
+      return current === undefined ? route.fulfill({ status: 404, body: "not found" }) : turtle(`${PREFIX}<${lineage}> cst:current <${current}> .\n`);
+    }
     if (parts[0] === "samples" && parts.length === 1) return turtle(readFileSync(join(assets, "samples.ttl"), "utf-8"));
     if (parts[0] === "samples") return turtle(readFileSync(join(assets, "samples", `${parts[1]}.ttl`), "utf-8") + (parts[1] === "builder" ? REGIME : ""));
     if (parts[0] === "workspaces" && parts.length === 1) {

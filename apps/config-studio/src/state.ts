@@ -233,7 +233,7 @@ export function useWorkspace(id: string, vocab: Vocabulary) {
   // the lineage's IRI, which a draft names, and a pinned version under its own.
   // Each dependency's graph and each held import's graph are kept apart as well as merged, so a view that draws them reads them here
   // and never fetches them again. A dependency is keyed by the IRI the workspace names, a held import by its digest.
-  const [loaded, setLoaded] = useState<{ context: Graph; dependencies: Record<string, Graph>; imports: Record<string, Graph> }>({ context: Graph.empty(), dependencies: {}, imports: {} });
+  const [loaded, setLoaded] = useState<{ context: Graph; dependencies: Record<string, Graph>; versions: Record<string, string>; imports: Record<string, Graph> }>({ context: Graph.empty(), dependencies: {}, versions: {}, imports: {} });
   const context = loaded.context;
   const dependsOn = state.summary?.dependsOn.join(" ") ?? "";
   const imports = state.summary?.imports.map((i) => i.digest).join(" ") ?? "";
@@ -242,6 +242,7 @@ export function useWorkspace(id: string, vocab: Vocabulary) {
     void (async () => {
       let g = Graph.empty();
       const dependencies: Record<string, Graph> = {};
+      const versions: Record<string, string> = {};
       const held: Record<string, Graph> = {};
       for (const d of dependsOn.split(" ").filter(Boolean)) {
         const pinned = d.includes("/rev/1-");
@@ -251,6 +252,7 @@ export function useWorkspace(id: string, vocab: Vocabulary) {
         if (content) {
           const graph = pinned ? content : content.edit((e) => e.rename(version, d));
           dependencies[d] = graph;
+          versions[d] = version;
           g = g.merge(graph);
         }
       }
@@ -261,7 +263,7 @@ export function useWorkspace(id: string, vocab: Vocabulary) {
           g = g.merge(content);
         }
       }
-      if (!stale) setLoaded({ context: g, dependencies, imports: held });
+      if (!stale) setLoaded({ context: g, dependencies, versions, imports: held });
     })();
     return () => {
       stale = true;
@@ -295,6 +297,8 @@ export function useWorkspace(id: string, vocab: Vocabulary) {
     world,
     /** The graph of each dependency by the IRI the workspace names, and of each held import by its digest, as the workspace loaded them. */
     dependencyGraphs: loaded.dependencies,
+    /** The version each dependency was read at: the one a pin names, or the current version of a followed lineage. */
+    dependencyVersions: loaded.versions,
     heldGraphs: loaded.imports,
     edit,
     save,
