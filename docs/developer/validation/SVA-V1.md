@@ -54,3 +54,18 @@ The two older real-stack tests fail on the banner. The options are
 ## Placement
 
 T0
+
+## `mise run check` on the branch
+
+The reviewer ran `mise run check` on 2026-12-02, alone, with Elixir 1.17.3 installed in the session and `MISE_DISABLE_TOOLS` lifted so `check:spc` runs. mise stops a run at its first failed task, which was `check:knowledge`, so the reviewer then ran each of the 37 tasks `check` depends on, one by one. 34 passed:
+
+- the runtimes: `check:python-root`, `check:workers` 414, `check:java` (build success), `check:frontend`, `check:spc` (which runs no test, TD-271), `check:persistence` 4949, `check:persistence-library` 136, `check:minting` 82
+- MORK and the compilers: `check:mork` 506, `check:mork-rdf` 394, `check:mork-transforms` 8, `check:mork-compilers` 195 with 39 subtests, `check:reference-eligibility` 81, `check:wording-assembler` 20, `check:vocabulary` 17
+- the ontologies: `check:ontology-catalog` 1326, `check:ontology-versioning`, `check:owl-profile` 5, `check:reasoning-isolation`, `check:import-guard`, `check:formal-freshness`, `build:mtp` and `check:mtp`
+- the repository: `check:catalogue`, `check:licences` 4, `check:identifiers`, `check:agent-guidance` 11, `check:published-decisions` 6, `check:site-sections` 6, `check:hooks` 56, `check:vyvid-binding` 32, `check:skills`, `check:testing-requires` 3
+
+Three failed, each on content `main` holds unchanged:
+
+- `check:knowledge`, 4 of 30, naming STD-142, STD-330, STD-335 to STD-337, MEC-107 and MEC-108, rows `main` added or changed and this branch did not.
+- `check:tutorial-snippets`, two excerpts of the tutorial that no longer match `ontology/applied/classification` and `ontology/ledger/examples`, each file the same as `main`'s.
+- `check:portability`, 10 files without a named encoding, each the same as `main`'s.
