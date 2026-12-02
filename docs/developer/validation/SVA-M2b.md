@@ -6,7 +6,7 @@
 
 ## Invariant
 
-A template's children are read only through an instantiation. A child that stands for a template's child takes what it states, a template child that states no path and that nothing stands for writes nothing and is reported, and the three ways of correlating children of Definition 3.7 are decided in one place, `mork_rdf`'s merge. Every backend resolves a library's template, from the same decisions, so a scheme that instantiates from a library gives, in each backend, what the same scheme with its templates written out by hand gives. A scheme with no template compiles to the RML it compiled to before.
+A template's children are read only through an instantiation. A child that stands for a template's child takes what it states, a template child that states no path and that nothing stands for writes nothing and is reported, and the three ways of correlating children of MORK's README section 5.5 are decided in one place, `mork_rdf`'s merge. Every backend resolves a library's template, from the same decisions, so a scheme that instantiates from a library gives, in each backend, what the same scheme with its templates written out by hand gives. A scheme with no template compiles to the RML it compiled to before.
 
 ## What changed
 
@@ -82,4 +82,55 @@ Three of the choices above wait on the maintainer. The merge declares each libra
 - **The names of copied children.** A copy is named from the instantiation's IRI, a part of the library's IRI and the child's local name, joined with `_` so that a name read after its last `#` or `/` stays whole, for example `https://example.org/shop#Thing_common_Name`. Two copies with one name, or a copy named as a node the scheme holds, is an error that names both.
 - **An index against a list.** `mork:mappingIndex` counts the positions of an ordered collection from 0, as an RDF list and JSON do, and MORK's README says this differs from XPath, which counts from 1.
 - **An index that two children of one side state.** Both complete the template's child, as two children that bind it by name already do, and each writes its values. The maintainer agreed after the reviewer showed that two children binding one template child each write theirs.
+- **An index that two children of a template state.** An error that names the template and both children, since a template cannot declare one index twice. The maintainer decided it while the follow-up was being built.
 - **The text.** MORK's README states the whole rule for correlating children, the README of `mork_rdf` cites it in place of Definition 3.7, which no document of the repository holds, and the READMEs of `mork_transforms` and `tools/mork` say how each reads templates and libraries.
+
+## The follow-up, as built
+
+Built on 2026-12-02 in autonomous mode, from the maintainer's choices above and the case of a template that states one index twice, which the maintainer decided while it was being built.
+
+### Each item as built
+
+1. **Prefixes renamed on a clash**, `tools/mork_rdf/src/mork_rdf/merge.py`. A library is taken after the scheme and after each library whose IRI sorts before it. A prefix it declares that is already declared with another namespace becomes the prefix, `_` and the part of the library's IRI (`part_of`), for example `src_common`. Every `mork:dataRef`, `mork:memberRef`, `mork:parentRef` and `mork:ownRef` copied from the library, each `mork:conceptName` and `mork:individualName`, and the placeholders of `mork:conceptFQNameTemplate` and `mork:conceptNameTemplate`, are written with the new prefix, and so are the identity and value expressions of the library and its join conditions, which are not copied and are written with the new prefix where they stand. Only a prefix outside an IRI in angle brackets and outside a quotation is rewritten. A renamed prefix that clashes again is the error `PrefixRenameClash`, naming both declarations. `PrefixClash` is gone.
+2. **Readable names for copied children**, `merge.py`. `copy_iri(parent, child, library)` gives the parent's IRI, the part of the child's library and the child's local name, joined with `_`. A child of a copy is named from the copy. A template of the scheme's own part, which has no library, is named from the parent and the local name alone, `.../shop#Thing_Name`. Two copies with one name, or a copy named as a node the merged graph holds, are the error `CopyNameClash`, naming both, and the second is not copied. The provenance is as it was.
+3. **An index against a list**, `tools/mork_rdf/src/mork_rdf/read.py` (`_correlate`). Where one side is a collection and the other states indexes, the position of a child in the collection, from 0, is its index. An index past the end stands for nothing.
+4. **An index that two children of one side state.** Each of them completes the template's child and writes its values, as two children that bind it do. A test compares the queries of the two forms and finds them equal.
+5. **The text.** MORK's README section 5.5, the definitions of `mork:mappingIndex` and `mork:IndexedMapping`, the scope note of `mork:templateMapping` and a release note under 0.23.0, with no new bump. `mork_rdf`'s README (sections 8 and 8.2, and the findings table) cites MORK's README section 5.5. The READMEs of `mork_transforms` and `tools/mork` say how each reads templates and libraries. The remaining citations of "Definition 3.7" were in the plan, the sketch and the status record of this unit and in this pack, and are replaced. The two left are in this pack, as the history of the first build (choice 1 above and the reviewer's re-run).
+6. **A template that states one index twice** (decided while building). `ChildCorrelationOpen` is gone with its two cases. The new error `TemplateIndexRepeated` names the template and both children, is reported once for a template whatever the number of instantiations, and refuses each instantiation of it, so it is neither read nor merged. The shape `mork:TemplateIndexShape` in `ontology/mork/shapes/constraints.ttl`, generated from MORK's README, refuses it for any object of `mork:templateMapping`, with the children given directly, as members of a collection or by `mork:compositeBroaderMapping`. Section 5.5 states the rule beside the other three.
+
+### Choices the brief did not settle
+
+- **The name of a copy from the scheme's own part** leaves the library part out. The other option is the part of the scheme's IRI.
+- **The part of an IRI** is its last segment after `#` or `/`, a separator that ends the IRI dropped, with a character a prefix cannot hold written `_`. Two libraries whose IRIs end alike therefore clash on the renamed prefix, which is the error.
+- **Where a collection's child also states an index**, its position is used, as for two collections.
+- **Codes of the new findings:** `TemplateIndexRepeated`, `PrefixRenameClash` and `CopyNameClash`, all errors, listed in `mork_rdf`'s README section 10.1.
+- **A refused instantiation is left out of the merged graph**, with the children it would have taken. The merge keeps `TemplateIndexRepeated` among its findings.
+- **The shape targets the templates that are read**, the objects of `mork:templateMapping`, so a template of a library that nothing instantiates is not checked until something does.
+- **The written-out examples** did not name a copy by the old hashed names, so none changed.
+
+### Results
+
+Each result is from the full output, run after the last change except where noted.
+
+- `mise run check:mork-rdf` 394 passed (380 before, 14 added net, in `test_template_children.py`, with the two tests of the open cases replaced). `check:mork` 491 passed (487 before, 4 added, the shape's). `check:mork-compilers` 195 passed, 39 subtests. `check:mork-transforms` 8 passed.
+- `mise run check:ontology-catalog` 1,326 passed and the catalogue check consistent, reporting its 2 known defects. `check:owl-profile` 5 passed. `check:mtp` passed, and `build:mtp` rewrote the ontology hash in `ontology/mork/mtp/data/pins.lock.json`, which is part of the change. `check:ontology-versioning -- --base-ref main` "55 in-scope ontology document(s) checked against main: no unbumped changes", with the unreleased 0.23.0 tags it always prints. `check:identifiers` 0 unresolved, `check:published-decisions` 6 passed.
+- The literate extraction check of MORK's README: "3 extracted artefact(s) consistent". The README was extracted once to write the shape and the three terms into `shapes/constraints.ttl` and `spec/Mork.ttl`.
+- `mise run check:workers` 405 passed. `mise run check:config-studio` exit 0 with nothing else running, 588 Python tests, the authoring domain's 21, the app's 816 in 45 files, and surefire reports of config-studio-authoring 9, config-studio-core 26, config-studio-service 262, config-studio-transforms 87 and config-studio-writer 10, none failing or in error. `mise run studio:integration` 5 passed in 107 s. Erlang's `epmd` outlived it and was stopped by hand.
+- The writing rules on the markdown files changed found nothing on a line this follow-up wrote, and 14 findings of other lines of MORK's README, the same 14 as in the first build.
+- Not run: `check:full-sweep`, and the reviewer's re-run.
+
+### Unsure
+
+- A renamed prefix that clashes again leaves the merged graph with paths written with the new name, which the scheme's own declaration of that name may read as another namespace. The finding is an error, and `mork2rml` logs it as a warning and goes on. Nothing then refuses the compile.
+- The rewrite is lexical. A path of a source format that writes `prefix:` for something that is not a prefix, for example an XPath axis `child::x` where a prefix is named `child`, would be rewritten. No such path was tried. XML paths of `mork_transforms` read prefixes as RDF paths do, and were not tested with a renamed one.
+- A guard (`mork:appliesWhen`) and a concept's `mork:path` are not rewritten, and nothing tried holds a library's prefix there.
+- The merge was tested on the examples and on the scenarios of the new tests, not on every graph of the repository.
+- A collection of a template whose members state the same index is refused as a template that states an index twice, although the positions decide the correlation.
+
+## The reviewer's re-run of the follow-up
+
+The developer reported that a merge error did not stop `mork2rml`, which logged every finding of the merge as a warning. The merge leaves a refused instantiation out of its graph for most errors, but after `PrefixRenameClash` its paths carry a prefix that the scheme reads as another namespace, so RML written from it would read the wrong data. The maintainer chose that a renamed prefix clashing again is an error, so the reviewer made `mork2rml` refuse a merge that reports any error, with a `ValueError` that names each, and the studio's RML step turn that refusal into `RmlNotCompiled`, a violation on the scheme, with no RML and the other artefacts standing. A test of each holds it, and the contract README says so.
+
+Left as the developer found them: a prefix is rewritten lexically, so one named like an XPath axis, such as `child`, would be misread, and a library's guards (`mork:appliesWhen`) and its concepts' `mork:path` are not rewritten.
+
+The reviewer ran, with nothing else running on 2026-12-02: `check:mork-rdf` 394 passed, `check:mork` 492, `check:mork-transforms` 8, `check:mork-compilers` 195 with 39 subtests, `check:ontology-catalog` 1326, `check:owl-profile` 5, `check:mtp` passed, `check:workers` 406, `check:config-studio` exit 0 with 588 Python tests, the app's 816 and the authoring domain's 21 and the Java modules' surefire reports showing no failure, `mise run studio:integration` 5 passed in 111 seconds, `check:ontology-versioning -- --base-ref main` naming no unbumped change, the literate extraction check of MORK's README consistent, and `check:identifiers` and `check:published-decisions` (6) passed.

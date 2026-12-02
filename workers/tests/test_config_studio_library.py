@@ -373,6 +373,21 @@ def test_a_scheme_that_reads_a_library_over_xml_json_or_csv_compiles_as_it_does_
     assert held.value(job, CST.conforms) is not None
 
 
+def test_rml_mork2rml_refuses_is_a_violation_on_the_scheme_and_the_rest_of_the_compile_stands(registered, monkeypatch):
+    # mork2rml refuses templates the merge refused, such as a renamed prefix that clashes again, and the studio says so.
+    import mork2rml
+
+    def refuse(self):
+        raise ValueError("the templates cannot be merged in: PrefixRenameClash: as a test")
+    monkeypatch.setattr(mork2rml.MorkToRmlCompiler, "compile", refuse)
+    store, _, graph = registered
+    out, job = compile_mapping(other_source("XML", True), context_of(store, graph))
+    files = artefacts(out, job)
+    assert "mapping.rml.ttl" not in files and "Scheme.xsl" in files
+    refused = [f for f in findings(out, job) if f[1] == "RmlNotCompiled"]
+    assert len(refused) == 1 and refused[0][0] == "Violation" and refused[0][2] == "http://example.org/mapping/xml#Scheme"
+
+
 def test_a_scheme_that_reads_a_library_beside_one_that_does_not_is_written_its_rml_and_its_stylesheet_as_the_other_is():
     both = other_source("XML", False, "plain") + other_source("XML", True, "reads") + fixture("library.ttl")
     out, job = compile_mapping(both)

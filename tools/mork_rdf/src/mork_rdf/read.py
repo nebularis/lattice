@@ -298,8 +298,7 @@ def _is_collection(g: Graph, node) -> bool:
 
 
 def _ordered(g: Graph, node) -> Optional[list]:
-    """The children of a mapping in order, where they are given as one `skos:OrderedCollection` and nothing else (Definition 3.7,
-    second strategy), and None where they are not. A mapping with a collection and another narrower mapping, or with two
+    """The children of a mapping in order, where they are given as one `skos:OrderedCollection` and nothing else (MORK's README section 5.5, second way), and None where they are not. A mapping with a collection and another narrower mapping, or with two
     collections, is not read as ordered, since the definition does not say how to join them."""
     objects = sorted(g.objects(node, MORK.compositeNarrowerMapping), key=str)
     collections = [o for o in objects if _is_collection(g, o)]
@@ -313,14 +312,27 @@ def _index(g: Graph, node) -> Optional[int]:
     return int(value) if isinstance(value, Literal) and isinstance(value.toPython(), int) else None
 
 
-def _correlate(g: Graph, instance: URIRef, template: URIRef, own: Iterable, offered: Iterable, findings: list) -> dict:
-    """Which child of `instance` stands for which child of `template`, by Definition 3.7 (the scope note of
-    `mork:templateMapping`), in its order of precedence. An explicit `mork:templateBinding` on the instantiation's child
-    comes first. Then, where both mappings give their children as an ordered collection, the children in the same position,
-    up to the length of the shorter. Then, where children state a `mork:mappingIndex`, the children with the same index.
-    A child takes part in at most one correlation of the weaker kinds, and a template child already named by a binding is
-    left to it. Returns the instantiation's child -> the template's child. The cases the definition leaves open are
-    reported and not correlated."""
+def _repeated_indexes(g: Graph, children: Iterable) -> list:
+    """Each `mork:mappingIndex` that more than one of `children` states, as (the index, those children sorted). A template
+    states an index once, so this is an error where `children` are a template's (§8)."""
+    by_index: dict = {}
+    for child in sorted(children, key=str):
+        number = _index(g, child)
+        if number is not None:
+            by_index.setdefault(number, []).append(child)
+    return [(number, found) for number, found in sorted(by_index.items()) if len(found) > 1]
+
+
+def _correlate(g: Graph, instance: URIRef, template: URIRef, own: Iterable, offered: Iterable) -> dict:
+    """Which child of `instance` stands for which child of `template`, in the three ways of MORK's README section 5.5 (the
+    scope note of `mork:templateMapping`), in their order of precedence. An explicit `mork:templateBinding` on the
+    instantiation's child comes first. Then, where both mappings give their children as an ordered collection, the children
+    in the same position, up to the length of the shorter. Then the children with the same `mork:mappingIndex`, where the
+    positions of a collection that the other side's indexes are set against count from 0. A child takes part in at most one
+    correlation of the weaker ways, and a template child already named by a binding is left to it. Several children of the
+    instantiation that state one index each stand for the template's child with it, as several that bind one do. An index
+    that two children of the template state is an error (`_repeated_indexes`) and correlates nothing. Returns the
+    instantiation's child -> the template's child."""
     own, offered = set(own), set(offered)
     pairs: dict = {}
     for child in sorted(own, key=str):
@@ -338,17 +350,17 @@ def _correlate(g: Graph, instance: URIRef, template: URIRef, own: Iterable, offe
                 taken.add(t)
     indexed_own = {c: _index(g, c) for c in own if _index(g, c) is not None and c not in pairs}
     indexed_offered = {t: _index(g, t) for t in offered if _index(g, t) is not None and t not in taken}
-    if indexed_own and indexed_offered:
-        if (ordered_own is None) != (ordered_template is None):
-            findings.append(Finding("ChildCorrelationOpen", str(instance), f"its children and those of {template.n3()} are given, one by a collection and the other by indexes, and the definition does not say which position an index stands for, so none is correlated", Severity.WARNING))
+    if (ordered_own is None) != (ordered_template is None):
+        # one side is a collection and the other states indexes, so the collection's positions are its indexes, counted from 0
+        if ordered_own is not None:
+            indexed_own = {c: n for n, c in enumerate(ordered_own) if c in own and c not in pairs}
         else:
-            for number in sorted(set(indexed_own.values()) & set(indexed_offered.values())):
-                cs = sorted((c for c, i in indexed_own.items() if i == number), key=str)
-                ts = sorted((t for t, i in indexed_offered.items() if i == number), key=str)
-                if len(cs) == 1 and len(ts) == 1:
-                    pairs[cs[0]] = ts[0]
-                else:
-                    findings.append(Finding("ChildCorrelationOpen", str(instance), f"index {number} is stated by more than one child of it or of {template.n3()}, and the definition does not say which stands for which, so none is correlated", Severity.WARNING))
+            indexed_offered = {t: n for n, t in enumerate(ordered_template) if t in offered and t not in taken}
+    repeated = {number for number, _ in _repeated_indexes(g, indexed_offered)}
+    for number in sorted(set(indexed_own.values()) & set(indexed_offered.values()) - repeated):
+        (target,) = (t for t, i in indexed_offered.items() if i == number)
+        for child in (c for c, i in indexed_own.items() if i == number):
+            pairs[child] = target
     return pairs
 
 
@@ -532,7 +544,7 @@ def read(g: Graph, scheme: URIRef, at: Optional[datetime], target_vocabulary: Op
         # the lookup is a child, never a template merged in (§7.3).
         direct = list(g.objects(node, MORK.compositeNarrowerMapping))
         for collection in [o for o in direct if _is_collection(g, o)]:
-            direct += _members(g, collection)  # children given as an ordered collection are children of the mapping (Definition 3.7)
+            direct += _members(g, collection)  # children given as an ordered collection are children of the mapping (MORK's README section 5.5)
         for child in direct + list(g.objects(node, MORK.referenceDataMapping)):
             if child in present:
                 parents[child].add(node)
@@ -608,10 +620,12 @@ def read(g: Graph, scheme: URIRef, at: Optional[datetime], target_vocabulary: Op
     # --- templates (§8) ----------------------------------------------------------------------------------------------
     # A template is merged into its instantiations after it has taken in its own template, so a library's template that
     # instantiates another is merged whole whatever order the IRIs sort in. An instantiation's child that stands for a
-    # template's child is merged with it the same way, at every level (Definition 3.7), and a template's children are
+    # template's child is merged with it the same way, at every level (MORK's README section 5.5), and a template's children are
     # classified only as part of an instantiation.
     merged: set = set()
     events: list = []
+    repeated: set = set()  # (template, index) already reported as stated twice
+    indexed: set = set()   # the nodes refused for a template that states an index twice
 
     def combine(node, template, top, chain=()):
         key = (node, template)
@@ -624,7 +638,13 @@ def read(g: Graph, scheme: URIRef, at: Optional[datetime], target_vocabulary: Op
             refused.add(node)
             findings.append(Finding("TemplateNotRead", str(node), f"its template {template.n3()} is refused, which its own finding says why"))
         instance, offered = specs[node], specs[template]
-        pairs = _correlate(g, node, template, instance.children, offered.children, findings)
+        for number, found in _repeated_indexes(g, offered.children):
+            if (template, number) not in repeated:
+                repeated.add((template, number))
+                findings.append(Finding("TemplateIndexRepeated", str(template), f"the template {template.n3()} states mork:mappingIndex {number} on {found[0].n3()} and {' and '.join(c.n3() for c in found[1:])}, and a template states an index once, so no instantiation of it is read", Severity.ERROR))
+            indexed.add(node)
+            refused.add(node)
+        pairs = _correlate(g, node, template, instance.children, offered.children)
         for child, stands_for in sorted(pairs.items(), key=lambda kv: str(kv[0])):
             combine(child, stands_for, top, chain + (node,))
         instance = specs[node]
@@ -687,7 +707,7 @@ def read(g: Graph, scheme: URIRef, at: Optional[datetime], target_vocabulary: Op
         if gone:
             specs[holder] = replace(specs[holder], children=tuple(c for c in specs[holder].children if c not in gone))
     if trace is not None:
-        trace.update(events=events, dropped=dropped, abstract=abstract, pieces=pieces, reached=reached, refused=refused, own=own, specs=dict(specs), prefixes=library_prefixes, findings=findings)
+        trace.update(events=events, dropped=dropped, abstract=abstract, pieces=pieces, reached=reached, refused=refused, indexed=indexed, own=own, specs=dict(specs), prefixes=library_prefixes, findings=findings)
 
     # --- confidence (§9.4) -------------------------------------------------------------------------------------------
     if min_confidence is not None:
@@ -711,7 +731,7 @@ def read(g: Graph, scheme: URIRef, at: Optional[datetime], target_vocabulary: Op
 
 
 def _merge(instance: Spec, template: Spec, children: tuple) -> Spec:
-    """An instantiation's own values first, the template's where it gives none (Definition 3.7). `children` are its own,
+    """An instantiation's own values first, the template's where it gives none (MORK's README section 5.5). `children` are its own,
     then the template's that no own child stands for (`_correlate`)."""
     def pick(a, b):
         return a if a not in (None, (), {}) else b

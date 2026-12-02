@@ -1518,7 +1518,14 @@ def _with_templates_merged(graph: Graph) -> Graph:
         return graph
     from mork_rdf.merge import merge_all
 
+    from mork_rdf.model import Severity
+
     merged = merge_all(graph)
+    errors = [f for f in merged.findings if f.severity is Severity.ERROR]
+    if errors:
+        # The merge refused part of the input, for example a renamed prefix that clashes again, so RML written from its graph
+        # could read a path with the wrong namespace. RML is written from a merge with no error or not at all.
+        raise ValueError("the templates cannot be merged in: " + "; ".join(f"{f.code}: {f.message}" for f in errors))
     for finding in merged.findings:
         logger.warning("%s: %s", finding.code, finding.message)
     return merged.graph

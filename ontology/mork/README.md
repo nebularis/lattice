@@ -650,7 +650,17 @@ mm:Map_Title a mork:DataMapping ;
 
 A child of the instantiation that stands for a template's child is merged with it as the instantiation is merged with its template, its own values first and the template child's where it gives none, through every level. So a template states the matches and the shape and an instantiation gives the paths, and a template's child is read only as part of an instantiation, never on its own. A child of the template that no child of the instantiation stands for is taken as it is where it states a path. Where it states no path, the instantiation gives nothing for it, so nothing is written for that child and a compiler says which instantiation left it out, which lets a template offer a part that some sources lack.
 
-Three ways correlate the children of an instantiation with those of its template, and where a mapping states more than one the earlier of these takes precedence. First, a child of the instantiation names a child of the template with `mork:templateBinding`. Second, where the children of both are given as one `skos:OrderedCollection` each, the children in the same position stand for each other, up to the length of the shorter collection. Third, where children state a `mork:mappingIndex`, those with the same index stand for each other. A child stands for at most one template child by the second and third ways. Two cases are left open, an index on one side against a collection on the other, which does not say what position an index stands for, and an index that two children of one side state. A compiler reports each and correlates neither.
+Three ways correlate the children of an instantiation with those of its template, and where a child could be correlated by more than one the earlier of these takes precedence.
+
+1. A child of the instantiation names a child of the template with `mork:templateBinding`.
+2. Where the children of both are given as one `skos:OrderedCollection` each, the children in the same position stand for each other, up to the length of the shorter collection. A template child that a binding names is left to the binding.
+3. Where children state a `mork:mappingIndex`, those with the same index stand for each other.
+
+Positions and indexes are counted from 0, as the positions of an RDF list and a JSON array are. XPath counts from 1, so an index that is written from an XPath position is one less here. Where one side gives its children as a collection and the other states indexes, the position of a child in the collection is its index, so the index 0 stands for the first child of the collection, and an index past the end of the collection stands for nothing. Children given as a collection are children of the mapping, as direct ones are. A mapping whose children are a collection and also another narrower mapping, or two collections, is not read as ordered.
+
+A child of the instantiation stands for at most one template child. A template child can be stood for by several children of the instantiation, by a binding or by an index, and each of them completes it, taking the template child's values where it gives none and writing them. Two children that bind one template child and two children that state its index are the same case. A template states an index once. Two children of a template that state one `mork:mappingIndex` are an error that names the template and both children, and no instantiation of that template is read, as a template that cannot be read is refused.
+
+A template child that no child of the instantiation stands for is taken as it is where it states a path, and writes nothing where it states none, which a compiler reports. A child of the instantiation that stands for no template child is its own mapping.
 
 A template saves work for the proposer as well as for the maintainer. A model asked for one template and a hundred light instantiations writes far less than one asked for a hundred complete mappings.
 
@@ -1604,7 +1614,7 @@ Superclasses and restrictions are written in **Subclass of.** and **Equivalent t
 
 #### `mork:IndexedMapping`
 
-**Definition.** A data mapping that occurs at a position in a collection of mappings, which mork:mappingIndex records.
+**Definition.** A data mapping that states its position among the children of a mapping or a template, which mork:mappingIndex records, counted from 0. A child of an instantiation and a child of its template that state one index stand for each other.
 
 **Subclass of.** `mork:DataMapping`
 
@@ -3747,7 +3757,7 @@ The object properties of MORK first, then those of Executable.
 
 **Subproperty of.** `mork:deferredMapping`
 
-**Scope note.** "When a partial mapping intended for use as a \"template\" is created, any compositeNarrowerMapping that is also a partial (rather than a complete) mapping, should be associated via compositeNarrowerTemplate.\n\nNB: where multiple composite narrower mappings exist on both the subject and object, the following semantics shall apply:\n\nIf the narrower mapping on the subject explicitly refers to a narrower mapping of the object, that assertion shall take precidence. \n\nIf the composite narrower mappings of both the subject and the object are modelled using skos:OrderedCollection, then the ordering of both collections will be respected. Should the size of the respective collections differ, the smaller of the two will be taken as the range of applicable mappings for the whole.\n\nIf the composite narrower mappings of either subject or object are members of the DataMapping class or subclasses thereof and, members (by inference) of the IndexedMapping class, then the mappingIndex shall be used to correlate the templates and non-templates together, whether via exact indexA == indexB semantics, or by linking the indexes to the ordering of an skos:OrderedCollection."^^xsd:string
+**Scope note.** "When a partial mapping intended for use as a \"template\" is created, any compositeNarrowerMapping that is also a partial (rather than a complete) mapping, should be associated via compositeNarrowerTemplate.\n\nNB: where multiple composite narrower mappings exist on both the subject and object, the following semantics shall apply, the earlier taking precedence:\n\nIf the narrower mapping on the subject explicitly refers to a narrower mapping of the object with templateBinding, that assertion shall take precedence.\n\nIf the composite narrower mappings of both the subject and the object are modelled using skos:OrderedCollection, then the ordering of both collections will be respected, and the children in the same position stand for each other. Should the size of the respective collections differ, the smaller of the two will be taken as the range of applicable mappings for the whole.\n\nIf the composite narrower mappings of the subject or the object state a mappingIndex, members of the DataMapping class or subclasses thereof that are (by inference) members of the IndexedMapping class, then the mappingIndex shall be used to correlate the templates and non-templates together by indexA == indexB. Where one side is an skos:OrderedCollection, the position of a child in it is its index.\n\nPositions and indexes are counted from 0, where XPath counts from 1. Several children of the subject that state or bind one child of the object each complete it and write their values. The object states an index once, and two of its children that state one are an error."^^xsd:string
 
 #### `mork:weightedBroader`
 
@@ -4409,7 +4419,7 @@ The datatype properties of MORK first, then those of Executable.
 
 #### `mork:mappingIndex`
 
-**Definition.** used to denote the index of a mapping where it occurs within a collection of mappings.
+**Definition.** The index of a mapping among the children of a mapping or a template, counted from 0 as the positions of an ordered collection are, where XPath counts from 1. Children of an instantiation and of its template that state the same index stand for each other, and several children of an instantiation that state one index each complete the template child. A template states an index once, and two of its children that state one are an error.
 
 **Label.** mapping index
 
@@ -6542,6 +6552,7 @@ Section 6 states no restriction table, so no `shapes/structural.ttl` is generate
 | `mork:LibraryTemplateReadShape` | a template of a library that names a template that is neither in its own library nor in a library its library reads |
 | `mork:LibraryReadingAcyclicityShape` | a scheme that reads itself through `mork:readsLibrary`, so a library that reads a library that reads it back is refused. A cycle of `mork:templateMapping` across libraries is found by `mork:PrecedenceAcyclicityShape`, which reads the edges whichever scheme their ends are in |
 | `mork:LibraryTemplateAnnotationShape` | a template of a library with no `skos:prefLabel` or no `skos:definition`, as a warning. `skos:scopeNote` and `skos:example` are optional |
+| `mork:TemplateIndexShape` | a template, the object of `mork:templateMapping`, that states one `mork:mappingIndex` on two of its children, whether it names them directly, in a collection or by `mork:compositeBroaderMapping`, so no instantiation of it can be read |
 
 The order relations are transitive, which OWL 2 DL forbids from also being asymmetric or irreflexive, so their acyclicity is checked here and not in the ontology. Each shape follows the relation and the named properties it is derived from, so a cycle is found whether or not the relation has been materialised.
 
@@ -7157,6 +7168,28 @@ mork:LibraryTemplateAnnotationShape a sh:NodeShape ;
 			}
 		"""
 	] .
+
+# A template states a mork:mappingIndex once. Two of its children that state the same index would each stand for the same child
+# of an instantiation, so the template is refused wherever it is read (README section 5.5). A child is one the template names
+# with mork:compositeNarrowerMapping, directly or as a member of its collection, or one that names the template with
+# mork:compositeBroaderMapping.
+
+mork:TemplateIndexShape a sh:NodeShape ;
+	sh:targetObjectsOf mork:templateMapping ;
+	sh:sparql [
+		sh:message "A template states a mork:mappingIndex once. The template {$this} states {?index} on both {?first} and {?second}." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+			PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+			SELECT $this ?first ?second ?index WHERE {
+				$this (mork:compositeNarrowerMapping | ^mork:compositeBroaderMapping | mork:compositeNarrowerMapping/skos:memberList/rdf:rest*/rdf:first) ?first , ?second .
+				?first mork:mappingIndex ?index .
+				?second mork:mappingIndex ?same .
+				FILTER (isIRI(?first) && isIRI(?second) && STR(?first) < STR(?second) && ?index = ?same)
+			}
+		"""
+	] .
 ```
 -->
 
@@ -7193,6 +7226,7 @@ Not applicable.
 ## 12. Release Notes
 
 - **0.23.0**.
+  - may invalidate. A template states a `mork:mappingIndex` once. New: `mork:TemplateIndexShape`, which refuses a template that states one index on two of its children. Positions of a collection and indexes are counted from 0, an index against a collection stands for the position, and several children of an instantiation that state one index each complete the template child and write their values, as children that bind one template child do. The definitions of `mork:mappingIndex` and `mork:IndexedMapping` and the scope note of `mork:templateMapping` say so, and section 5.5 states the whole rule.
   - no effect. A template's children are read through their instantiation. A child that stands for a template's child is merged with it, a template child that states no path and that no child stands for writes nothing and is reported, and all three ways of correlating children that the scope note of `mork:templateMapping` gives are read, `mork:templateBinding`, the order of a `skos:OrderedCollection` and `mork:mappingIndex`, in every compiler. A scheme can be written as an equivalent graph with its templates merged in. No term or shape changes.
   - no effect. A set of templates can be kept apart from the schemes that instantiate them. New: `mork:MappingLibrary`, a subclass of `mork:MappingScheme` whose mappings are templates, and `mork:readsLibrary`, by which a scheme names each library it reads, with shapes that refuse a library mapping that is also in a scheme that is not a library, a template of a library that names a template outside its library and the libraries it reads, and a scheme that reads itself through `mork:readsLibrary`, and that warn of a template of a library with no `skos:prefLabel` or `skos:definition`. A scheme that names no library means what it meant before.
   - no effect. An assertion that states `mork:dataMember` writes a member that is a blank node and has a stable name (`mork:memberName`) as the value of that name, and never as a blank node. No term or shape changes, and the compiler's description of a check records the severity its rows are reported as.

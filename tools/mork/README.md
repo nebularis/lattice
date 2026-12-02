@@ -10,6 +10,10 @@ mise exec -- python -m pip install -e ./tools/mork
 
 The package provides the MORK decoder, codebook, community tooling, and MTP generator. Source code lives under `src/` using the standard Python package layout.
 
+## Compiling a scheme to RML
+
+`mork2rml` (`src/mork2rml.py`) compiles a scheme that instantiates a template or reads a library from the merged scheme that `mork_rdf.merge.merge_all` gives, so a template is resolved as the other backends resolve it, from the scheme's own part or from a library it names with `mork:readsLibrary`. Each instantiation takes its template's values and children by the rule of [MORK's README section 5.5](../../ontology/mork/README.md), and a library is never compiled on its own. A graph that instantiates no template and holds no library is read as it is, and compiles to what it always did. What the merge reports, for example a template child that states no path and that nothing stands for, a template that states an index twice or a prefix that still clashes, is logged as a warning. A node that names a template and belongs to no scheme is compiled as a pass-through, with a warning.
+
 ## Proposing mappings
 
 `mork_propose` is what an agent needs to propose a MORK mapping from a source vocabulary to LATTICE, and `mise run mork:propose-mcp` serves it over MCP on standard input and output, for a host such as Claude Desktop. The server holds no model and saves nothing, so a person reviews what the agent keeps.

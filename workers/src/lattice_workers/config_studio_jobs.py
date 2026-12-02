@@ -402,7 +402,12 @@ def _compile_rml(result: _Result, g: Graph) -> None:
     source = g.value(representations[0], URIRef(_MORK + "identifier"))
     if len(schemes) > 1:
         result.finding(SH.Info, f"the schemes are compiled to RML together, under {base}", "RmlTogether")
-    rml = mork2rml.MorkToRmlCompiler(g, base_iri=base, default_source=str(source) if source else None).compile()
+    try:
+        rml = mork2rml.MorkToRmlCompiler(g, base_iri=base, default_source=str(source) if source else None).compile()
+    except ValueError as error:
+        # mork2rml refuses what it cannot compile, such as templates the merge refused. The SPARQL form and the other artefacts stand.
+        result.finding(SH.Violation, f"no RML is written: {error}", "RmlNotCompiled", URIRef(scheme) if scheme else None)
+        return
     result.artefact("mapping.rml.ttl", "text/turtle", rml.serialize(format="turtle"), scheme or "rml")
 
 

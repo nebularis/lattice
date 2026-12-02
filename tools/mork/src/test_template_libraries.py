@@ -175,3 +175,40 @@ def test_a_scope_note_and_an_example_are_optional_and_may_be_stated():
 
 def test_a_mapping_of_a_scheme_that_is_no_library_needs_no_annotation():
     assert results("mm:S a mork:MappingScheme . mm:M a mork:DataMapping ; mork:mappingScheme mm:S ; mork:exactRBoxMatch tgt:title .") == []
+
+
+# --- a template states an index once ---------------------------------------------------------------------------------------
+
+def template_with(children: str, extra: str = "") -> str:
+    return f"""
+        mm:T a mork:DataMapping ; mork:exactTBoxMatch tgt:Person ; {children} .
+        mm:TA a mork:DataMapping ; mork:exactRBoxMatch tgt:a .
+        mm:TB a mork:DataMapping ; mork:exactRBoxMatch tgt:b .
+        mm:I a mork:DataMapping ; mork:templateMapping mm:T .
+        {extra}
+    """
+
+
+def test_a_template_that_states_one_index_on_two_children_is_refused_and_names_both():
+    turtle = template_with("mork:compositeNarrowerMapping mm:TA , mm:TB", "mm:TA mork:mappingIndex 1 . mm:TB mork:mappingIndex 1 .")
+    assert results(turtle) == [("TemplateIndexShape", "Violation")]
+    shapes = Graph().parse(SHAPES, format="turtle")
+    data = Graph().parse(data=PREFIXES + turtle, format="turtle")
+    _, report, _ = validate(data, shacl_graph=shapes, advanced=True, inference="none", allow_warnings=True)
+    messages = [str(m) for m in report.objects(None, SH.resultMessage)]
+    assert len(messages) == 1 and all(f"mapping#{n}" in messages[0] for n in ("T", "TA", "TB")) and "1" in messages[0]
+
+
+def test_children_of_a_template_in_a_collection_or_naming_it_as_their_broader_mapping_are_its_children_too():
+    assert results(template_with("mork:compositeNarrowerMapping [ a skos:OrderedCollection ; skos:memberList ( mm:TA mm:TB ) ]", "mm:TA mork:mappingIndex 1 . mm:TB mork:mappingIndex 1 .")) == [("TemplateIndexShape", "Violation")]
+    assert results(template_with("", "mm:TA mork:compositeBroaderMapping mm:T ; mork:mappingIndex 1 . mm:TB mork:compositeBroaderMapping mm:T ; mork:mappingIndex 1 .")) == [("TemplateIndexShape", "Violation")]
+
+
+def test_a_template_whose_children_state_different_indexes_or_one_index_once_conforms():
+    assert results(template_with("mork:compositeNarrowerMapping mm:TA , mm:TB", "mm:TA mork:mappingIndex 1 . mm:TB mork:mappingIndex 2 .")) == []
+    assert results(template_with("mork:compositeNarrowerMapping mm:TA , mm:TB", "mm:TA mork:mappingIndex 1 .")) == []
+    assert results(template_with("mork:compositeNarrowerMapping mm:TA , mm:TB")) == []
+
+
+def test_two_instantiations_that_state_one_index_each_are_no_violation():
+    assert results(template_with("mork:compositeNarrowerMapping mm:TA , mm:TB", "mm:TA mork:mappingIndex 1 . mm:TB mork:mappingIndex 2 . mm:A mork:mappingIndex 1 . mm:B mork:mappingIndex 1 . mm:I mork:compositeNarrowerMapping mm:A , mm:B .")) == []

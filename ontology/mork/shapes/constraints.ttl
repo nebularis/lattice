@@ -610,3 +610,25 @@ mork:LibraryTemplateAnnotationShape a sh:NodeShape ;
 			}
 		"""
 	] .
+
+# A template states a mork:mappingIndex once. Two of its children that state the same index would each stand for the same child
+# of an instantiation, so the template is refused wherever it is read (README section 5.5). A child is one the template names
+# with mork:compositeNarrowerMapping, directly or as a member of its collection, or one that names the template with
+# mork:compositeBroaderMapping.
+
+mork:TemplateIndexShape a sh:NodeShape ;
+	sh:targetObjectsOf mork:templateMapping ;
+	sh:sparql [
+		sh:message "A template states a mork:mappingIndex once. The template {$this} states {?index} on both {?first} and {?second}." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+			PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+			SELECT $this ?first ?second ?index WHERE {
+				$this (mork:compositeNarrowerMapping | ^mork:compositeBroaderMapping | mork:compositeNarrowerMapping/skos:memberList/rdf:rest*/rdf:first) ?first , ?second .
+				?first mork:mappingIndex ?index .
+				?second mork:mappingIndex ?same .
+				FILTER (isIRI(?first) && isIRI(?second) && STR(?first) < STR(?second) && ?index = ?same)
+			}
+		"""
+	] .

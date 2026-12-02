@@ -282,7 +282,7 @@ mork:InclusionIntent a owl:Class ;
     rdfs:subClassOf mork:IntentNode .
 
 mork:IndexedMapping a owl:Class ;
-    rdfs:comment "A data mapping that occurs at a position in a collection of mappings, which mork:mappingIndex records." ;
+    rdfs:comment "A data mapping that states its position among the children of a mapping or a template, which mork:mappingIndex records, counted from 0. A child of an instantiation and a child of its template that state one index stand for each other." ;
     rdfs:subClassOf mork:DataMapping .
 
 mork:InfoFinding a mork:FindingSeverity, owl:NamedIndividual ;
@@ -1578,7 +1578,7 @@ mork:mappingFor a owl:ObjectProperty ;
 
 mork:mappingIndex a owl:DatatypeProperty ;
     rdfs:label "mapping index" ;
-    rdfs:comment "used to denote the index of a mapping where it occurs within a collection of mappings." ;
+    rdfs:comment "The index of a mapping among the children of a mapping or a template, counted from 0 as the positions of an ordered collection are, where XPath counts from 1. Children of an instantiation and of its template that state the same index stand for each other, and several children of an instantiation that state one index each complete the template child. A template states an index once, and two of its children that state one are an error." ;
     rdfs:subPropertyOf owl:topDataProperty .
 
 mork:mappingRecommendation a owl:DatatypeProperty, owl:FunctionalProperty ;
@@ -2163,7 +2163,7 @@ mork:templateClassMapping a owl:ObjectProperty ;
 mork:templateMapping a owl:ObjectProperty ;
     rdfs:label "has template mapping" ;
     rdfs:comment "Used to denote a deferred mapping where the subject and the object together provide partial mapping semantics and must therefore be taken as a whole by a processing engine.\n\nThis mechanism can be used to reduce the number of assertions required in order to fulfil a mapping, since the object can act as a template - providing partial mapping semantics - and leave the specific details of the mapping to the subject."^^xsd:string ;
-    skos:scopeNote "When a partial mapping intended for use as a \"template\" is created, any compositeNarrowerMapping that is also a partial (rather than a complete) mapping, should be associated via compositeNarrowerTemplate.\n\nNB: where multiple composite narrower mappings exist on both the subject and object, the following semantics shall apply:\n\nIf the narrower mapping on the subject explicitly refers to a narrower mapping of the object, that assertion shall take precidence. \n\nIf the composite narrower mappings of both the subject and the object are modelled using skos:OrderedCollection, then the ordering of both collections will be respected. Should the size of the respective collections differ, the smaller of the two will be taken as the range of applicable mappings for the whole.\n\nIf the composite narrower mappings of either subject or object are members of the DataMapping class or subclasses thereof and, members (by inference) of the IndexedMapping class, then the mappingIndex shall be used to correlate the templates and non-templates together, whether via exact indexA == indexB semantics, or by linking the indexes to the ordering of an skos:OrderedCollection."^^xsd:string ;
+    skos:scopeNote "When a partial mapping intended for use as a \"template\" is created, any compositeNarrowerMapping that is also a partial (rather than a complete) mapping, should be associated via compositeNarrowerTemplate.\n\nNB: where multiple composite narrower mappings exist on both the subject and object, the following semantics shall apply, the earlier taking precedence:\n\nIf the narrower mapping on the subject explicitly refers to a narrower mapping of the object with templateBinding, that assertion shall take precedence.\n\nIf the composite narrower mappings of both the subject and the object are modelled using skos:OrderedCollection, then the ordering of both collections will be respected, and the children in the same position stand for each other. Should the size of the respective collections differ, the smaller of the two will be taken as the range of applicable mappings for the whole.\n\nIf the composite narrower mappings of the subject or the object state a mappingIndex, members of the DataMapping class or subclasses thereof that are (by inference) members of the IndexedMapping class, then the mappingIndex shall be used to correlate the templates and non-templates together by indexA == indexB. Where one side is an skos:OrderedCollection, the position of a child in it is its index.\n\nPositions and indexes are counted from 0, where XPath counts from 1. Several children of the subject that state or bind one child of the object each complete it and write their values. The object states an index once, and two of its children that state one are an error."^^xsd:string ;
     rdfs:subPropertyOf mork:deferredMapping .
 
 mork:templateString a owl:DatatypeProperty, owl:FunctionalProperty ;
