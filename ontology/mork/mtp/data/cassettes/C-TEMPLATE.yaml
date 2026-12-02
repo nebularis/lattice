@@ -1,0 +1,24 @@
+id: C-TEMPLATE
+source: ontology/mork/examples/Patterns/template-instantiation.ttl
+side: target
+focus: "a scheme that instantiates a template of a library it reads, giving the path of each of the template's slots"
+syntax: |
+  A template card names a template, its library and its slots. The proposal does not write the library or the template. It names them.
+  - The scheme names each library it reads with rdl (mork:readsLibrary), by the library's CURIE. A scheme reads only the libraries it names.
+  - A mapping names the template it instantiates with tp (mork:templateMapping), by the template's CURIE. It states the paths of the template itself, such as r (mork:dataRef) for the node's identity.
+  - A slot is a child of the template that states no path. Fill it with a child of the mapping, joined to it with cb, that names the slot with tb (mork:templateBinding) and states the path with r. The slot supplies the match, so the child states none.
+  - The instantiation and the template are taken as one, the instantiation's own values first and the template's where it gives none. A slot no child names writes nothing, and the compile says which.
+  - Declare, with sdl, each prefix the paths use. The prefixes of the library are its own and need no declaring here.
+mcn: |
+  @b <https://example.org/lattice/mtp/patterns/template-instantiation#>
+  @p src=<https://example.org/lattice/mtp/source#>
+  @p lib=<https://example.org/lattice/mtp/library#>
+  %R Source fm mork:RDF lb "contacts held by a source"
+  %X
+  src:Contact RE
+  %T Concepts in Source
+  ContactConcept C ra src:Contact
+  %M Scheme md mork:ReviewMode lb "contacts through a template of a library" rdl lib:Contacts sdl [src <https://example.org/lattice/mtp/source#>]
+  Contact MD f ContactConcept tp lib:ContactTemplate r src:id
+  Contact_Name M cb Contact tb lib:NameSlot r src:name
+  Contact_Phone M cb Contact tb lib:PhoneSlot r src:phone

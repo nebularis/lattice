@@ -35,9 +35,10 @@ class Checked:
 
 
 def check(mcn: str, *, base: str = "urn:mork-propose:out/", at: Optional[datetime] = None,
-          sample: Optional[Graph] = None, target_vocabulary: Optional[Graph] = None, target_shapes: Optional[Graph] = None) -> Checked:
+          sample: Optional[Graph] = None, target_vocabulary: Optional[Graph] = None, target_shapes: Optional[Graph] = None,
+          libraries: Optional[Graph] = None) -> Checked:
     """`at` is the instant the mappings in force are read at, an input and never the clock (PRI-56), the epoch of the
-    proposal when none is given."""
+    proposal when none is given. `libraries` holds the template libraries a proposal may read, the graph `template_cards` reads."""
     import mcn_decoder
     from mork_rdf import CompileError, compile_scheme, run
 
@@ -46,7 +47,7 @@ def check(mcn: str, *, base: str = "urn:mork-propose:out/", at: Optional[datetim
         g = mcn_decoder.decode(mcn)
     except mcn_decoder.McnSyntaxError as error:
         return Checked(None, [("decode", "error", getattr(error, "code", "syntax"), f"line {getattr(error, 'line_no', '?')}", str(error))])
-    return check_graph(g, base=base, at=at, sample=sample, target_vocabulary=target_vocabulary, target_shapes=target_shapes)
+    return check_graph(g, base=base, at=at, sample=sample, target_vocabulary=target_vocabulary, target_shapes=target_shapes, libraries=libraries)
 
 
 TARGETS = ("exactTBoxMatch", "exactRBoxMatch", "inverseRBoxMatch", "exactABoxMatch")
@@ -158,10 +159,12 @@ def meaning_findings(output: Graph, typed_by: dict, vocabulary: Graph, shapes: G
 
 def check_graph(g: Graph, *, base: str = "urn:mork-propose:out/", at: Optional[datetime] = None,
                 sample: Optional[Graph] = None, target_vocabulary: Optional[Graph] = None, compiled_out: Optional[list] = None,
-                target_shapes: Optional[Graph] = None) -> Checked:
+                target_shapes: Optional[Graph] = None, libraries: Optional[Graph] = None) -> Checked:
     """The check of a mapping graph already decoded or parsed, such as the LangGraph pipeline's Turtle. Each compiled
     mapping is appended to `compiled_out` when it is given. With a sample and `target_shapes`, what the run writes is
-    validated against them, read with `target_vocabulary`."""
+    validated against them, read with `target_vocabulary`. The schemes checked are the graph's own. `libraries` is read beside
+    it, as a compile reads the libraries of a workspace, so a scheme that names a library in it reads its templates and one that
+    names a library not in it is told so (`LibraryNotGiven`)."""
     from mork_rdf import CompileError, compile_scheme, run
 
     at = at or datetime(2000, 1, 1, tzinfo=timezone.utc)
@@ -171,9 +174,10 @@ def check_graph(g: Graph, *, base: str = "urn:mork-propose:out/", at: Optional[d
         result.findings.append(("compile", "error", "NoScheme", None, "the proposal declares no mork:MappingScheme, so nothing compiles"))
     if target_vocabulary is not None:
         result.findings.extend(unknown_targets(g, target_vocabulary))
+    read = g + libraries if libraries is not None else g
     for scheme in schemes:
         try:
-            compiled = compile_scheme(g, scheme, base=base, at=at, target_vocabulary=target_vocabulary)
+            compiled = compile_scheme(read, scheme, base=base, at=at, target_vocabulary=target_vocabulary)
         except CompileError as error:
             for f in error.findings:
                 result.findings.append(("compile", f.severity.value, f.code, f.mapping, f.message))

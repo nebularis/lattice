@@ -3,7 +3,7 @@
 # Baseline management, canvases and run panes for the studio - Status
 
 **Unit ID:** `studio-visual-authoring`
-**Status:** building 2026-12-02. SVA-Q1 to SVA-Q16 answered
+**Status:** built 2026-12-02. SVA-Q1 to SVA-Q16 answered
 **Last updated:** 2026-11-12
 **Plan:** [studio-visual-authoring.md](../plans/studio-visual-authoring.md)
 **Sketch:** [studio-visual-authoring.md](../sketches/studio-visual-authoring.md)
@@ -16,7 +16,7 @@ The sketch and the plan were written the same day from a reading of the studio's
 
 The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the sketch records, and asked for the unit to be built autonomously on its branch, committed and pushed there, with no merge from or into another branch. On SVA-Q3 the maintainer asked how many triples the body limit holds, how large a step is and whether the limit comes from the MQTT frames, which the sketch's section 8.2 now answers.
 
-**Next action:** SVA-M2e, the template cards, starting with its design questions for the maintainer. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
+**Next action:** SVA-M2e is built and waits on the maintainer's review, and with it every template library slice. SVA-V1, the real-stack browser suite and `mise run check` on the branch before its merge, is the slice left that waits on nothing, and SVA-X3 waits on the multi-store branch reaching `main`. The unit is built one slice at a time, with one delegated developer at most and a pause after each.
 
 ## Slices
 
@@ -73,7 +73,7 @@ The maintainer answered every question but SVA-Q3 on 2026-11-12, each as the ske
 | SVA-M2b | template libraries in `mork2rml`, `mork_transforms` and MCN | built 2026-12-02 | SVA-M2a |
 | SVA-M2c | a library as a unit, and a compile that reads libraries | built 2026-12-01 | SVA-M2a |
 | SVA-M2d | the Libraries section | built 2026-12-02 | SVA-M1, SVA-M2c |
-| SVA-M2e | template cards for the proposer and the MCP server | building 2026-12-02 | SVA-M2b, SVA-M2c |
+| SVA-M2e | template cards for the proposer and the MCP server | built 2026-12-02 | SVA-M2b, SVA-M2c |
 | SVA-M3a | a mapping's queries over an RDF sample, as a run | built 2026-11-20, building 2026-11-20 | SVA-P3 |
 | SVA-M3b | the sample pane | built 2026-11-20, building 2026-11-20 | SVA-R4, SVA-M3a |
 | SVA-M4 | the output explorer | built 2026-11-17, building 2026-11-17 | SVA-O1, SVA-R4 |
@@ -330,3 +330,4 @@ Asked on 2026-11-12. It answered the studio's decisions and capabilities well (A
 - 2026-12-02: SVA-M2d built, [Validation Pack](../validation/SVA-M2d.md). Mapping mode lists template libraries, the part's to edit and each dependency's read only, a template's form holds its annotations, a child that states no path is drawn as a slot, and "Use a template" names a template and its library and gives a slot a path by a binding. TD-269 and TD-270 opened.
 - 2026-12-02: SVA-M2e marked building, design questions first.
 - 2026-12-02: the maintainer answered SVA-Q91 to SVA-Q93 as leaned. The build started.
+- 2026-12-02: SVA-M2e built, [Validation Pack](../validation/SVA-M2e.md). Template cards give one line per template with its slots, describe_term gives a template in MCN, tools/mork's MCP server and the studio's proposer and MCP server offer template_cards over the libraries a proposal can name, check_mapping is given the same libraries, and the teaching pack gains a cassette on instantiating a template. The template library slices SVA-M2a to SVA-M2e are built.

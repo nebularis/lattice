@@ -1270,6 +1270,11 @@ public final class StudioApi {
                 }
             }
         }
+        if (kind.equals("tool")) {
+            // A MORK tool that reads template libraries reads those a compile of the mapping part reads: the saved part, and below the
+            // dependencies' versions (SVA-Q92).
+            job.addProperty(Cst.contextGraph, m.createResource(Graphs.config(ws, "mapping")));
+        }
         if (kind.equals("publish")) {
             // A publish job's input is its saved part, and the other parts tell the worker what the workspace has not published.
             for (String part : Workspace.CONFIGS) {
@@ -1278,12 +1283,16 @@ public final class StudioApi {
                 }
             }
         }
-        if (fromVersion == null && List.of("validate", "compile", "dry-run", "publish").contains(kind)) {
+        // A mapping proposal and a MORK tool read the template libraries of the dependencies as a compile does, and no import (SVA-Q92).
+        boolean readsLibraries = kind.equals("tool") || (kind.equals("propose") && Cst.MappingLanguageModelProposer.equals(PROPOSERS.get(target)));
+        if (fromVersion == null && (readsLibraries || List.of("validate", "compile", "dry-run", "publish").contains(kind))) {
             // Each version the dependencies reach by cst:pins, once, beside the dependencies' own (ADR-A149 decision 7).
             PinClosure.of(
                 workspace.dependencies().stream().map(this::dependencyGraph).filter(java.util.Objects::nonNull).toList(),
                 this::pinnedGraphs).forEach(graph -> job.addProperty(Cst.contextGraph, m.createResource(graph)));
-            workspace.imports().keySet().forEach(root -> job.addProperty(Cst.contextGraph, m.createResource(Graphs.importedGraphOf(root))));
+            if (!readsLibraries) {
+                workspace.imports().keySet().forEach(root -> job.addProperty(Cst.contextGraph, m.createResource(Graphs.importedGraphOf(root))));
+            }
         }
         job.addProperty(Cst.status, Cst.Queued);
         job.addProperty(Cst.submittedAt, m.createTypedLiteral(now().toString(), XSDDatatype.XSDdateTime));

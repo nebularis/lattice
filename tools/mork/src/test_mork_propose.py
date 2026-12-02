@@ -9,7 +9,8 @@ from pathlib import Path
 
 import pytest
 import yaml
-from rdflib import Graph
+from rdflib import Graph, URIRef
+from rdflib.namespace import RDF
 
 from mork_propose.cards import codebook_card, layer_card, render, source_card
 from mork_propose.rank import candidates, words
@@ -282,3 +283,216 @@ def test_the_communities_baseline_is_the_same_for_the_same_reviews_and_groups_a_
                for c in a.subjects(RDF.type, MORK.SemanticCommunity)]
     lrml = "http://docs.oasis-open.org/legalruleml/ns/v1.0/metamodel#"
     assert any({lrml + "Bearer", lrml + "AuxiliaryParty", lrml + "Obligation"} <= m for m in members)
+
+
+# ---- template cards, and a proposal that instantiates a template (SVA-M2e) ------------------------------------------
+
+LIBRARIES = ROOT / "ontology" / "mork" / "examples" / "Library"
+PROFILES = str(LIBRARIES / "profile-library.ttl")
+PEOPLE = """@b <https://example.org/proposal/people#>
+@p src=<http://example.org/src#>
+@p lib=<http://example.org/profiles#>
+%R Source fm mork:RDF
+%X
+src:Person RE
+%T Concepts
+PersonConcept C ra src:Person
+%M People md mork:ReviewMode rdl lib:Profiles sdl [src <http://example.org/src#>]
+Map_Person MD f PersonConcept tp lib:PersonTemplate r src:id
+Map_PersonName M cb Map_Person tb lib:NameChild r src:name
+Map_PersonEmail M cb Map_Person tb lib:EmailChild r src:mail
+"""
+
+
+def library_graph(*names: str) -> Graph:
+    g = Graph()
+    for name in names:
+        g.parse(LIBRARIES / f"{name}.ttl", format="turtle")
+    return g
+
+
+def test_a_template_card_says_where_the_template_is_what_it_writes_and_what_an_instantiation_gives():
+    from mork_propose.cards import template_cards
+
+    by = {c.curie: c for c in template_cards(library_graph("profile-library"))}
+    assert list(by) == ["lib:EmailChild", "lib:NameChild", "lib:PersonTemplate"]
+    person = by["lib:PersonTemplate"]
+    assert person.kind == "template" and person.label == "Person" and person.definition.startswith("Makes a node for each person")
+    assert person.places == ("library lib:Profiles", "writes class tgt:Person",
+                             "slot lib:EmailChild writes property tgt:email with the path given by the instantiation",
+                             "slot lib:NameChild writes property tgt:name with the path given by the instantiation")
+    # A child is a template of its own line, placed as a part of its template, and it says that its path is given.
+    assert by["lib:NameChild"].places == ("library lib:Profiles", "part of lib:PersonTemplate", "writes property tgt:name", "path given by the instantiation")
+    assert dict(person.prefixes) == {"lib": "http://example.org/profiles#", "tgt": "http://example.org/tgt#"}
+
+
+def test_a_template_card_gives_when_to_use_the_template_and_the_template_it_instantiates():
+    from mork_propose.cards import template_cards
+
+    by = {c.curie: c for c in template_cards(library_graph("common-library", "catalogue-library"))}
+    title = by["lib:BookTitleTemplate"]
+    assert title.definition == "The label template, read at the catalogue's title property. When to use: Use it beneath a datum for a book."
+    assert title.places == ("library lib:Catalogue", "instantiates lib:LabelTemplate", "writes property tgt:title")  # it states its path, so no slot
+    assert by["lib:LabelTemplate"].places[-1] == "path given by the instantiation"
+    assert by["lib:PaperbackRow"].places[:2] == ("library lib:Catalogue", "part of lib:MediumTemplate")
+
+
+def test_template_cards_are_the_same_whatever_order_the_graph_was_read_in_and_never_stored():
+    from mork_propose.cards import render, template_cards
+
+    forward = library_graph("common-library", "catalogue-library", "profile-library")
+    backward = library_graph("profile-library", "catalogue-library", "common-library")
+    first = render("template libraries", template_cards(forward))
+    assert first == render("template libraries", template_cards(backward)) == render("template libraries", template_cards(forward))
+    # Two libraries that bind one prefix to two namespaces each keep their own, the second renamed.
+    assert "# prefix lib: <http://example.org/library#>" in first and "# prefix lib1: <http://example.org/profiles#>" in first
+    assert all(line.startswith(("#", "lib:", "lib1:")) for line in first.splitlines())
+    assert template_cards(Graph()) == []
+
+
+def test_a_library_named_by_a_lineage_and_a_version_lists_each_name_on_the_one_card():
+    from mork_propose.cards import template_cards
+
+    g = library_graph("profile-library")
+    lineage = URIRef("urn:lattice:studio:lineage:profiles")
+    g.add((lineage, RDF.type, URIRef("http://www.nebularis.org/ontologies/Mork#MappingLibrary")))
+    for member in list(g.subjects(URIRef("http://www.nebularis.org/ontologies/Mork#mappingScheme"), URIRef("http://example.org/profiles#Profiles"))):
+        g.add((member, URIRef("http://www.nebularis.org/ontologies/Mork#mappingScheme"), lineage))
+    person = next(c for c in template_cards(g) if c.curie == "lib:PersonTemplate")
+    assert person.places[:2] == ("library lib:Profiles", "library lineage:profiles")
+    assert len([c for c in template_cards(g)]) == 3
+
+
+def test_a_template_with_a_slot_it_inherits_from_the_template_it_instantiates_offers_that_slot():
+    from rdflib import Graph as G
+
+    from mork_propose.cards import template_cards
+
+    g = G().parse(data="""@prefix mork: <http://www.nebularis.org/ontologies/Mork#> . @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+        @prefix t: <http://example.org/t#> . @prefix l: <http://example.org/l#> .
+        l:L a mork:MappingLibrary .
+        l:Base a mork:DataMapping ; mork:mappingScheme l:L ; skos:prefLabel "Base" ; skos:definition "A base." ; mork:exactTBoxMatch t:Thing ; mork:compositeNarrowerMapping l:Part .
+        l:Part a mork:DataMapping ; mork:mappingScheme l:L ; skos:prefLabel "Part" ; skos:definition "A part." ; mork:exactRBoxMatch t:size .
+        l:Fixed a mork:DataMapping ; mork:mappingScheme l:L ; skos:prefLabel "Fixed" ; skos:definition "A fixed part." ; mork:exactRBoxMatch t:kind ; mork:dataInline "x" ; mork:compositeBroaderMapping l:Base .
+        l:Special a mork:DataMapping ; mork:mappingScheme l:L ; skos:prefLabel "Special" ; skos:definition "A special base." ; mork:templateMapping l:Base .""", format="turtle")
+    by = {c.curie: c for c in template_cards(g)}
+    assert [p for p in by["l:Special"].places if p.startswith("slot")] == ["slot l:Part writes property t:size with the path given by the instantiation"]
+    assert not any(p.startswith("slot l:Fixed") for p in by["l:Base"].places)  # it states its value, so no slot
+    assert "instantiates l:Base" in by["l:Special"].places
+
+
+def test_describe_term_on_a_template_gives_its_definition_and_examples_in_full_and_the_template_in_mcn():
+    from mork_propose.server import describe_term
+
+    text = describe_term("lib:LabelTemplate", [str(LIBRARIES / "common-library.ttl")])
+    assert "definition: Writes a source value as the title of the node it sits beneath." in text
+    assert "examples:\n- A book's title, a work's name." in text
+    assert "when to use: Use it for any value that names its subject." in text
+    assert "writes: property tgt:title" in text and "path: the instantiation gives it" in text
+    person = describe_term("lib:PersonTemplate", [PROFILES])
+    assert "- lib:NameChild writes property tgt:name" in person and "mork:templateBinding (mcn tb)" in person
+    assert describe_term("ins:Permission", [PROFILES]).startswith("# ins:Permission")  # a term of a layer is read as before
+    with pytest.raises(ValueError):
+        describe_term("lib:NoSuchTemplate", [PROFILES])
+
+
+@pytest.mark.parametrize("names, template", [(("profile-library",), "profile-library"), (("common-library",), "common-library"), (("common-library", "catalogue-library"), "catalogue-library")])
+def test_the_mcn_of_a_template_decodes_to_the_template_s_own_triples(names, template):
+    import mcn_decoder
+    from rdflib.compare import isomorphic
+    from rdflib.namespace import OWL, RDF
+
+    from mork_propose.cards import _read_templates
+    from mork_propose.describe import template_mcn
+
+    g = library_graph(*names)
+    _, written, homes = _read_templates(g)
+    for node in sorted(homes, key=str):
+        text = template_mcn(g, node, written)
+        decoded = mcn_decoder.decode(text)
+        for triple in list(decoded.triples((None, RDF.type, OWL.NamedIndividual))):
+            decoded.remove(triple)
+        # What it decodes to is a subset of the library's own triples, and holds every triple of each node it writes.
+        nodes = {s for s in decoded.subjects() if s in homes}
+        assert nodes and node in nodes
+        expected = Graph()
+        for n in nodes:
+            for t in g.triples((n, None, None)):
+                expected.add(t)
+        assert isomorphic(decoded, expected), node
+
+
+def test_the_check_reads_the_libraries_it_is_given_and_refuses_a_library_it_is_not():
+    from mork_propose.server import check_mapping
+
+    without = json.loads(check_mapping(PEOPLE, str(LIBRARIES / "profile-source.ttl")))
+    assert "LibraryNotGiven" in {f["code"] for f in without["findings"]} and without["errors"] > 0
+    given = json.loads(check_mapping(PEOPLE, str(LIBRARIES / "profile-source.ttl"), [PROFILES]))
+    assert given["decoded"] and given["errors"] == 0 and given["schemes"] == [{"scheme": "https://example.org/proposal/people#People", "queries": 5, "strata": 1}]
+    assert "LibraryNotGiven" not in {f["code"] for f in given["findings"]} and given["output_triples"] == 4
+
+
+def test_a_proposal_that_instantiates_a_template_is_run_with_the_template_it_names():
+    from mork_propose.check import check
+
+    sample = Graph().parse(LIBRARIES / "profile-source.ttl")
+    checked = check(PEOPLE, sample=sample, libraries=library_graph("profile-library"))
+    assert [f for f in checked.findings if f[1] == "error"] == []
+    written = checked.output
+    assert written is not None
+    tgt = "http://example.org/tgt#"
+    assert len(list(written.subjects(RDF.type, URIRef(tgt + "Person")))) == 2
+    assert {str(o) for o in written.objects(None, URIRef(tgt + "name"))} == {"Ann", "Bo"}
+    assert (None, URIRef(tgt + "email"), None) not in written  # a person of the sample holds no email, and the warning said so
+    staff = check(PEOPLE.replace("src:Person", "src:Employee").replace("PersonConcept", "EmployeeConcept"), sample=sample, libraries=library_graph("profile-library"))
+    assert {str(o) for o in staff.output.objects(None, URIRef(tgt + "email"))} == {"cy@example.org", "di@example.org"}
+    assert [f for f in staff.findings if f[1] in ("error", "warning")] == []
+
+
+def test_a_library_is_given_as_a_file_of_mcn_as_well(tmp_path):
+    from mork_propose.server import check_mapping, template_cards
+
+    library = tmp_path / "library.mcn"
+    library.write_text("""@b <http://example.org/profiles#>
+@p tgt=<http://example.org/tgt#>
+%X
+Profiles SL pl "Profile templates"@en sdl [tgt http://example.org/tgt#]
+PersonTemplate M ms Profiles pl "Person"@en sd "Makes a node for each person a source holds."@en xt tgt:Person cn NameChild,EmailChild
+NameChild M ms Profiles pl "Name"@en sd "The person's name."@en xr tgt:name
+EmailChild M ms Profiles pl "Email"@en sd "The person's email."@en xr tgt:email
+""", encoding="utf-8")
+    cards = template_cards([str(library)])
+    assert "slot" in cards and "NameChild" in cards
+    checked = json.loads(check_mapping(PEOPLE, str(LIBRARIES / "profile-source.ttl"), [str(library)]))
+    assert checked["errors"] == 0
+
+
+def test_the_server_offers_the_template_cards_and_the_libraries_to_the_check():
+    import asyncio
+
+    from mork_propose import server
+
+    tools = {t.name: t for t in asyncio.run(server.build().list_tools())}
+    assert "template_cards" in tools and "libraries" in tools["template_cards"].input_schema["properties"]
+    assert "libraries" in tools["check_mapping"].input_schema["properties"] and "libraries" in tools["describe_term"].input_schema["properties"]
+    assert tools["template_cards"].description
+
+
+def test_the_teaching_pack_teaches_how_a_proposal_instantiates_a_template_and_its_example_runs_with_a_library():
+    from mork_propose.server import check_mapping, teaching_pack
+
+    pack = teaching_pack()
+    assert "cassette C-TEMPLATE" in pack and "mork:templateMapping" in pack and "mork:readsLibrary" in pack and "mork:templateBinding" in pack
+    cassette = yaml.safe_load((ROOT / "ontology" / "mork" / "mtp" / "data" / "cassettes" / "C-TEMPLATE.yaml").read_text(encoding="utf-8"))
+    library = Graph().parse(data="""@prefix mork: <http://www.nebularis.org/ontologies/Mork#> . @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+        @prefix lib: <https://example.org/lattice/mtp/library#> . @prefix tgt: <http://example.org/tgt#> .
+        lib:Contacts a mork:MappingLibrary .
+        lib:ContactTemplate a mork:DataMapping ; mork:mappingScheme lib:Contacts ; skos:prefLabel "Contact" ; skos:definition "A contact." ; mork:exactTBoxMatch tgt:Contact ;
+            mork:compositeNarrowerMapping lib:NameSlot , lib:PhoneSlot .
+        lib:NameSlot a mork:DataMapping ; mork:mappingScheme lib:Contacts ; skos:prefLabel "Name" ; skos:definition "A name." ; mork:exactRBoxMatch tgt:name .
+        lib:PhoneSlot a mork:DataMapping ; mork:mappingScheme lib:Contacts ; skos:prefLabel "Phone" ; skos:definition "A phone." ; mork:exactRBoxMatch tgt:phone .""", format="turtle")
+    from mork_propose.check import check
+
+    checked = check(cassette["mcn"], libraries=library)
+    assert [f for f in checked.findings if f[1] in ("error", "warning")] == []
+    assert len(checked.schemes) == 1

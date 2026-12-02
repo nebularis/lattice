@@ -207,7 +207,7 @@ class ConfigStudioWorker:
         if graph.value(job, CST.kind) == CST.ToolCall:
             from .config_studio_mork_tools import run_tool
 
-            return run_tool(job, input_("configuration"))
+            return run_tool(job, input_("configuration"), self._context(graph, job))
         if graph.value(job, CST.kind) == CST.Fence:
             from .config_studio_publish import fence
 
@@ -260,7 +260,7 @@ class ConfigStudioWorker:
                 baseline = self._read(graph, job, CST.baselineGraph, "baseline", allowed=_own_baseline(graph, job), empty_if_missing=True)
                 rounds = int(os.environ.get("LATTICE_MAPPING_PROPOSER_ROUNDS") or 40)
                 return mapping.propose_mapping(job, input_("configuration") + baseline, provider_from_env(os.environ),
-                                               str(graph.value(job, CST.submittedAt)), rounds)
+                                               str(graph.value(job, CST.submittedAt)), rounds, context=self._context(graph, job))
             if target == CST.SentenceFormProposer:
                 proposer = proposers.SentenceFormProposer()
             elif target == CST.LanguageModelProposer:

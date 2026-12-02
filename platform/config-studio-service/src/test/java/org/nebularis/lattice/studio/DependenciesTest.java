@@ -221,6 +221,24 @@ class DependenciesTest {
     }
 
     @Test
+    void aMappingProposalReadsTheLibrariesOfTheDependenciesAsACompileDoesAndNoOtherProposerDoes() {
+        publishPinning(0);
+        publishPinning(1, 0);
+        assertEquals(200, depend(null, unit(1)).status());
+        String document = CONFIG + "<urn:x:doc> a cst:ImportDocument ; cst:documentRole cst:SourceVocabulary ; cst:documentContent \"<urn:a> <urn:b> <urn:c> .\" ; cst:documentMediaType \"text/turtle\" .\n";
+        ApiResponse proposal = f.send("POST", BASE + "/jobs", "kind=propose&target=mapping-language-model", Map.of("content-type", Fixture.TURTLE), document.getBytes(StandardCharsets.UTF_8));
+        assertEquals(202, proposal.status());
+        Model job = f.store.graph(Graphs.job(proposal.headers().get("Location").substring("/api/jobs/".length())));
+        Set<String> chain = Set.of(Graphs.version(unit(1), digest(1)), Graphs.version(unit(0), digest(0)));
+        assertEquals(chain, contextsOf(job));
+        assertEquals(chain, job.listObjectsOfProperty(Cst.contextGraph).toList().stream().map(o -> o.asResource().getURI()).collect(Collectors.toSet()),
+            "the proposal reads the versions and nothing else, its input being the mapping part");
+        ApiResponse rml = f.send("POST", BASE + "/jobs", "kind=propose&target=sentence-forms", Map.of("content-type", Fixture.TURTLE), CONFIG.getBytes(StandardCharsets.UTF_8));
+        assertEquals(202, rml.status());
+        assertEquals(Set.of(), contextsOf(f.store.graph(Graphs.job(rml.headers().get("Location").substring("/api/jobs/".length())))));
+    }
+
+    @Test
     void aCompileOfAVersionReadsWhatItPinsAndNothingOfTheWorkspace() {
         // The scheme's version pins the second library's, which pins the first's. The workspace follows another lineage and holds parts.
         publishPinning(0);
