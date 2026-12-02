@@ -421,22 +421,22 @@ function ValidationPill({ model }: { model: WorkspaceModel }) {
   const warnings = all.filter((i) => i.severity === "Warning").length;
   if (running) {
     return (
-      <span className="chip accent" role="status">
+      <span className="chip accent" role="status" aria-label="Validation">
         <Spinner size={12} /> Validating
       </span>
     );
   }
   if (failed) {
     return (
-      <span className="chip warn" role="status" title={failed.message}>
+      <span className="chip warn" role="status" aria-label="Validation" title={failed.message}>
         Validation unavailable
       </span>
     );
   }
-  if (violations) return <span className="chip bad" role="status">{violations} {violations === 1 ? "violation" : "violations"}</span>;
-  if (warnings) return <span className="chip warn" role="status">{warnings} {warnings === 1 ? "warning" : "warnings"}</span>;
+  if (violations) return <span className="chip bad" role="status" aria-label="Validation">{violations} {violations === 1 ? "violation" : "violations"}</span>;
+  if (warnings) return <span className="chip warn" role="status" aria-label="Validation">{warnings} {warnings === 1 ? "warning" : "warnings"}</span>;
   return (
-    <span className="chip ok" role="status">
+    <span className="chip ok" role="status" aria-label="Validation">
       Conforms
     </span>
   );

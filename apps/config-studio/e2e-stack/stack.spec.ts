@@ -28,18 +28,18 @@ test("an author edits, sees the compiler's refusal, fixes it and compiles", asyn
   await page.getByRole("button", { name: "Create workspace" }).click();
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   const ws = page.url().split("/w/")[1];
-  await expect(page.getByRole("status")).not.toHaveText("Validating", { timeout: 30_000 });
+  await expect(page.getByRole("status", { name: "Validation" })).not.toHaveText("Validating", { timeout: 30_000 });
 
   await page.goto(`/#/w/${ws}/persistence/${encodeURIComponent(PROFILE)}`);
   const privacy = page.getByRole("region", { name: "Privacy" });
   await privacy.getByRole("button", { name: "Privacy" }).click();
   await privacy.getByRole("button", { name: "Personal data", exact: true }).click();
   await privacy.getByRole("button", { name: "No erasure", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText(/violation/, { timeout: 30_000 });
+  await expect(page.getByRole("status", { name: "Validation" })).toHaveText(/violation/, { timeout: 30_000 });
   await expect(page.locator(".editor")).toContainText("no lawful erasure path");
 
   await privacy.getByRole("button", { name: "Crypto shred", exact: true }).click();
-  await expect(page.getByRole("status")).not.toHaveText(/violation|Validating/, { timeout: 30_000 });
+  await expect(page.getByRole("status", { name: "Validation" })).not.toHaveText(/violation|Validating/, { timeout: 30_000 });
   await page.keyboard.press("ControlOrMeta+s");
   await expect(page.getByRole("button", { name: "Saved" })).toBeDisabled();
 
@@ -70,7 +70,7 @@ test("an author tests an interval condition and reads how a contract resolves, a
   await tests.getByLabel("Expect", { exact: true }).selectOption("Permitted");
   await tests.getByRole("button", { name: "Add test" }).click();
   await expect(tests.getByLabel("fails")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole("status").first()).toHaveText(/violation/);
+  await expect(page.getByRole("status", { name: "Validation" })).toHaveText(/violation/);
   await tests.getByLabel("Expected decision").first().selectOption("Denied");
   await expect(tests.getByText("0 fail")).toBeVisible({ timeout: 30_000 });
 
