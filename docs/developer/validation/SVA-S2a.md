@@ -41,7 +41,7 @@ After any write, the rows a promotion holds for a source are the rows the compil
 | `mise exec -- python -m pytest tools/persistence/tests -q -n 4` | 4981 passed |
 | `mise exec -- mvn -o -f platform/pom.xml -pl config-studio-transforms,config-studio-writer,config-studio-service -am verify` | BUILD SUCCESS. The caller library 128, the outbox 2, the MORK transforms 7, the studio's core 26, the authoring module 9, the service 253, the writer 10, the run worker 77, 0 failures |
 | `mise run check:identifiers` | passed |
-| `mise run check:knowledge` | two tests fail, `test_a_governed_quantum_exists` for STD-338 and STD-324, and `test_the_build_reports_nothing_but_the_known_notes` for notes on CAP-100 and BL-19. This slice touches none of them |
+| `mise run check:knowledge` | two tests fail, `test_a_governed_quantum_exists` for STD-347 and STD-324, and `test_the_build_reports_nothing_but_the_known_notes` for notes on CAP-100 and BL-19. This slice touches none of them |
 
 The real stack was not run.
 
