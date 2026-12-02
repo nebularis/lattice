@@ -1,0 +1,56 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
+# Validation Pack: SVA-V1, the import dialog on the real stack, and the suites no slice ran
+
+**Unit:** [`studio-visual-authoring`](../status/studio-visual-authoring.md), slice SVA-V1, run on 2026-12-02 in autonomous mode, on the unit's branch at `437e38a8`, from the SVA-V1 row of [the plan](../plans/studio-visual-authoring.md).
+
+## Invariant
+
+The import dialog does through the real service, worker and store what it does against the fake service. A workspace's baseline names its imports, the list shows each as missing until a fence job has digested its document and the writer has held it, and a reload reads what is held back from the store. The suites that no slice ran are run, and a failure is recorded with what caused it.
+
+## What changed
+
+- **The journey**, `apps/config-studio/e2e-stack/stack.spec.ts`, the test "the imports of a baseline are listed as missing, the plan shows how each resolves, and confirming holds the resolved one in the store". It makes a workspace from the author's own Turtle whose baseline imports two generic ontologies, under IRIs of `example.org` made for the run. Both are listed as missing, with "2 imports are not held.". The dialog is given one ontology file, an unrelated ontology file and a catalog that maps the second import to `b.ttl`, which is not given. The plan has three rows, the first import "from a dropped file" and the second "missing", the problems list names the catalog's mapping to `b.ttl`, and the status reads "1 to hold now, 0 already held, 1 missing.". Nothing is shown as held before confirming. Confirming runs a fence job in the worker and one request to the service, and the dialog closes. The list shows one held and one missing, with "1 import is not held.". A reload shows the same, read from the store. The ontologies and the catalog are made in the test, as the fake-service journey makes them.
+- The header comment of the file names the new journey. Nothing else in the app, the service or the harness changed.
+
+## Where the real stack differs from the fake service
+
+- The journey cannot assert what the service received, as the fake journey does with `fake.holds` and `fake.saves`. It asserts what the author sees, and the reload reads the held import back from the store.
+- A job is asynchronous on the real stack, so the dialog closing waits up to 60 seconds and the first list up to 30.
+- The IRIs carry the run's timestamp, so a store that keeps earlier runs never holds an import under the same IRI, and the row names are matched with a pattern.
+
+## Choices the brief did not settle
+
+1. **The run's Playwright build.** The installed browsers under `/opt/pw-browsers` are build 1243 and the checkout's Playwright asks for 1248, so every fake-service journey failed at once on the first run. `PLAYWRIGHT_BROWSERS_PATH` was set to a folder in the session's scratchpad and `yarn playwright install chromium` was run once there. Nothing in the repository depends on it.
+2. **The two failing real-stack tests were left as they are.** See the results. Where the fix belongs is a design decision, and the options are below.
+
+## Results
+
+Each result below is from the full output.
+
+- **`mise run test:config-studio-browser`**, first run, without the browser path set, exit 1. Every fake-service journey failed in milliseconds with `browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1248`. Not counted below.
+- **`mise run test:config-studio-browser`**, second run, with the browser path set, exit 1 after 490 seconds.
+  - The fake-service suite, 101 passed, 3 skipped, in 6.6 minutes, 0 failed.
+  - The real-stack suite, 2 passed and 2 failed in 33.3 seconds, in the order they ran.
+    - failed, "an author edits, sees the compiler's refusal, fixes it and compiles"
+    - failed, "an author tests an interval condition and reads how a contract resolves, against the real engines"
+    - passed, "the broker lets a browser in only as its principal, with the session's key, and onto its own tab's topics only"
+    - passed, "the imports of a baseline are listed as missing, the plan shows how each resolves, and confirming holds the resolved one in the store", the journey added, 4.2 seconds.
+- **Why the two failed.** The browser topology starts no run worker (`run_workers` is 0), so the service warns "No worker consumes lattice.studio.runs.interactive" and "No worker consumes lattice.studio.runs", and the page shows the warnings in a `role="status"` banner (`StartWarnings`, from the studio-worker-liveness plan). The first test's `getByRole("status")` then matches the banner and the validation chip, which is a strict mode violation at line 31. The second test's `getByRole("status").first()` is the banner and not the validation's, so `/violation/` is never found, at line 73. Neither failure touches the code of this unit's slices. They are the first run of the two older tests since the banner was added.
+- **An experiment, not a fix.** The real-stack suite was run alone against a topology started as the harness's browser topology with `run_workers=1`, from a script outside the repository. All four tests passed, in 32.0 seconds, the two failed tests among them. The banner is the only cause that run found.
+- **`mise run studio:liveness`**, exit 0, 5 passed, 13 warnings (a deprecation in `langsmith`), in 90.36 seconds.
+- **`mise run studio:integration`**, exit 0, 5 passed, 16 deselected, 13 warnings, in 107.06 seconds.
+- **What was left behind.** After each run no studio process, container, port or run folder of the harness remained, and `.build/studio-harness` held only its `_cache` of downloaded jars. Erlang's `epmd` stayed after the runs (PDD-25) and was stopped with `epmd -kill`. There is no Docker daemon in this session, so the `compose` runner was not used.
+- `mise run check` was not run, as the brief says. The writing rules were not run as a task.
+
+## Open for the maintainer
+
+The two older real-stack tests fail on the banner. The options are
+
+1. **Start a run worker in the browser topology**, `Topology(name="browser", run_workers=1)` in `tools/testing/studio_harness/src/lattice_testing_studio_harness/browser.py`. It makes the stack the suite runs on the one `studio:up` starts, and the experiment passed. It costs a process and the transforms jar, which `browser.py` does not package now.
+2. **Scope the two tests' locators** to the validation chip, so the banner never matches. The suite then runs with a banner showing and the page covered by it.
+3. **Dismiss the banner** at the start of each test. It leaves the suite without a worker for the runs, which the studio reports as a warning.
+
+## Placement
+
+T0
