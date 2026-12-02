@@ -10,44 +10,50 @@
 
 ## Current position
 
-The maintainer asked on 2026-12-02 for a sketch, a plan and a backlog entry on providing .NET versions of all the Java services, with a view on whether code generation, with formal methods or without, can reduce the cost of two codebases. Nothing is built. The sketch and the plan were written the same day from a reading of the Java modules, the contracts and the studio harness on this tree, and they are proposed for review.
+The maintainer asked on 2026-12-02 for a sketch, a plan and a backlog entry on providing .NET versions of all the Java services, with a view on whether code generation, with formal methods or without, can reduce the cost of two codebases, and then asked that the plan rest on a careful reading of all the Java source. Nothing is built. Version 0.2 of the sketch and the revised plan rest on a reading of every Java file in scope, main and test, on this tree.
 
-The sketch's main findings are that at most about 14% of the studio's Java is of a declarative kind a generator could take, that the service's tests are larger than the service and are the part most worth writing once, and that XSLT 3.0, JOLT and RELAX NG have no free .NET equal that we know of. Every claim about a .NET library is unverified until DN-0 probes it.
+The sketch's main findings are that the contract leaves much of the wire to the Java source, that the studio is already written in three languages with several facts copied by hand, that the service's tests move to shared cases by seam and only partly, that about 5,000 lines are pure logic of which the caller libraries are 2,800, and that the run worker's simulators cannot be faithfully native, since they are Apache Jena ARQ by decision. Every claim about a .NET library is unverified until DN-0 probes it.
 
-**Next action:** the maintainer's answers to DN-Q1 to DN-Q11 in the sketch's section 7. DN-Q1, DN-Q2, DN-Q7 and DN-Q10 open phase 1, which needs no .NET and can start on the Java studio alone.
+**Next action:** the maintainer's answers to DN-Q1 to DN-Q16 in the sketch's section 7. DN-Q1 and DN-Q4 open DN-0. DN-3b, the vectors the caller libraries lack, waits on nothing.
 
 ## Slices
 
 | Slice | Deliverable | State | Blocked on |
 |---|---|---|---|
-| DN-0 | probes of each .NET equivalent, each run and recorded | planned | DN-Q1 |
-| DN-1 | a decision record on layout, toolchain, parity and the engine gaps, with an empty solution that builds | planned | DN-0 |
-| DN-2a | the harness names an implementation for each component of a topology | planned |  |
-| DN-2b | the service's API cases as data, with a runner over a base URL | planned | DN-2a |
-| DN-2c | write cases and run cases, with runners over the broker | planned | DN-2a |
-| DN-3 | the parity manifest, the pair rule and `check:parity` | planned |  |
-| DN-4 | the minting library for .NET, held to the vectors | planned | DN-1 |
-| DN-5 | the persistence caller library for .NET, held to the vectors | planned | DN-0, DN-1 |
-| DN-6a | vocabulary terms, graph IRIs and the AMQP topology generated for Java and C# | planned | DN-1, `studio-visual-authoring` merged |
-| DN-6b | wire types, codecs and settings generated from the contracts | planned | DN-6a, ADR-A135 accepted |
-| DN-7a | the core's store, model, commands and codec in .NET | planned | DN-5, DN-6b |
-| DN-7b | `Writer` in .NET | planned | DN-7a, DN-2c |
-| DN-8 | the writer process, milestone M1 | planned | DN-7b, DN-2a |
-| DN-9a | the HTTP server, the refusals and the authenticators | planned | DN-7a, DN-2b |
+| DN-0 | probes of each .NET equivalent and of the Java engines under IKVM, each run and recorded | planned | DN-Q1, DN-Q4 |
+| DN-1 | a decision record on layout, toolchain, the level of all, parity and the reference, with analyzers as checks and an empty solution that builds | planned | DN-0 |
+| DN-2a | the write wire as files: a schema for commands and replies, the limits, rules and name schemes as tables | planned | `studio-visual-authoring` merged |
+| DN-2b | the HTTP wire as files: an OpenAPI document, the kind and target tables, the MCP catalogue, a table of refusals | planned | DN-2a |
+| DN-2c | stated forms for a skolem name, a timestamp, each number's datatype and the three string orders | planned | DN-Q3, DN-Q12 |
+| DN-3a | the harness names an implementation for each component, and the test profile | planned | DN-Q14 |
+| DN-3b | vectors for what the caller libraries' vectors do not reach, moved under `contracts/` | planned |  |
+| DN-3c | write cases at the writer's seam | planned | DN-2a, DN-3a |
+| DN-3d | HTTP cases, the 55 plain ones and the 130 that need the profile | planned | DN-2b, DN-3a |
+| DN-3e | run cases, a message in and frames out | planned | DN-3a, DN-Q15 |
+| DN-3f | the parity manifest, the pair rule and `check:parity` | planned | DN-Q10 |
+| DN-4a | constants and tables generated for Java, Python and C# | planned | DN-2a, DN-2b, MSA-I12's emitter |
+| DN-4b | the frame type and validator, the command codec and the settings generated | planned | DN-4a, ADR-A135 accepted |
+| DN-5a | `Writer`'s handlers as functions of a state and a command, in Java | planned | DN-3c |
+| DN-5b | the run registry as a named state machine, in Java | planned | DN-3e |
+| DN-6 | the minting library for .NET | planned | DN-1, DN-3b, DN-Q13 |
+| DN-7 | the persistence caller library for .NET | planned | DN-1, DN-3b, DN-Q16 |
+| DN-8a | the core's store, model, commands, codec and binder in .NET | planned | DN-7, DN-4b |
+| DN-8b | `Writer` in .NET | planned | DN-8a, DN-5a |
+| DN-8c | the writer process, milestone M1 | planned | DN-8b, DN-3a, DN-2c |
+| DN-9a | the HTTP adapter, static files, the authenticators and the broker's authorisation backend | planned | DN-8a, DN-3d |
 | DN-9b | the API's routes | planned | DN-9a |
 | DN-9c | the MCP endpoint | planned | DN-9b |
-| DN-9d | the job bus, the run registry and the relay, milestone M2 | planned | DN-9b, DN-2c |
-| DN-10 | `mork-transforms` in .NET | planned | DN-1 |
-| DN-11 | the run worker, milestone M3 | planned | DN-10, DN-9d |
-| DN-12 | the authoring library | planned | DN-10 |
-| DN-13 | the outbox, the dataset SPI with its Fuseki adapter, and the graph access policy | planned | DN-1 |
-| DN-14 | release integration and the surface workflow | planned | DN-13 |
-| DN-15 | a model of the write protocol that generates cases | planned | DN-2c |
-| DN-16 | a model of the run protocol that generates cases | planned | DN-15 |
-| DN-17 | an assessment of the write kernel as a generated core, for the evaluator plan | planned | EV-3 |
-| DN-18 | Compose images, `studio:up`, the guides and the release note for the .NET components | planned | DN-11 |
+| DN-9d | the job bus, the notifier, the run registry and the relay | planned | DN-9b, DN-5b, DN-3e |
+| DN-9e | documents: validation, report and conversion, milestone M2 | planned | DN-9b, DN-Q5 |
+| DN-10 | the run worker at the level DN-Q4 chooses, milestone M3 | planned | DN-9d, DN-Q4 |
+| DN-11 | a model of the write protocol that generates cases | planned | DN-3c |
+| DN-12 | a model of the run protocol that generates cases | planned | DN-5b, DN-11 |
+| DN-13 | an assessment of a generated kernel, the caller libraries first, for the evaluator plan | planned | EV-2 or EV-3 |
+| DN-14 | Compose images, `studio:up`, the guides and the release note for the .NET components | planned | DN-10 |
+| DN-15 | a platform library nothing runs today, ported when something first runs it | planned | a first user |
 
 ## History
 
 - 2026-12-02: the sketch and the plan written at the maintainer's request and proposed for review, with BL-28 in the backlog until the plan is accepted. DN-Q1 to DN-Q11 raised, all open. No .NET tool was run in the session that wrote them, so the sketch marks each claim about a .NET library as a hypothesis for DN-0.
 - 2026-12-02: the commit that adds these documents skipped the hook's `identifiers` check alone, with `LATTICE_HOOKS_SKIP=identifiers`. The check failed on TSD-75 to TSD-79, which the triple-store record moves to the `triple-stores` domain and which the copy of that domain on the machine that wrote this did not define. The same five errors are reported on the tree without these documents, and no identifier these documents cite is among them. Every other hook check passed. `mise run check:identifiers` is to be run again on a machine whose domain is current.
+- 2026-12-02: at the maintainer's request every Java file in scope was read in full, main and test, by six readers, one a module group, and the claims the sketch leans on most were checked against the source again. The sketch is version 0.2 and lists nine places where version 0.1 was wrong. The plan is revised to 31 slices: the contract is closed and the kit built on Java first, the kernels are made explicit in Java, and the run worker stays a JVM process by the leaning of DN-Q4. DN-Q12 to DN-Q16 raised. The reading found a probable defect, a PATCH body the HTTP adapter does not read, reported to the maintainer and not changed. The knowledge index's store was corrupted while several readers asked it at once, and was rebuilt. The commit of this revision skipped the hook's `identifiers` check alone, for the reason the entry above gives, the same five errors and no other.
