@@ -3,7 +3,7 @@
 # .NET versions of the Java services - Status
 
 **Unit ID:** `dotnet-services`
-**Status:** built 2026-12-03
+**Status:** building 2026-12-03
 **Last updated:** 2026-12-03
 **Plan:** [dotnet-services.md](../plans/dotnet-services.md)
 **Sketch:** [dotnet-services.md](../sketches/dotnet-services.md)
@@ -21,7 +21,7 @@ The sketch's main findings are that the contract leaves much of the wire to the 
 | Slice | Deliverable | State | Blocked on |
 |---|---|---|---|
 | DN-0 | probes of each .NET equivalent, and the engine spike: SaxonCS-HE, Jolt.Net, and a simulation on Jena through a server against dotNetRDF in memory | planned | DN-Q1 |
-| DN-0k | a decision record, Proposed, and then dotNetRDF in memory as a fourth engine of the conformance runs and of the benchmarks that take an engine list, behind a test-only kit | built 2026-12-03 | the persistence suite, which has no per-engine expectation for about 118 failing cases |
+| DN-0k | a decision record, Proposed, and then dotNetRDF in memory as a fourth engine of the conformance runs and of the benchmarks that take an engine list, behind a test-only kit | building 2026-12-03 |  |
 | DN-1 | a decision record on layout, toolchain, the level of all, parity and the reference, with analyzers as checks and an empty solution that builds | planned | DN-0 |
 | DN-2a | the write wire as files: a schema for commands and replies, the limits, rules and name schemes as tables | planned | `studio-visual-authoring` merged |
 | DN-2b | the HTTP wire as files: an OpenAPI document, the kind and target tables, the MCP catalogue, a table of refusals | planned | DN-2a |
@@ -63,3 +63,4 @@ The sketch's main findings are that the contract leaves much of the wire to the 
 - 2026-12-02: the maintainer corrected the sketch's section on engines. A simulation may run on Jena through a server, or on dotNetRDF's own engine if it is named, which ADR-A154's decision 12 allows and version 0.2 misread. Saxonica publishes a Home Edition for .NET, SaxonCS-HE 13.1.0, and a C# port of JOLT exists, Jolt.Net, unmaintained since 2019. The sketch is version 0.3, the run worker is in the goal again as DN-10a to DN-10c, and DN-0 gains the engine spike the maintainer asked for. The package pages and repositories were read. Saxonica's download page, dotNetRDF's documentation site and the second Jolt library's site were not, and are still to check. The commit skipped the hook's `identifiers` check alone, as before.
 - 2026-12-03: slice DN-0k opened for dotNetRDF in memory as a fourth engine of the conformance runs. ADR-A157 was proposed and the maintainer accepted it the same day. The commits of the slice skipped the hook's `identifiers` check alone, for the reason the entry of 2026-12-02 gives.
 - 2026-12-03: DN-0k built. dotNetRDF 3.5.2 runs the engine probes, the MORK compilers' tests and Eligibility's differential tests, and the store-probes benchmark. Seven divergences are TSD-81 to TSD-87. It is not in the persistence conformance task, where about 118 cases fail with no per-engine way to record them, which ADR-A157's decision 5 did not foresee. The [Validation Pack](../validation/DN-0k.md) has the runs.
+- 2026-12-03: DN-0k marked building again. The 117 persistence cases that fail on dotNetRDF were classified into eight causes, four of them new. The maintainer agreed to record the new findings with probes, and to give the persistence suite a table of expected failures keyed by engine and test, each row naming its findings.
