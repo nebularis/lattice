@@ -28,7 +28,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | config-studio | unit |  | merged 2026-10-30 |  | [plan](plans/config-studio.md), [status](status/config-studio.md) |
 | design-sketches-validation-summary | unit |  | merged 2026-09-20 |  | [status](status/design-sketches-validation-summary.md) |
 | documentation-link-repair | unit |  | planned |  | [plan](plans/documentation-link-repair.md), [status](status/documentation-link-repair.md) |
-| dotnet-services | multi-slice unit in phases | DN | planned | DN-0 | [plan](plans/dotnet-services.md), [status](status/dotnet-services.md) |
+| dotnet-services | multi-slice unit in phases | DN | building 2026-12-03 | DN-0 | [plan](plans/dotnet-services.md), [status](status/dotnet-services.md) |
 | eligibility-compiler | unit |  | built 2026-09-25 |  | [plan](plans/eligibility-compiler.md), [status](status/eligibility-compiler.md) |
 | ensemble | unit | ES | briefed | ES-0 | [plan](plans/ensemble.md), [status](status/ensemble.md), 2 Validation Packs |
 | formal-methods-track-b | phase | FMB | building 2026-10-09 | FMB-1 | [plan](plans/formal-methods-track-b.md), [status](status/formal-methods-track-b.md) |
@@ -244,6 +244,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | HQ-8 | HQ-8 | computable-contract-substrate | planned |  | docs/developer/status/computable-contract-substrate.md#slice-board |
 | HQ-9 | HQ-9 | computable-contract-substrate | planned |  | docs/developer/status/computable-contract-substrate.md#slice-board |
 | DN-0 | probes of each .NET equivalent, and the engine spike: SaxonCS-HE, Jolt.Net, and a simulation on Jena through a server against dotNetRDF in memory | dotnet-services | planned | DN-Q1 | docs/developer/status/dotnet-services.md#slices |
+| DN-0k | a decision record, Proposed, and then dotNetRDF in memory as a fourth engine of the conformance runs and of the benchmarks that take an engine list, behind a test-only kit | dotnet-services | building 2026-12-03 | the decision accepted, for everything after the record | docs/developer/status/dotnet-services.md#slices |
 | DN-1 | a decision record on layout, toolchain, the level of all, parity and the reference, with analyzers as checks and an empty solution that builds | dotnet-services | planned | DN-0 | docs/developer/status/dotnet-services.md#slices |
 | DN-2a | the write wire as files: a schema for commands and replies, the limits, rules and name schemes as tables | dotnet-services | planned | `studio-visual-authoring` merged | docs/developer/status/dotnet-services.md#slices |
 | DN-2b | the HTTP wire as files: an OpenAPI document, the kind and target tables, the MCP catalogue, a table of refusals | dotnet-services | planned | DN-2a | docs/developer/status/dotnet-services.md#slices |
