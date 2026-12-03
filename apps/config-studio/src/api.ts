@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
 // The service's HTTP API (contracts/config-studio/README.md). Every body is Turtle.
 
-import { COMMENT, CST, Graph, LABEL, localName } from "@lattice/authoring-domain";
+import { COMMENT, CST, Graph, LABEL, OWL, localName } from "@lattice/authoring-domain";
+import type { OntologyHeader } from "./rdf/imports";
 import { patchOf, patchTrig } from "./rdf/patch";
 import { readJob, type Job } from "./rdf/report";
 import { CONFIG_PARTS, type ConfigPart, type Part } from "./rdf/split";
 import { authHeaders } from "./session";
 import { connected, watch } from "./events";
+import type { RunKind, StartRunResult } from "./runs";
 
 export type GraphName = Part;
 export type Target = ConfigPart;
@@ -52,7 +54,7 @@ export interface WorkspaceSummary {
   /** The published lineages it follows and the versions it pins (ADR-A149 decision 7). */
   dependsOn: string[];
   /** The imports it holds, fenced and stored once by digest (ADR-A149 decision 6). */
-  imports: { graph: string; digest: string; label: string }[];
+  imports: { graph: string; digest: string; label: string; ontology?: string; version?: string }[];
 }
 
 export type Mode = "locked" | "read-only" | "shared";
@@ -78,7 +80,13 @@ function summary(graph: Graph, iri: string): WorkspaceSummary {
     dependsOn: graph.objects(iri, CST("dependsOn")).map((d) => d.value).sort(),
     imports: graph
       .objects(iri, CST("holdsImport"))
-      .map((g) => ({ graph: g.value, digest: g.value.replace("urn:lattice:studio:import:", ""), label: graph.value(g.value, LABEL) ?? "Import" }))
+      .map((g) => ({
+        graph: g.value,
+        digest: g.value.replace("urn:lattice:studio:import:", ""),
+        label: graph.value(g.value, LABEL) ?? "Import",
+        ontology: graph.value(g.value, CST("declaresOntology")),
+        version: graph.value(g.value, CST("declaresVersion")),
+      }))
       .sort((a, b) => a.label.localeCompare(b.label)),
     revisions: Object.fromEntries((["baseline", ...CONFIG_PARTS] as GraphName[]).map((name) => [name, n(name)])) as Record<GraphName, number>,
   };
@@ -87,6 +95,38 @@ function summary(graph: Graph, iri: string): WorkspaceSummary {
 export const api = {
   async vocabulary(): Promise<string> {
     return (await request("/api/vocabulary")).text();
+  },
+
+  /**
+   * LATTICE's own ontology documents the service stages (SVA-B2b), from each document's ontology IRI and each version IRI it declares to
+   * its header. Empty when the service stages none, which it says with 404, so an older service behaves as it did.
+   */
+  async stagedOntologies(): Promise<Map<string, OntologyHeader>> {
+    let text: string;
+    try {
+      text = await (await request("/api/ontologies")).text();
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) return new Map();
+      throw e;
+    }
+    const graph = Graph.parse(text);
+    const staged = new Map<string, OntologyHeader>();
+    for (const node of graph.ofType(OWL("Ontology"))) {
+      const version = graph.value(node, OWL("versionIRI"));
+      const header: OntologyHeader = {
+        ontologyIri: node.value,
+        imports: graph.objects(node, OWL("imports")).map((o) => o.value).sort(),
+        ...(version === undefined ? {} : { versionIri: version }),
+      };
+      staged.set(node.value, header);
+      if (version !== undefined) staged.set(version, header);
+    }
+    return staged;
+  },
+
+  /** The text of the staged document whose ontology IRI or version IRI is `iri`, as Turtle. */
+  async stagedOntology(iri: string): Promise<string> {
+    return (await request(`/api/ontologies?${new URLSearchParams({ iri })}`)).text();
   },
 
   async samples(): Promise<Sample[]> {
@@ -202,15 +242,29 @@ export const api = {
     return Graph.parse(await response.text());
   },
 
+  /** Submits a fence job for one imported document and gives the job's id. The body is the document as the author supplied it. */
+  async submitFence(id: string, text: string, mediaType: string): Promise<string> {
+    const response = await request(`/api/workspaces/${id}/jobs?kind=fence&target=import`, { method: "POST", headers: { "Content-Type": mediaType }, body: text });
+    return (response.headers.get("Location") ?? "").split("/").pop() ?? "";
+  },
+
+  /** Holds the imports that finished fence jobs digested, all in one request and all or none (at most 64), each under its label. */
+  async holdImports(id: string, imports: { job: string; label: string }[]): Promise<WorkspaceSummary> {
+    const query = new URLSearchParams();
+    for (const i of imports) query.append("job", i.job);
+    for (const i of imports) query.append("label", i.label);
+    const held = await request(`/api/workspaces/${id}/imports?${query}`, { method: "POST" });
+    return summary(Graph.parse(await held.text()), `urn:lattice:studio:ws:${id}`);
+  },
+
   /** Fences an import: digested by a job, then held by the workspace, stored once whichever workspaces hold it. */
   async fenceImport(id: string, text: string, mediaType: string, label: string): Promise<WorkspaceSummary> {
-    const response = await request(`/api/workspaces/${id}/jobs?kind=fence&target=import`, { method: "POST", headers: { "Content-Type": mediaType }, body: text });
-    const job = (response.headers.get("Location") ?? "").split("/").pop() ?? "";
+    const job = await api.submitFence(id, text, mediaType);
     const done = await awaitJob(job);
     if (done.status === "Failed") throw new Error(done.failure ?? "The import could not be read.");
-    const held = await request(`/api/workspaces/${id}/imports?job=${job}&label=${encodeURIComponent(label)}`, { method: "POST" });
+    const held = await api.holdImports(id, [{ job, label }]);
     void api.deleteJob(job).catch(() => undefined);
-    return summary(Graph.parse(await held.text()), `urn:lattice:studio:ws:${id}`);
+    return held;
   },
 
   async importGraph(id: string, digest: string): Promise<Graph> {
@@ -256,7 +310,7 @@ export const api = {
     }
   },
 
-  async submit(id: string, kind: "validate" | "compile" | "assemble" | "propose" | "dry-run", target: Target | "sentence-forms" | "language-model" | "odrl" | "mapping-language-model" | "rml", config: Graph): Promise<string> {
+  async submit(id: string, kind: "validate" | "compile" | "assemble" | "propose" | "dry-run", target: Target | "baseline" | "sentence-forms" | "language-model" | "odrl" | "mapping-language-model" | "rml", config: Graph): Promise<string> {
     const response = await request(`/api/workspaces/${id}/jobs?kind=${kind}&target=${target}`, {
       method: "POST",
       headers: { "Content-Type": TURTLE },
@@ -265,18 +319,36 @@ export const api = {
     return (response.headers.get("Location") ?? "").split("/").pop() ?? "";
   },
 
-  /** Runs a finished compile job's XSLT stylesheets or JOLT chains over a sample in XML or JSON, through the transforms
-   * worker, and answers at once. The run is never stored (ADR-A148). */
-  async transform(id: string, compileJob: string, mediaType: string, sample: string): Promise<Job> {
-    const response = await request(`/api/workspaces/${id}/transforms?job=${encodeURIComponent(compileJob)}`, {
+  /**
+   * Starts a run over an input that is not saved (ADR-A154). Without `wait` the service accepts it with `202` and the run's IRI, and its
+   * frames reach the tab's events. With `wait` the answer is the frames, `200`, or `504` at the deadline. Every refusal the contract names is
+   * returned and not thrown, with the service's text and, for `429`, the seconds it asks to wait.
+   */
+  async startRun(
+    id: string,
+    query: { kind: RunKind; target: string; job: string; tab: string; deadline?: string; wait: boolean },
+    body: string,
+    mediaType: string,
+    signal?: AbortSignal,
+  ): Promise<StartRunResult> {
+    const params = new URLSearchParams({ kind: query.kind, target: query.target, job: query.job, tab: query.tab });
+    if (query.deadline !== undefined) params.set("deadline", query.deadline);
+    if (query.wait) params.set("wait", "true");
+    const response = await fetch(`/api/workspaces/${id}/runs?${params}`, {
       method: "POST",
-      headers: { "Content-Type": mediaType },
-      body: sample,
+      headers: { Accept: query.wait ? "application/json" : TURTLE, ...authHeaders(), "Content-Type": mediaType },
+      body,
+      signal,
     });
-    const graph = Graph.parse(await response.text());
-    const run = graph.ofType(CST("Transform"))[0];
+    if (response.status === 504) return { kind: "deadline" };
+    if (!response.ok) {
+      const retry = Number(response.headers.get("Retry-After"));
+      return { kind: "refused", status: response.status, message: (await response.text()) || response.statusText, ...(response.status === 429 && Number.isFinite(retry) && retry > 0 ? { retryAfter: retry } : {}) };
+    }
+    if (query.wait) return { kind: "frames", frames: await response.json() };
+    const run = Graph.parse(await response.text()).ofType(CST("Run"))[0];
     if (!run) throw new ApiError(502, "the reply does not describe the run");
-    return readJob(graph, run.value);
+    return { kind: "accepted", run: run.value };
   },
 
   async job(jobId: string): Promise<Job> {

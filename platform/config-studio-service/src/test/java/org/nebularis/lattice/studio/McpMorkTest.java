@@ -38,6 +38,7 @@ class McpMorkTest {
     @TempDir Path dir;
     Fixture f;
     final List<String> asked = new ArrayList<>();
+    final List<List<String>> contexts = new ArrayList<>();
 
     @BeforeEach
     void setUp() throws IOException {
@@ -55,6 +56,7 @@ class McpMorkTest {
             Model input = fx.store.graph(Graphs.jobInput(job));
             String tool = input.listObjectsOfProperty(Cst.toolName).next().asLiteral().getString();
             asked.add(tool);
+            contexts.add(fx.store.graph(jobIri).listObjectsOfProperty(Cst.contextGraph).mapWith(o -> o.asResource().getURI()).toList());
             Model done = fx.store.graph(jobIri);
             Resource j = done.createResource(jobIri);
             done.removeAll(j, Cst.status, null);
@@ -95,6 +97,16 @@ class McpMorkTest {
         assertEquals("check_mapping ran", call("mork_check_mapping", "{\"workspace\":\"" + WS + "\",\"mcn\":\"%M S\"}"));
         assertEquals("candidate_terms ran", call("mork_candidate_terms", "{\"workspace\":\"" + WS + "\",\"source\":\"<urn:a> <urn:b> <urn:c> .\",\"term\":\"ex:X\"}"));
         assertEquals(List.of("check_mapping", "candidate_terms"), asked);
+    }
+
+    @Test
+    void theTemplateCardsAreAToolOfTheWorkerThatReadsTheSavedMappingPart() {
+        ApiResponse listed = f.send("POST", "/mcp", null, new HashMap<>(Map.of("content-type", "application/json")),
+            "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"tools/list\",\"params\":{}}".getBytes(StandardCharsets.UTF_8));
+        assertTrue(new String(listed.body(), StandardCharsets.UTF_8).contains("\"mork_template_cards\""), "the server lists the tool");
+        assertEquals("template_cards ran", call("mork_template_cards", "{\"workspace\":\"" + WS + "\"}"));
+        assertEquals(List.of("template_cards"), asked);
+        assertTrue(contexts.get(0).contains(Graphs.config(WS, "mapping")), "the job reads the saved mapping part, and the dependencies' versions beside it");
     }
 
     @Test

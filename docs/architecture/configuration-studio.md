@@ -21,6 +21,8 @@ flowchart LR
     MQ["RabbitMQ queue lattice.studio.jobs"]
     TQ["RabbitMQ queue lattice.studio.transforms"]
     TW["transforms worker (Java, Saxon-HE, JOLT)"]
+    RQ["RabbitMQ queues lattice.studio.runs.interactive and lattice.studio.runs"]
+    EV["RabbitMQ exchange lattice.studio.events"]
     WX["RabbitMQ super stream lattice.studio.writes, 8 partitions"]
     WR["config-studio-writer instances, one group"]
     subgraph Worker["Python worker"]
@@ -35,6 +37,10 @@ flowchart LR
     TQ --> TW
     TW -- "read the compile job" --> Store
     TW -. "reply" .-> API
+    API -- "run input, compile job IRI" --> RQ
+    RQ --> TW
+    TW -- "frames of a run" --> EV
+    EV -- "frames, read by every instance" --> API
     MQ -- "job IRI" --> Worker
     Worker -- "read inputs" --> Store
     Worker -- "job-update, keyed by workspace" --> WX
@@ -46,12 +52,14 @@ flowchart LR
 | Component | Owns | Never does |
 |---|---|---|
 | browser application | the editors, derived from the vocabularies it is served, and the sorting of an imported graph into a workspace's parts | interpret a finding or compile |
-| service | HTTP, reads of the store, and the publication of jobs and writes | interpret `dal:`, `srf:` or the other layers' terms, or write the store |
+| service | HTTP, reads of the store, the staged vocabulary and samples, LATTICE's own ontology documents by the IRI a staged index holds, the publication of jobs and writes, and the runs it accepts, which it remembers in memory until their last frame or their deadline and whose frames it forwards to the submitting tab or the waiting request, each after a check of the reader's access (ADR-A154) | interpret `dal:`, `srf:` or the other layers' terms, or write the store |
 | store writer (`config-studio-writer`) | every write to the store for the partitions it holds, in batches of one request each, the revision guard, a receipt per write, and the sweep of finished jobs | serve HTTP, or apply a command it has not checked |
-| worker | validation and compilation, with the engines `mise run check` uses | take a path, a command or a graph of its own choosing from a message |
-| transforms worker (`config-studio-transforms`) | running a compile job's XSLT stylesheets and JOLT chains over a sample source and attributing what they write to the mappings, warm between requests (ADR-A148) | write the store, or run a transform the compile job does not hold |
+| worker | validation and compilation, with the engines `mise run check` uses, and a validation of the baseline that warns of an `owl:imports` no held document declares (SVA-Q7) | take a path, a command or a graph of its own choosing from a message |
+| transforms worker (`config-studio-transforms`) | running a compile job's XSLT stylesheets and JOLT chains over a sample source and attributing what they write to the mappings, warm between requests (ADR-A148). It is also the run worker of ADR-A154, which answers the two run queues and publishes each run's result as frames, and the waiting transform route until it is removed | write the store, or run a transform the compile job does not hold |
 | Fuseki | every workspace and job, as named graphs | hold state the service or worker keeps elsewhere |
-| RabbitMQ | delivery of job IRIs to the worker, and of writes to the writer of their partition on a super stream | carry a job's content to the worker |
+| RabbitMQ | delivery of job IRIs to the worker, of writes to the writer of their partition on a super stream, of a run's input to the run worker, and of a run's frames to the service, which relays them to the tab that submitted the run | carry a job's content to the worker |
+
+**A run's path.** The service accepts a run at once, records it in its registry, and only then publishes the request to the run worker's queue, since a worker can answer before the publish returns. Every service instance reads every frame from the events exchange, and the instance that accepted the run validates each frame, checks that the submitting principal may still read the workspace, and forwards the frame to the tab's events topic or to the request that waits for it. Where the studio offers no events to a browser, the instance reads the frames all the same and a run must be sent with `wait=true`. A deadline ends a run that did not end itself, and nothing of a run outlives it in the service.
 
 **Java owns HTTP and storage, Python owns meaning.** Validation and compilation run where pySHACL and the repository's compilers are, so the studio answers as `mise run check` would. A validation of persistence configuration also compiles it, because the `dal:` shapes target the dimension classes and do not see a `dal:DataAccessProfile` that declares several dimensions at once.
 
@@ -101,10 +109,10 @@ A workspace is a description, a baseline and the configurations authored against
 
 | Graph IRI | Written by | Holds |
 |---|---|---|
-| `urn:lattice:studio:description/{root}` | writer | the `cst:Workspace`, its label, owner, mode, dependencies, imports, the title of each document and the sample it was copied from, if any. No revision |
+| `urn:lattice:studio:description/{root}` | writer | the `cst:Workspace`, its label, owner, mode, dependencies, imports, the title of each document and the sample it was copied from, if any. An import's root carries its label and, where its document declares them, the ontology IRI and version IRI, which the writer copies from the fence job. No revision |
 | `urn:lattice:studio:part/{root}` | writer | the saved baseline or configuration of one part, its history kept as deltas in the patch log |
 | `urn:lattice:studio:document/{root}` | writer | a document of the library, its history kept as a part's is |
-| `urn:lattice:studio:imported/{root}` | writer, once | a fenced import, stored once by its digest |
+| `urn:lattice:studio:imported/{root}` | writer, once | a fenced import, stored once by its digest. One request holds several, in one command that stores each import and then replaces the description once |
 | `urn:lattice:studio:job:{job}` | writer, for the service and then the worker | the `cst:Job`, its references, status, report and artefacts |
 | `urn:lattice:studio:job:{job}:input` | writer, once | the configurations as submitted |
 
@@ -146,7 +154,7 @@ sequenceDiagram
 
 Findings of every engine are `sh:ValidationResult`s, so the browser reads one shape of finding and shows each on the field that caused it. A failure inside a job is written as `cst:Failed` with a message, and the message is acknowledged. A malformed message is refused without being requeued. A worker that stops mid-job leaves its message unacknowledged, so it is delivered again, and the worker that finds the job `Running` writes it `Failed` and does not run it again, since a proposal may have spent a model's tokens (ADR-A136, addendum of 2026-11-05). A job that lasts minutes runs on a thread of its own, so the worker answers the broker's heartbeats while it runs, and goes to a queue of its own, so a validation does not wait behind it.
 
-A vocabulary validation also resolves every scheme contract for every time segment and set of scopes its bindings draw. An eligibility validation also compiles every condition, expands each concept condition over its resolved scheme, and decides each `elg:Question` with the condition's compiled SPARQL against the decision the author expects of it. A compilation writes the generated artefacts into the job graph, with the gaps the compiler reports.
+A vocabulary validation also resolves every scheme contract for every time segment and set of scopes its bindings draw. An eligibility validation also compiles every condition, expands each concept condition over its resolved scheme, and decides each `elg:Question` with the condition's compiled SPARQL against the decision the author expects of it. A compilation writes the generated artefacts into the job graph, with the gaps the compiler reports. The persistence canvas reads the compilation's `compiled-profile.ttl`, which states for each target where its data lands as `dal:GraphPlace` nodes, so it draws what the latest compilation says and never the browser's own reading of the configuration.
 
 ## On the wire
 

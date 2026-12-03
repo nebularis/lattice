@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# What scheme-a.ttl writes over source-a.ttl, compiled with the base http://example.org/out/.
+
+@prefix tgt: <http://example.org/tgt#> .
+
+<http://example.org/out/entry/I-1> a tgt:Entry ; tgt:name "First item" ; tgt:note "Checked twice" .
+<http://example.org/out/entry/I-2> a tgt:Entry ; tgt:name "Second item" ; tgt:note "Not yet checked" .

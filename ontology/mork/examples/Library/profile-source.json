@@ -1,0 +1,2 @@
+{"people": [{"id": "p1", "name": "Ann"}, {"id": "p2", "name": "Bo"}],
+ "employees": [{"id": "e1", "name": "Cy", "mail": "cy@example.org"}, {"id": "e2", "name": "Di", "mail": "di@example.org"}]}

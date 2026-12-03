@@ -143,7 +143,7 @@ class _Result:
         self._count += 1
         return URIRef(f"{self.job}#{kind}-{self._count}")
 
-    def finding(self, severity: URIRef, message: str, code: Optional[str] = None, focus: Any = None) -> None:
+    def finding(self, severity: URIRef, message: str, code: Optional[str] = None, focus: Any = None, path: Any = None, value: Any = None) -> None:
         node = self._mint("result")
         add = self.graph.add
         add((self.report, SH.result, node))
@@ -154,6 +154,10 @@ class _Result:
             add((node, CST.code, Literal(code)))
         if isinstance(focus, URIRef):
             add((node, SH.focusNode, focus))
+        if isinstance(path, URIRef):
+            add((node, SH.resultPath, path))
+        if value is not None:
+            add((node, SH.value, value))
 
     def conforms(self, value: bool) -> None:
         literal = Literal(value, datatype=XSD.boolean)
@@ -248,16 +252,28 @@ _MAPPING_BASE = "urn:lattice:studio:mapping/"
 _MAPPING_SEVERITY = {"error": SH.Violation, "warning": SH.Warning}
 
 
-def _mapping_findings(result: _Result, config: Graph, baseline: Graph, root: str, now: datetime, compiled: Optional[list] = None) -> bool:
+def _mapping_findings(result: _Result, config: Graph, baseline: Graph, root: str, now: datetime, compiled: Optional[list] = None, followed: bool = False) -> bool:
     """Compiles every mapping scheme with mork_rdf, which validates it against MORK's shapes first and checks its target
     terms against the layers, and records each finding on the mapping it concerns. A finding that asks for review, such
     as an uncertain mapping, is information. Returns whether nothing is an error."""
     from mork_propose.check import check_graph
 
+    # A draft that follows a library's lineage compiles as its published version would, which pins the lineage to a version. The
+    # copy is rewritten and the saved part never is. A library nobody has published, which the context holds no version of, keeps
+    # its name and gets mork_rdf's own finding.
+    config = config if followed else _followed(config, baseline)
     checked = check_graph(_merge(baseline, config), base=_MAPPING_BASE, at=now, target_vocabulary=_spec(root, "mapping"), compiled_out=compiled)
     for _, severity, code, about, message in checked.findings:
         result.finding(_MAPPING_SEVERITY.get(severity, SH.Info), message, code, URIRef(str(about)) if about else None)
     return not any(f[1] == "error" for f in checked.findings)
+
+
+def _followed(config: Graph, context: Graph) -> Graph:
+    """`config` with each reference to a lineage `context` holds a version of rewritten to that version, by the function
+    publication pins with (`config_studio_publish.follow`), so a compile reads what the published version would be read as."""
+    from .config_studio_publish import follow
+
+    return follow(config, None, context)[0]
 
 
 def _compile_mapping(result: _Result, config: Graph, baseline: Graph, root: str, now: datetime) -> None:
@@ -266,17 +282,20 @@ def _compile_mapping(result: _Result, config: Graph, baseline: Graph, root: str,
     its scheme's namespace."""
     from mork_rdf import to_rdf
 
-    _compile_rml(result, _merge(baseline, config))
+    # What the backends read is the draft as publication would pin it, as the SPARQL form is compiled (`_mapping_findings`).
+    config = _followed(config, baseline)
+    merged = _merge(baseline, config)
+    _compile_rml(result, merged)
 
     compiled: list = []
-    result.conforms(_mapping_findings(result, config, baseline, root, now, compiled))
+    result.conforms(_mapping_findings(result, config, baseline, root, now, compiled, followed=True))
     for c in compiled:
         name = re.sub(r"[^A-Za-z0-9_-]+", "-", c.scheme.rsplit("#", 1)[-1].rsplit("/", 1)[-1]).strip("-") or "scheme"
         result.artefact(f"{name}.compiled.ttl", "text/turtle", to_rdf(c).serialize(format="turtle"), c.scheme)
         queries = sorted(c.queries, key=lambda q: (q.stratum, q.box != "tbox", q.mapping, q.kind))
         text = "\n\n".join(f"# {q.kind} for {q.mapping}, stratum {q.stratum}, {q.box}\n{q.text}" for q in queries)
         result.artefact(f"{name}.rq", "application/sparql-query", text + "\n", c.scheme)
-    _compile_transforms(result, _merge(baseline, config), now)
+    _compile_transforms(result, merged, now)
 
 
 # The media type of each transform, by the format it reads. Its attribution table is `{path}.attribution.json` beside it.
@@ -308,6 +327,26 @@ def _compile_transforms(result: _Result, g: Graph, now: datetime) -> None:
 _SAMPLE_FORMATS = {"text/turtle": "turtle", "application/n-triples": "nt"}
 
 
+class Recorder:
+    """The sink of a mapping's run, `mork_rdf.run`'s `Sink`: it keeps what each construct and closure wrote, by mapping and stratum. The
+    studio's dry run of a mapping and its sample run over an RDF source both run with it, so they write the same triples."""
+
+    def __init__(self) -> None:
+        self.out: dict = {}
+
+    def write(self, query, triples) -> None:
+        self.out.setdefault((query.mapping, query.stratum), set()).update(triples)
+
+    def close(self) -> None:
+        pass
+
+
+def mapping_artefact_path(mapping: str, stratum: int) -> str:
+    """The path of what a mapping wrote at a stratum, `{stratum}/{name}.nt`, with the name the mapping's IRI ends in."""
+    name = re.sub(r"[^A-Za-z0-9_-]+", "-", mapping.rsplit("#", 1)[-1].rsplit("/", 1)[-1]).strip("-") or "mapping"
+    return f"{stratum}/{name}.nt"
+
+
 def run_mapping(job: URIRef, config: Graph, baseline: Graph, root: str, submitted_at: str) -> Graph:
     """A dry run of the mapping part over the sample source its one cst:ImportDocument carries: every scheme compiled,
     then run stratum by stratum, with what each mapping wrote at each stratum as an N-Triples artefact grouped by the
@@ -329,18 +368,6 @@ def run_mapping(job: URIRef, config: Graph, baseline: Graph, root: str, submitte
         if t[0] != documents[0]:
             mappings.add(t)
 
-    class Recorder:
-        """Keeps what each construct and closure wrote, by mapping and stratum."""
-
-        def __init__(self) -> None:
-            self.out: dict = {}
-
-        def write(self, query, triples) -> None:
-            self.out.setdefault((query.mapping, query.stratum), set()).update(triples)
-
-        def close(self) -> None:
-            pass
-
     compiled: list = []
     conforms = _mapping_findings(result, mappings, baseline, root, now, compiled)
     for c in compiled:
@@ -351,8 +378,7 @@ def run_mapping(job: URIRef, config: Graph, baseline: Graph, root: str, submitte
             result.finding(SH.Warning, message, f.code, URIRef(f.mapping) if f.mapping else None)
         for (mapping, stratum), triples in sorted(recorder.out.items(), key=lambda kv: (kv[0][1], kv[0][0])):
             text = ox.serialize(sorted(triples, key=str), format=ox.RdfFormat.N_TRIPLES).decode("utf-8")
-            name = re.sub(r"[^A-Za-z0-9_-]+", "-", mapping.rsplit("#", 1)[-1].rsplit("/", 1)[-1]).strip("-") or "mapping"
-            result.artefact(f"{stratum}/{name}.nt", "application/n-triples", text, mapping, stratum)
+            result.artefact(mapping_artefact_path(mapping, stratum), "application/n-triples", text, mapping, stratum)
     result.conforms(conforms)
     return result.graph
 
@@ -362,6 +388,9 @@ _RML_FORMATS = {URIRef(_MORK + f) for f in ("JSON", "XML", "CSV", "YAML")}
 
 
 def _compile_rml(result: _Result, g: Graph) -> None:
+    """The RML of every scheme of `g` over an XML, JSON, CSV or YAML source. A scheme that instantiates a template, from its own
+    part or from a library it reads, is compiled with its templates merged in (`mork_rdf.merge`), which `mork2rml` does itself, and a
+    library is never compiled on its own."""
     import mork2rml
 
     representations = sorted(s for s, f in g.subject_objects(URIRef(_MORK + "format")) if f in _RML_FORMATS)
@@ -373,7 +402,12 @@ def _compile_rml(result: _Result, g: Graph) -> None:
     source = g.value(representations[0], URIRef(_MORK + "identifier"))
     if len(schemes) > 1:
         result.finding(SH.Info, f"the schemes are compiled to RML together, under {base}", "RmlTogether")
-    rml = mork2rml.MorkToRmlCompiler(g, base_iri=base, default_source=str(source) if source else None).compile()
+    try:
+        rml = mork2rml.MorkToRmlCompiler(g, base_iri=base, default_source=str(source) if source else None).compile()
+    except ValueError as error:
+        # mork2rml refuses what it cannot compile, such as templates the merge refused. The SPARQL form and the other artefacts stand.
+        result.finding(SH.Violation, f"no RML is written: {error}", "RmlNotCompiled", URIRef(scheme) if scheme else None)
+        return
     result.artefact("mapping.rml.ttl", "text/turtle", rml.serialize(format="turtle"), scheme or "rml")
 
 
@@ -442,7 +476,94 @@ def _compile_surface(result: _Result, config: Graph, baseline: Graph, root: str,
             result.finding(SH.Warning, str(warning), "SurfaceWarning", contract.iri)
         for name, text in sorted(files.items()):
             result.artefact(f"{contract.key}/{name}.ttl", "text/turtle", text, contract.key)
+    if _compile_projections(result, source, root, now):
+        failed = True
     result.conforms(not failed)
+    if not failed:
+        _maintenance_artefacts(result, contracts)
+
+
+_COMPILE_SEVERITY = {"error": SH.Violation, "warning": SH.Warning, "info": SH.Info}
+
+
+def _compile_projections(result: _Result, source: Graph, root: str, now: str) -> bool:
+    """Lowers every projection contract of the configuration with Surface's lowering and compiles each scheme with `mork_rdf`, holding each compiled
+    form and each lowered scheme as artefacts of the group `projections` beside the manifest that names them (`config_studio_projections`). The compiler's findings are the
+    job's, with their severities, on the contract, so `DerivationReview`, `ExpansionReview` and `MappingReview` are warnings. A contract that cannot
+    be lowered or compiled is a violation that names it. A configuration with no projection adds nothing. Returns whether a violation was found."""
+    from . import config_studio_projections as projections
+    from surface.model import ContractError
+
+    try:
+        compiled = projections.lower_and_compile(source, source, datetime.fromisoformat(now.replace("Z", "+00:00")))
+    except ContractError as error:
+        result.finding(SH.Violation, str(error), type(error).__name__)
+        return True
+    failed = False
+    for item in compiled:
+        if item.refusal is not None:
+            result.finding(SH.Violation, f"the projection {item.key} could not be compiled: {item.refusal}", "ProjectionRefused", item.iri)
+            failed = True
+            continue
+        if item.compiled is None:
+            result.finding(SH.Info, f"the projection {item.key} states nothing to write, so it has no compiled form", "ProjectionNotCompiled", item.iri)
+            continue
+        for finding in item.compiled.findings:
+            severity = _COMPILE_SEVERITY.get(finding.severity.value, SH.Info)
+            result.finding(severity, finding.message, finding.code, item.iri)
+            failed = failed or severity == SH.Violation
+    entries = projections.manifest(item for item in compiled if item.refusal is None)
+    if entries:
+        from mork_rdf import to_rdf
+
+        by_scheme = {item.scheme: item for item in compiled if item.compiled is not None and item.refusal is None}
+        for entry in entries:
+            item = by_scheme[entry["scheme"]]
+            result.artefact(entry["path"], "text/turtle", to_rdf(item.compiled).serialize(format="turtle"), projections.PROJECTIONS)
+            result.artefact(entry["mork"], "text/turtle", item.lowered.serialize(format="turtle"), projections.PROJECTIONS)
+        result.artefact(projections.MANIFEST, "application/json", projections.manifest_text(entries), projections.PROJECTIONS)
+    return failed
+
+
+MAINTENANCE = "maintenance"
+"""The group of the artefacts a surface compilation holds for the surface simulator, in the layout `config_studio_stage.py` stages for the
+studio's own promotions: `partition-clear.rq`, a `{key}-fill-all.rq`, a `{key}-reach.rq` and a `{key}-read-set.rq` for each contract that has them,
+and the `manifest.json` that names them."""
+
+
+def _maintenance_artefacts(result: _Result, contracts: Iterable[Any]) -> None:
+    """What the run worker needs to simulate a write over a source, since it has no compiler to generate it. A promotion whose rows a write
+    keeps has the fill the writer sends (`surface.maintenance.fill_all`, which reads the world as the compiler does) and the query that names the
+    sources another write reaches (`surface.maintenance.reach`), and a contract that materialises rows has the query that gives the graph its
+    read set hashes (`surface.invalidation.instance_graph_query`). A contract a write does not keep is listed with the reason."""
+    from persistence.ir_render import render
+    from surface.invalidation import instance_graph_query
+    from surface.maintenance import MaintenanceRefused, fill_all, partition_clear, reach
+
+    manifest = []
+    for contract in sorted(contracts, key=lambda c: c.key):
+        entry: dict[str, Any] = {"key": contract.key, "contract": str(contract.iri), "kind": "index" if contract.is_index else "promotion"}
+        if contract.emits_assertions:
+            entry["readSet"] = f"{contract.key}-read-set.rq"
+            result.artefact(f"{MAINTENANCE}/{entry['readSet']}", _SPARQL_QUERY, instance_graph_query(contract), MAINTENANCE)
+        if not contract.emits_assertions:
+            entry["reason"] = "the contract stores no rows, since it only defines"
+        elif contract.is_index:
+            entry["reason"] = "an index mints its symbols under its naming policy, which a write does not do yet"
+        else:
+            try:
+                text, lookup = render(fill_all(contract)), render(reach(contract))
+            except MaintenanceRefused as refused:
+                entry["reason"] = refused.reason
+            else:
+                entry["fill"] = f"{contract.key}-fill-all.rq"
+                entry["reach"] = f"{contract.key}-reach.rq"
+                result.artefact(f"{MAINTENANCE}/{entry['fill']}", _SPARQL_UPDATE, text, MAINTENANCE)
+                result.artefact(f"{MAINTENANCE}/{entry['reach']}", _SPARQL_QUERY, lookup, MAINTENANCE)
+        manifest.append(entry)
+    if any("fill" in entry for entry in manifest):
+        result.artefact(f"{MAINTENANCE}/partition-clear.rq", _SPARQL_UPDATE, render(partition_clear()), MAINTENANCE)
+    result.artefact(f"{MAINTENANCE}/manifest.json", "application/json", json.dumps(manifest, indent=2) + "\n", MAINTENANCE)
 
 
 def run_job(

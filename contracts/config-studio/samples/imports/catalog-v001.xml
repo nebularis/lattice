@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- The catalog of the sample folder "imports". It resolves vehicles to a file named as the import is, and depots to a file of an unrelated name. calendar has no entry and no file, so the import dialog reports it unresolved. -->
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog" prefer="public">
+    <uri name="https://example.org/import-folder/vehicles" uri="vehicles.ttl"/>
+    <uri name="https://example.org/import-folder/depots" uri="export-0417.ttl"/>
+</catalog>

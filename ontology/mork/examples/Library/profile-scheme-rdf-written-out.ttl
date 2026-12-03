@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# The schemes of profile-scheme-rdf.ttl with the person template written out by hand in each instantiation. It names no
+# library and no template, and compiles to the queries profile-scheme-rdf.ttl compiles to.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix src:  <http://example.org/src#> .
+@prefix tgt:  <http://example.org/tgt#> .
+@prefix mm:   <http://example.org/mapping#> .
+
+mm:People a mork:MappingScheme ;
+    sh:declare [ sh:prefix "src" ; sh:namespace "http://example.org/src#"^^xsd:anyURI ] .
+
+mm:Staff a mork:MappingScheme ;
+    sh:declare [ sh:prefix "src" ; sh:namespace "http://example.org/src#"^^xsd:anyURI ] .
+
+src:Person a mork:Entity .
+src:Employee a mork:Entity .
+mm:Concept_Person a mork:DataConcept ; mork:representedAs src:Person .
+mm:Concept_Employee a mork:DataConcept ; mork:representedAs src:Employee .
+
+mm:Map_Person a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:People ;
+    mork:mappingFor mm:Concept_Person ;
+    mork:exactTBoxMatch tgt:Person ;
+    mork:conceptName "person" ;
+    mork:dataRef "src:id" ;
+    mork:compositeNarrowerMapping mm:Map_PersonName .
+
+mm:Map_PersonName a mork:DataMapping ;
+    mork:mappingScheme mm:People ;
+    mork:exactRBoxMatch tgt:name ;
+    mork:dataRef "src:name" .
+
+mm:Map_Employee a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:Staff ;
+    mork:mappingFor mm:Concept_Employee ;
+    mork:exactTBoxMatch tgt:Person ;
+    mork:conceptName "person" ;
+    mork:dataRef "src:id" ;
+    mork:compositeNarrowerMapping mm:Map_EmployeeName , mm:Map_EmployeeEmail .
+
+mm:Map_EmployeeName a mork:DataMapping ;
+    mork:mappingScheme mm:Staff ;
+    mork:exactRBoxMatch tgt:name ;
+    mork:dataRef "src:name" .
+
+mm:Map_EmployeeEmail a mork:DataMapping ;
+    mork:mappingScheme mm:Staff ;
+    mork:exactRBoxMatch tgt:email ;
+    mork:dataRef "src:mail" .

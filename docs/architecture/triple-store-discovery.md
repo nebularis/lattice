@@ -584,3 +584,35 @@ Recorded in the domain on 2026-11-12, after `v0.1.0`. `mise run graph:ask -- rea
 Recorded in the domain on 2026-11-16, after `v0.1.0`. `mise run graph:ask -- read TSD-75` prints it once the domain is pinned at a version that holds it.
 
 **What it means for LATTICE.** The ledger's period graphs bound a read on Oxigraph and Jena, and not on rdflib's memory store, where a read over every period costs the graphs times the rows. rdflib is a test engine here, so the closing recurrence is not chosen for it, and a cost measured on rdflib for a read over period graphs says nothing of another store (STD-176). The credit kinds benchmark's probe of the period length shows it, 12.2 s at 156 graphs and 59.0 s at 969 for the same 20,000 rows.
+
+### TSD-76. Jena overwrites a time set in advance for `NOW()`, once for each operation of an update request
+
+Recorded in the domain on 2026-11-19, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-76` prints it from the domain's clone.
+
+**What it means for LATTICE.** The generated persistence writes read `NOW()` for the month of the receipt and event graphs and for stored times, so on Jena they cannot be replayed at a stated time, and the operations of one request record times milliseconds apart (TD-256). The studio's simulator replaces each `NOW()` in the parsed update with the step's stated time and shows the update as it ran (SVA-P3). `NowPinningProbeTest` in `platform/config-studio-transforms` runs the probe, so a Jena that starts honouring a stated time fails there.
+
+TD-256 rests on it.
+
+### TSD-77. A decimal sum or product keeps its scale on rdflib and is canonical on Oxigraph
+
+Recorded in the domain on 2026-11-24, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-77` prints it from the domain's clone.
+
+**What it means for LATTICE.** A projection's derived value, compiled by `mork_rdf`, is the same value on both engines and a different term, so `mork_rdf`'s tests compare derived decimals as values, and any digest over a derived decimal is taken of a canonical form LATTICE writes, never of the engine's term.
+
+Nothing in the registers rests on it.
+
+### TSD-78. A float or double divided by zero is unbound on rdflib and infinity on Oxigraph
+
+Recorded in the domain on 2026-11-24, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-78` prints it from the domain's clone.
+
+**What it means for LATTICE.** MORK makes a quotient by zero undefined, so `mork_rdf` divides a float or double only by a divisor that is not zero, which leaves the result unbound on both engines, and a check reports the instance.
+
+Nothing in the registers rests on it.
+
+### TSD-79. rdflib evaluates a sub-select with the outer query's bindings, where SPARQL evaluates it on its own
+
+Recorded in the domain on 2026-11-24, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-79` prints it from the domain's clone.
+
+**What it means for LATTICE.** `mork_rdf`'s compiled join keeps an instance under at most one match with a grouped sub-select, whose variables are named apart from the outer query's, so it gives the specification's answer on rdflib and Oxigraph alike. A generated query with a sub-select names its own variables apart.
+
+Nothing in the registers rests on it.

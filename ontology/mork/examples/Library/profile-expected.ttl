@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# What the two schemes of profile-scheme-rdf.ttl write over profile-source.ttl. The people have no email, since their scheme gives no path for it.
+
+@prefix tgt: <http://example.org/tgt#> .
+
+<http://example.org/out/person/e1> a tgt:Person ;
+    tgt:email "cy@example.org" ;
+    tgt:name "Cy" .
+
+<http://example.org/out/person/e2> a tgt:Person ;
+    tgt:email "di@example.org" ;
+    tgt:name "Di" .
+
+<http://example.org/out/person/p1> a tgt:Person ;
+    tgt:name "Ann" .
+
+<http://example.org/out/person/p2> a tgt:Person ;
+    tgt:name "Bo" .
+

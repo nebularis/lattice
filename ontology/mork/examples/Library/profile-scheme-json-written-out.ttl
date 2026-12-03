@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# The schemes of profile-scheme-json.ttl with the person template written out by hand in each instantiation. It names no
+# library and no template.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tgt:  <http://example.org/tgt#> .
+@prefix src:  <http://example.org/jsrc#> .
+@prefix mm:   <http://example.org/jmapping#> .
+
+mm:People a mork:MappingScheme .
+mm:Staff a mork:MappingScheme .
+
+src:Source a mork:RepresentationScheme ; mork:format mork:JSON .
+src:Person a skos:Concept ; skos:inScheme src:Source ; mork:path "$.people[*]" .
+src:Employee a skos:Concept ; skos:inScheme src:Source ; mork:path "$.employees[*]" .
+
+mm:Map_Person a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:People ;
+    mork:mappingFor src:Person ;
+    mork:exactTBoxMatch tgt:Person ;
+    mork:conceptName "person" ;
+    mork:dataRef "id" ;
+    mork:compositeNarrowerMapping mm:Map_PersonName .
+
+mm:Map_PersonName a mork:DataMapping ;
+    mork:mappingScheme mm:People ;
+    mork:exactRBoxMatch tgt:name ;
+    mork:dataRef "name" .
+
+mm:Map_Employee a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:Staff ;
+    mork:mappingFor src:Employee ;
+    mork:exactTBoxMatch tgt:Person ;
+    mork:conceptName "person" ;
+    mork:dataRef "id" ;
+    mork:compositeNarrowerMapping mm:Map_EmployeeName , mm:Map_EmployeeEmail .
+
+mm:Map_EmployeeName a mork:DataMapping ;
+    mork:mappingScheme mm:Staff ;
+    mork:exactRBoxMatch tgt:name ;
+    mork:dataRef "name" .
+
+mm:Map_EmployeeEmail a mork:DataMapping ;
+    mork:mappingScheme mm:Staff ;
+    mork:exactRBoxMatch tgt:email ;
+    mork:dataRef "mail" .

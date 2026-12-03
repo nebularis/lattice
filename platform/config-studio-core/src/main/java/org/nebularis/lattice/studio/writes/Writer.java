@@ -22,6 +22,7 @@ import org.apache.jena.rdf.model.ModelFactory;
 import org.apache.jena.rdf.model.Property;
 import org.apache.jena.rdf.model.RDFNode;
 import org.apache.jena.rdf.model.Resource;
+import org.apache.jena.rdf.model.ResourceFactory;
 import org.apache.jena.rdf.model.Statement;
 import org.apache.jena.sparql.core.Quad;
 import org.apache.jena.sparql.core.Var;
@@ -67,7 +68,7 @@ public final class Writer {
     /** What a job update may change. Anything else on the job node is the service's and must stay as it wrote it. */
     private static final Set<Property> WORKER_PREDICATES = Set.of(
         Cst.status, Cst.startedAt, Cst.finishedAt, Cst.failureMessage, p("conforms"), p("report"), p("artefact"),
-        Cst.lineage, Cst.version, Cst.digest, Cst.unitKind, p("pins"),
+        Cst.lineage, Cst.version, Cst.digest, Cst.unitKind, p("pins"), Cst.declaresOntology, Cst.declaresVersion,
         p("gap"), p("resolution"), p("expansion"), p("testResult"));
     private static final List<String> CONFIGS = Workspace.CONFIGS;
     private static final Var S = Var.alloc("s");
@@ -127,6 +128,7 @@ public final class Writer {
             }
         }
         if (!b.planned.isEmpty()) {
+            b.fanOut();
             store.update(b.request);
             Map<String, Long> applied = store.receipts(b.planned.keySet());
             b.planned.forEach((id, plan) -> replies[plan.index] = applied.containsKey(id) ? plan.reply : plan.unapplied.get());
@@ -183,6 +185,54 @@ public final class Writer {
         final Map<String, Long> seqs = new HashMap<>();
         /** The parts and documents as stored, skolemised, as the batch would leave them, the base of the next delta. */
         final Map<String, Model> rawGraphs = new HashMap<>();
+        /** The triples the batch adds and removes, collected only where some promotion reads across graphs, since only then can a write reach another source (PM-2). */
+        final List<org.apache.jena.graph.Triple> delta = new ArrayList<>();
+
+        /**
+         * A graph the batch leaves as {@code after}, so what it adds and removes is what the promotions that read across graphs name their other
+         * sources from. Nothing is read or kept where no promotion does, which is every promotion of the studio's own.
+         */
+        void changed(String graph, Model after) {
+            if (!maintenance.reaches()) {
+                return;
+            }
+            Model before = rawGraphs.computeIfAbsent(graph, store::rawGraph);
+            before.difference(after).getGraph().find().forEachRemaining(delta::add);
+            after.difference(before).getGraph().find().forEachRemaining(delta::add);
+            rawGraphs.put(graph, after);
+        }
+
+        /** A graph the batch empties. */
+        void cleared(String graph) {
+            changed(graph, ModelFactory.createDefaultModel());
+        }
+
+        /** What a delta replace asserted and retracted. */
+        void changed(Model asserted, Model retracted) {
+            if (maintenance.reaches()) {
+                asserted.getGraph().find().forEachRemaining(delta::add);
+                retracted.getGraph().find().forEachRemaining(delta::add);
+            }
+        }
+
+        /**
+         * Keeps the rows of every other source the batch reaches, last in the request so they read the world the whole batch leaves. A
+         * promotion that reads across graphs names them with its reach query, run over the store as it is before the request, which is
+         * exact for the triples the batch changes (see {@code Maintenance.reach}). One writer applies a workspace's writes in order, so the
+         * work is added to the write and contends with no other writer.
+         */
+        void fanOut() {
+            if (delta.isEmpty()) {
+                return;
+            }
+            for (String family : maintenance.reachingFamilies()) {
+                Set<String> reached = new java.util.TreeSet<>();
+                for (org.apache.jena.query.Query query : maintenance.reach(family, delta)) {
+                    reached.addAll(store.sources(query));
+                }
+                reached.stream().filter(g -> family.equals(Graphs.familyOf(g))).forEach(g -> maintenance.keep(family, g).forEach(request::add));
+            }
+        }
 
         Optional<Workspace> workspace(String id) {
             return workspaces.computeIfAbsent(id, k -> Optional.ofNullable(ops.workspace(store, k)));
@@ -345,29 +395,142 @@ public final class Writer {
         }
 
         /**
-         * Imported RDF into the import of its digest, which is stored once since the same digest is the same content (a create
-         * over an existing import writes nothing), then the workspace's holding of it with its label.
+         * Imported RDF into the import of each digest, which is stored once since the same digest is the same content (a create
+         * over an existing import writes nothing), and then the workspace's holding of all of them with their labels and what their
+         * documents declare, in one replacement of the description. The imports come first, so a guard that fails part way leaves no
+         * import named by a description that was not written. What a document declares is read from its fence job in the store.
          */
         private Reply fence(int index, Command c) {
-            Model content = c.body().getDefaultModel();
-            if (!Graphs.isDigest(c.part()) || content.isEmpty() || named(c).hasNext()) {
-                return Reply.refused("a fence names a digest of 64 lower-case hexadecimal digits and carries the imported graph alone, which is not empty");
-            }
-            String label = c.label() == null || c.label().isBlank() ? "Import" : c.label();
-            if (label.length() > MAX_TITLE) {
-                return Reply.refused("an import's label is at most " + MAX_TITLE + " characters");
+            List<Command.Fenced> imports;
+            List<Model> contents = new ArrayList<>();
+            try {
+                imports = fenced(c);
+                for (Command.Fenced held : imports) {
+                    contents.add(Skolem.skolemise(content(held)));
+                }
+            } catch (IllegalArgumentException e) {
+                return Reply.refused(e.getMessage());
             }
             Optional<Workspace> found = workspace(c.workspace());
             if (found.isEmpty()) {
                 return Reply.notFound();
             }
-            Workspace updated = found.get().withImport(Graphs.importGraph(c.part()), label);
+            Workspace updated = found.get();
             Steps s = new Steps(c);
-            s.op(Graphs.importedGraph(c.part()), txn -> ops.create(Family.IMPORT, Graphs.importGraph(c.part()), Skolem.skolemise(content), txn));
+            for (int i = 0; i < imports.size(); i++) {
+                Command.Fenced held = imports.get(i);
+                Model content = contents.get(i);
+                String root = Graphs.importGraph(held.digest());
+                updated = updated.withImport(root, held.label(), declared(held.job()));
+                changed(Graphs.importedGraph(held.digest()), content);
+                s.op(Graphs.importedGraph(held.digest()), txn -> ops.create(Family.IMPORT, root, content, txn));
+            }
             describe(s, updated, false);
             s.commit(Graphs.receipts(updated.id()), null);
-            workspaces.put(updated.id(), Optional.of(updated));
-            return planned(index, c, Reply.ok(), () -> changed(updated.id()));
+            Workspace result = updated;
+            workspaces.put(result.id(), Optional.of(result));
+            return planned(index, c, Reply.ok(), () -> changed(result.id()));
+        }
+
+        /**
+         * The imports a fence command holds, or an {@link IllegalArgumentException} saying why it is not one. A fence carries no part and no
+         * named graph, and names each import by its root with its label and its fence job in the default graph. Every job must be a finished
+         * fence job of this workspace that digested that import, and the import's content is the job's {@code import.nt} read from the store,
+         * never anything the command carries (PRI-75).
+         */
+        private List<Command.Fenced> fenced(Command c) {
+            if (c.part() != null || named(c).hasNext()) {
+                throw new IllegalArgumentException("a fence names its imports by their fence jobs and carries no part and no graph");
+            }
+            Model entries = c.body().getDefaultModel();
+            Set<String> roots = new java.util.TreeSet<>();
+            for (Statement st : entries.listStatements().toList()) {
+                boolean known = (st.getPredicate().equals(RDFS.label) && st.getObject().isLiteral()) || (st.getPredicate().equals(Cst.job) && st.getObject().isURIResource());
+                if (!known || !st.getSubject().isURIResource() || !Graphs.isImportGraph(st.getSubject().getURI())) {
+                    throw new IllegalArgumentException("a fence names each import by its root, with its label and its fence job and nothing else");
+                }
+                roots.add(st.getSubject().getURI());
+            }
+            if (roots.isEmpty() || roots.size() > Command.MAX_FENCED) {
+                throw new IllegalArgumentException("a fence holds 1 to " + Command.MAX_FENCED + " imports");
+            }
+            List<Command.Fenced> out = new ArrayList<>();
+            for (String root : roots) {
+                String digest = root.substring(Graphs.IMPORT_PREFIX.length());
+                Resource node = entries.createResource(root);
+                List<RDFNode> labels = entries.listObjectsOfProperty(node, RDFS.label).toList();
+                List<RDFNode> jobs = entries.listObjectsOfProperty(node, Cst.job).toList();
+                if (labels.size() != 1 || jobs.size() != 1) {
+                    throw new IllegalArgumentException("an import of a fence has one label and one fence job: " + root);
+                }
+                String job = jobs.get(0).asResource().getURI();
+                String id = job.startsWith(Graphs.job("")) ? job.substring(Graphs.job("").length()) : null;
+                if (!Graphs.isId(id)) {
+                    throw new IllegalArgumentException("a fence job is named by its id: " + job);
+                }
+                Optional<Model> held = job(id);
+                Resource jobNode = ResourceFactory.createResource(job);
+                if (held.isEmpty() || !held.get().contains(jobNode, Cst.workspace, ResourceFactory.createResource(Graphs.workspace(c.workspace())))
+                    || !held.get().contains(jobNode, Cst.kind, Cst.Fence) || !held.get().contains(jobNode, Cst.status, Cst.Succeeded)
+                    || !held.get().contains(jobNode, Cst.digest, digest)) {
+                    throw new IllegalArgumentException("an import of a fence comes from a finished fence job of this workspace that digested it: " + root);
+                }
+                out.add(new Command.Fenced(digest, labelOf(labels.get(0).asLiteral().getLexicalForm()), id));
+            }
+            return out;
+        }
+
+        /**
+         * The graph fence job {@code held.job()} digested, read from the job's one {@code import.nt} artefact in the store. The artefact must be
+         * present, be the only one of its path, parse as N-Triples and hold a triple, or the command is refused.
+         */
+        private Model content(Command.Fenced held) {
+            Model m = job(held.job()).orElseThrow();
+            Resource node = m.createResource(Graphs.job(held.job()));
+            List<String> texts = new ArrayList<>();
+            for (RDFNode o : m.listObjectsOfProperty(node, Cst.artefact).toList()) {
+                if (o.isResource() && o.asResource().hasLiteral(Cst.path, "import.nt")) {
+                    List<RDFNode> values = m.listObjectsOfProperty(o.asResource(), Cst.content).toList();
+                    texts.add(values.size() == 1 && values.get(0).isLiteral() ? values.get(0).asLiteral().getLexicalForm() : null);
+                }
+            }
+            if (texts.size() != 1 || texts.get(0) == null) {
+                throw new IllegalArgumentException("the fence job of an import has exactly one import.nt with its content: " + Graphs.importGraph(held.digest()));
+            }
+            Model content = ModelFactory.createDefaultModel();
+            try {
+                org.apache.jena.riot.RDFParser.create().source(new java.io.ByteArrayInputStream(texts.get(0).getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                    .lang(org.apache.jena.riot.Lang.NTRIPLES).base("urn:lattice:studio:input:").strict(true).parse(content);
+            } catch (org.apache.jena.riot.RiotException e) {
+                throw new IllegalArgumentException("the import.nt of a fence job does not parse as N-Triples: " + Graphs.importGraph(held.digest()));
+            }
+            if (content.isEmpty()) {
+                throw new IllegalArgumentException("the import.nt of a fence job holds no triple: " + Graphs.importGraph(held.digest()));
+            }
+            return content;
+        }
+
+        private String labelOf(String label) {
+            if (label.length() > MAX_TITLE) {
+                throw new IllegalArgumentException("an import's label is at most " + MAX_TITLE + " characters");
+            }
+            return label;
+        }
+
+        /**
+         * What the document of fence job {@code id} declares, as the job's graph in the store says it, or null when it says none. The
+         * ontology IRI and the version IRI each count when the job gives exactly one IRI, and the version only with its ontology.
+         */
+        private Workspace.Declared declared(String id) {
+            Model m = job(id).orElseThrow();
+            Resource node = m.createResource(Graphs.job(id));
+            String ontology = singleIri(m, node, Cst.declaresOntology);
+            return ontology == null ? null : new Workspace.Declared(ontology, singleIri(m, node, Cst.declaresVersion));
+        }
+
+        private String singleIri(Model m, Resource node, Property p) {
+            List<RDFNode> values = m.listObjectsOfProperty(node, p).toList();
+            return values.size() == 1 && values.get(0).isURIResource() ? values.get(0).asResource().getURI() : null;
         }
 
         /** The workspace stops holding an import. The import stays, since other workspaces may hold it and it is never tombstoned. */
@@ -402,6 +565,7 @@ public final class Writer {
         private void describe(Steps s, Workspace updated, boolean create) {
             String root = Graphs.workspace(updated.id());
             Model body = Skolem.skolemise(updated.stored());
+            changed(Graphs.description(updated.id()), body);
             if (create) {
                 s.op(Graphs.description(updated.id()), txn -> ops.create(Family.DESCRIPTION, root, body, txn));
                 seqs.put(root, 1L);
@@ -424,11 +588,13 @@ public final class Writer {
             String graph = ops.graph(f, root);
             Model next = Skolem.skolemise(body);
             if (expect == 0) {
+                changed(next, ModelFactory.createDefaultModel());
                 s.op(graph, txn -> ops.create(f, root, next, txn));
             } else {
                 Model old = rawGraphs.computeIfAbsent(graph, store::rawGraph);
                 Model asserted = next.difference(old);
                 Model retracted = old.difference(next);
+                changed(asserted, retracted);
                 if (asserted.isEmpty() && retracted.isEmpty()) {
                     // A delta that changes nothing is never sent (STD-309). A row that must still move, a document whose description
                     // changed, takes the whole replace.
@@ -626,6 +792,7 @@ public final class Writer {
             if (revision == 0) {
                 return;
             }
+            cleared(graph);
             s.op(graph, txn -> ops.tombstone(f, root, revision, txn, Graphs.receipt(c.id()), actor(c)));
             retireLog(s, f, root, revision);
         }
@@ -711,6 +878,7 @@ public final class Writer {
             Steps s = new Steps(c);
             String root = Graphs.workspace(id);
             long described = seq(Family.DESCRIPTION, root);
+            cleared(Graphs.description(id));
             s.op(Graphs.description(id), txn -> ops.tombstone(Family.DESCRIPTION, root, described, txn, Graphs.receipt(c.id()), actor(c)));
             retireLog(s, Family.DESCRIPTION, root, described);
             for (String name : Workspace.GRAPHS) {
@@ -728,6 +896,7 @@ public final class Writer {
             });
             cleared.add(Graphs.receipts(id));
             s.wrote.addAll(cleared);
+            cleared.forEach(this::cleared);
             s.commit(Graphs.STORE_RECEIPTS, s.first, null);
             cleared.forEach(g -> request.add(clear(g, mine(c, Graphs.STORE_RECEIPTS))));
             keep(cleared);
@@ -754,6 +923,7 @@ public final class Writer {
             }
             String receipts = Graphs.jobReceipts(c.job());
             receipt(c, receipts, group(notExists(quad(jobIri, iri(jobIri), RDF.type.asNode(), Cst.Job.asNode()))), List.of(jobIri), null);
+            changed(jobIri, description);
             request.add(insert(jobIri, description, mine(c, receipts)));
             jobs.put(c.job(), Optional.of(description));
             return planned(index, c, Reply.ok(), () -> Reply.refused("the job exists"));
@@ -795,6 +965,8 @@ public final class Writer {
             String receipts = Graphs.jobReceipts(c.job());
             Element guard = group(exists(ws.id()), notExists(quad(jobIri, iri(jobIri), RDF.type.asNode(), Cst.Job.asNode())));
             receipt(c, receipts, guard, List.of(jobIri, input), null);
+            changed(jobIri, description);
+            changed(input, c.body().getNamedModel(input));
             request.add(insert(jobIri, description, mine(c, receipts)));
             request.add(insert(input, c.body().getNamedModel(input), mine(c, receipts)));
             keep(List.of(jobIri));
@@ -855,6 +1027,7 @@ public final class Writer {
             }
             String receipts = Graphs.jobReceipts(c.job());
             receipt(c, receipts, ownerGuard(c, jobIri), names.stream().sorted().toList(), null);
+            changed(jobIri, update);
             request.add(clear(jobIri, mine(c, receipts)));
             request.add(insert(jobIri, update, mine(c, receipts)));
             for (String name : names) {
@@ -864,6 +1037,7 @@ public final class Writer {
                 }
             }
             if (record != null) {
+                changed(recordIri, record);
                 request.add(clear(recordIri, mine(c, receipts)));
                 request.add(insert(recordIri, record, mine(c, receipts)));
             }
@@ -871,6 +1045,7 @@ public final class Writer {
                 // A rebuild that succeeded has nothing left to read, so the update that writes its promotions deletes the job
                 // and its receipts too, last, which saves the service a request and the store a commit for every rebuild.
                 List<String> graphs = List.of(jobIri, Graphs.jobInput(c.job()), Graphs.jobRecord(c.job()), receipts);
+                graphs.forEach(this::cleared);
                 graphs.forEach(g -> request.add(clear(g, mine(c, receipts))));
                 jobs.put(c.job(), Optional.empty());
                 return planned(index, c, Reply.ok(), () -> store.graph(jobIri).isEmpty() ? Reply.ok() : Reply.notFound());
@@ -949,6 +1124,8 @@ public final class Writer {
             Model body = Skolem.skolemise(registry);
             Steps s = new Steps(c);
             // The same digest is the same content, so a version whose row exists is left as it is and an orphan is reused.
+            changed(versionGraph, Skolem.skolemise(content));
+            changed(lineageGraph, body);
             s.op(versionGraph, txn -> ops.create(Family.VERSION, version, Skolem.skolemise(content), txn));
             s.op(lineageGraph, txn -> rowSeq == 0
                 ? ops.create(Family.LINEAGE, lineage, body, txn)
@@ -977,6 +1154,7 @@ public final class Writer {
             // A rebuild job belongs to no workspace, so its receipts are its own and go with it, and its deletion leaves none.
             String receipts = rebuild ? Graphs.jobReceipts(c.job()) : Graphs.receipts(c.workspace());
             receipt(c, receipts, ownerGuard(c, jobIri), graphs, null);
+            graphs.forEach(this::cleared);
             graphs.forEach(g -> request.add(clear(g, mine(c, receipts))));
             keep(graphs);
             jobs.put(c.job(), Optional.empty());

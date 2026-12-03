@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MPL-2.0
+# A scheme over another source, whose rows keep the caption and the comment one step down, in a node of their own. It
+# instantiates the same template with paths of its own, and declares the prefix of its own source only.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix b:    <http://example.org/b#> .
+@prefix lib:  <http://example.org/library#> .
+@prefix mm:   <http://example.org/mapping#> .
+
+<http://example.org/mapping/row-scheme> a mork:MappingScheme ;
+    mork:compilationMode mork:DraftMode ;
+    mork:readsLibrary <http://example.org/library/records> ;
+    sh:declare [ sh:prefix "b" ; sh:namespace "http://example.org/b#"^^xsd:anyURI ] .
+
+b:Row a mork:Entity .
+# The concept is named under its scheme's IRI, so it is part of the scheme when the scheme is published.
+<http://example.org/mapping/row-scheme/Concept_Row> a mork:DataConcept ; mork:representedAs b:Row .
+
+mm:Map_Row a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme <http://example.org/mapping/row-scheme> ;
+    mork:templateMapping lib:EntryTemplate ;
+    mork:mappingFor <http://example.org/mapping/row-scheme/Concept_Row> ;
+    mork:dataRef "b:key" ;
+    mork:compositeNarrowerMapping mm:Map_RowCaption , mm:Map_RowComment .
+
+mm:Map_RowCaption a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/mapping/row-scheme> ;
+    mork:templateMapping lib:EntryName ;
+    mork:dataRef "b:text/b:caption" .
+
+mm:Map_RowComment a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/mapping/row-scheme> ;
+    mork:templateMapping lib:EntryNote ;
+    mork:dataRef "b:text/b:comment" .

@@ -138,6 +138,58 @@ class Minter:
     def lowered_mapping_param(self, name: str) -> URIRef:
         return URIRef(f"{self.namespace}mapping_{self.key}_param_{name}")
 
+    # A derivation lowers into a mapping scheme (ADR-A18). Each node takes its place in the contract's own structure,
+    # never an order a hash table or a set gave, so the same contract names the same nodes.
+
+    def lowered_scheme(self) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}")
+
+    def lowered_carrier_concept(self) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_carrier")
+
+    def lowered_root(self) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_root")
+
+    def lowered_assertion(self) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_value")
+
+    def lowered_reference(self, role_index: int) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_ref_{role_index}")
+
+    def lowered_expression(self, position: str) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_expr_{position}")
+
+    # A graph construction lowers into a scheme too. The constructed node, its guard, its identity and each value it writes
+    # take their place in the contract's own structure, the writes in the order of the properties they write.
+
+    def lowered_node(self) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_node")
+
+    def lowered_guard(self) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_guard")
+
+    def lowered_guard_property(self, index: int) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_guard_{index}")
+
+    def lowered_identity(self, index: int) -> URIRef:
+        """The ``index``-th concatenation of a keyed node's identity, the outermost first."""
+        return URIRef(f"{self.namespace}scheme_{self.key}_identity_{index}")
+
+    def lowered_identity_part(self, index: int) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_identity_part_{index}")
+
+    def lowered_write(self, index: int) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_write_{index}")
+
+    # A join lowers into a scheme as well. The datum that takes the second carrier's node is the contract's ``node``, the
+    # concept it iterates is the second carrier's, and each equality is a condition, in the order of the properties compared.
+
+    def lowered_second_concept(self) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_second")
+
+    def lowered_condition(self, index: int) -> URIRef:
+        return URIRef(f"{self.namespace}scheme_{self.key}_condition_{index}")
+
     # -- per-value symbols --------------------------------------------------
 
     def value_fragment(self, value: str) -> str:

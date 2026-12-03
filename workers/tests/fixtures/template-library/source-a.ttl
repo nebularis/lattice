@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MPL-2.0
+# Two items.
+
+@prefix a:  <http://example.org/a#> .
+@prefix ex: <http://example.org/a/records/> .
+
+ex:one a a:Item ; a:code "I-1" ; a:title "First item" ; a:remark "Checked twice" .
+ex:two a a:Item ; a:code "I-2" ; a:title "Second item" ; a:remark "Not yet checked" .

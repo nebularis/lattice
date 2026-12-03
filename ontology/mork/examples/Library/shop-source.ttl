@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Three books. The third has a genre code the code list does not hold.
+
+@prefix src: <http://example.org/src#> .
+@prefix ex:  <http://example.org/records/> .
+
+ex:dune a src:Book ;
+    src:isbn "978-0441013593" ; src:title "Dune" ; src:format src:Paperback ; src:genre "SF" .
+
+ex:neuromancer a src:Book ;
+    src:isbn "978-0441569595" ; src:title "Neuromancer" ; src:format src:Ebook ; src:genre "SF" .
+
+ex:rebecca a src:Book ;
+    src:isbn "978-0349006635" ; src:title "Rebecca" ; src:format src:Hardback ; src:genre "GOT" .

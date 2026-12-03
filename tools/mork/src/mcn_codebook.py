@@ -154,9 +154,26 @@ _type("EC", "mork:ConcatExpression", "Expression")
 _type("EI", "mork:InterpolationExpression", "Expression")
 _type("EK", "mork:LookupExpression", "Expression")
 _type("EB", "mork:TemplateBinding", "Expression", "positional form [name expr]")
+_type("EM", "mork:MemberExpression", "Expression", "the member of a datum made for each member")
+
+# -- Typed value expression --
+_type("V", "mork:ValueExpression", "ValueExpression", "abstract; prefer the specific codes")
+_type("VR", "mork:TypedRefExpression", "ValueExpression", "reads dataRef as the result datatype")
+_type("VL", "mork:TypedLiteralExpression", "ValueExpression", "its value is typedValue")
+_type("VA", "mork:ArithmeticExpression", "ValueExpression", "abstract; prefer VS/VD/VP/VQ")
+_type("VS", "mork:SumExpression", "ValueExpression")
+_type("VD", "mork:DifferenceExpression", "ValueExpression")
+_type("VP", "mork:ProductExpression", "ValueExpression")
+_type("VQ", "mork:QuotientExpression", "ValueExpression")
+_type("VN", "mork:RoundingExpression", "ValueExpression")
+_type("VC", "mork:ChoiceExpression", "ValueExpression")
+
+# -- Join --
+_type("JN", "mork:JoinCondition", "Join", "one equality of a join datum")
 
 # -- Scheme --
 _type("SM", "mork:MappingScheme", "Scheme", "block header %M")
+_type("SL", "mork:MappingLibrary", "Scheme", "a mapping scheme whose mappings are templates. written in %X, its members naming it with ms")
 _type("ST", "mork:TaxonomyScheme", "Scheme", "block header %T")
 _type("SR", "mork:RepresentationScheme", "Scheme", "block header %R")
 _type("SO", "mork:OntologicalScheme", "Scheme", "block header %O")
@@ -181,6 +198,9 @@ _type("LC", "mork:LookupComparison", "Enumeration")
 _type("RD", "mork:ReviewDecision", "Enumeration")
 _type("FS", "mork:FindingSeverity", "Enumeration")
 _type("OB", "mork:OutputBox", "Enumeration")
+_type("OP", "mork:ComparisonOperator", "Enumeration")
+_type("ID", "mork:IdentityRule", "Enumeration")
+_type("JK", "mork:JoinCardinality", "Enumeration")
 
 # -- Compiled mapping --
 _type("KM", "mork:CompiledMapping", "Compiled")
@@ -249,6 +269,7 @@ def _prop(
 # -- Scheme membership (normally implicit via block headers) --
 _prop("ms", "mork:mappingScheme", group="Scheme membership")
 _prop("cs", "mork:conceptScheme", group="Scheme membership")
+_prop("rdl", "mork:readsLibrary", group="Scheme membership")
 _prop("rs", "mork:representationScheme", group="Scheme membership")
 _prop("os", "mork:ontologicalScheme", group="Scheme membership")
 _prop("is", "mork:intentScheme", group="Scheme membership")
@@ -487,6 +508,7 @@ _prop("epv", "mork:externalPropertyValue", kind=KIND_DATA, datatype="*", group="
 # -- Annotation --
 _prop("nn", "skos:note", kind=KIND_DATA, group="Annotation")
 _prop("sd", "skos:definition", kind=KIND_DATA, group="Annotation")
+_prop("pl", "skos:prefLabel", kind=KIND_DATA, group="Annotation")
 _prop("lb", "rdfs:label", kind=KIND_DATA, group="Annotation")
 _prop("rc", "rdfs:comment", kind=KIND_DATA, group="Annotation")
 _prop("ex", "skos:example", kind=KIND_DATA, group="Annotation")
@@ -515,6 +537,35 @@ _prop("af", "mork:axiomForm", group="Guard and lookup")
 _prop("cmb", "mork:classCombination", group="Guard and lookup")
 _prop("lcm", "mork:lookupComparison", group="Guard and lookup")
 _prop("ldt", "mork:lookupDatatype", group="Guard and lookup")
+
+# -- Value expression and identity rule --
+_prop("vex", "mork:valueExpression", group="Value expression")
+_prop("rdt", "mork:resultDatatype", group="Value expression")
+_prop("lop", "mork:leftOperand", group="Value expression")
+_prop("rop", "mork:rightOperand", group="Value expression")
+_prop("tvl", "mork:typedValue", kind=KIND_DATA, datatype="*", group="Value expression")
+_prop("rdo", "mork:roundedOperand", group="Value expression")
+_prop("rsc", "mork:roundingScale", kind=KIND_DATA, datatype="xsd:integer", group="Value expression")
+_prop("cop", "mork:comparisonOperator", group="Value expression")
+_prop("cml", "mork:comparedLeft", group="Value expression")
+_prop("cmr", "mork:comparedRight", group="Value expression")
+_prop("wt", "mork:whenTrue", group="Value expression")
+_prop("wf", "mork:whenFalse", group="Value expression")
+_prop("irl", "mork:identityRule", group="Value expression")
+
+# -- Join --
+_prop("jon", "mork:joinsOn", group="Join")
+_prop("par", "mork:parentRef", kind=KIND_DATA, datatype="xsd:string", group="Join")
+_prop("own", "mork:ownRef", kind=KIND_DATA, datatype="xsd:string", group="Join")
+_prop("jcd", "mork:joinCardinality", group="Join")
+_prop("rpu", "mork:reportsUnmatched", kind=KIND_DATA, datatype="xsd:boolean", group="Join")
+_prop("lkc", "mork:linkCardinality", group="Join")
+_prop("usv", "mork:unmatchedSeverity", group="Join")
+
+# -- Member --
+_prop("mrf", "mork:memberRef", kind=KIND_DATA, datatype="xsd:string", group="Member")
+_prop("mnm", "mork:memberName", group="Member")
+_prop("dmb", "mork:dataMember", kind=KIND_DATA, datatype="xsd:boolean", group="Member")
 
 # -- Compiled mapping --
 _prop("hq", "mork:hasCompiledQuery", group="Compiled mapping")
@@ -773,6 +824,16 @@ RESERVED: Dict[str, str] = {
     ".cast": "mork:CastComparison",
     ".lexcmp": "mork:LexicalComparison",
     ".termcmp": "mork:TermComparison",
+    ".lt": "mork:LessThan",
+    ".le": "mork:LessThanOrEqual",
+    ".eq": "mork:EqualTo",
+    ".ne": "mork:NotEqualTo",
+    ".ge": "mork:GreaterThanOrEqual",
+    ".gt": "mork:GreaterThan",
+    ".src": "mork:SourceNodeIdentity",
+    ".mem": "mork:MemberIdentity",
+    ".amo": "mork:AtMostOneMatch",
+    ".any": "mork:AnyNumberOfMatches",
     ".err": "mork:ErrorFinding",
     ".wrn": "mork:WarningFinding",
     ".inf": "mork:InfoFinding",

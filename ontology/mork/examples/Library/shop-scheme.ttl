@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# A scheme that instantiates from the catalogue library (catalogue-library.ttl), which reads the common library
+# (common-library.ttl). The scheme names only the catalogue library, so it may name a template there and nowhere else, and
+# the templates of the common library reach it through the catalogue library's own. It declares the prefix src and not cat,
+# which the catalogue library's paths use, so each path is read with its library's prefixes. Compiled over shop-source.ttl
+# and shop-reference.ttl it writes shop-expected.ttl, and it compiles to the same queries as shop-scheme-copied.ttl.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix src:  <http://example.org/src#> .
+@prefix tgt:  <http://example.org/tgt#> .
+@prefix lib:  <http://example.org/library#> .
+@prefix mm:   <http://example.org/mapping#> .
+
+mm:Shop a mork:MappingScheme ;
+    mork:compilationMode mork:DraftMode ;
+    mork:readsLibrary lib:Catalogue ;
+    sh:declare [ sh:prefix "src" ; sh:namespace "http://example.org/src#"^^xsd:anyURI ] .
+
+src:Book a mork:Entity .
+mm:Concept_Book a mork:DataConcept ; mork:representedAs src:Book .
+
+# Each book becomes one node, typed as a work, named by its ISBN.
+mm:Map_Book a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:Shop ;
+    mork:mappingFor mm:Concept_Book ;
+    mork:exactTBoxMatch tgt:Work ;
+    mork:conceptName "book" ;
+    mork:dataRef "src:isbn" ;
+    mork:compositeNarrowerMapping mm:Map_Title , mm:Map_Genre , mm:Map_Medium .
+
+# The title and the genre take everything from a template and give nothing of their own.
+mm:Map_Title a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateMapping lib:BookTitleTemplate .
+
+mm:Map_Genre a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateMapping lib:GenreTemplate .
+
+# The medium takes its table from a template, and stands in for the table's ebook row with a row of its own.
+mm:Map_Medium a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateMapping lib:MediumTemplate ;
+    mork:compositeNarrowerMapping mm:Map_EbookRow .
+
+mm:Map_EbookRow a mork:DataMapping ;
+    mork:mappingScheme mm:Shop ;
+    mork:templateBinding lib:EbookRow ;
+    mork:mappingFor src:Ebook ;
+    mork:exactABoxMatch tgt:EBook .

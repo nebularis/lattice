@@ -2,8 +2,8 @@
 
 # ADR-A149: Publication from the Configuration Studio
 
-**Status:** Proposed
-**Date:** 2026-10-31 (proposed)
+**Status:** Accepted 2026-12-01
+**Date:** 2026-10-31 (proposed), 2026-12-01 (accepted by the maintainer)
 **Related:** ADR-A136 (the studio), ADR-A51 (IRIs and identity), ADR-A142 (meaning-bearing edges), ADR-A143 (one canonicalisation), ADR-A122 (aggregate ownership), ADR-A38 (the Surface output publisher), ADR-A13 (graph roles)
 **Unit:** [`studio-publication`](../../developer/plans/studio-publication.md)
 

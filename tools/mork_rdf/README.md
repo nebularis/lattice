@@ -81,7 +81,7 @@ The tests run with `mise run check:mork-rdf`. The package installs with the rest
 
 ### 4.1 The mapping graph and its scheme
 
-The compiler compiles one `mork:MappingScheme` at a time. A mapping node belongs to the scheme when it names it with `mork:mappingScheme`, as MORK's class axiom entails it is then a `mork:DataMapping`. Nodes of other schemes in the same graph are ignored, so one graph can hold several schemes.
+The compiler compiles one `mork:MappingScheme` at a time. A mapping node belongs to the scheme when it names it with `mork:mappingScheme`, as MORK's class axiom entails it is then a `mork:DataMapping`. Nodes of other schemes in the same graph are ignored, so one graph can hold several schemes, except the templates of the libraries the scheme reads (§8.1).
 
 ### 4.2 The source side in RDF
 
@@ -111,6 +111,7 @@ The shapes read the mapping graph under RDFS, so pySHACL would close the mapping
 | `target_vocabulary` | a graph typing the target terms. It decides a generic match's stratum (§5.1) and adds the term-kind check (§10.3). Without it neither applies |
 | `shapes` | MORK's specification and shapes, `layer.load()` by default |
 | `min_confidence` | drops a mapping whose effective confidence is below it, with its descendants (§9.4) |
+| `libraries` | the graphs of the template libraries the compiler is given beside the scheme, each in a graph of its own or already in the mapping graph. The scheme reads only those it names (§8.1) |
 
 ## 5. Reading a scheme
 
@@ -123,6 +124,11 @@ Each mapping node in force is classified by the case analysis of the MORK founda
 | lookup (Case 6) | `a mork:Lookup`, or `mork:referenceDataPath` | the R-Box property, its value the reference node whose `referenceDataPath` value equals the source value (§7.3) |
 | contextual datum (Case 4) | `mork:broaderApplicative`, or a deferred class, a parent and an R-Box match with no value | a target node per focus node, typed, and glued to its parent's target node by the R-Box match |
 | assertion from a datum | `a mork:Datum` with an R-Box match, a value, a parent and no T-Box match | the value on the parent's target node, as an assertion writes it |
+| derivation | `mork:valueExpression`, an R-Box match and a parent | the value expression's value as the property on the parent's target node, which is the source node itself beneath a source-node datum (§7.8) |
+| source-node datum | `mork:identityRule mork:SourceNodeIdentity` | nothing itself. Its target node is the node it iterates, so the mappings beneath it write on that node, and no node is minted or typed (§6) |
+| join (Case 7) | `mork:joinsOn`, with the source-node identity, an R-Box match and a parent | the R-Box property from the parent's target node to the node of the datum's class whose values equal the parent's, and nothing else (§7.10) |
+| expansion | an assertion with a `mork:dataRef` and an R-Box match directly beneath a source-node datum | the property on the source node itself, one statement for each node the path reaches, and nothing minted (§7.11) |
+| datum made for each member | `mork:memberRef`, an R-Box match and a parent that is a source-node root | a node for each node the path reaches, typed, glued to the parent's node by the R-Box match, and identified by the member (§7.12) |
 | datum (Case 2) | `a mork:Datum`, or `mork:deferredMapping` | a target node per focus node, typed with each `mork:exactTBoxMatch`, or the class it defers to (§7.5) |
 | class creation (Case 1a) | `mork:broadTBoxCategoryMatch` | a new class in the T-Box, `rdfs:subClassOf` each broad match |
 | property creation | a broad R-Box match, no parent, no value and no children | a new property in the T-Box, `rdfs:subPropertyOf` the broad match, with its domain and range axioms (§7.6) |
@@ -159,6 +165,8 @@ A datum's target node is formed by the first rule that applies.
 
 | Rule | Target node |
 |---|---|
+| `mork:identityRule mork:SourceNodeIdentity` | the focus node itself |
+| `mork:identityRule mork:MemberIdentity` | the member the datum is made for (§7.12) |
 | `mork:individualIRI` | that IRI, for every focus node |
 | an A-Box match on the datum | that individual, for every focus node |
 | `mork:identityTemplateMapping` to a template expression, or a template expression that `mork:resolvesIdentityFor` the datum | `IRI(expression)` (§7.4) |
@@ -167,6 +175,10 @@ A datum's target node is formed by the first rule that applies.
 | `mork:conceptName` and `mork:dataRef` | `base` + name + `/` + the value of the path, encoded |
 | `mork:conceptName` alone | `base` + name + `/` + the SHA-256 of the focus node's IRI |
 | none | `base` + the mapping's local name + `/` + the SHA-256 of the focus node's IRI |
+
+A datum made for each member (§7.12) adds the member to the last three rules, as `/` and the member spelled and encoded, so the default is one node for each focus node and member.
+
+The source-node identity forms no IRI and binds no variable, so a datum that takes it writes onto the node as the source holds it, with no `BASE`-relative IRI, no identity pattern and no `IdentityUnbound` or `IdentityAmbiguous` check. It names no class to type the node with. MORK's shapes refuse a datum that states it beside another identity or a type, and a `mork:identityRule` other than `mork:SourceNodeIdentity` is refused (`IdentityRuleUnknown`).
 
 A value read inside a concatenation, an interpolation or a name template is encoded with `ENCODE_FOR_URI`, as RML encodes a template's references. A reference or a lookup that is the whole identity is taken as it is, as RML takes a column whose term type is IRI, since it is already an IRI.
 
@@ -240,7 +252,7 @@ MORK's template expression algebra (Foundations §3.9) compiles to SPARQL string
 | `mork:InterpolationExpression`, `templateString "…{p}…"`, `hasBinding` | `CONCAT` of the template's fixed text and each placeholder's binding |
 | `mork:LookupExpression`, `lookupScheme`, `lookupProperty`, `lookupSource` | `STR(?concept)`, for the concept of the scheme whose property equals the source expression |
 
-An expression missing an operand, a binding or a placeholder's binding is refused (`ExpressionIncomplete`), and a node that is not an expression (`ExpressionUnknown`).
+An expression missing an operand, a binding or a placeholder's binding is refused (`ExpressionIncomplete`), and a node that is not an expression (`ExpressionUnknown`). Template expressions evaluate to strings. A number is the value of a value expression (§7.8).
 
 ### 7.5 Deferred references
 
@@ -295,13 +307,213 @@ Guarded siblings on one path divide its nodes. When two or more datums share a p
 
 The tests take pySHACL as the oracle. For each of fifteen shapes over one fixture graph, one validation targets every node and the compiled guard runs over the same graph, and the two must agree node for node.
 
+### 7.8 Value expressions
+
+A `mork:valueExpression` on an assertion is a number computed from what the focus node holds, which MORK keeps apart from the template expressions so that its strings stay a monoid. The assertion writes the result property on its parent's target node. Beneath a source-node datum (§6) that is the carrier itself, so the derived value lands beside the values it was computed from and nothing is minted. One `CONSTRUCT` writes it, over the root's iteration and the pattern of each path the expression reads, the expression in a `BIND`.
+
+```sparql
+BASE <http://example.org/out/>
+CONSTRUCT { ?f1 <http://example.org/tgt#annualRecurringRevenue> ?value4 . }
+WHERE {
+  ?f1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/src#Subscription> .
+  ?f1 <http://example.org/src#monthlyPrice> ?v2 .
+  ?f1 <http://example.org/src#periodsPerYear> ?v3 .
+  BIND (<http://www.w3.org/2001/XMLSchema#decimal>(?v2 * ?v3) AS ?value4)
+}
+```
+
+That is a subscription's annual recurring revenue, the product of its monthly price and its periods per year. Each node compiles as follows, and the whole expression is cast to its root's `mork:resultDatatype` when that is `xsd:integer`, `xsd:decimal`, `xsd:float` or `xsd:double`.
+
+| Expression | SPARQL |
+|---|---|
+| `mork:TypedRefExpression`, `mork:dataRef` | the variable its path is bound to. A path two operands share is bound once. The value is not cast, so a value that is no number leaves the expression undefined |
+| `mork:TypedLiteralExpression`, `mork:typedValue` | the literal, written by rdflib with its datatype, so its text cannot end the string it is in (PRI-55) |
+| `mork:SumExpression`, `mork:DifferenceExpression`, `mork:ProductExpression`, `mork:QuotientExpression` | `(left + right)`, `-`, `*` and `/`, with SPARQL's numeric promotion. A quotient is a decimal at least, since SPARQL divides integers into a decimal |
+| `mork:RoundingExpression`, `mork:roundingScale` | at scale 0 `ROUND(x)`. At a positive scale `(ROUND(x * 10^scale) / 10^scale)`, and at a negative scale `(ROUND(x / 10^-scale) * 10^-scale)`, so 1250 at scale -2 is 1300 and a tie goes toward positive infinity as `ROUND` does. A scale beyond 18 places is refused (`ScaleOutOfRange`), since a power of ten past that does not fit an engine's integer |
+| `mork:ChoiceExpression` | `IF(left op right, whenTrue, whenFalse)`, with the six comparison operators as `<`, `<=`, `=`, `!=`, `>=` and `>`. Only the branch taken is evaluated, so a division by zero in the branch not taken does not undefine the value |
+
+**Where a value is undefined, nothing is written.** A `BIND` whose expression raises leaves its variable unbound, and a `CONSTRUCT` template with an unbound variable writes no triple. So a carrier missing an operand gets no value, a quotient by zero gets none, and a derived property is never half written. XPath divides a float or a double by zero to INF or NaN where it divides a decimal or an integer to an error, and a quotient is undefined at zero whatever its datatype, so a quotient whose datatype is float or double divides by `IF(divisor != 0, divisor, ?undefined)`, a variable no pattern binds. The divisor is then written twice, which is a cost only for a quotient nested in a divisor.
+
+Two checks report what was not written, each over the same iteration as the construct.
+
+| Code | A row means |
+|---|---|
+| `OperandMissing` | the focus node has no value at a path the expression reads. The value names the path, as the compiler wrote it, one check for each distinct path |
+| `ValueUndefined` | the focus node has every value, and the expression is still unbound, as for a quotient by zero or a value that is no number. The value names the property that was not written |
+
+A path that yields several values gives several results, one for each combination, and no check reports it.
+
+**A derivation takes an engineering review, recorded as `DerivationReview`.** The finding is a warning on the assertion, naming the property it writes. It says that the value is computed by an expression and a reviewer should confirm the expression and the datatype of its result (ADR-A41). It is raised for every derivation. The findings are named by the kind of mapping they review, `DerivationReview` here, `ExpansionReview` for an expansion (§7.11) and `MappingReview` for a merge (§7.9) and a join (§7.10).
+
+**What the engines do differently.** The compiled query gives Oxigraph and rdflib the same values on every case the tests cover, and two things differ. A decimal product keeps its operands' scale on rdflib and is canonical on Oxigraph, so 29.50 times 12 is `"354.00"` there and `"354"` here, the same value and two terms. A reader of a result compares values, never lexical forms, and a test that joins on the term does not. A double divided by zero is INF on Oxigraph and an error on rdflib, which the quotient's guard above removes. Nothing here is yet an entry in the record of store behaviour, which the maintainer adds the domain's findings to.
+
+### 7.9 A node made for each instance
+
+A source-node datum (§6) with a contextual datum beneath it writes a node of its own for each instance. That is a graph construction, and it needs no case beyond the ones above. The root iterates the class and is each instance itself. The contextual datum mints and types the node and is glued to the instance by an R-Box match. An assertion beneath it writes each value. For an order that gives a supplier keyed by a supplier code, with the code a required value and the name optional, the compiled query that writes the node and the link is
+
+```sparql
+BASE <http://example.org/out/>
+CONSTRUCT { ?t3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/tgt#Supplier> . ?f1 <http://example.org/tgt#suppliedBy> ?t3 . }
+WHERE {
+  ?f1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/src#Order> .
+  FILTER (((EXISTS { ?f1 <http://example.org/src#supplierCode> ?any2 . })))
+  ?f1 <http://example.org/src#supplierCode> ?v4 .
+  BIND (IRI(CONCAT("order-supplier/Supplier/", ENCODE_FOR_URI(STR(?v4)))) AS ?t3)
+}
+```
+
+**The guard sits on the node, so an instance contributes whole or not at all.** A guard (§7.7) is a `FILTER` on its frame, and every query beneath inherits the frame. The assertions for the code and the name each repeat the guard and the identity, whole, so an instance the guard excludes writes no type, no link and no value, even where another instance has made the same node. The node's identity is formed from the key, here `order-supplier/Supplier/` and the code, so every order with one code reaches one node. A node for each instance names `mork:conceptName` and no key, and takes the default hash of the instance's identifier, so no two instances reach one node.
+
+**An optional value is not in the guard.** An order with no name still gives its supplier and its link, and the assertion for the name writes nothing for it. A value is required when the guard has a property shape with `sh:minCount 1` at its path.
+
+Two checks report what the compiled queries leave out or merge. They are emitted only for a contextual datum beneath a source-node datum that follows no path of its own, and the second only where the node's identity is read from the source.
+
+| Code | A row means |
+|---|---|
+| `InstanceExcluded` | the guard excluded the focus node, which contributed nothing. The value names the path of a required value it lacks, one row for each. A guard condition that is not a required value, such as `sh:hasValue`, excludes without a row |
+| `ValueDisagrees` | the node is made from several instances and they give it different values at the assertion's path. One row for each value, with the node as the focus, and the assertion names the property. Each value was written. A value the identity itself reads is the same for every instance, so it has no check |
+
+Where a keyed node merges instances, the compiler also reports `MappingReview`, a warning on the datum, since a merge is where a reviewer should confirm that the instances which share a key are one thing (ADR-A41). A node for each instance merges nothing and gets none. Values are compared as RDF terms, so `1.0` and `1` disagree. An instance with several values at an assertion's path gives several values to its node, which also disagree.
+
+A key is spelled into the node's identifier, so the compiler cannot tell a key that may be personal or may change from one that may not. Choosing one is the author's, and the Surface contract that lowers into this case states the boundary.
+
+### 7.10 A node of a second class, found by equality
+
+A source-node datum (§6) can have a second datum beneath it that takes a node of another class of the source, the node whose values equal the instance's. That is a join, and it is the case a lookup (§7.3) is not, since a lookup reads reference data and a join reads the source. The datum states the class it iterates with `mork:mappingFor`, takes `mork:SourceNodeIdentity` so the node it finds is its target and nothing is minted or typed, and is glued to its parent by an R-Box match, which writes the link from the parent and nothing else. Each `mork:joinsOn` states one equality, the value at `mork:parentRef` from the parent's node and the value at `mork:ownRef` from the node found, with one condition for each part of a composite key. A parent's value is the values of its conditions taken together, so a parent with two codes has two values. For an order that names its customer by a code, with the code a required value and a code naming at most one customer, the compiled query that writes the link is
+
+```sparql
+BASE <http://example.org/out/>
+CONSTRUCT { ?f1 <http://example.org/tgt#placedFor> ?f2 . }
+WHERE {
+  ?f1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/src#Order> .
+  ?f1 <http://example.org/src#customerCode> ?v3 .
+  FILTER (((EXISTS { ?f1 <http://example.org/src#customerCode> ?any4 . })))
+  ?f2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/src#Customer> .
+  ?f2 <http://example.org/src#code> ?v3 .
+  { SELECT ?f1 ?v3 WHERE { ?f1 <http://example.org/src#customerCode> ?v3 . FILTER (((EXISTS { ?f1 <http://example.org/src#customerCode> ?any6 . }))) ?f5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/src#Customer> . ?f5 <http://example.org/src#code> ?v3 . } GROUP BY ?f1 ?v3 HAVING (COUNT(DISTINCT ?f5) = 1) }
+}
+```
+
+**The guard is the parent's.** A guard (§7.7) on a join datum is a `FILTER` on the parent's node, since it says which parents join and the node found is not the one it tests. The query repeats it, so a parent that lacks a required value writes no link even where a node matches its other values. The guard holds the parent's required values and never the node found's, beyond the key the node was matched on, so a required value of the second class other than the key goes unchecked. The mapping that needs one states it where the node is read, and nothing here checks it.
+
+**Each condition compares its two values as a lookup's do.** A condition states `mork:lookupComparison` and `mork:lookupDatatype` for itself, with the three comparisons and the lexical fallback of §7.3, and a condition that states no comparison is a term comparison, never read from the datum or from a lookup's default, since a join datum states neither property and the compiler refuses one that does (`JoinDatumComparison`). So one key may compare a string pair as the same term and an integer pair by a cast, and a condition may cast its parent's value to the type the node found holds, such as the string `"42"` to the integer `42`. A term comparison shares one variable between the two patterns, as the query above does, and a cast comparison binds the parent's value cast to the datatype first and shares that, so an engine can serve either from an index and the cost of a join is one probe for each parent value. A lexical comparison compares the text in a filter, which compares every parent value with every node of the class. The compiler never uses SPARQL's value equality, which the two engines read differently across datatypes that derive from integer (TSD-64). A cast with no datatype is read as lexical for that condition alone.
+
+**Two limits are stated, never implied.** `mork:joinCardinality` counts for each value of a parent. Under `mork:AtMostOneMatch` the query above is limited to the values that find exactly one node, so an order with two codes that each name one customer has two links, and a code that names two customers writes no link for it and is reported with each. `mork:AnyNumberOfMatches` writes a link for each match and adds no such limit. `mork:linkCardinality` counts for the parent in all and means `mork:AnyNumberOfMatches` where the datum states none. Under `mork:AtMostOneMatch` the query is also limited to the parents whose values together find exactly one node, so the same order with two codes writes no link and is reported with both customers. Each count is a sub-select over the join again. It names the node it counts with a variable of its own and shares with the outer query only what it projects, the parent and, for a value, the compared values, since a variable the outer query has bound and the sub-select does not project is bound inside it too on rdflib (TSD-79).
+
+Four checks report what the compiled queries leave out. `InstanceExcluded` is §7.9's and names each parent the guard excludes with the value it lacks, and the others are emitted for a join datum only.
+
+| Code | A row means |
+|---|---|
+| `JoinUnmatched` | the parent holds every value the join compares and no node of the class has them, so no link was written. The value is the parent's value, or the values joined by a slash for a composite key. Emitted only where `mork:reportsUnmatched` is true, as a warning or, where `mork:unmatchedSeverity` is `mork:InfoFinding`, as information, which a join on candidate evidence states |
+| `JoinAmbiguous` | one value of the parent finds several nodes where `mork:joinCardinality` is `mork:AtMostOneMatch`, so no link was written for it. One row for each match, the match as the value. Emitted only under `mork:AtMostOneMatch` |
+| `JoinManyMatches` | the values of the parent together find several nodes where `mork:linkCardinality` is `mork:AtMostOneMatch`, so no link was written. One row for each match, the match as the value. Emitted only under `mork:AtMostOneMatch` |
+
+A parent that lacks a value the join compares, and is not excluded by a guard, has no pair to compare and is neither matched nor unmatched, so it says nothing, on required and on candidate evidence alike. A join takes a mapping review (ADR-A41), so the compiler reports `MappingReview` on the join datum every time, since the condition and the number of matches it allows are where a reviewer's judgement is needed.
+
+**A join reads source data.** The nodes it finds are the source's own, so a node in the reference data is never one of them, and source data can add nodes to a join where it cannot add codes to a lookup. A join writes only the link and refuses a mapping beneath it (`JoinWrites`). A value from the node found is reached through the link by a read path.
+
+### 7.11 An expansion, one statement for each node a path reaches
+
+An assertion directly beneath a source-node datum (§6) writes on the node the datum iterates, so an assertion whose `mork:dataRef` is a path that reaches several nodes restates one relation as one statement for each of them. That is an expansion, and it needs no case of its own beyond the assertion's. A path is SPARQL's (§4.2), so the members of an RDF list are `src:items/rdf:rest*/rdf:first` and the ancestors of a node by a relation are `src:broader+`. For a bundle that holds a list of items, with the list a required value, the compiled query that writes each member is
+
+```sparql
+BASE <http://example.org/out/>
+CONSTRUCT { ?f1 <http://example.org/tgt#contains> ?v3 . }
+WHERE {
+  ?f1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/src#Bundle> .
+  FILTER (((EXISTS { ?f1 <http://example.org/src#items> ?any2 . })))
+  ?f1 <http://example.org/src#items>/(<http://www.w3.org/1999/02/22-rdf-syntax-ns#rest>*)/<http://www.w3.org/1999/02/22-rdf-syntax-ns#first> ?v3 .
+}
+```
+
+**Nothing is minted and a node that reaches nothing writes nothing.** A member is the value as the source gives it, a node or a literal, written as the object of the statement, so no identity is formed. The `CONSTRUCT` writes a set, so a member a list holds twice is one statement. A bundle whose list is empty, or a category with no ancestor, has no solution and writes nothing. The guard (§7.7) on the assertion is tested on the node it asserts on, so a node that lacks a required value writes no statement.
+
+Three checks report what the compiled query leaves out. They are emitted only for an assertion with a `mork:dataRef` directly beneath a source-node datum, and neither applies to an assertion that writes on a node the mapping minted.
+
+| Code | A row means |
+|---|---|
+| `InstanceExcluded` | the guard on the assertion excluded the focus node, which contributed nothing. The value names the path of a required value it lacks, one row for each. It is the check of §7.9, emitted here for an assertion that carries the guard |
+| `CollectionEmpty` | the focus node, admitted by the guard, holds a value at the first step of the path and reaches no node by the whole path, so the expansion wrote no statement for it. The value is the path as the compiler wrote it. It is information and not a warning, since an empty list is not a defect. A node that lacks the property the path starts from has no collection and is silent, as a join's parent that lacks the values it compares is, so on candidate evidence only an empty collection is reported. A path that starts with an alternative asks for any of its parts, an inverse for the inverse property, and a sequence for its first part and for the part after one that may take no step |
+| `ClosureCycle` | a node that reaches itself through a closure the path walks, `*` or `+`, among the nodes the focus node reaches before the closure and the nodes the closure reaches. The focus is that node and the value is the closure as the compiler wrote it, `<broader>+` or the `rest` of a list. It is a warning, since a node that is its own ancestor or a list that never ends is not what a hierarchy or a list holds, and the expansion still writes what the path reaches |
+
+**The number of statements depends on the data, so the compiler records an expansion review.** The finding `ExpansionReview` is a warning on the assertion, naming the path. It says that one node may give as many statements as the path reaches and a reviewer should confirm that the target can take them (ADR-A41). It is raised for every expansion, whatever the path, and has no limit to compare with, since a contract that bounds the count is a decision of its own. A closure over a deep hierarchy writes a statement for each ancestor of each node, and a cycle in the relation makes a node its own ancestor, which SPARQL's path semantics allow and `ClosureCycle` reports. The check is a query of its own for each closure the path walks, so a list's members, which walk the list's cells with `rdf:rest*`, take one more walk of each list.
+
+### 7.12 A node made for each member
+
+A contextual datum that states `mork:memberRef`, beneath a source-node root, is made once for each node its path reaches from the root's node. That combines an expansion (§7.11) with a graph construction (§7.9), and the one thing it needs beyond them is to bind the member once, so that the datum's identity, its link to the root's node and every value beneath it read the same one. A reference reads one value for each solution, so an identity and a value that each read the collection would pair every member with every other. The datum keeps the root's focus node, so its guard is tested on the instance as in §7.9. It binds the member as a variable of its own frame, which every query beneath it inherits.
+
+```sparql
+BASE <http://example.org/out/>
+CONSTRUCT { ?t6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/tgt#Line> . ?f1 <http://example.org/tgt#hasLine> ?t6 . }
+WHERE {
+  ?f1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/src#Bundle> .
+  FILTER (((EXISTS { ?f1 <http://example.org/src#bundleCode> ?any2 . })) && ((EXISTS { ?f1 <http://example.org/src#items> ?any3 . })))
+  ?f1 <http://example.org/src#items>/(<http://www.w3.org/1999/02/22-rdf-syntax-ns#rest>*)/<http://www.w3.org/1999/02/22-rdf-syntax-ns#first> ?m4 .
+  FILTER (!(isBlank(?m4) || STRSTARTS(STR(?m4), "urn:mork-rdf:skolem:v1:")))
+  BIND (IF(isLiteral(?m4) && DATATYPE(?m4) != <http://www.w3.org/2001/XMLSchema#string>, CONCAT(STR(?m4), "^^", STR(DATATYPE(?m4))), STR(?m4)) AS ?s5)
+  ?f1 <http://example.org/src#bundleCode> ?v7 .
+  BIND (IRI(CONCAT("bundle-line/Line/", CONCAT(ENCODE_FOR_URI(STR(?v7)), CONCAT("/", ENCODE_FOR_URI(?s5))))) AS ?t6)
+}
+```
+
+**Three things read the member.** A `mork:MemberExpression` in the identity template is the member spelled, and encoded where it is inside a concatenation. An assertion beneath the datum that states `mork:dataMember true` writes the member itself as its value, a node or a literal as it is. A datum that states no identity has one node for each focus node and member, the base, the name and the SHA-256 of the focus node's IRI, then `/` and the member spelled and encoded. The author's identity template decides what a node merges, so a template that omits the focus node's own values and reads the member alone gives one node for each member wherever it occurs, and `ValueDisagrees` reports the values two instances give such a node.
+
+**A member is spelled as a node or a literal.** A node is its IRI. A literal is its lexical form, and the datatype follows after two carets where it is not `xsd:string`, so the integer 7 and the string "7" are two names and a plain string stays plain. `mork:memberName` names a property of the members whose value is unique for them, and the datum then spells that value, in the same way, in place of the member. A name may belong to a blank node, and the run names the source's blank nodes by the skolem rule (§12.2), so a blank node reaches the query as a skolem IRI there and as itself on an engine given the source as it is. The compiler treats both as blank, by the skolem prefix. An assertion that states `mork:dataMember` writes a member that is a blank node and has a stable name as the value of that name, and never as a blank node, so the run's skolem IRI does not reach the output. A member that is not blank is written as it is.
+
+**The member as the node.** `mork:identityRule mork:MemberIdentity` makes the member the datum's target node. Nothing is minted, and the type, the link and the values beneath are written on the member. The member is required to be a node of the source, an IRI that is no skolem IRI, so a literal or a blank member is left out and reported. The datum states no template, no name and no member name.
+
+**A member the datum is not made for is reported, and the instance's other members are written.** The datum's own frame leaves such a member out, so the other members of the same focus node reach every query beneath it.
+
+| Code | A row means |
+|---|---|
+| `MemberUnnamed` | the focus node holds a member that has no name to spell, a blank node where no `mork:memberName` is stated or a member without a value of it. The focus is the focus node and the value is the member. No node was made for it |
+| `MemberNotIri` | the focus node holds a member that is a literal or a blank node, where the member itself is the node. The focus is the focus node and the value is the member. Nothing was written on it |
+
+The datum also takes `InstanceExcluded` (§7.9), for the focus nodes its guard excludes, and `CollectionEmpty` and `ClosureCycle` (§7.11), for the path to the members, where a focus node that holds the property its path starts from and reaches no member is reported as information. `IdentityAmbiguous` groups by the focus node and the member, since a focus node has one node for each member and is ambiguous only where one member gives it two, as a name that is stated twice does.
+
+**Two findings, as the datum is an expansion and may be a merge.** The number of nodes for one focus node depends on the data, so the datum records `ExpansionReview` (§10.1), naming the path. A datum whose identity reads the member without the focus node, or the member as the node, merges the focus nodes that share a member, which is where `MappingReview` (§7.9) is recorded. A node for each focus node and member merges nothing and takes the first alone. A key of the focus node's values and the member takes both, since it merges the focus nodes that share the values.
+
+**The compiler refuses a datum that is no datum made for each member.** `MemberIncomplete` is raised where the datum sits beneath no root with `mork:SourceNodeIdentity` or states, with `mork:MemberIdentity`, an identity template, a name or a member name. `MemberOutside` is raised for a member expression, or an assertion that states `mork:dataMember`, that is not beneath such a datum. `MemberValueIncomplete` is raised for an assertion with `mork:dataMember` that lacks an R-Box match or a parent, or states another value.
+
 ## 8. Templates
 
-An instantiation (`mork:templateMapping`) is merged with its template before classification, by Definition 3.7's first strategy: the instantiation's own values first, the template's where it gives none. Its children are its own, followed by the template's children that none of its own children correlates with through `mork:templateBinding`. Each of the template's children is compiled under every instantiation, in that instantiation's context, and a query's `path` names the instantiation, so a reviewer sees which one it came from.
+An instantiation (`mork:templateMapping`) is merged with its template before classification: the instantiation's own values first, the template's where it gives none. Its children are its own, followed by the template's children that none of its own children stands for. A child that stands for a template's child is merged with it as an instantiation is merged with its template, its own values first and the template child's where it gives none, at every level, so a template states the matches and the instantiation gives the paths. A template's children are classified only as part of each instantiation, never on their own. Each of the template's children is compiled under every instantiation, in that instantiation's context, and a query's `path` names the instantiation, so a reviewer sees which one it came from.
+
+A template child that no child of the instantiation stands for and that states a path is taken as it is. One that states no path, which is to say a property assertion with no value or a lookup with no `mork:dataRef`, has nothing to write, so the compiler writes nothing for it and warns (`TemplateChildNotBound`), naming the instantiation and the child. That lets a template offer parts that a source may lack.
 
 A template that is neither a root (it iterates nothing) nor a child is abstract, and is compiled only through its instantiations. A template that is itself a full mapping also compiles on its own.
 
-Definition 3.7's second and third strategies correlate children by an ordered collection and by `mork:mappingIndex`. Both matter where children have an order that a tree source gives, such as a JSON array's positions. A `CONSTRUCT` writes a set, so the compiler takes the union, as `mork2rml` does.
+**Which child stands for which.** MORK's README section 5.5 states the rule, and the reader follows it. There are three ways, in this order of precedence.
+
+1. A child of the instantiation that names a child of the template with `mork:templateBinding` stands for it.
+2. Where the children of both are given as one `skos:OrderedCollection` each, as the `mork:compositeNarrowerMapping` of the mapping, the children in the same position stand for each other, up to the length of the shorter collection. A template child that a binding names is left to it.
+3. Where children state `mork:mappingIndex`, those with the same index stand for each other.
+
+A child stands for at most one template child, and a stronger way wins. Several children of the instantiation can stand for one template child, by a binding or by stating its index, and each takes the template child's values where it gives none and writes them. Positions and indexes count from 0, where XPath counts from 1. Where one side is a collection and the other states indexes, the position of a child in the collection is its index. Children given as a collection are children of the mapping, as direct ones are. A mapping whose children are a collection and also another narrower mapping, or two collections, is not read as ordered.
+
+A template states an index once. Two of its children that state one are an error (`TemplateIndexRepeated`) that names the template and both children, reported once however many instantiations read the template. An instantiation of it is refused, wherever the template is read, so nothing of it is merged or compiled.
+
+### 8.1 Libraries
+
+A scheme may instantiate a template that is a mapping of a `mork:MappingLibrary` it names with `mork:readsLibrary`, which ADR-A156 (Proposed) decides and README section 5.5 of MORK describes. The compiler is given the scheme and the libraries as its input. A library's mappings are templates, so the compiler never compiles one on its own.
+
+- **Which template.** A template is resolved from the scheme or from a library the scheme names, and a library's own templates from the libraries it names. Reading is not transitive. A mapping that names a template of any other scheme is refused by name (`TemplateNotRead`), with the template and the schemes it belongs to, and so is a mapping whose template is refused. A library the scheme names that is not a `mork:MappingLibrary` of the input is `LibraryNotGiven`. A library given and not named is never read, and a member of a library that no instantiation reaches writes nothing.
+- **How it is read.** The template is merged as one of the scheme is (§8), and compiled under each instantiation. Its children keep their IRIs, a child of the instantiation stands for one as within a scheme, and a template that instantiates another is merged whole whatever order the IRIs sort in. Its paths and names are read with the prefixes its library declares, whoever instantiates it, and an expression of its identity or value is read with them too, so a scheme need not declare the prefixes a library uses.
+- **Equal to a copy.** A scheme that instantiates from a library compiles to the same queries as the same scheme with the templates copied in, each under its own IRI, which a test holds on the examples of MORK's `examples/Library`.
+- **A library alone.** Compiling a library writes no query and reports `LibraryNotCompiled`, as information in every mode.
+- **Validation.** MORK's shapes read the libraries with the scheme, so a library with a cycle in what it reads is an error and a template without a label or a definition is a warning.
+- **Digest.** The mapping digest is that of every graph given, the libraries a scheme does not name included.
+
+### 8.2 A scheme with its templates merged in
+
+`merge_templates(g, scheme, libraries, at=None, target_vocabulary=None)` of `mork_rdf.merge` returns the scheme as an equivalent MORK graph, with its findings, in which every template it instantiates, from its own part or a library, is merged into its instantiations. No `mork:templateMapping`, `mork:templateBinding` or `mork:readsLibrary` is left, and the library and the templates are not in it. It is a step on the source, MORK in and MORK out, which a compiler for a source of any format takes first, so `mork2rml` compiles this graph in place of reading templates itself. It is pure and deterministic, and makes no choice that belongs to a backend. It decides nothing of its own. The reader decides what stands for what and which values an instantiation takes, and the function writes those decisions as triples, so a template is resolved once.
+
+- **Equal to the scheme.** Compiling the merged graph gives the queries of compiling the scheme with its templates, up to the names of the template children, which a test holds on the examples of MORK's `examples/Library`.
+- **A template child copied in.** A child no child of the instantiation stands for becomes a node of its own in each instantiation, with its own children copied under it. It is named from the instantiation's IRI, a part of its library's IRI and the child's local name, joined with `_`, for example `https://example.org/shop#Thing_common_Name` for the child `Name` of the library `https://example.org/library/common`, so the name stays whole when it is read after its last `#` or `/`. The part of a library's IRI is its last segment after a `#` or a `/`, a separator that ends the IRI dropped. A child of a copy is named from the copy, as in `https://example.org/shop#Thing_common_Name_common_First`. A child of the scheme's own part has no library, so it is named from the instantiation and its local name alone, `https://example.org/shop#Thing_Name`. A datum that is named by its node's name has the name written out with `mork:conceptName`, since the copy's name is no longer the child's. A node that a template child was merged into keeps its own IRI. Two copies with one name, and a copy named as a node the merged graph already holds, are the error `CopyNameClash`, which names both, and the copy is left out.
+- **Provenance.** A node that took values from a template, or is a copy of a template's child, says so with `prov:wasDerivedFrom` and the template or child, and, for a child, with `prov:wasInfluencedBy` and the instantiation it is under. A node that took values from a template that itself took values from another is derived from both.
+- **Paths and prefixes.** A path or a name a library wrote is read with the library's prefixes, so the merge declares the prefixes of each library it reads on the scheme with `sh:declare`. A prefix that the scheme, or a library whose IRI sorts before, declares with another namespace is renamed deterministically, `src` of the library `https://example.org/library/common` becoming `src_common`, from the prefix, `_` and the part of the library's IRI. Every path and name copied from that library, and each expression of its identity or value and each join condition, is then written with the new prefix. Only the prefix is rewritten, where a prefixed name stands outside an IRI in angle brackets and outside a quotation, so a path stays readable and a scheme stays one MCN can write. A renamed prefix that clashes again, with the scheme's or another library's, is the error `PrefixRenameClash`, which names both declarations. The prefix is then not declared, and the scheme is not to be compiled from the merged graph.
+- **What is left out.** The mappings of other schemes, every library and its members, and a scheme's own abstract templates with their children. What is not a mapping of a scheme or a library is kept.
+- **Not merged.** A mapping that instantiates a template and belongs to no scheme is not merged, since a merge reads a scheme.
 
 ## 9. Time, governance and confidence
 
@@ -335,6 +547,13 @@ A finding has a code, the mapping it is about, a message and a severity. Info lo
 |---|---|---|
 | `MorkShape` | error or warning | the mapping graph violates one of MORK's shapes |
 | `EmptyScheme` | error | no mapping node names the scheme |
+| `TemplateNotRead` | error | a mapping names a template of a scheme that its scheme does not read with `mork:readsLibrary`, or one whose template is refused (§8.1) |
+| `LibraryNotGiven` | error | a scheme names a library that the input does not hold as a `mork:MappingLibrary` (§8.1) |
+| `TemplateChildNotBound` | warning | an instantiation gives nothing for a child of its template that states no path, so nothing is written for it (§8) |
+| `TemplateIndexRepeated` | error | a template that states one `mork:mappingIndex` on two of its children, which names the template and both, and refuses each instantiation of it (§8) |
+| `PrefixRenameClash` | error | a prefix of a library that is renamed because it clashes, and clashes again under its new name (§8.2) |
+| `CopyNameClash` | error | a template child copied under a name that another copy has or that a node of the merged graph has, which is not copied (§8.2) |
+| `LibraryNotCompiled` | info | the scheme compiled is a library, whose templates are compiled through the schemes that instantiate them (§8.1) |
 | `NotInForce`, `Superseded` | info | out of force at `at` |
 | `OtherBackend` | info | a generative mapping, for the SHACL, SWRL, projection or RML backend, or a mapping for a concept whose representation scheme's `mork:format` is not `mork:RDF` |
 | `Uncertain` | error | an uncertain or incomplete mapping |
@@ -355,7 +574,10 @@ A finding has a code, the mapping it is about, a message and a severity. Info lo
 | `Unclassified` | error | fits no case |
 | `NoIterator` | error | a root datum that names no source class |
 | `RootPathIgnored` | warning | a root's concept has a `mork:path` |
-| `ExpressionIncomplete`, `ExpressionUnknown` | error | a template expression that cannot be compiled |
+| `ExpressionIncomplete`, `ExpressionUnknown` | error | a template or value expression that cannot be compiled |
+| `DerivationIncomplete` | error | a `mork:valueExpression` with no R-Box match, no parent, or another value beside it (§7.8) |
+| `IdentityRuleUnknown` | error | a `mork:identityRule` other than `mork:SourceNodeIdentity` (§6) |
+| `ScaleOutOfRange` | error | a rounding to a scale that is no integer within 18 places of the point (§7.8) |
 | `DeferredOutcome` | error | a deferred reference to the outcome of a mapping that is off the chain and no named creation (§7.5) |
 | `DeferredUnresolved`, `DeferredTemplate` | error | a deferred reference that yields nothing, or a name template with no focus node to read |
 | `DeferredCycle` | error | mappings that read each other's output, so no stratum order exists |
@@ -366,6 +588,17 @@ A finding has a code, the mapping it is about, a message and a severity. Info lo
 | `RangeFromData`, `CombinationFromData` | error | a restriction over classes made from data that would need a combination at the closure (§7.6) |
 | `NoName` | error | a broad R-Box match with no name for the property it creates |
 | `BroadMatch` | warning | a broad match, compiled |
+| `MappingReview` | warning | a contextual datum beneath a source-node datum whose identity is read from the source, so it merges the instances that share the values and a reviewer should confirm the merge (§7.9), and every join datum, whose condition and number of matches a reviewer should confirm (§7.10) |
+| `ExpansionReview` | warning | an assertion with a `mork:dataRef` directly beneath a source-node datum, which restates a relation as a statement for each node its path reaches, and a datum made for each member, so the number of statements or nodes for one node depends on the data and a reviewer should confirm the target can take it (§7.11, §7.12) |
+| `DerivationReview` | warning | a derivation, which writes a value computed by an expression, so a reviewer should confirm the expression and the datatype of its result (§7.8) |
+| `MemberIncomplete` | error | a datum that states `mork:memberRef` beneath no root with the source-node identity, or with the member identity and an identity template, a name or a member name (§7.12) |
+| `MemberValueIncomplete` | error | an assertion that states `mork:dataMember` with no R-Box match or no parent, or another value (§7.12) |
+| `MemberOutside` | error | a `mork:MemberExpression`, or an assertion with `mork:dataMember`, that is not beneath a datum that states `mork:memberRef` (§7.12) |
+| `JoinIncomplete` | error | a datum that states `mork:joinsOn` and lacks a part of a join: the source-node identity, a path in each condition, the class it iterates, a parent, an R-Box match, a cardinality or `mork:reportsUnmatched`, or that states a link cardinality or an unmatched severity the compiler does not know (§7.10) |
+| `JoinWrites` | error | a mapping beneath a join datum, which writes its link and nothing else |
+| `JoinComparisonUnknown` | error | a `mork:lookupComparison` on a join that names no comparison |
+| `JoinDatumComparison` | error | a join datum that states `mork:lookupComparison` or `mork:lookupDatatype`, which belong to its conditions |
+| `JoinLexical` | info | a join condition compared lexically, since its cast comparison has no datatype, which the message names |
 | `ParentNotCompiled` | warning | the parent was not compiled |
 | `BelowConfidence` | error | under `min_confidence` |
 
@@ -390,6 +623,19 @@ Each check is a `SELECT` that the compiler emits beside the constructs, and the 
 | `LookupUnresolved` | a lookup | no reference node matches |
 | `LookupAmbiguous` | a lookup | several match, and each was asserted |
 | `TermKind` | an assertion whose property the target vocabulary types | a literal for an object property, or an IRI for a datatype property |
+| `OperandMissing` | a derivation, for each path its expression reads | the focus node lacks the value, so the property was not written (§7.8) |
+| `ValueUndefined` | a derivation | the focus node has every value and the expression is undefined for them, so the property was not written (§7.8) |
+| `InstanceExcluded` | a guarded contextual datum beneath a source-node datum, for each required value in its guard | the guard excluded the focus node for want of the value, so it contributed nothing (§7.9) |
+| `ValueDisagrees` | an assertion on a node whose identity is read from the source, beneath a source-node datum | the node's instances give it different values, one row for each value (§7.9) |
+| `InstanceExcluded` | a join datum with a guard, for each required value in it | the guard excluded the parent, so no link was written (§7.10) |
+| `JoinUnmatched` | a join datum that reports unmatched parents | the parent holds the compared values and no node has them (§7.10) |
+| `JoinAmbiguous` | a join datum under `mork:AtMostOneMatch` | one value of the parent finds several nodes, so no link was written for it, one row for each (§7.10) |
+| `JoinManyMatches` | a join datum with `mork:linkCardinality` `mork:AtMostOneMatch` | the parent's values together find several nodes, so no link was written, one row for each (§7.10) |
+| `InstanceExcluded` | an assertion with a guard and a `mork:dataRef` directly beneath a source-node datum, for each required value in its guard | the guard excluded the focus node for want of the value, so no statement was written (§7.11) |
+| `CollectionEmpty` | the same, an expansion | the focus node holds a value at the path's first step and reaches no node by the path, so no statement was written. Information (§7.11) |
+| `ClosureCycle` | an expansion whose path walks a closure, `*` or `+` | a node reaches itself through the closure. Warning (§7.11) |
+| `MemberUnnamed` | a datum made for each member | the focus node holds a member with no name to spell, so no node was made for it and the other members were written (§7.12) |
+| `MemberNotIri` | a datum whose node is the member | the focus node holds a member that is a literal or a blank node, so nothing was written on it (§7.12) |
 | `Unguarded` | guarded datums sharing a path | a node of the path that no guard admits |
 | `Uncovered` | the scheme, when a declared `mork:Entity` has no compiled root iterating it | a source node of that class, from which nothing was made |
 
@@ -416,7 +662,7 @@ The declared entities are the coverage list. A node of a class the mapping graph
 | Node | Typed | Carries |
 |---|---|---|
 | the compilation | `mork:CompiledMapping`, `prov:Entity` | `prov:wasDerivedFrom` its scheme, `mork:mappingDigest`, `mork:readAt`, `mork:compiledBase`, `mork:compiledInMode`, `mork:compiler`, and its queries, findings and effective confidences |
-| each query | `mork:CompiledQuery`, and `sh:SPARQLConstructExecutable` or `sh:SPARQLSelectExecutable` | its text as `sh:construct` or `sh:select`, `mork:queryIndex`, `mork:queryKind`, `mork:compiledFrom` the mapping, `mork:contextPath` the list of mappings from its root, `mork:stratum`, `mork:outputBox` (`mork:InstanceOutput` or `mork:TerminologyOutput`), `mork:readsOutputOf`, a check's `mork:checkCode`, and a closure's `mork:closureProperty`, `mork:closureAxiom` and `mork:closureCombination` |
+| each query | `mork:CompiledQuery`, and `sh:SPARQLConstructExecutable` or `sh:SPARQLSelectExecutable` | its text as `sh:construct` or `sh:select`, `mork:queryIndex`, `mork:queryKind`, `mork:compiledFrom` the mapping, `mork:contextPath` the list of mappings from its root, `mork:stratum`, `mork:outputBox` (`mork:InstanceOutput` or `mork:TerminologyOutput`), `mork:readsOutputOf`, a check's `mork:checkCode` and its `sh:severity` (`sh:Info`, `sh:Warning` or `sh:Violation`), which is what each row it returns is reported as and which the text of the compilation records, and a closure's `mork:closureProperty`, `mork:closureAxiom` and `mork:closureCombination` |
 | each finding | `mork:CompileFinding` | `mork:findingIndex`, `mork:findingCode`, `mork:findingSeverity` (`mork:ErrorFinding`, `mork:WarningFinding` or `mork:InfoFinding`), `mork:findingMessage`, `mork:findingAbout` the mapping |
 | each confidence | none | `mork:confidenceOf` the mapping, `mork:effectiveConfidence` |
 
@@ -472,7 +718,7 @@ So a tree node's IRI does not depend on the order of the triples or on anything 
 ## 13. Security
 
 - **No text from a mapping reaches a query unparsed (PRI-55).** A path is parsed and written back from its tree, IRI by IRI. An IRI is checked absolute and free of the characters SPARQL's IRI production forbids. A literal is written by rdflib, which escapes it. A path such as `src:author } . DROP ALL #` is refused, not written, as the tests show.
-- **Lookups read only reference data.** A source cannot add codes to a lookup's scheme, because the lookup's patterns sit inside `GRAPH <urn:mork-rdf:reference>`.
+- **Lookups read only reference data.** A source cannot add codes to a lookup's scheme, because the lookup's patterns sit inside `GRAPH <urn:mork-rdf:reference>`. A join reads the source instead (§7.10), so the nodes it finds are the source's own, a source can add nodes to it, and a node in the reference data is never one of them.
 - **The queries only read.** They are `CONSTRUCT` and `SELECT`, never an update, so running a compiled mapping cannot change the store it runs on.
 - **The compiler never reads source data.** A malicious source can make a run return more or fewer triples. It cannot change what is compiled.
 
@@ -487,7 +733,10 @@ Costs are in solutions, per query, and have not been measured on any engine (STD
 | an assertion | its parent's solutions times its values | as above |
 | correspondences | the same, joined with a table of k rows | a `VALUES` join |
 | a lookup | its parent's solutions times, per value, the reference nodes of its class | `STR()` equality cannot use an index, so each value scans the class's reference nodes. Reference schemes are small. A large one wants an exact-term lookup instead (§18) |
+| a join | its parent's solutions times the nodes of the second class that share the compared value, one index probe for each parent value under a term or cast comparison and every node of the class under a lexical one | the join variable the two patterns share (§7.10) |
+| an expansion | its parent's solutions times the nodes its path reaches | a forward path is one index lookup per step. `*` and `+` walk the graph, so a closure over a deep hierarchy costs its depth for each node (§7.11) |
 | `IdentityAmbiguous`, `LookupAmbiguous` | one grouping pass over the construct's solutions | |
+| `JoinAmbiguous`, `JoinManyMatches`, and the limits of `mork:AtMostOneMatch` | one grouping pass over the join for each limit, which the construct repeats | |
 | absence checks | one `FILTER NOT EXISTS` per solution | STD-029 |
 
 A mapping of n writing nodes is n constructs and at most two checks per node. Each query repeats its ancestors' patterns, so a deep DAG reads the same focus nodes once per descendant. That is the price of one independent query per mapping. A single combined query would read them once and lose the per-mapping traceability that §11 relies on.
@@ -526,7 +775,7 @@ The run reports three focus nodes. `ex:dune-2` has no ISBN (`IdentityUnbound`). 
 
 ## 16. Tests
 
-`mise run check:mork-rdf` runs [`tests/test_mork_rdf.py`](tests/test_mork_rdf.py):
+`mise run check:mork-rdf` runs [`tests/test_mork_rdf.py`](tests/test_mork_rdf.py), with the graph construction, the join and the expansion in [`test_construction.py`](tests/test_construction.py), [`test_join.py`](tests/test_join.py) and [`test_expansion.py`](tests/test_expansion.py):
 
 - **Paths.** Each form parses and writes back to itself, and an undeclared prefix, trailing text, an IRI with a space, a relative IRI, a dangling step and an unclosed group are refused.
 - **The catalogue.** Every construct of §15 maps what its mapping says, the compile-time findings are exactly the four expected, and the checks name exactly the three focus nodes.
@@ -537,10 +786,16 @@ The run reports three focus nodes. `ex:dune-2` has no ISBN (`IdentityUnbound`). 
 - **Lookup comparisons.** A string and an integer code against an integer reference value, under each comparison and the lexical fallback.
 - **Deferred references.** A class made from data typing a node made from the same record, a lookup over the classes a creation made two strata earlier, and a context yielding its own name.
 - **Axioms.** Each form and combination over named classes, and a union at the closure and per-class restrictions over classes made from data.
+- **Derivations.** A subscription scheme compiles to the query of §7.8, and a sample of four gives each product as an exact decimal on Oxigraph and on rdflib, with the subscription missing its price and the one whose price is no number each reported and written nothing for. Each operation, rounding at a positive and a negative scale, each comparison of a choice either way, typed literals, promotion between integer, decimal and double, and a quotient by zero of each datatype give their expected value or write nothing on both engines. A literal with a quote and a brace in it reaches the query escaped. The two differences of §7.8 are pinned, so an engine that changes fails there.
+- **Graph construction.** A scheme with a source-node root and a guarded contextual datum compiles to the query of §7.9 and runs on Oxigraph and rdflib. Orders with one code share a node, an order without the code contributes nothing and is reported, and an order with the key and without another required value writes no link even where another order made the node. Orders that disagree on a name are reported by node and value. A node for each instance merges nothing and takes no review, a keyed one takes it, a key of two values is one node for each pair, and the same answer comes whatever the order of the mapping graph and of the source.
+- **Join.** A scheme with a source-node root and a join datum compiles to the query of §7.10 and runs on Oxigraph and rdflib. Orders that name one customer link to it, an order with no code contributes nothing, an order whose code no customer holds is reported with the value, and an order whose code two customers hold writes no link and is reported with each. An order with two codes that each name one customer has two links, and with a limit of one link it has none and the checks name both customers. Under any number of matches a code that two customers hold links to both and is not reported as ambiguous, and on candidate evidence an unmatched order that holds the code is reported as information and one with no code is silent. A key of a string pair and an integer pair, with each condition stating its own comparison, joins as each says. A guard on a second required value excludes a parent that a customer matches. A join on two values needs both to hold. A cast, a term and a lexical comparison each join a string code to an integer one as §7.10 says, and a cast with no datatype is lexical with a finding. A node in the reference data is never a match. A join that leaves out a part, or has a mapping beneath it, is refused by name, and the same answer comes whatever the order of the mapping graph and of the source. `tests/test_join.py`.
+- **Expansion.** A scheme with a source-node root and a guarded assertion over an RDF list compiles to the query of §7.11 and runs on Oxigraph and rdflib. Each member is a statement on the bundle, a bundle with no list is excluded and reported, an empty list is reported as information, a node without the property is silent where nothing excludes it, a node that reaches itself through a closure is reported by name on each engine, the entry of each form of a path is read from the path, a member held twice is one statement, a transitive closure gives a statement for each ancestor, the expansion review names the source, and an assertion beneath a datum that mints its node is not an expansion.
+- **A node for each member.** A scheme with a source-node root and a datum made for each member of a list compiles to the query of §7.12 and runs on Oxigraph and rdflib. A node is made for each focus node and member, by a key of the code and the member with and without the member, and by the member alone, which shares the node of a member two bundles hold and reports the values that differ. A list that repeats a member gives one node, a literal member is spelled with its datatype where it is not a string, a stable name is spelled in place of the member and a member without it is reported and skipped, a blank member is reported and skipped while the other members are written, and the member as the node is typed and written on and mints nothing. The same graph comes back on a repeat, with the source's triples permuted and with the mapping's, and each refusal is named.
 - **Guards.** Each of fifteen shapes admits exactly the nodes pySHACL says conform, an unsupported feature refuses its mapping, guarded siblings divide their path, and a node no guard admits is reported.
 - **Validation.** Validating against the closed specification finds what full inference finds, on five mapping graphs, one of which breaks a shape.
 - **The skolem rule.** The vectors give exactly their expected triples, one name is re-derived by hand from §12.2, names do not depend on the triples' order, survive an unrelated addition and change with their own description, identical siblings stay two, and each irregular component is reported.
 - **Sinks.** A run streamed to N-Triples writes what a run in memory returns, on the catalogue and on a stratified run whose lookup reads an earlier stratum's classes.
+- **Libraries.** [`tests/test_library.py`](tests/test_library.py) compiles the examples of `ontology/mork/examples/Library`. A scheme that reads a library that reads another compiles to the queries, the findings and the confidence of the same scheme with the templates copied in, and writes the graph the example expects. A template binding across the boundary stands in for a template child, a path is read with its library's prefixes whatever the scheme declares, a template of a library the scheme does not name or one a named library only reads is refused by name, a library named and not given is a finding, a refusal fails a production scheme, a library compiled alone writes nothing and says so, and the shapes' warning and errors reach the findings. The inputs in any order and a repeat compile to the same text and digest.
 - **MORK's examples.** `ontology/mork/examples/Zoo/PropertyGeneration.ttl` and `UncertainMappings.ttl` compile to the classes, properties, axioms and typed individuals their notes describe.
 
 ## 17. Decisions for ratification
@@ -574,6 +829,10 @@ Taken while building, under the maintainer's direction to compile rather than in
 | MR-23 | Blank nodes are named by the skolem rule of §12.2, version 1, the source-local deterministic pattern for tree nodes and component-scoped canonical labels for the rest (ADR-A147, Proposed) | identities that survive unrelated changes to a source, which whole-source canonical labels do not |
 | MR-24 | A guard is a SHACL node shape named by `mork:appliesWhen`, compiled for a closed subset of SHACL with pySHACL as the oracle, and refused beyond it (decided 2026-10-29) | a guard tests the source's shape, which SHACL is the standard for, and no expression language is added to MORK |
 | MR-25 | MORK's specification is closed under RDFS once, and each mapping graph's own entailments are added to it for validation, unless it states schema (2026-10-29) | the closure was nearly all of a compile's time, and the findings are the same |
+| MR-26 | A derived value is written on the node a source-node datum iterates, one `CONSTRUCT` per derivation, its result cast to the root's datatype and its references not cast. Where a value is undefined nothing is written and a check says why, it records `DerivationReview` as a finding, and a quotient of floats or doubles is guarded since XPath does not raise at zero (proposed 2026-11-24) | a derived property is never half written, and a reference read without a cast reports a value that is no number instead of changing it |
+| MR-27 | A join is a datum with `mork:joinsOn` beneath a source-node datum, which takes the second class's node from the source by equality of the parent's values and its own, writes the link and nothing else, states how many nodes a value finds and, where it limits them, how many a parent finds in all, states whether and as what it reports an unmatched parent, and reads `mork:lookupComparison` for each condition as a lookup does. A lookup is unchanged and still reads reference data only (proposed 2026-11-24) | a join of two classes of the world is not a join to reference data, and a mapping states the meaning, never the compiler |
+| MR-28 | An assertion with a `mork:dataRef` directly beneath a source-node datum is an expansion. It writes one statement on the node for each node its path reaches, mints nothing, reports a node its guard excludes and, as information, a node that holds the property its path starts from and reaches none, reports as a warning each node that reaches itself through a closure the path walks, and records `ExpansionReview` as a finding, since the number of statements depends on the data. No mapping kind is added (proposed 2026-11-25) | a collection or a hierarchy is restated by the path the source already has, and a mapping states no bound the data could break |
+| MR-29 | A contextual datum that states `mork:memberRef` is made once for each node its path reaches, and binds the node once as the member, which its identity, its link and the assertions beneath it read. A node is spelled by its IRI and a literal by its lexical form, with its datatype after two carets where it is not `xsd:string`, `mork:memberName` spells a property's value in place of the member, a blank member is left out and reported, and `mork:MemberIdentity` makes the member the node. It records `ExpansionReview`, and `MappingReview` where the identity reads the member without the focus node (proposed 2026-11-25) | a node for each member needs the one binding, and what an identifier spells has to be the same on every run |
 
 ## 18. Open questions
 
@@ -589,5 +848,7 @@ Taken while building, under the maintainer's direction to compile rather than in
 ## 19. Relation to mork2rml, and what comes next
 
 `mork2rml` and this compiler read the same vocabulary for different sources. They agree on classification order, identity by concept name and data reference, template merging and the treatment of generative mappings. They differ where the source differs: RML needs join conditions and a logical source per triples map, and SPARQL needs neither. When `mork2rml` moves to the W3C community group's RML, the reader of `read.py` is the natural shared front end (MR-Q5), leaving each backend only its own writer.
+
+A template of a library (§8.1) is resolved by every backend. `mork_transforms` reads through this reader, and `mork2rml` compiles the scheme with its templates merged in (§8.2), and the three backends agree on the library example, which a test of each holds.
 
 The first user is the contract builder's ODRL import (CB5), which compiles a reviewed ODRL-to-Instrument mapping scheme with this compiler and turns the target graph into proposals for review.

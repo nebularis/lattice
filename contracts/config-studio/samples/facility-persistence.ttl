@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 #
-# The persistence configuration of the facility agreement sample, for two aggregates.
+# The persistence configuration of the facility agreement sample, for three aggregates.
 #
 # A facility is a composite aggregate. It owns its drawdowns, so one write covers the facility and
 # its drawdowns, and it only references its borrower, lenders and branch. The boundary shape that
@@ -14,6 +14,12 @@
 # backs the privacy profile, and per-subject receipts. The privacy profile declares personal data
 # with per-subject graph drop and erasure wins, so an erasure request removes the borrower even from
 # a restore.
+#
+# A branch is a reference party that arranges facilities and is found by its code. It is built as the
+# borrower is, a named-graph aggregate with its own graph and a profile of access, and has what a
+# branch needs and nothing more. It holds no personal data, so it has no privacy profile, and its
+# identity is the IRI its writer gives it, so it claims no key. It is guarded by the dataset's epoch,
+# as the facility is.
 
 @prefix dal: <https://www.nebularis.org/neuro-semantic/lattice/persistence#> .
 @prefix ex:  <https://example.org/lending#> .
@@ -115,3 +121,24 @@ ex:BorrowerPrivacy a dal:PrivacyProfile ;
     dal:privacyClass       dal:PersonalData ;
     dal:erasureStrategy    dal:PerSubjectGraphDrop ;
     dal:erasurePrecedence  dal:ErasureWins .
+
+# --- the branch aggregate --------------------------------------------------------------------------
+
+ex:BranchEntity a dal:ClassScope ;
+    dal:targetClass ex:Branch ;
+    dal:priority "20"^^xsd:integer .
+
+ex:BranchAccessProfile a dal:DataAccessProfile ;
+    dal:appliesTo           ex:BranchEntity ;
+    dal:strategy            dal:NamedGraphBoundary ;
+    dal:graphIriTemplate    "urn:g:branch/{id}" ;
+    dal:concurrencyProfile  dal:Optimistic ;
+    dal:minConcurrencyLevel dal:Linearizable ;
+    dal:orderingGrain       dal:EventGrain ;
+    dal:receiptModel        dal:ReceiptOnly ;
+    dal:metaTopology        dal:SharedSharded .
+
+ex:BranchEpoch a dal:EpochProfile ;
+    dal:appliesTo       ex:BranchEntity ;
+    dal:epochGuardScope dal:DatasetLevelGuard ;
+    dal:epochAuthority  dal:ExternalHighWaterMark .

@@ -58,7 +58,7 @@ _TARGETS = {
 # What the worker writes, so that a rerun starts from what the service wrote.
 _WORKER_PREDICATES = (
     CST.status, CST.startedAt, CST.finishedAt, CST.failureMessage, CST.conforms, CST.report, CST.artefact, CST.gap,
-    CST.resolution, CST.expansion, CST.testResult,
+    CST.resolution, CST.expansion, CST.testResult, CST.declaresOntology, CST.declaresVersion,
 )
 
 
@@ -163,7 +163,8 @@ class ConfigStudioWorker:
         except Exception as error:  # the job could not run, which the author reads as a failure
             self._record = None
             self._promotions = {}
-            for predicate in (CST.conforms, CST.report, CST.artefact, CST.gap, CST.resolution, CST.expansion, CST.testResult):
+            for predicate in (CST.conforms, CST.report, CST.artefact, CST.gap, CST.resolution, CST.expansion, CST.testResult,
+                              CST.declaresOntology, CST.declaresVersion):
                 final.remove((job, predicate, None))
             final.add((job, CST.status, CST.Failed))
             final.add((job, CST.failureMessage, Literal(str(error) or type(error).__name__)))
@@ -206,7 +207,7 @@ class ConfigStudioWorker:
         if graph.value(job, CST.kind) == CST.ToolCall:
             from .config_studio_mork_tools import run_tool
 
-            return run_tool(job, input_("configuration"))
+            return run_tool(job, input_("configuration"), self._context(graph, job))
         if graph.value(job, CST.kind) == CST.Fence:
             from .config_studio_publish import fence
 
@@ -259,7 +260,7 @@ class ConfigStudioWorker:
                 baseline = self._read(graph, job, CST.baselineGraph, "baseline", allowed=_own_baseline(graph, job), empty_if_missing=True)
                 rounds = int(os.environ.get("LATTICE_MAPPING_PROPOSER_ROUNDS") or 40)
                 return mapping.propose_mapping(job, input_("configuration") + baseline, provider_from_env(os.environ),
-                                               str(graph.value(job, CST.submittedAt)), rounds)
+                                               str(graph.value(job, CST.submittedAt)), rounds, context=self._context(graph, job))
             if target == CST.SentenceFormProposer:
                 proposer = proposers.SentenceFormProposer()
             elif target == CST.LanguageModelProposer:
@@ -285,6 +286,10 @@ class ConfigStudioWorker:
         if graph.value(job, CST.kind) == CST.Analyse:
             document = self._read(graph, job, CST.configGraph, "document", allowed=lambda iri: iri == f"{job}:input")
             return analyse_document(job, document)
+        if graph.value(job, CST.kind) == CST.Validate and graph.value(job, CST.target) == CST.Baseline:
+            from .config_studio_imports import validate_baseline
+
+            return validate_baseline(job, input_("configuration"), self._held_imports(graph, job))
         kind = _KINDS.get(graph.value(job, CST.kind))
         target = _TARGETS.get(graph.value(job, CST.target))
         submitted = graph.value(job, CST.submittedAt)
@@ -329,6 +334,19 @@ class ConfigStudioWorker:
             return self._get(iri)
         except GraphNotFound:
             return Graph()
+
+    def _held_imports(self, graph: Graph, job: URIRef) -> list:
+        """The fenced imports the job names as context, each as its own graph, in the order of their graph names. They are told
+        apart from the workspace's parts by name, as `_context` tells them (the service and the writer checked each when the job
+        was submitted)."""
+        held = []
+        for iri in sorted(graph.objects(job, CST.contextGraph), key=str):
+            if _IMPORT_GRAPH.fullmatch(str(iri)):
+                try:
+                    held.append(self._get(str(iri)))
+                except GraphNotFound:
+                    pass
+        return held
 
     def _context(self, graph: Graph, job: URIRef) -> Graph:
         """The graphs a job names as its context: its own workspace's other configuration parts (STD-298), a part never
@@ -485,15 +503,13 @@ def declare_topology(channel: Any, topology: Mapping[str, Any]) -> None:
     dead_letter_exchange = topology["deadLetterExchange"]
     channel.exchange_declare(exchange=exchange, exchange_type="topic", durable=True)
     channel.exchange_declare(exchange=dead_letter_exchange, exchange_type="topic", durable=True)
+    exchanges = {"exchange": exchange, "deadLetterExchange": dead_letter_exchange}
     for queue in topology["queues"]:
-        if queue["deadLetter"]:
-            channel.queue_declare(
-                queue=queue["name"], durable=True, arguments={"x-dead-letter-exchange": dead_letter_exchange}
-            )
-            channel.queue_bind(queue=queue["name"], exchange=exchange, routing_key=queue["routingKey"])
-        else:
-            channel.queue_declare(queue=queue["name"], durable=True)
-            channel.queue_bind(queue=queue["name"], exchange=dead_letter_exchange, routing_key=queue["routingKey"])
+        # Each queue states the exchange it is bound to. Only the dead-letter queue is bound to the dead-letter exchange, so a
+        # queue that is not dead-lettered is not thereby bound to it.
+        arguments = {"x-dead-letter-exchange": dead_letter_exchange} if queue["deadLetter"] else None
+        channel.queue_declare(queue=queue["name"], durable=True, arguments=arguments)
+        channel.queue_bind(queue=queue["name"], exchange=exchanges[queue["bindTo"]], routing_key=queue["routingKey"])
 
 
 def routing_key(workspace: str) -> str:

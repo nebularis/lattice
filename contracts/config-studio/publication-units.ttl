@@ -28,6 +28,11 @@ cst:SurfaceContractUnit a cst:PublicationUnit ; rdfs:label "Surface contract" ; 
     cst:rootClass srf:PromotionContract , srf:IndexContract , srf:ProjectionContract .
 cst:MappingSchemeUnit a cst:PublicationUnit ; rdfs:label "Mapping scheme" ; cst:authoredIn "mapping" ;
     cst:rootClass mork:MappingScheme ; cst:memberBy mork:mappingScheme .
+# A library is a unit of its own, so that the registry and the studio list it apart from a scheme, and never "Library" alone,
+# which is the part that holds forms. A library is typed mork:MappingLibrary and not mork:MappingScheme, and a root matches a
+# unit by its types as stated, so it is not also a mapping scheme.
+cst:MappingLibraryUnit a cst:PublicationUnit ; rdfs:label "Template library" ; cst:authoredIn "mapping" ;
+    cst:rootClass mork:MappingLibrary ; cst:memberBy mork:mappingScheme .
 cst:RepresentationSchemeUnit a cst:PublicationUnit ; rdfs:label "Source representation" ; cst:authoredIn "mapping" ;
     cst:rootClass mork:RepresentationScheme ; cst:memberBy skos:inScheme .
 cst:FormUnit a cst:PublicationUnit ; rdfs:label "Form" ; cst:authoredIn "library" ; cst:rootClass wrd:Wording .

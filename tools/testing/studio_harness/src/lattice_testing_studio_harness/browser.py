@@ -26,11 +26,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         code = yarn(root, script)
         if code:
             return code
-    # The jars are packaged afresh, since the harness builds one only when it is missing. A running stack runs from its own copies (STD-308).
+    # The jars, the run worker's among them, are packaged afresh, since the harness builds one only when it is missing. A running stack runs from its own copies (STD-308).
     platform = root / catalogue.load(root).area("platform")
-    subprocess.run(["mvn", "-q", "-f", str(platform / "pom.xml"), "-pl", "config-studio-service,config-studio-writer", "-am", "package", "-DskipTests"],
+    subprocess.run(["mvn", "-q", "-f", str(platform / "pom.xml"), "-pl", "config-studio-service,config-studio-writer,config-studio-transforms", "-am", "package", "-DskipTests"],
                    cwd=root, check=True)
-    with Topology(name="browser").start(root=root) as studio:
+    # One run worker, as `studio:up` starts, so every queue has a consumer and the page shows no warning banner.
+    with Topology(name="browser", run_workers=1).start(root=root) as studio:
         return yarn(root, "test:stack", {"LATTICE_STUDIO_URL": studio.url, "LATTICE_STUDIO_EVENTS_TLS": "1"})
 
 
