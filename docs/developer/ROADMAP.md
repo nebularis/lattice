@@ -27,7 +27,7 @@
 
 <!-- BEGIN GENERATED work-board-glance. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Built from the status records on 27 branches, the units' own state from this tree, the newest board day 2026-12-03.
+Built from the status records on 28 branches, the units' own state from this tree, the newest board day 2026-12-03.
 
 | Unit | Kind | State | Next | Slices | Moved on |
 |---|---|---|---|---|---|
@@ -36,7 +36,7 @@ Built from the status records on 27 branches, the units' own state from this tre
 | [asset-class](plans/asset-class.md) | unit | built 2026-11-08 | ASC-1 | 3 built |  |
 | [computable-contract-substrate](plans/computable-contract-substrate.md) | multi-slice unit | verified 2026-10-29 · merged 2026-11-02 on docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 | CCS-0 | 21 merged, 14 planned, 7 blocked, 5 briefed, 4 tagged | docs/placement-vehicles-structure, realign/config-authoring-studio, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [documentation-link-repair](plans/documentation-link-repair.md) | unit | planned |  | no board |  |
-| [dotnet-services](plans/dotnet-services.md) | multi-slice unit in phases | building 2026-12-03 | DN-0 | 33 planned, 1 building | claude/dotnet-services-plan |
+| [dotnet-services](plans/dotnet-services.md) | multi-slice unit in phases | building 2026-12-03 | DN-0 | 33 planned, 1 building | claude/dotnet-engine-kit, claude/dotnet-services-plan |
 | [eligibility-compiler](plans/eligibility-compiler.md) | unit | built 2026-09-25 |  | no board |  |
 | [ensemble](plans/ensemble.md) | unit | briefed | ES-0 | 8 planned, 2 briefed |  |
 | [formal-methods-track-b](plans/formal-methods-track-b.md) | phase | building 2026-10-09 · built 2026-10-09 on realign/config-authoring-studio | FMB-1 | 5 built, 1 planned, 1 building |  |
@@ -1040,6 +1040,7 @@ Branches with a commit `main` lacks, from the same reading.
 |---|---|---|---|---|
 | `ccs-trunk` | 2026-11-04 | 54 | pushed | FM-4 |
 | `claude/adoring-torvalds-ce7ffe` | 2026-11-08 | 13 | pushed | no mark |
+| `claude/dotnet-engine-kit` | 2026-12-03 | 6 | pushed | DN-0, DN-0k, DN-1, DN-10a, DN-10b, DN-10c, DN-11, DN-12, DN-13, DN-14, DN-15, DN-2a, DN-2b, DN-2c, DN-3a, DN-3b, DN-3c, DN-3d, DN-3e, DN-3f, DN-4a, DN-4b, DN-5a, DN-5b, DN-6, DN-7, DN-8a, DN-8b, DN-8c, DN-9a, DN-9b, DN-9c, DN-9d, DN-9e |
 | `claude/dotnet-services-plan` | 2026-12-02 | 218 | pushed | DN-0, DN-1, DN-10a, DN-10b, DN-10c, DN-11, DN-12, DN-13, DN-14, DN-15, DN-2a, DN-2b, DN-2c, DN-3a, DN-3b, DN-3c, DN-3d, DN-3e, DN-3f, DN-4a, DN-4b, DN-5a, DN-5b, DN-6, DN-7, DN-8a, DN-8b, DN-8c, DN-9a, DN-9b, DN-9c, DN-9d, DN-9e |
 | `claude/modest-ramanujan-cgvs0p` | 2026-12-02 | 224 | pushed | no mark |
 | `docs/placement-vehicles-structure` | 2026-11-27 | 153 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-36, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8, VR-10, VR-11, VR-12, VR-8, VR-9 |
