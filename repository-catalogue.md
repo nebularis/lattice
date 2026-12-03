@@ -277,6 +277,12 @@ import-names = ["lattice_testing_jena"]
 reaches = ["platform/sparql-testkit"]
 
 [[tools]]
+name = "testing/dotnetrdf"
+path = "tools/testing/dotnetrdf"
+import-names = ["lattice_testing_dotnetrdf"]
+reaches = ["platform/sparql-testkit-dotnet"]
+
+[[tools]]
 name = "testing/oxigraph"
 path = "tools/testing/oxigraph"
 import-names = ["lattice_testing_oxigraph"]
@@ -359,6 +365,7 @@ paths = [
     ".build/",
     "docs/_site/",
     "platform/reasoning-testkit/target/reasoning-testkit.jar",
+    "platform/sparql-testkit-dotnet/src/SparqlTestkit/bin/Release/net10.0/SparqlTestkit.dll",
     "platform/sparql-testkit/target/sparql-testkit.jar",
 ]
 ```

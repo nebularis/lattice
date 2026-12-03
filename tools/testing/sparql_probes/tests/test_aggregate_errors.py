@@ -2,7 +2,7 @@
 # NB: This module has been produced using GenAI
 
 """
-What an aggregate does with a row that has no value or errors, on rdflib, Oxigraph and Jena, and what each remedy does (TSD-41, TSD-43, CCS C9b3, MSC-1).
+What an aggregate does with a row that has no value or errors, on rdflib, Oxigraph, Jena and dotNetRDF, and what each remedy does (TSD-41, TSD-43, CCS C9b3, MSC-1, ADR-A157).
 
 The cases are in ``sparql_probes.aggregate_error_cases`` and what each engine returned is in ``sparql_probes.aggregate_error_expected``.
 Every probe names its engine, so it holds under any task. Test IDs are AE-nn. An engine that is not installed or built here is skipped, and
@@ -17,7 +17,7 @@ import unittest
 from rdflib import Graph
 
 from sparql_probes.aggregate_error_cases import REMEDY_STATES, all_cases, cell, graph, matrix_cases, run
-from sparql_probes.aggregate_error_expected import EXPECTED
+from sparql_probes.aggregate_error_expected import DIVERGENCES, EXPECTED, expected
 from sparql_probes.engines import REGISTRY, available, run_query
 
 AVAILABLE = available()
@@ -131,9 +131,10 @@ class DetectTests(unittest.TestCase):
 
     def test_an_empty_group_has_nothing_missing_so_the_guarded_sum_is_the_neutral_element(self) -> None:
         # AE-13
+        name = "c detect | IF(COUNT(?x) = COUNT(*), SUM(COALESCE(?x, 0)), 1/0) | empty"
         for engine in ENGINES:
             with self.subTest(engine=engine):
-                self.assertEqual(cells(engine)["c detect | IF(COUNT(?x) = COUNT(*), SUM(COALESCE(?x, 0)), 1/0) | empty"], "0")
+                self.assertEqual(cells(engine)[name], expected(engine, name, "0"))  # dotNetRDF returns no row (TSD-82)
 
 
 class SubSelectTests(unittest.TestCase):
@@ -170,7 +171,7 @@ class GroupsTests(unittest.TestCase):
         # AE-21
         for engine in EXPECTED:
             with self.subTest(engine=engine):
-                self.assertEqual(EXPECTED[engine]["groups | c detect, SUM"], "s1=3;s2=unbound;s3=5")
+                self.assertEqual(EXPECTED[engine]["groups | c detect, SUM"], expected(engine, "groups | c detect, SUM", "s1=3;s2=unbound;s3=5"))  # dotNetRDF: all unbound (TSD-82)
 
     def test_a_coalesced_average_has_a_zero_for_the_group_with_no_value_on_every_engine(self) -> None:
         # AE-22
@@ -197,6 +198,39 @@ class EngineDefectTests(unittest.TestCase):
         with self.assertRaises(Exception):
             list(run_query(graph("iri"), "SELECT (SUM(?x) AS ?g) WHERE { ?s a <urn:T> . OPTIONAL { ?s <urn:p> ?x } }", "rdflib"))
         self.assertTrue(isinstance(graph("iri"), Graph))
+
+
+class DotNetRdfTests(unittest.TestCase):
+    """dotNetRDF 3.5.2 on the matrix. Its cells that differ from Jena's are recorded, each with the finding that says which reading the specification supports."""
+
+    def test_every_difference_from_jena_names_a_finding_and_the_matrix_is_whole(self) -> None:
+        # AE-24
+        self.assertEqual(set(EXPECTED["dotnetrdf"]), set(EXPECTED["jena"]))
+        self.assertTrue(DIVERGENCES["dotnetrdf"])
+        self.assertEqual(set(DIVERGENCES["dotnetrdf"].values()), {"TSD-82", "TSD-83"})
+        for name, finding in DIVERGENCES["dotnetrdf"].items():
+            with self.subTest(case=name):
+                self.assertNotEqual(EXPECTED["dotnetrdf"][name], EXPECTED["jena"][name], finding)
+
+    def test_dotnetrdf_skips_a_row_with_no_value_in_sum_max_and_group_concat_where_the_specification_gives_an_error(self) -> None:
+        # AE-25: TSD-83, §18.5.1.3. Jena and Oxigraph return an unbound result, rdflib skips the row as dotNetRDF does
+        for name, value in (("SUM | one unbound", "3"), ("MAX | one unbound", "2"), ("SUM | iri", "3")):
+            with self.subTest(case=name):
+                self.assertEqual(EXPECTED["dotnetrdf"][name], value)
+                self.assertEqual(EXPECTED["jena"][name], "unbound")
+                self.assertEqual(DIVERGENCES["dotnetrdf"][name], "TSD-83")
+
+    def test_dotnetrdf_counts_distinct_over_no_value_as_unbound_where_the_specification_gives_zero(self) -> None:
+        # AE-26: TSD-82
+        for name in ("COUNT(DISTINCT ?x) | all unbound", "COUNT(DISTINCT ?x) | empty"):
+            with self.subTest(case=name):
+                self.assertEqual(EXPECTED["dotnetrdf"][name], "unbound")
+                self.assertEqual(EXPECTED["jena"][name], "0")
+
+    def test_dotnetrdf_removes_a_row_whose_count_expression_errors_as_the_specification_says(self) -> None:
+        # AE-27: §18.5.1.2, the reading Jena shares. Oxigraph returns an error and rdflib counts the row
+        self.assertEqual(EXPECTED["dotnetrdf"]["COUNT(expr) | one unbound"], "2")
+        self.assertEqual(EXPECTED["dotnetrdf"]["COUNT(*) | empty grouped"], "none")
 
 
 if __name__ == "__main__":

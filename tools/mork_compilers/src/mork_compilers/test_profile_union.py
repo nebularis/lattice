@@ -25,9 +25,9 @@ from .namespaces import ELG, MORK
 from .sparql_backend import compile_query_template, render_profile_query
 from .test_closure_readings import ADM, example
 
-# Jena joins only its own conformance run (ADR-A125's addendum of 2026-10-21), so the default check
-# needs no Jena kit.
-ENGINES = tuple(engine for engine in REGISTRY if engine != "jena" or ENGINE == "jena")
+# Jena and dotNetRDF join only their own conformance runs (ADR-A125's addendum of 2026-10-21, ADR-A157), so the default check
+# needs no kit of either.
+ENGINES = tuple(engine for engine in REGISTRY if engine not in ("jena", "dotnetrdf") or ENGINE == engine)
 
 UNDEF = "VALUES ?x { %s UNDEF }"
 

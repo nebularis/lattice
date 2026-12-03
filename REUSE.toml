@@ -45,3 +45,9 @@ path = ["contracts/config-studio/legalruleml/examples/ex5-section29new-compact.l
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Copyright (c) OASIS Open 2021. All Rights Reserved."
 SPDX-License-Identifier = "LicenseRef-OASIS-IPR-Policy"
+
+# The lock files of the test-only dotNetRDF kit (ADR-A157). They are written by NuGet, JSON has no comment syntax, and the kit's code is MPL-2.0.
+[[annotations]]
+path = ["platform/sparql-testkit-dotnet/**/packages.lock.json"]
+precedence = "aggregate"
+SPDX-License-Identifier = "MPL-2.0"
