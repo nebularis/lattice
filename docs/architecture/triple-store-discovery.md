@@ -617,7 +617,7 @@ Recorded in the domain on 2026-11-24, after `v0.1.0`, so it has no tagged link y
 
 Nothing in the registers rests on it.
 
-### TSD-80. dotNetRDF returns the one empty solution for a group of only a filter joined with a pattern that matches nothing
+### TSD-81. dotNetRDF returns the one empty solution for a group of only a filter joined with a pattern that matches nothing
 
 Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pending its entry in the domain. A group `{ FILTER(true) }` is the identity solution, and joined with a pattern that matches nothing it has no solution (SPARQL 1.1, 18.5 algebra, `Join(Z, {})` is empty). rdflib, Oxigraph and Jena return no rows for `SELECT * WHERE { { FILTER(true) } ?s ?p "nomatch" }`, with the pattern in a `GRAPH` block as well. dotNetRDF (Leviathan, 3.5.2) returns one row with no bindings. It does the same for `GRAPH <g> { <s> <q> "3" . <s> <p> "nomatch" FILTER(true) }`, where a filter follows a ground match and hides a later pattern that fails. Without the filter, or with the failing pattern first, it agrees with the others. Our reading is that the filter's group is evaluated as a solution that survives the join, and we have not read the engine's source to confirm it.
 
@@ -625,7 +625,7 @@ Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pen
 
 Nothing in the registers rests on it.
 
-### TSD-81. dotNetRDF returns a language-tagged literal with no text for ENCODE_FOR_URI
+### TSD-82. dotNetRDF returns a language-tagged literal with no text for ENCODE_FOR_URI
 
 Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pending its entry in the domain. `ENCODE_FOR_URI("a b/c:d")` is `"a%20b%2Fc%3Ad"` on rdflib, Oxigraph and Jena, which is what SPARQL 1.1 (17.4.3, functions on strings) gives, every character outside the unreserved set encoded. dotNetRDF returns a literal whose value is empty and whose language tag is `a%20b/c:d`, so the encoding is applied and the result is built with the wrong constructor, and it leaves `/` and `:` unencoded. This is a hypothesis from the result alone.
 
@@ -633,15 +633,15 @@ Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pen
 
 Nothing in the registers rests on it.
 
-### TSD-82. dotNetRDF evaluates an aggregate inside an expression once for each solution, and COUNT(DISTINCT) over no rows has no row
+### TSD-83. dotNetRDF evaluates an aggregate inside an expression once for each solution, and COUNT(DISTINCT) over no rows has no row
 
-Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pending its entry in the domain. SPARQL 1.1 (18.6 aggregation) makes a select with an aggregate in an expression, such as `SELECT (COUNT(*) + 1 AS ?n)`, one group and so one row. The other three engines return one row. dotNetRDF returns the row once for each solution of the pattern, so two default-graph triples give two rows of 3. `COUNT(DISTINCT ?o)` over no rows is 0 on the others, and dotNetRDF returns an unbound result. Forms that detect an error with `IF(COUNT(...))` are unbound in every group, and some aggregate-error cells return no row where Jena returns 0. The aggregate probes record each cell under TSD-82 or TSD-83 in `aggregate_error_expected.py`. We read the grouping as not applied to an expression that wraps an aggregate, as a hypothesis.
+Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pending its entry in the domain. SPARQL 1.1 (18.6 aggregation) makes a select with an aggregate in an expression, such as `SELECT (COUNT(*) + 1 AS ?n)`, one group and so one row. The other three engines return one row. dotNetRDF returns the row once for each solution of the pattern, so two default-graph triples give two rows of 3. `COUNT(DISTINCT ?o)` over no rows is 0 on the others, and dotNetRDF returns an unbound result. Forms that detect an error with `IF(COUNT(...))` are unbound in every group, and some aggregate-error cells return no row where Jena returns 0. The aggregate probes record each cell under TSD-83 or TSD-84 in `aggregate_error_expected.py`. We read the grouping as not applied to an expression that wraps an aggregate, as a hypothesis.
 
 **What it means for LATTICE.** A generated aggregate keeps its aggregate as the whole of the projected expression, and wraps it in a sub-select or in the consumer, never in the same select, where dotNetRDF would otherwise repeat the row.
 
 Nothing in the registers rests on it.
 
-### TSD-83. dotNetRDF skips a row whose value is an error in SUM, MAX, GROUP_CONCAT and COUNT of an expression
+### TSD-84. dotNetRDF skips a row whose value is an error in SUM, MAX, GROUP_CONCAT and COUNT of an expression
 
 Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pending its entry in the domain. SPARQL 1.1 (18.5.1.3, aggregate evaluation) makes the aggregate an error when an expression errors for a row, which leaves the result unbound. Oxigraph and Jena return an unbound result and rdflib skips the row for some aggregates. dotNetRDF skips the row in every form, so `SUM`, `Max`, `GROUP_CONCAT` and `COUNT(expr)` give the value of the rows that remain, and `Min` is unbound where `Max` skips. The cells are in `aggregate_error_expected.py`, each marked with this number.
 
@@ -649,7 +649,7 @@ Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pen
 
 Nothing in the registers rests on it.
 
-### TSD-84. dotNetRDF does not show a BIND the variable of a VALUES block before it
+### TSD-85. dotNetRDF does not show a BIND the variable of a VALUES block before it
 
 Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pending its entry in the domain. In `SELECT ?d WHERE { VALUES ?c { 7 } BIND(?c + 1 AS ?d) }` the translation of a group (SPARQL 1.1, 18.2.2) joins the VALUES block in the order the group gives, so the BIND sees `?c` and returns 8. rdflib, Oxigraph and Jena return 8. dotNetRDF leaves `?d` unbound. The decision-read-set forms that bind a decision from a VALUES block therefore give 0 or unbound on dotNetRDF in every form, which has nothing to do with how it reads the error in the arithmetic. We read the BIND as scoped to the patterns before it and the VALUES block as joined after, as a hypothesis.
 
@@ -657,7 +657,7 @@ Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pen
 
 Nothing in the registers rests on it.
 
-### TSD-85. dotNetRDF refuses a BIND that follows a triple pattern with no full stop
+### TSD-86. dotNetRDF refuses a BIND that follows a triple pattern with no full stop
 
 Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pending its entry in the domain. `SELECT ?s WHERE { ?s ?p ?o BIND(1 AS ?x) }` is accepted by rdflib, Oxigraph and Jena, since the grammar's GroupGraphPatternSub allows a GraphPatternNotTriples after a TriplesBlock with no `.` (SPARQL 1.1, 19.8 grammar). dotNetRDF's parser raises an error and accepts `?o . BIND(...)`.
 
@@ -665,7 +665,7 @@ Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pen
 
 Nothing in the registers rests on it.
 
-### TSD-86. dotNetRDF divides two integers to an integer when the division is exact
+### TSD-87. dotNetRDF divides two integers to an integer when the division is exact
 
 Recorded with slice DN-0k, after `v0.1.0`, so it has no tagged link yet, and pending its entry in the domain. SPARQL 1.1 (17.3 operator mapping) gives the quotient of two `xsd:integer` as `xsd:decimal`, so `6 / 3` is `2` with the decimal type. rdflib, Oxigraph and Jena return the decimal. dotNetRDF returns an `xsd:integer` when the division is exact and a decimal otherwise.
 

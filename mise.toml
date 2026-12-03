@@ -342,7 +342,7 @@ description = "Run the persistence profile compiler test suite (resolver, valida
 run = "python -m pytest tools/testing/oxigraph/tests tools/persistence/tests -q -n auto --dist loadgroup -m \"not conformance\""
 env = { PERSISTENCE_ENGINES_REQUIRED = "1" }
 
-# dotNetRDF is not in PERSISTENCE_ENGINES. Its failures here have no per-engine expectation to record them in (TSD-80, TSD-81), so ADR-A157 decision 5 leaves it out of this task until they do.
+# dotNetRDF is not in PERSISTENCE_ENGINES. Its failures here have no per-engine expectation to record them in (TSD-81, TSD-82), so ADR-A157 decision 5 leaves it out of this task until they do.
 [tasks."check:persistence-conformance"]
 depends = ["bootstrap:testing-jena"]
 description = "Run the persistence tests on every engine we have (rdflib, Oxigraph and Jena ARQ in memory) and the conformance tests that check:persistence leaves out: the generated SPARQL on rdflib, the hash-seed sweeps and the probes of each engine's behaviour (ADR-A125). Run on demand and before a merge into main, not part of check. A new engine is added to PERSISTENCE_ENGINES here"

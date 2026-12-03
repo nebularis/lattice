@@ -1432,12 +1432,12 @@ EXPECTED = {
 
 
 def _finding(name: str, value: str) -> str:
-    """The finding that records why a dotNetRDF cell differs from Jena's (ADR-A157, decision 5). TSD-82 is an aggregate inside an expression and a
-    count over no rows, TSD-83 every other cell, where dotNetRDF skips or blanks a row whose value is an error where the specification
+    """The finding that records why a dotNetRDF cell differs from Jena's (ADR-A157, decision 5). TSD-83 is an aggregate inside an expression and a
+    count over no rows, TSD-84 every other cell, where dotNetRDF skips or blanks a row whose value is an error where the specification
     makes the aggregate an error."""
     if value == "none" or name.startswith("groups | c detect") or "COUNT(DISTINCT ?x)" in name:
-        return "TSD-82"
-    return "TSD-83"
+        return "TSD-83"
+    return "TSD-84"
 
 
 DIVERGENCES: dict[str, dict[str, str]] = {

@@ -38,7 +38,7 @@ AGGREGATES = {
 
 EXPECTED = {
     # (form, aggregate): {engine: result}. dotNetRDF gives 0 or unbound in every form, because a BIND that follows a VALUES block does not see the
-    # block's variable, so ?decision is never bound (TSD-84). It is not the engine's reading of the error
+    # block's variable, so ?decision is never bound (TSD-85). It is not the engine's reading of the error
     ("ordering", "flag"): {"rdflib": "2", "oxigraph": "unbound", "jena": "unbound", "dotnetrdf": "0"},
     ("ordering", "missing flag"): {"rdflib": "2", "oxigraph": "unbound", "jena": "unbound", "dotnetrdf": "0"},
     ("ordering", "reason"): {"rdflib": "z", "oxigraph": "unbound", "jena": "unbound", "dotnetrdf": "unbound"},
@@ -88,12 +88,12 @@ class ReadSetTests(unittest.TestCase):
                 self.assertEqual(per_engine["oxigraph"], per_engine["jena"])
 
     def test_a_coalesced_decision_gives_one_answer_where_the_error_is_arithmetic(self) -> None:
-        # MSC3-13: COALESCE(?decision, "") counts the row as none of the outcomes on rdflib, Oxigraph and Jena. dotNetRDF gives 0 (TSD-84)
+        # MSC3-13: COALESCE(?decision, "") counts the row as none of the outcomes on rdflib, Oxigraph and Jena. dotNetRDF gives 0 (TSD-85)
         self.assertEqual({v for e, v in EXPECTED[("arithmetic", "coalesced")].items() if e != "dotnetrdf"}, {"1"})
         self.assertEqual(EXPECTED[("arithmetic", "coalesced")]["dotnetrdf"], "0")
 
     def test_dotnetrdf_does_not_show_a_bind_the_variable_of_a_values_block_before_it(self) -> None:
-        # MSC3-17: TSD-84, the cause of the dotNetRDF column above. the translation of a group (§18.2.2) joins the VALUES block in the order the group gives, so a BIND after it sees ?c
+        # MSC3-17: TSD-85, the cause of the dotNetRDF column above. the translation of a group (§18.2.2) joins the VALUES block in the order the group gives, so a BIND after it sees ?c
         if "dotnetrdf" not in ENGINES:
             self.skipTest("dotNetRDF is not available here")
         text = "SELECT ?d WHERE { VALUES ?c { 7 } BIND(?c + 1 AS ?d) }"

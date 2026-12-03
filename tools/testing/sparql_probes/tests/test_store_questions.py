@@ -106,7 +106,7 @@ class SubSelectAndOrderingTests(unittest.TestCase):
     def test_iri_of_min_of_str_is_an_iri_everywhere(self) -> None:
         # MSC5-04: TSD-16, the form the merge-rewrite uses
         q = "SELECT (IRI(MIN(STR(?o))) AS ?l) WHERE { GRAPH <urn:g> { <urn:c> <urn:p> ?o } }"
-        # dotNetRDF returns the value once for each of the three rows and not once for the group (TSD-82)
+        # dotNetRDF returns the value once for each of the three rows and not once for the group (TSD-83)
         expected = {"dotnetrdf": [("<urn:o:1>",)] * 3}
         for engine in ENGINES:
             with self.subTest(engine=engine):
@@ -130,7 +130,7 @@ class SubSelectAndOrderingTests(unittest.TestCase):
                 self.assertEqual(run_quads(engine, "", q), [(integer(expected[engine]),)])
 
     def test_dividing_integers_gives_a_decimal_except_on_dotnetrdf(self) -> None:
-        # MSC5-13: TSD-86. The operator mapping (§17.3) gives the quotient of two integers as an xsd:decimal, and dotNetRDF gives an xsd:integer when it divides exactly
+        # MSC5-13: TSD-87. The operator mapping (§17.3) gives the quotient of two integers as an xsd:decimal, and dotNetRDF gives an xsd:integer when it divides exactly
         q = "SELECT ((8 / 4 / 2) AS ?c) ((1 / 4) AS ?d) WHERE {}"
         expected = {"dotnetrdf": (f'"1"^^<{XSD}integer>', f'"0.25"^^<{XSD}decimal>')}
         for engine in ENGINES:
@@ -227,7 +227,7 @@ class ParsingTests(unittest.TestCase):
     def test_max_and_min_over_a_group_with_an_unbound_row(self) -> None:
         # MSC5-11: TSD-Q21's remainder. Max over {2, no value}: rdflib 2, Oxigraph and Jena unbound. Min over the same: unbound on Oxigraph and Jena
         q = "SELECT (MAX(?y) AS ?mx) (MIN(?y) AS ?mn) WHERE { VALUES ?y { 2 UNDEF } }"
-        # dotNetRDF skips the row with no value as rdflib does for Max, and Min is unbound (TSD-83)
+        # dotNetRDF skips the row with no value as rdflib does for Max, and Min is unbound (TSD-84)
         expected = {"oxigraph": (None, None), "jena": (None, None), "dotnetrdf": (integer(2), None)}
         for engine in ENGINES:
             with self.subTest(engine=engine):
@@ -250,14 +250,14 @@ class DotNetRdfDepartureTests(unittest.TestCase):
     DATA = quads(("<urn:s>", "<urn:p>", '"1"', "<urn:g>"), ("<urn:s>", "<urn:q>", '"3"', "<urn:g>"), ("<urn:s>", "<urn:p>", '"2"'), ("<urn:s>", "<urn:q>", '"4"'))
 
     def test_a_group_with_only_a_filter_joined_with_a_pattern_that_matches_nothing_has_no_solution_except_on_dotnetrdf(self) -> None:
-        # MSC5-14: TSD-80. Join(Z, no solutions) has no solutions (§18.5 algebra), and dotNetRDF returns the one empty solution, so a guard written as the first group fails open
+        # MSC5-14: TSD-81. Join(Z, no solutions) has no solutions (§18.5 algebra), and dotNetRDF returns the one empty solution, so a guard written as the first group fails open
         for text in ('SELECT * WHERE { { FILTER(true) } ?s ?p "nomatch" }', 'SELECT * WHERE { { FILTER(true) } GRAPH <urn:g> { ?s ?p "nomatch" } }'):
             for engine in ENGINES:
                 with self.subTest(engine=engine, text=text):
                     self.assertEqual(run_quads(engine, self.DATA, text), [(None, None)] if engine == "dotnetrdf" else [])
 
     def test_a_filter_after_a_ground_match_in_a_graph_block_does_not_hide_a_later_pattern_that_fails_except_on_dotnetrdf(self) -> None:
-        # MSC5-15: TSD-80, the second form. Without the FILTER, or with the failing pattern first, dotNetRDF agrees
+        # MSC5-15: TSD-81, the second form. Without the FILTER, or with the failing pattern first, dotNetRDF agrees
         failing = 'SELECT * WHERE { GRAPH <urn:g> { <urn:s> <urn:q> "3" . <urn:s> <urn:p> "nomatch" FILTER(true) } }'
         control = 'SELECT * WHERE { GRAPH <urn:g> { <urn:s> <urn:q> "3" . <urn:s> <urn:p> "nomatch" } }'
         for engine in ENGINES:
@@ -266,7 +266,7 @@ class DotNetRdfDepartureTests(unittest.TestCase):
                 self.assertEqual(run_quads(engine, self.DATA, control), [])
 
     def test_encode_for_uri_percent_encodes_the_string_except_on_dotnetrdf_which_returns_a_language_tag(self) -> None:
-        # MSC5-16: TSD-81. The ENCODE_FOR_URI function (§17.4.3, functions on strings) percent-encodes every character that is not unreserved, "/" and ":" included. dotNetRDF returns a literal with no text whose language tag is the string
+        # MSC5-16: TSD-82. The ENCODE_FOR_URI function (§17.4.3, functions on strings) percent-encodes every character that is not unreserved, "/" and ":" included. dotNetRDF returns a literal with no text whose language tag is the string
         for engine in ENGINES:
             with self.subTest(engine=engine):
                 text = 'SELECT (ENCODE_FOR_URI("a b/c:d") AS ?e) WHERE {}'
@@ -280,7 +280,7 @@ class DotNetRdfDepartureTests(unittest.TestCase):
                     self.assertEqual(run_quads(engine, "", text), [('"a%20b%2Fc%3Ad"',)])
 
     def test_a_bind_straight_after_a_triple_pattern_is_refused_only_by_dotnetrdf(self) -> None:
-        # MSC5-17: TSD-85. The grammar's GroupGraphPatternSub allows a GraphPatternNotTriples after a TriplesBlock with no "."
+        # MSC5-17: TSD-86. The grammar's GroupGraphPatternSub allows a GraphPatternNotTriples after a TriplesBlock with no "."
         text = "SELECT ?s WHERE { ?s ?p ?o BIND(1 AS ?x) }"
         for engine in ENGINES:
             with self.subTest(engine=engine):
@@ -294,14 +294,14 @@ class DotNetRdfDepartureTests(unittest.TestCase):
                     self.assertEqual(len(run_quads(engine, self.DATA, text)), 2)
 
     def test_an_aggregate_inside_an_expression_makes_one_group_except_on_dotnetrdf(self) -> None:
-        # MSC5-18: TSD-82. COUNT(*) + 1 over two default-graph triples is one row, and dotNetRDF returns it once for each solution
+        # MSC5-18: TSD-83. COUNT(*) + 1 over two default-graph triples is one row, and dotNetRDF returns it once for each solution
         text = "SELECT (COUNT(*) + 1 AS ?n) WHERE { ?s ?p ?o }"
         for engine in ENGINES:
             with self.subTest(engine=engine):
                 self.assertEqual(run_quads(engine, self.DATA, text), [(integer(3),)] * (2 if engine == "dotnetrdf" else 1))
 
     def test_count_distinct_over_no_rows_is_zero_except_on_dotnetrdf(self) -> None:
-        # MSC5-19: TSD-82
+        # MSC5-19: TSD-83
         text = "SELECT (COUNT(DISTINCT ?o) AS ?n) WHERE { ?s <urn:none> ?o }"
         for engine in ENGINES:
             with self.subTest(engine=engine):
