@@ -16,8 +16,8 @@ A compiler reads the mapping graph and writes executable artefacts, such as RML 
 
 | Document | Ontology IRI | Version IRI | Imports |
 |---|---|---|---|
-| `spec/Mork.ttl` | <http://www.nebularis.org/ontologies/Mork> | <http://www.nebularis.org/ontologies/Mork/0.22.0> | <http://www.w3.org/2004/02/skos/core>, <http://www.w3.org/ns/shacl>, <http://www.w3.org/2003/11/swrl>, <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0> |
-| `spec/Executable.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/executable> | <https://www.nebularis.org/neuro-semantic/lattice/executable/0.22.0> | <http://www.nebularis.org/ontologies/Mork>, <http://www.w3.org/ns/prov-o-20130430>, <https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.22.0> |
+| `spec/Mork.ttl` | <http://www.nebularis.org/ontologies/Mork> | <http://www.nebularis.org/ontologies/Mork/0.23.0> | <http://www.w3.org/2004/02/skos/core>, <http://www.w3.org/ns/shacl>, <http://www.w3.org/2003/11/swrl>, <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0> |
+| `spec/Executable.ttl` | <https://www.nebularis.org/neuro-semantic/lattice/executable> | <https://www.nebularis.org/neuro-semantic/lattice/executable/0.23.0> | <http://www.nebularis.org/ontologies/Mork>, <http://www.w3.org/ns/prov-o-20130430>, <https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.22.0> |
 
 | Prefix | Namespace |
 |---|---|
@@ -93,7 +93,7 @@ flowchart LR
 
 The class diagram below shows the core of the vocabulary. The other parts are in section 5, next to the explanation of the terms they draw.
 
-<!-- start: {"generated": "class-diagram", "part": "Schemes and mappings", "classes": ["mork:MappingScheme", "mork:RepresentationScheme", "mork:OntologicalScheme", "mork:TaxonomyScheme", "mork:DataConcept", "mork:DataMapping", "mork:Datum", "mork:Hypothesis", "mork:UncertainMapping", "mork:WeightedMatch", "mork:IndexedMapping", "mork:Digraph", "mork:Objectification", "mork:DeferredContext"]} -->
+<!-- start: {"generated": "class-diagram", "part": "Schemes and mappings", "classes": ["mork:MappingScheme", "mork:MappingLibrary", "mork:RepresentationScheme", "mork:OntologicalScheme", "mork:TaxonomyScheme", "mork:DataConcept", "mork:DataMapping", "mork:Datum", "mork:Hypothesis", "mork:UncertainMapping", "mork:WeightedMatch", "mork:IndexedMapping", "mork:Digraph", "mork:Objectification", "mork:DeferredContext"]} -->
 
 **Schemes and mappings**
 
@@ -105,17 +105,27 @@ classDiagram
     class ConceptScheme
     class DataConcept
     class DataMapping {
+        dataMember (xsd:boolean)
         deprecationReason (xsd:string)
         narrowerMapping
         placeholderMapping
     }
-    class Datum
+    class Datum {
+        memberName
+        memberRef (xsd:string)
+        reportsUnmatched (xsd:boolean)
+    }
     class DeferredContext
     class Digraph {
         digraphOf
     }
+    class FindingSeverity
     class Hypothesis
+    class IdentityRule
     class IndexedMapping
+    class JoinCardinality
+    class JoinCondition
+    class MappingLibrary
     class MappingScheme {
         mappingVersion (xsd:string)
     }
@@ -126,6 +136,7 @@ classDiagram
     class SerializationFormat
     class TaxonomyScheme
     class UncertainMapping
+    class ValueExpression
     class WeightedMatch
     Concept <|-- DataConcept
     Concept <|-- DataMapping
@@ -141,13 +152,21 @@ classDiagram
     DataMapping --> DataMapping : templateBinding
     DataMapping --> Datum : resolvesIdentityFor
     DataMapping --> Representation : egressProjection
+    DataMapping --> ValueExpression : valueExpression
     DataMapping <|-- Datum
     DataMapping <|-- DeferredContext
     DataMapping <|-- Hypothesis
     DataMapping <|-- IndexedMapping
     DataMapping <|-- UncertainMapping
     DataMapping <|-- WeightedMatch
+    Datum --> FindingSeverity : unmatchedSeverity
+    Datum --> IdentityRule : identityRule
+    Datum --> JoinCardinality : joinCardinality
+    Datum --> JoinCardinality : linkCardinality
+    Datum --> JoinCondition : joinsOn
     MappingScheme --> CompilationMode : compilationMode
+    MappingScheme --> MappingLibrary : readsLibrary
+    MappingScheme <|-- MappingLibrary
     RepresentationScheme --> SerializationFormat : format
     class ObjectProperty_broaderMapping["Object Property - broaderMapping"]
     class ObjectProperty_conceptScheme["Object Property - conceptScheme"]
@@ -345,6 +364,8 @@ A datum makes a target node, and the node needs an identity. The mapping states 
 
 | Statement | Target node |
 |---|---|
+| `mork:identityRule` with `mork:SourceNodeIdentity` | the node the datum iterates, its source node. Nothing is minted and no type is written |
+| `mork:identityRule` with `mork:MemberIdentity` | the member the datum is made for (5.4). Nothing is minted, and the member is typed and written on |
 | `mork:individualIRI` | that IRI, for every record |
 | an A-Box match | the named individual |
 | `mork:identityTemplateMapping` to a template expression, or an expression that `mork:resolvesIdentityFor` the datum | the IRI the expression forms |
@@ -353,7 +374,7 @@ A datum makes a target node, and the node needs an identity. The mapping states 
 
 A template expression is a small algebra over strings, and the identity of a datum is usually one. A `mork:LiteralExpression` is a constant, a `mork:RefExpression` reads a source value, a `mork:ConcatExpression` joins two expressions, a `mork:InterpolationExpression` fills the placeholders of a template string and a `mork:LookupExpression` finds a concept of a scheme whose property equals a source value. The expressions form a monoid under concatenation, so any two compose.
 
-<!-- start: {"generated": "class-diagram", "part": "Lookups and template expressions", "classes": ["mork:Lookup", "mork:TemplateExpression", "mork:LiteralExpression", "mork:RefExpression", "mork:ConcatExpression", "mork:InterpolationExpression", "mork:Interpolation", "mork:LookupExpression", "mork:TemplateBinding"]} -->
+<!-- start: {"generated": "class-diagram", "part": "Lookups and template expressions", "classes": ["mork:Lookup", "mork:TemplateExpression", "mork:LiteralExpression", "mork:RefExpression", "mork:ConcatExpression", "mork:InterpolationExpression", "mork:Interpolation", "mork:LookupExpression", "mork:MemberExpression", "mork:TemplateBinding"]} -->
 
 **Lookups and template expressions**
 
@@ -372,6 +393,7 @@ classDiagram
     class LiteralExpression
     class Lookup
     class LookupExpression
+    class MemberExpression
     class OrderedCollection
     class RefExpression
     class TemplateBinding {
@@ -392,6 +414,7 @@ classDiagram
     TemplateExpression <|-- InterpolationExpression
     TemplateExpression <|-- LiteralExpression
     TemplateExpression <|-- LookupExpression
+    TemplateExpression <|-- MemberExpression
     TemplateExpression <|-- RefExpression
 ```
 
@@ -405,6 +428,209 @@ mm:ItemIri_l a mork:LiteralExpression ;
     mork:dataInline "http://example.org/work/" .
 mm:ItemIri_r a mork:RefExpression ;
     mork:dataRef "src:isbn" .
+```
+
+A datum that writes onto the node it iterates takes `mork:SourceNodeIdentity`, as a value derived from properties the source node already holds does. It states no other identity and no class to type the node with, so the assertions beneath it write on the source node as they find it, and a shape refuses a datum that states either.
+
+A numeric value cannot be built from strings, so the value expressions are a second algebra beside the template expressions, which stay a monoid over strings. A `mork:valueExpression` of an assertion is the value it writes. Each node states the datatype of its value with `mork:resultDatatype`, which a shape checks against the node's direct operands, so an operand that states no datatype, an operand that is not numeric where arithmetic needs one and the two branches of a choice that disagree are each refused. The numeric datatypes are `xsd:integer`, `xsd:decimal`, `xsd:float` and `xsd:double`, widest last, and an arithmetic node takes the widest of its operands' datatypes, with a quotient at least `xsd:decimal`.
+
+| Class | Evaluates to |
+|---|---|
+| `mork:TypedRefExpression` | the value at its `mork:dataRef`, read as its result datatype |
+| `mork:TypedLiteralExpression` | its `mork:typedValue`, a literal of its result datatype |
+| `mork:SumExpression`, `mork:DifferenceExpression`, `mork:ProductExpression`, `mork:QuotientExpression` | the sum, the left operand less the right, the product and the left operand divided by the right. A quotient is undefined where the divisor is zero |
+| `mork:RoundingExpression` | its operand rounded to `mork:roundingScale` places after the decimal point, to the nearest, a tie going toward positive infinity as SPARQL's ROUND does, so -2.5 rounds to -2. Other modes are added when a contract needs one. A negative scale rounds to tens, hundreds and so on |
+| `mork:ChoiceExpression` | `mork:whenTrue` where the comparison named by `mork:comparisonOperator` holds between `mork:comparedLeft` and `mork:comparedRight`, and `mork:whenFalse` otherwise |
+
+<!-- start: {"generated": "class-diagram", "part": "Typed value expressions", "classes": ["mork:ValueExpression", "mork:TypedRefExpression", "mork:TypedLiteralExpression", "mork:ArithmeticExpression", "mork:SumExpression", "mork:DifferenceExpression", "mork:ProductExpression", "mork:QuotientExpression", "mork:RoundingExpression", "mork:ChoiceExpression", "mork:ComparisonOperator", "mork:IdentityRule"]} -->
+
+**Typed value expressions**
+
+```mermaid
+classDiagram
+    direction LR
+    class ArithmeticExpression
+    class ChoiceExpression
+    class ComparisonOperator
+    class Datatype
+    class DifferenceExpression
+    class IdentityRule
+    class ProductExpression
+    class QuotientExpression
+    class RoundingExpression {
+        roundingScale (xsd:integer)
+    }
+    class SumExpression
+    class TypedLiteralExpression {
+        typedValue (rdfs:Literal)
+    }
+    class TypedRefExpression
+    class ValueExpression
+    ArithmeticExpression --> ValueExpression : leftOperand
+    ArithmeticExpression --> ValueExpression : rightOperand
+    ArithmeticExpression <|-- DifferenceExpression
+    ArithmeticExpression <|-- ProductExpression
+    ArithmeticExpression <|-- QuotientExpression
+    ArithmeticExpression <|-- SumExpression
+    ChoiceExpression --> ComparisonOperator : comparisonOperator
+    ChoiceExpression --> ValueExpression : comparedLeft
+    ChoiceExpression --> ValueExpression : comparedRight
+    ChoiceExpression --> ValueExpression : whenFalse
+    ChoiceExpression --> ValueExpression : whenTrue
+    RoundingExpression --> ValueExpression : roundedOperand
+    ValueExpression --> Datatype : resultDatatype
+    ValueExpression <|-- ArithmeticExpression
+    ValueExpression <|-- ChoiceExpression
+    ValueExpression <|-- RoundingExpression
+    ValueExpression <|-- TypedLiteralExpression
+    ValueExpression <|-- TypedRefExpression
+```
+
+<!-- end -->
+
+A derived annual figure shows the two together. The root takes the source node as its identity, and the assertion beneath it writes the product of two values the source node holds.
+
+```turtle-example
+mm:Arr a mork:MappingScheme .
+
+mm:Concept_Subscription a mork:DataConcept ;
+    mork:representedAs src:Subscription .
+
+mm:Map_Subscription a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:Arr ;
+    mork:mappingFor mm:Concept_Subscription ;
+    mork:identityRule mork:SourceNodeIdentity ;
+    mork:compositeNarrowerMapping mm:Map_Arr .
+
+mm:Map_Arr a mork:DataMapping ;
+    mork:mappingScheme mm:Arr ;
+    mork:exactRBoxMatch tgt:annualRecurringRevenue ;
+    mork:valueExpression mm:ArrValue .
+
+mm:ArrValue a mork:ProductExpression ;
+    mork:resultDatatype xsd:decimal ;
+    mork:leftOperand mm:ArrPrice ;
+    mork:rightOperand mm:ArrPeriods .
+
+mm:ArrPrice a mork:TypedRefExpression ;
+    mork:resultDatatype xsd:decimal ;
+    mork:dataRef "src:monthlyPrice" .
+
+mm:ArrPeriods a mork:TypedRefExpression ;
+    mork:resultDatatype xsd:integer ;
+    mork:dataRef "src:periodsPerYear" .
+```
+
+A datum can also take a node of a second class of the source, found by equality of values. A join datum sits beneath another datum and iterates the second class with `mork:mappingFor`. It takes `mork:SourceNodeIdentity`, so the node it finds is its target and nothing is minted or typed, and it is glued to its parent by an R-Box match, which writes the link from the parent to the node and nothing else. Each `mork:joinsOn` is a `mork:JoinCondition`, the value at `mork:parentRef` from the parent's node equal to the value at `mork:ownRef` from the node found, with one condition for each part of a composite key. Each condition states how its two values are compared, by `mork:lookupComparison` and `mork:lookupDatatype` as a lookup states it (5.6), so one key may compare a string pair and an integer pair and a condition may cast its parent's value to the type the node found holds. A condition that states no comparison means a term comparison, and nothing is read from the datum or inherited from a lookup's default. A join datum states neither `mork:lookupComparison` nor `mork:lookupDatatype`, and a shape refuses one that does.
+
+Two rules limit what a parent writes, each stated by the datum. `mork:joinCardinality` says how many nodes one value may find. A value is the values of one parent's conditions taken together, so a parent with two codes has two values. Under `mork:AtMostOneMatch` a value that finds several writes no link and is reported with each match, and under `mork:AnyNumberOfMatches` it writes a link to each. `mork:linkCardinality` says how many nodes one parent may find in all, whatever value found them, and a datum that states none means `mork:AnyNumberOfMatches`. Under `mork:AtMostOneMatch` a parent whose values together find several writes no link and is reported with each match. `mork:reportsUnmatched` says whether a parent that holds the compared values and finds no node is reported, and `mork:unmatchedSeverity` says as what, a warning or information, and a datum that states none means a warning.
+
+A guard (`mork:appliesWhen`) on a join datum is tested on the parent's node and not on the node found, since it says which parents join. It therefore holds the parent's required values and never the found node's, so a required value of the second class other than the one a condition compares is not checked by the join.
+
+A lookup reads reference data only, so source data cannot add codes to it. A join reads the source, so the nodes it finds are the source's own and a node in the reference data is never one of them. Which of the two a mapping needs depends on where the second class is kept.
+
+<!-- start: {"generated": "class-diagram", "part": "Joins", "classes": ["mork:Datum", "mork:JoinCondition", "mork:JoinCardinality"]} -->
+
+**Joins**
+
+```mermaid
+classDiagram
+    direction LR
+    class DataMapping
+    class Datum {
+        memberName
+        memberRef (xsd:string)
+        reportsUnmatched (xsd:boolean)
+    }
+    class FindingSeverity
+    class IdentityRule
+    class JoinCardinality
+    class JoinCondition {
+        ownRef (xsd:string)
+        parentRef (xsd:string)
+    }
+    DataMapping <|-- Datum
+    Datum --> FindingSeverity : unmatchedSeverity
+    Datum --> IdentityRule : identityRule
+    Datum --> JoinCardinality : joinCardinality
+    Datum --> JoinCardinality : linkCardinality
+    Datum --> JoinCondition : joinsOn
+```
+
+<!-- end -->
+
+An order that names its customer by a code shows the join. The root takes each order as its own identity, and the join datum beneath it takes the customer whose code the order names.
+
+```turtle-example
+mm:OrderCustomer a mork:MappingScheme .
+
+mm:Concept_Order a mork:DataConcept ; mork:representedAs src:Order .
+mm:Concept_Customer a mork:DataConcept ; mork:representedAs src:Customer .
+
+mm:Map_Order a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:OrderCustomer ;
+    mork:mappingFor mm:Concept_Order ;
+    mork:identityRule mork:SourceNodeIdentity ;
+    mork:compositeNarrowerMapping mm:Map_Customer .
+
+mm:Map_Customer a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:OrderCustomer ;
+    mork:broaderApplicative mm:Map_Order ;
+    mork:mappingFor mm:Concept_Customer ;
+    mork:identityRule mork:SourceNodeIdentity ;
+    mork:inverseRBoxMatch tgt:placedFor ;
+    mork:joinsOn mm:CustomerCode ;
+    mork:joinCardinality mork:AtMostOneMatch ;
+    mork:linkCardinality mork:AnyNumberOfMatches ;
+    mork:reportsUnmatched true ;
+    mork:unmatchedSeverity mork:WarningFinding .
+
+mm:CustomerCode a mork:JoinCondition ;
+    mork:parentRef "src:customerCode" ;
+    mork:ownRef "src:code" ;
+    mork:lookupComparison mork:TermComparison .
+```
+
+A datum can be made once for each node a path reaches, the members of a collection such as an RDF list. A datum that states `mork:memberRef` sits beneath a root datum with `mork:SourceNodeIdentity` and keeps its parent's focus node. It also binds each node the path reaches from that node, once, as the member, so that its identity, its link to its parent and every value beneath it read the same one. Without that binding, each reference would read the collection on its own and the identity and the values would pair every member with every other.
+
+Three things read the member. A `mork:MemberExpression` in the datum's identity template is the member, spelled for an IRI. `mork:dataMember true` on an assertion beneath the datum writes the member itself, a node or a literal, as the assertion's value. A datum that states no identity template has the identity of one node for each parent node and member, the base, the name and a hash of the parent's node, then the member. A node is spelled by its IRI, and a literal by its lexical form, with its datatype after two carets where the datatype is not `xsd:string`, so the integer 7 and the string "7" are two names. A source's blank nodes are named by the skolem rule (12.2), and a blank node, which has no identifier a name can spell, is no member the datum is made for.
+
+`mork:memberName` names a property of the members whose value is known to be unique for them, and the identity then spells that value in place of the member. A member that holds no value of it is no member the datum is made for. Under `mork:identityRule mork:MemberIdentity` the datum's node is the member itself, so the datum types the member, links its parent to it and writes beneath it, and mints nothing. That applies only where the members are nodes of the source, and a literal or a blank member is no member the datum is made for.
+
+A member the datum is not made for is reported and the parent's other members are written. `MemberUnnamed` names the parent and the member that has no name to spell, and `MemberNotIri` the parent and the member that is no node where the member is the node. The datum is guarded as any datum is, by a guard tested on the parent's node, so a parent that lacks a required value contributes nothing. A list that repeats a member gives one node for it, since the queries write a set.
+
+A bundle that holds a list of items shows it. Each member of the list is one line, linked from the bundle, whose identity is the bundle's code and the member and which writes the member as the item it is of.
+
+```turtle-example
+mm:BundleLine a mork:MappingScheme .
+
+mm:Concept_Bundle a mork:DataConcept ; mork:representedAs src:Bundle .
+
+mm:Map_Bundle a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:BundleLine ;
+    mork:mappingFor mm:Concept_Bundle ;
+    mork:identityRule mork:SourceNodeIdentity ;
+    mork:compositeNarrowerMapping mm:Map_Line .
+
+mm:Map_Line a mork:DataMapping ;
+    mork:mappingScheme mm:BundleLine ;
+    mork:broaderApplicative mm:Map_Bundle ;
+    mork:exactTBoxMatch tgt:Line ;
+    mork:inverseRBoxMatch tgt:hasLine ;
+    mork:memberRef "src:items/rdf:rest*/rdf:first" ;
+    mork:identityTemplateMapping mm:LineIdentity ;
+    mork:compositeNarrowerMapping mm:Map_OfItem .
+
+mm:LineIdentity a mork:ConcatExpression ;
+    mork:concatLeft mm:LineStem ;
+    mork:concatRight mm:LineMember .
+mm:LineStem a mork:LiteralExpression ; mork:dataInline "Line/" .
+mm:LineMember a mork:MemberExpression .
+
+mm:Map_OfItem a mork:DataMapping ;
+    mork:mappingScheme mm:BundleLine ;
+    mork:exactRBoxMatch tgt:ofItem ;
+    mork:dataMember true .
 ```
 
 ### 5.5 Templates
@@ -422,7 +648,53 @@ mm:Map_Title a mork:DataMapping ;
     mork:dataRef "src:title" .
 ```
 
+A child of the instantiation that stands for a template's child is merged with it as the instantiation is merged with its template, its own values first and the template child's where it gives none, through every level. So a template states the matches and the shape and an instantiation gives the paths, and a template's child is read only as part of an instantiation, never on its own. A child of the template that no child of the instantiation stands for is taken as it is where it states a path. Where it states no path, the instantiation gives nothing for it, so nothing is written for that child and a compiler says which instantiation left it out, which lets a template offer a part that some sources lack.
+
+Three ways correlate the children of an instantiation with those of its template, and where a child could be correlated by more than one the earlier of these takes precedence.
+
+1. A child of the instantiation names a child of the template with `mork:templateBinding`.
+2. Where the children of both are given as one `skos:OrderedCollection` each, the children in the same position stand for each other, up to the length of the shorter collection. A template child that a binding names is left to the binding.
+3. Where children state a `mork:mappingIndex`, those with the same index stand for each other.
+
+Positions and indexes are counted from 0, as the positions of an RDF list and a JSON array are. XPath counts from 1, so an index that is written from an XPath position is one less here. Where one side gives its children as a collection and the other states indexes, the position of a child in the collection is its index, so the index 0 stands for the first child of the collection, and an index past the end of the collection stands for nothing. Children given as a collection are children of the mapping, as direct ones are. A mapping whose children are a collection and also another narrower mapping, or two collections, is not read as ordered.
+
+A child of the instantiation stands for at most one template child. A template child can be stood for by several children of the instantiation, by a binding or by an index, and each of them completes it, taking the template child's values where it gives none and writing them. Two children that bind one template child and two children that state its index are the same case. A template states an index once. Two children of a template that state one `mork:mappingIndex` are an error that names the template and both children, and no instantiation of that template is read, as a template that cannot be read is refused.
+
+A template child that no child of the instantiation stands for is taken as it is where it states a path, and writes nothing where it states none, which a compiler reports. A child of the instantiation that stands for no template child is its own mapping.
+
 A template saves work for the proposer as well as for the maintainer. A model asked for one template and a hundred light instantiations writes far less than one asked for a hundred complete mappings.
+
+#### A library of templates
+
+A template written once can serve many schemes. A `mork:MappingLibrary` is a `mork:MappingScheme` whose mappings are all templates, so a template that nothing instantiates yet is still known as one. A scheme, a library included, names each library it reads with `mork:readsLibrary` and the library's IRI, and one of its mappings may then name a template of that library with `mork:templateMapping`. A scheme reads only the libraries it names. A compiler given several libraries never takes a template from one the scheme does not name, so what a scheme means does not depend on what else is loaded. Which version of a library is read is not stated in MORK. Whoever gives the compiler its input decides it, for example a workspace that follows or pins the scheme that holds the library.
+
+```turtle-example
+mm:Common a mork:MappingLibrary .
+
+mm:LabelTemplate a mork:DataMapping ;
+    mork:mappingScheme mm:Common ;
+    skos:prefLabel "Label"@en ;
+    skos:definition "Writes a source value as the title of the node it sits beneath."@en ;
+    mork:exactRBoxMatch tgt:title .
+
+mm:Catalogue a mork:MappingScheme ;
+    mork:readsLibrary mm:Common .
+
+mm:Map_Title a mork:DataMapping ;
+    mork:mappingScheme mm:Catalogue ;
+    mork:templateMapping mm:LabelTemplate ;
+    mork:dataRef "src:title" .
+```
+
+A scheme that instantiates from a library compiles to the queries it gives with the template copied into the scheme under its own IRI. A library's members are not compiled on their own, since a compiler reads one only through an instantiation and compiling a library alone writes nothing. A template's children are compiled under each instantiation, and an instantiation's child stands for one of them across the boundary as it does within one scheme.
+
+A template's paths mean what its author wrote, whoever instantiates it. A path or a name in a template is read with the prefixes its library declares (`sh:declare`), and never with the instantiating scheme's, so a scheme need not declare the prefixes a library's paths use. A template meant for many sources states no path of its own and leaves it to the instantiation, as `mm:LabelTemplate` does. A template written for one source states its path, in its library's prefixes.
+
+A library holds templates only. A template may name a template of its own library, or of a library its library reads, so one library can build on another, and it may name a lookup through `mork:referenceDataMapping`. A template names no template of any other scheme, and a library that reads a library that reads it back is refused, as is a cycle of templates across libraries (7.2).
+
+A template carries the annotations a card for it is built from. `skos:prefLabel` names it and `skos:definition` says what it writes, and a template without either is a warning, so a library can be drafted before it is annotated. `skos:scopeNote` says when to use it and `skos:example` gives an example, and both are optional. A mapping is a `skos:Concept`, so these need no term of MORK's.
+
+The example files in [`examples/Library`](examples/Library) hold a library that reads another, a scheme that instantiates from them, its source and reference data, the graph it writes, and the same scheme with the templates copied in. They also hold a library of one template whose children state no path, two schemes over an RDF source and two over a JSON source that give the paths in children of their own, and the same schemes with the template written out by hand.
 
 ### 5.6 Lookups
 
@@ -817,6 +1089,7 @@ flowchart LR
 |---|---|
 | strata and matches | classifies each node by the same case analysis, and refuses a node that fits none. A narrow match is refused. A broad match compiles with a warning. A generic match takes its stratum from a target vocabulary |
 | the DAG | a node's parent is the node that lists it with `compositeNarrowerMapping` or that it names with `compositeBroaderMapping` or `broaderApplicative`, and a node beneath several parents is compiled in each context |
+| libraries | a template is resolved from the scheme or from a library the scheme names with `mork:readsLibrary`, read with its library's own prefixes, and a template of a library the scheme does not name is refused by name. A library compiled on its own writes no query and says so |
 | identity and values | the identity rules of 5.4, a value kept as its RDF term with no coercion, and correspondences between source and target individuals as a table |
 | lookups | read only from a separate reference graph, so a source cannot forge a code, with the comparison of 5.6 |
 | deferred references | the resolution of 5.7, with the run divided into strata by what each query reads, so a query that reads another mapping's output runs later |
@@ -1341,7 +1614,7 @@ Superclasses and restrictions are written in **Subclass of.** and **Equivalent t
 
 #### `mork:IndexedMapping`
 
-**Definition.** A data mapping that occurs at a position in a collection of mappings, which mork:mappingIndex records.
+**Definition.** A data mapping that states its position among the children of a mapping or a template, which mork:mappingIndex records, counted from 0. A child of an instantiation and a child of its template that state one index stand for each other.
 
 **Subclass of.** `mork:DataMapping`
 
@@ -1412,6 +1685,16 @@ Superclasses and restrictions are written in **Subclass of.** and **Equivalent t
 **Label.** lookup expression
 
 **Subclass of.** `mork:TemplateExpression`, `mork:lookupSource some mork:TemplateExpression`, `mork:lookupScheme some skos:ConceptScheme`
+
+#### `mork:MappingLibrary`
+
+**Definition.** A mapping scheme whose mappings are templates for other schemes to instantiate, so a compiler never compiles its members on their own. A scheme names each library it reads with `mork:readsLibrary`, and may name a template of a library it names with `mork:templateMapping`. Which version of a library is read is decided outside MORK, by whoever gives the compiler its input.
+
+**Label.** mapping library
+
+**Subclass of.** `mork:MappingScheme`
+
+**Scope note.** A library is read with its own declared prefixes and may itself read other libraries. Nothing is a library unless it is declared one, since a template that no mapping names yet cannot otherwise be told from a mapping.
 
 #### `mork:MappingScheme`
 
@@ -1740,6 +2023,120 @@ Superclasses and restrictions are written in **Subclass of.** and **Equivalent t
 **Subclass of.** `mork:DataMapping`, `mork:weighting some xsd:integer`
 
 **Scope note.** each member of this class may carry skos:note and rdfs:seeAlso that explain the rules used to arrive at the match
+
+#### `mork:ValueExpression`
+
+**Definition.** A node of the typed value expression algebra, which evaluates to a literal of the datatype it states. It sits beside the template expressions, which evaluate to strings and form a monoid under concatenation, and it does not extend them.
+
+**Label.** value expression
+
+**Subclass of.** `mork:resultDatatype some rdfs:Datatype`
+
+#### `mork:TypedRefExpression`
+
+**Definition.** A reference to source data, read as a literal of the datatype the expression states. Evaluates by extracting the value at the dataRef path from the source node and reading it as the result datatype.
+
+**Label.** typed ref expression
+
+**Subclass of.** `mork:ValueExpression`, `mork:dataRef some xsd:string`
+
+#### `mork:TypedLiteralExpression`
+
+**Definition.** A constant of a stated datatype in the value expression algebra. Evaluates to its typedValue, which is a literal of the result datatype.
+
+**Label.** typed literal expression
+
+**Subclass of.** `mork:ValueExpression`, `mork:typedValue some rdfs:Literal`
+
+#### `mork:ArithmeticExpression`
+
+**Definition.** An operation on two numeric operands, taken in order. The result datatype is the widest of the operands' under numeric promotion.
+
+**Label.** arithmetic expression
+
+**Subclass of.** `mork:ValueExpression`, `mork:leftOperand some mork:ValueExpression`, `mork:rightOperand some mork:ValueExpression`
+
+#### `mork:SumExpression`
+
+**Definition.** The sum of its left and right operands.
+
+**Label.** sum expression
+
+**Subclass of.** `mork:ArithmeticExpression`
+
+#### `mork:DifferenceExpression`
+
+**Definition.** The left operand less the right operand.
+
+**Label.** difference expression
+
+**Subclass of.** `mork:ArithmeticExpression`
+
+#### `mork:ProductExpression`
+
+**Definition.** The product of its left and right operands.
+
+**Label.** product expression
+
+**Subclass of.** `mork:ArithmeticExpression`
+
+#### `mork:QuotientExpression`
+
+**Definition.** The left operand divided by the right operand. The result datatype is at least xsd:decimal, whatever the operands, and the value is undefined where the right operand is zero.
+
+**Label.** quotient expression
+
+**Subclass of.** `mork:ArithmeticExpression`
+
+#### `mork:RoundingExpression`
+
+**Definition.** Its operand rounded to the nearest multiple of ten to the power of minus the scale, a tie going toward positive infinity, as SPARQL's ROUND does. This is the one rounding mode, so -2.5 rounds to -2 and 2.5 to 3. Other modes, such as half-even, are added when a contract needs one. A scale of 2 rounds to hundredths and a scale of -2 to hundreds. The result datatype is the operand's.
+
+**Label.** rounding expression
+
+**Subclass of.** `mork:ValueExpression`, `mork:roundedOperand some mork:ValueExpression`, `mork:roundingScale some xsd:integer`
+
+#### `mork:ChoiceExpression`
+
+**Definition.** The value of its true branch where its left compared operand stands in its comparison to its right compared operand, and the value of its false branch otherwise. Both branches have the result datatype.
+
+**Label.** choice expression
+
+**Subclass of.** `mork:ValueExpression`, `mork:comparisonOperator some mork:ComparisonOperator`, `mork:comparedLeft some mork:ValueExpression`, `mork:comparedRight some mork:ValueExpression`, `mork:whenTrue some mork:ValueExpression`, `mork:whenFalse some mork:ValueExpression`
+
+#### `mork:ComparisonOperator`
+
+**Definition.** How a choice compares its two compared operands. Its individuals are LessThan, LessThanOrEqual, EqualTo, NotEqualTo, GreaterThanOrEqual and GreaterThan.
+
+**Label.** comparison operator
+
+#### `mork:IdentityRule`
+
+**Definition.** A rule that gives a datum its identity without a template or a name. Its individuals are SourceNodeIdentity and MemberIdentity.
+
+**Label.** identity rule
+
+#### `mork:JoinCondition`
+
+**Definition.** One equality a join datum states, the value at parentRef from its parent's node equal to the value at ownRef from the node it finds. A datum with a composite key states one for each part of the key. A condition states how its two values are compared with lookupComparison and lookupDatatype, and one that states no comparison means a term comparison.
+
+**Label.** join condition
+
+**Subclass of.** `mork:parentRef some xsd:string`, `mork:ownRef some xsd:string`
+
+#### `mork:JoinCardinality`
+
+**Definition.** How many nodes a join may find, for one value of a parent node under joinCardinality and for the parent in all under linkCardinality. Its individuals are AtMostOneMatch and AnyNumberOfMatches.
+
+**Label.** join cardinality
+
+#### `mork:MemberExpression`
+
+**Definition.** The member a datum that states memberRef is made for, spelled for an IRI, in the datum's identity template. It is the member, or the value of the property memberName names where the datum states one. A literal is its lexical form, with its datatype after two carets where it is not xsd:string.
+
+**Label.** member expression
+
+**Subclass of.** `mork:TemplateExpression`
 
 <!-- end -->
 
@@ -3180,6 +3577,16 @@ The object properties of MORK first, then those of Executable.
 
 **Scope note.** By convention, propertyMappingAssertions is not used to make assertions, but rather its subProperties are instead.
 
+#### `mork:readsLibrary`
+
+**Definition.** Names a library of templates that a mapping scheme reads, by the library's IRI, so that a mapping of the scheme may name a template of that library with mork:templateMapping. A library may read other libraries in the same way. Which version of a library is read is decided outside MORK, by whoever gives the compiler its input.
+
+**Label.** reads library
+
+**Domain.** `mork:MappingScheme`
+
+**Range.** `mork:MappingLibrary`
+
 #### `mork:referenceDataMapping`
 
 **Definition.** Used to denote that a mapping takes a value from some input data (via dataRef), and matches it to a subject which contains an exact match on either the contents of its dataInline or the name of the individual.
@@ -3350,7 +3757,7 @@ The object properties of MORK first, then those of Executable.
 
 **Subproperty of.** `mork:deferredMapping`
 
-**Scope note.** "When a partial mapping intended for use as a \"template\" is created, any compositeNarrowerMapping that is also a partial (rather than a complete) mapping, should be associated via compositeNarrowerTemplate.\n\nNB: where multiple composite narrower mappings exist on both the subject and object, the following semantics shall apply:\n\nIf the narrower mapping on the subject explicitly refers to a narrower mapping of the object, that assertion shall take precidence. \n\nIf the composite narrower mappings of both the subject and the object are modelled using skos:OrderedCollection, then the ordering of both collections will be respected. Should the size of the respective collections differ, the smaller of the two will be taken as the range of applicable mappings for the whole.\n\nIf the composite narrower mappings of either subject or object are members of the DataMapping class or subclasses thereof and, members (by inference) of the IndexedMapping class, then the mappingIndex shall be used to correlate the templates and non-templates together, whether via exact indexA == indexB semantics, or by linking the indexes to the ordering of an skos:OrderedCollection."^^xsd:string
+**Scope note.** "When a partial mapping intended for use as a \"template\" is created, any compositeNarrowerMapping that is also a partial (rather than a complete) mapping, should be associated via compositeNarrowerTemplate.\n\nNB: where multiple composite narrower mappings exist on both the subject and object, the following semantics shall apply, the earlier taking precedence:\n\nIf the narrower mapping on the subject explicitly refers to a narrower mapping of the object with templateBinding, that assertion shall take precedence.\n\nIf the composite narrower mappings of both the subject and the object are modelled using skos:OrderedCollection, then the ordering of both collections will be respected, and the children in the same position stand for each other. Should the size of the respective collections differ, the smaller of the two will be taken as the range of applicable mappings for the whole.\n\nIf the composite narrower mappings of the subject or the object state a mappingIndex, members of the DataMapping class or subclasses thereof that are (by inference) members of the IndexedMapping class, then the mappingIndex shall be used to correlate the templates and non-templates together by indexA == indexB. Where one side is an skos:OrderedCollection, the position of a child in it is its index.\n\nPositions and indexes are counted from 0, where XPath counts from 1. Several children of the subject that state or bind one child of the object each complete it and write their values. The object states an index once, and two of its children that state one are an error."^^xsd:string
 
 #### `mork:weightedBroader`
 
@@ -3377,6 +3784,194 @@ The object properties of MORK first, then those of Executable.
 **Label.** yields concept
 
 **Subproperty of.** `owl:topObjectProperty`
+
+#### `mork:valueExpression`
+
+**Definition.** The typed value expression that forms the value an assertion writes. An assertion takes its value from one of dataRef, dataInline, an A-Box match, correspondences or a value expression.
+
+**Label.** has value expression
+
+**Domain.** `mork:DataMapping`
+
+**Range.** `mork:ValueExpression`
+
+**Characteristics.** functional
+
+#### `mork:identityRule`
+
+**Definition.** The rule that gives a datum its identity where no template, name or IRI is stated. A datum states at most one identity.
+
+**Label.** has identity rule
+
+**Domain.** `mork:Datum`
+
+**Range.** `mork:IdentityRule`
+
+**Characteristics.** functional
+
+#### `mork:joinsOn`
+
+**Definition.** A condition a join datum states. The datum takes, beneath its parent, each node of the class it iterates for which every one of its conditions holds. A datum that states one is a join.
+
+**Label.** joins on
+
+**Domain.** `mork:Datum`
+
+**Range.** `mork:JoinCondition`
+
+#### `mork:joinCardinality`
+
+**Definition.** How many nodes a join may find for one value of a parent node, AtMostOneMatch or AnyNumberOfMatches. A value is the values of the parent's conditions taken together, so a parent with two values at a path has two. A join datum states one.
+
+**Label.** join cardinality
+
+**Domain.** `mork:Datum`
+
+**Range.** `mork:JoinCardinality`
+
+**Characteristics.** functional
+
+#### `mork:memberName`
+
+**Definition.** A property of the members of a datum that states memberRef, whose value is known to be unique for them. The datum's identity spells that value in place of the member. A member that holds none is reported by MemberUnnamed and no node is made for it.
+
+**Label.** member name
+
+**Domain.** `mork:Datum`
+
+**Characteristics.** functional
+
+#### `mork:linkCardinality`
+
+**Definition.** How many nodes a join may find for one parent node in all, whatever value found them, AtMostOneMatch or AnyNumberOfMatches. A parent whose values together find several writes no link under AtMostOneMatch. Unset is equivalent to AnyNumberOfMatches.
+
+**Label.** link cardinality
+
+**Domain.** `mork:Datum`
+
+**Range.** `mork:JoinCardinality`
+
+**Characteristics.** functional
+
+#### `mork:unmatchedSeverity`
+
+**Definition.** The severity a join reports an unmatched parent node with, WarningFinding where the values are required and InfoFinding where they are a candidate. Unset is equivalent to WarningFinding.
+
+**Label.** unmatched severity
+
+**Domain.** `mork:Datum`
+
+**Range.** `mork:FindingSeverity`
+
+**Characteristics.** functional
+
+#### `mork:resultDatatype`
+
+**Definition.** The datatype of the literal a value expression evaluates to. Every value expression states one.
+
+**Label.** result datatype
+
+**Domain.** `mork:ValueExpression`
+
+**Range.** `rdfs:Datatype`
+
+**Characteristics.** functional
+
+#### `mork:leftOperand`
+
+**Definition.** The first operand of an arithmetic expression.
+
+**Label.** left operand
+
+**Domain.** `mork:ArithmeticExpression`
+
+**Range.** `mork:ValueExpression`
+
+**Characteristics.** functional
+
+#### `mork:rightOperand`
+
+**Definition.** The second operand of an arithmetic expression.
+
+**Label.** right operand
+
+**Domain.** `mork:ArithmeticExpression`
+
+**Range.** `mork:ValueExpression`
+
+**Characteristics.** functional
+
+#### `mork:roundedOperand`
+
+**Definition.** The operand a rounding expression rounds.
+
+**Label.** rounded operand
+
+**Domain.** `mork:RoundingExpression`
+
+**Range.** `mork:ValueExpression`
+
+**Characteristics.** functional
+
+#### `mork:comparisonOperator`
+
+**Definition.** How a choice compares its compared operands.
+
+**Label.** comparison operator
+
+**Domain.** `mork:ChoiceExpression`
+
+**Range.** `mork:ComparisonOperator`
+
+**Characteristics.** functional
+
+#### `mork:comparedLeft`
+
+**Definition.** The left operand of the comparison a choice makes.
+
+**Label.** compared left
+
+**Domain.** `mork:ChoiceExpression`
+
+**Range.** `mork:ValueExpression`
+
+**Characteristics.** functional
+
+#### `mork:comparedRight`
+
+**Definition.** The right operand of the comparison a choice makes.
+
+**Label.** compared right
+
+**Domain.** `mork:ChoiceExpression`
+
+**Range.** `mork:ValueExpression`
+
+**Characteristics.** functional
+
+#### `mork:whenTrue`
+
+**Definition.** The value a choice takes where its comparison holds.
+
+**Label.** when true
+
+**Domain.** `mork:ChoiceExpression`
+
+**Range.** `mork:ValueExpression`
+
+**Characteristics.** functional
+
+#### `mork:whenFalse`
+
+**Definition.** The value a choice takes where its comparison does not hold.
+
+**Label.** when false
+
+**Domain.** `mork:ChoiceExpression`
+
+**Range.** `mork:ValueExpression`
+
+**Characteristics.** functional
 
 <!-- end -->
 
@@ -3824,7 +4419,7 @@ The datatype properties of MORK first, then those of Executable.
 
 #### `mork:mappingIndex`
 
-**Definition.** used to denote the index of a mapping where it occurs within a collection of mappings.
+**Definition.** The index of a mapping among the children of a mapping or a template, counted from 0 as the positions of an ordered collection are, where XPath counts from 1. Children of an instantiation and of its template that state the same index stand for each other, and several children of an instantiation that state one index each complete the template child. A template states an index once, and two of its children that state one are an error.
 
 **Label.** mapping index
 
@@ -4452,6 +5047,90 @@ The datatype properties of MORK first, then those of Executable.
 
 **Subproperty of.** `owl:topDataProperty`
 
+#### `mork:typedValue`
+
+**Definition.** The constant a typed literal expression evaluates to. Its datatype is the expression's result datatype.
+
+**Label.** typed value
+
+**Domain.** `mork:TypedLiteralExpression`
+
+**Range.** `rdfs:Literal`
+
+**Characteristics.** functional
+
+#### `mork:roundingScale`
+
+**Definition.** The number of places a rounding expression keeps after the decimal point. It may be negative.
+
+**Label.** rounding scale
+
+**Domain.** `mork:RoundingExpression`
+
+**Range.** `xsd:integer`
+
+**Characteristics.** functional
+
+#### `mork:parentRef`
+
+**Definition.** The path from the parent's node to the value a join condition compares. In a source of RDF it is a SPARQL 1.1 property path, as dataRef is.
+
+**Label.** parent reference
+
+**Domain.** `mork:JoinCondition`
+
+**Range.** `xsd:string`
+
+**Characteristics.** functional
+
+#### `mork:ownRef`
+
+**Definition.** The path from the node a join datum finds to the value a join condition compares with the parent's. In a source of RDF it is a SPARQL 1.1 property path, as dataRef is.
+
+**Label.** own reference
+
+**Domain.** `mork:JoinCondition`
+
+**Range.** `xsd:string`
+
+**Characteristics.** functional
+
+#### `mork:memberRef`
+
+**Definition.** The path from a datum's parent's node to the nodes the datum is made for, one node of the datum for each node it reaches. Each is bound once, as the member, which the datum's identity, its link and each value beneath it read. In a source of RDF it is a SPARQL 1.1 property path, as dataRef is.
+
+**Label.** member reference
+
+**Domain.** `mork:Datum`
+
+**Range.** `xsd:string`
+
+**Characteristics.** functional
+
+#### `mork:dataMember`
+
+**Definition.** Whether an assertion writes the member of the datum it sits beneath, as its value. The member is a node or a literal, written as it is. An assertion that states it states no dataRef or dataInline.
+
+**Label.** data member
+
+**Domain.** `mork:DataMapping`
+
+**Range.** `xsd:boolean`
+
+**Characteristics.** functional
+
+#### `mork:reportsUnmatched`
+
+**Definition.** Whether a join reports a parent node that holds the values it compares and finds no node. A join datum states it. A parent that lacks the values is never reported.
+
+**Label.** reports unmatched
+
+**Domain.** `mork:Datum`
+
+**Range.** `xsd:boolean`
+
+**Characteristics.** functional
+
 <!-- end -->
 
 <!-- start: {"output-file": "spec/Executable.ttl"} -->
@@ -4480,7 +5159,7 @@ The datatype properties of MORK first, then those of Executable.
 
 ### 6.4 Individuals
 
-MORK's individuals are the compilation modes, serialisation formats, lookup comparisons, axiom forms and class combinations, and the individuals that stand for OWL axioms of a target ontology. Executable's are its diagnostics. `mork:OwlAxiom` is a class and an individual at once, and its statements as an individual are in 6.6.
+MORK's individuals are the compilation modes, serialisation formats, lookup comparisons, axiom forms and class combinations, the comparison operators of a choice and the source node identity, and the individuals that stand for OWL axioms of a target ontology. Executable's are its diagnostics. `mork:OwlAxiom` is a class and an individual at once, and its statements as an individual are in 6.6.
 
 <!-- start: {"output-file": "spec/Mork.ttl"} -->
 
@@ -4529,6 +5208,19 @@ MORK's individuals are the compilation modes, serialisation formats, lookup comp
 | `mork:LexicalComparison` | `mork:LookupComparison`, `owl:NamedIndividual` | lexical comparison | The value read and the reference value match when their lexical forms are equal, whatever their datatypes. No index can serve it, so each value read is compared with each reference value. |
 | `mork:TermComparison` | `mork:LookupComparison`, `owl:NamedIndividual` | term comparison | The value read matches only the same RDF term, with no cast. A value whose datatype differs from the reference data's is reported unresolved, which the author has chosen. |
 
+| Individual | Type | Label | Definition |
+|---|---|---|---|
+| `mork:SourceNodeIdentity` | `mork:IdentityRule`, `owl:NamedIndividual` | source node identity | The datum's node is the source node it iterates. Nothing is minted and no type is written, so the assertions beneath the datum write on the source node. |
+| `mork:MemberIdentity` | `mork:IdentityRule`, `owl:NamedIndividual` | member identity | The datum's node is the member it is made for, a node of the source. Nothing is minted, and the member is typed, linked from its parent and written on. |
+| `mork:LessThan` | `mork:ComparisonOperator`, `owl:NamedIndividual` | less than | The left compared operand is less than the right. |
+| `mork:LessThanOrEqual` | `mork:ComparisonOperator`, `owl:NamedIndividual` | less than or equal | The left compared operand is less than or equal to the right. |
+| `mork:EqualTo` | `mork:ComparisonOperator`, `owl:NamedIndividual` | equal to | The two compared operands are equal. |
+| `mork:NotEqualTo` | `mork:ComparisonOperator`, `owl:NamedIndividual` | not equal to | The two compared operands are not equal. |
+| `mork:GreaterThanOrEqual` | `mork:ComparisonOperator`, `owl:NamedIndividual` | greater than or equal | The left compared operand is greater than or equal to the right. |
+| `mork:GreaterThan` | `mork:ComparisonOperator`, `owl:NamedIndividual` | greater than | The left compared operand is greater than the right. |
+| `mork:AtMostOneMatch` | `mork:JoinCardinality`, `owl:NamedIndividual` | at most one match | One value, or the parent in all, finds at most one node. Where it finds several it writes no link and is reported with each. |
+| `mork:AnyNumberOfMatches` | `mork:JoinCardinality`, `owl:NamedIndividual` | any number of matches | One value, or the parent in all, may find any number of nodes, and a link is written to each. |
+
 <!-- end -->
 
 <!-- start: {"output-file": "spec/Executable.ttl"} -->
@@ -4559,6 +5251,8 @@ Disjoint classes. One `owl:AllDisjointClasses` axiom carries a comment, so it is
 **Disjoint.** `mork:Association`, `mork:Entity`
 
 **Disjoint.** `mork:Chaining`, `mork:Collection`
+
+**All disjoint.** `mork:TypedRefExpression`, `mork:TypedLiteralExpression`, `mork:SumExpression`, `mork:DifferenceExpression`, `mork:ProductExpression`, `mork:QuotientExpression`, `mork:RoundingExpression`, `mork:ChoiceExpression`
 
 <!-- end -->
 
@@ -5364,17 +6058,20 @@ The Axiom Index is generated from this section.
 | `exe:SubsumptionCheck` | Class | Subclass of `exe:DesignTimeCheck`. Disjoint with `exe:OverlapCheck`, `exe:SatisfiabilityCheck`. |
 | `exe:SwrlArtefact` | Class | Subclass of `exe:GeneratedArtefact`. Disjoint with `exe:OwlArtefact`, `exe:ShaclArtefact`, `exe:SparqlArtefact`. |
 | `mork:AnonymousElement` | Class | Subclass of `mork:CollectionElement` and (`mork:identifier` value ""), `mork:CollectionElement`. |
+| `mork:ArithmeticExpression` | Class | Subclass of `mork:leftOperand` some `mork:ValueExpression`, `mork:rightOperand` some `mork:ValueExpression`, `mork:ValueExpression`. |
 | `mork:Array` | Class | Subclass of `mork:UnorderedCollection`. |
 | `mork:Association` | Class | Subclass of `mork:Representation`. Disjoint with `mork:Entity`. |
 | `mork:Attribute` | Class | Subclass of `mork:IdentifiableElement`. |
 | `mork:AxiomForm` | Class |  |
 | `mork:Chaining` | Class | Subclass of `mork:Composition`. Disjoint with `mork:Collection`. |
+| `mork:ChoiceExpression` | Class | Subclass of `mork:comparedLeft` some `mork:ValueExpression`, `mork:comparedRight` some `mork:ValueExpression`, `mork:comparisonOperator` some `mork:ComparisonOperator`, `mork:whenFalse` some `mork:ValueExpression`, `mork:whenTrue` some `mork:ValueExpression`, `mork:ValueExpression`. Disjoint with `mork:DifferenceExpression`, `mork:ProductExpression`, `mork:QuotientExpression`, `mork:RoundingExpression`, `mork:SumExpression`, `mork:TypedLiteralExpression`, `mork:TypedRefExpression`. |
 | `mork:ClassCombination` | Class |  |
 | `mork:Collection` | Class | Subclass of `mork:Composition`. Disjoint with `mork:Chaining`. |
 | `mork:CollectionElement` | Class | Subclass of `mork:Membership`. |
 | `mork:CommunityMatch` | Class |  |
 | `mork:CommunityMembership` | Class |  |
 | `mork:CommunityScheme` | Class |  |
+| `mork:ComparisonOperator` | Class |  |
 | `mork:CompilationMode` | Class |  |
 | `mork:CompileFinding` | Class |  |
 | `mork:CompiledMapping` | Class |  |
@@ -5389,6 +6086,7 @@ The Axiom Index is generated from this section.
 | `mork:Datum` | Class | Subclass of `mork:DataMapping`. Equivalent to `mork:deferredMapping` some `mork:DataMapping`. |
 | `mork:DeferredConceptIRI` | Class | Subclass of `mork:OwlAxiom`. |
 | `mork:DeferredContext` | Class | Subclass of `mork:DataMapping`. |
+| `mork:DifferenceExpression` | Class | Subclass of `mork:ArithmeticExpression`. Disjoint with `mork:ChoiceExpression`, `mork:ProductExpression`, `mork:QuotientExpression`, `mork:RoundingExpression`, `mork:SumExpression`, `mork:TypedLiteralExpression`, `mork:TypedRefExpression`. |
 | `mork:Digraph` | Class | Subclass of `mork:digraphMatch` some `mork:OwlAxiom`, `skos:Concept`. |
 | `mork:Entity` | Class | Subclass of `mork:IdentifiableElement`. Disjoint with `mork:Association`. |
 | `mork:ExclusionIntent` | Class | Subclass of `mork:IntentNode`. |
@@ -5396,18 +6094,23 @@ The Axiom Index is generated from this section.
 | `mork:GenerativeMapping` | Class | Subclass of `fnd:Governable`, `fnd:Versioned`, `mork:DataMapping`. |
 | `mork:Hypothesis` | Class | Subclass of `mork:DataMapping`. |
 | `mork:IdentifiableElement` | Class | Subclass of `mork:Representation` and (`mork:identifier` some `xsd:string`), `mork:Representation`. |
+| `mork:IdentityRule` | Class |  |
 | `mork:InclusionIntent` | Class | Subclass of `mork:IntentNode`. |
 | `mork:IndexedMapping` | Class | Subclass of `mork:DataMapping`. |
 | `mork:IntentNode` | Class | Subclass of `mork:intentScheme` some `mork:IntentScheme`, `skos:Concept`. |
 | `mork:IntentScheme` | Class | Subclass of `skos:ConceptScheme`. |
 | `mork:Interpolation` | Class | Subclass of `skos:OrderedCollection`. Equivalent to (`mork:interpolationComponent` some `mork:DataMapping`) and (`mork:interpolationTemplate` some `xsd:string`). |
 | `mork:InterpolationExpression` | Class | Subclass of `mork:templateString` some `xsd:string`, `mork:TemplateExpression`. |
+| `mork:JoinCardinality` | Class |  |
+| `mork:JoinCondition` | Class | Subclass of `mork:ownRef` some `xsd:string`, `mork:parentRef` some `xsd:string`. |
 | `mork:LiteralExpression` | Class | Subclass of `mork:dataInline` some `xsd:string`, `mork:TemplateExpression`. |
 | `mork:Lookup` | Class | Subclass of `mork:DataMapping` and (`mork:dataRef` some `xsd:string`), `mork:DataMapping`. |
 | `mork:LookupComparison` | Class |  |
 | `mork:LookupExpression` | Class | Subclass of `mork:lookupScheme` some `skos:ConceptScheme`, `mork:lookupSource` some `mork:TemplateExpression`, `mork:TemplateExpression`. |
+| `mork:MappingLibrary` | Class | Subclass of `mork:MappingScheme`. |
 | `mork:MappingReview` | Class |  |
 | `mork:MappingScheme` | Class | Subclass of `skos:ConceptScheme`. |
+| `mork:MemberExpression` | Class | Subclass of `mork:TemplateExpression`. |
 | `mork:Membership` | Class | Subclass of `mork:Representation`. |
 | `mork:NormativeReferenceItent` | Class | Subclass of `mork:IntentNode`. |
 | `mork:Objectification` | Class | Subclass of `mork:DataConcept`. Equivalent to (`mork:broadConceptRole` min 1 `skos:Concept`) and (`mork:narrowConceptRole` min 1 `skos:Concept`). |
@@ -5420,6 +6123,7 @@ The Axiom Index is generated from this section.
 | `mork:OwlDataProperty` | Class | Subclass of `mork:OwlAxiom`. |
 | `mork:OwlObjectProperty` | Class | Subclass of `mork:OwlAxiom`. |
 | `mork:ParameterBinding` | Class |  |
+| `mork:ProductExpression` | Class | Subclass of `mork:ArithmeticExpression`. Disjoint with `mork:ChoiceExpression`, `mork:DifferenceExpression`, `mork:QuotientExpression`, `mork:RoundingExpression`, `mork:SumExpression`, `mork:TypedLiteralExpression`, `mork:TypedRefExpression`. |
 | `mork:ProjectionMapping` | Class | Subclass of `mork:generatesClassDefinition` some `mork:OwlClass`, `mork:hasParameterBinding` min 1, `mork:hasProjectionProvenance` some `mork:ProjectionProvenance`, `mork:hasTargetingSpec` some `mork:TargetingSpec`, `mork:GenerativeMapping`. Equivalent to `mork:DataMapping` and (`mork:generatesClassDefinition` some `mork:OwlClass`). |
 | `mork:ProjectionProvenance` | Class | Subclass of `mork:provenanceCreated` some `xsd:dateTime`, `mork:provenanceCreator` some `xsd:string`, `skos:Concept`. |
 | `mork:PropertyProjection` | Class |  |
@@ -5427,11 +6131,13 @@ The Axiom Index is generated from this section.
 | `mork:QualitativeIntent` | Class | Subclass of `mork:IntentNode`. |
 | `mork:QuantitativeConstraint` | Class | Subclass of `mork:IntentNode`. |
 | `mork:QueryTemplate` | Class | Subclass of `skos:Concept`. |
+| `mork:QuotientExpression` | Class | Subclass of `mork:ArithmeticExpression`. Disjoint with `mork:ChoiceExpression`, `mork:DifferenceExpression`, `mork:ProductExpression`, `mork:RoundingExpression`, `mork:SumExpression`, `mork:TypedLiteralExpression`, `mork:TypedRefExpression`. |
 | `mork:RefExpression` | Class | Subclass of `mork:dataRef` some `xsd:string`, `mork:TemplateExpression`. |
 | `mork:Referencing` | Class | Subclass of `mork:Association`. |
 | `mork:Representation` | Class | Subclass of `skos:inScheme` some `mork:RepresentationScheme`, `skos:Concept`. |
 | `mork:RepresentationScheme` | Class | Subclass of `skos:ConceptScheme` and (`mork:format` some `mork:SerializationFormat`), `skos:ConceptScheme`. |
 | `mork:ReviewDecision` | Class |  |
+| `mork:RoundingExpression` | Class | Subclass of `mork:roundedOperand` some `mork:ValueExpression`, `mork:roundingScale` some `xsd:integer`, `mork:ValueExpression`. Disjoint with `mork:ChoiceExpression`, `mork:DifferenceExpression`, `mork:ProductExpression`, `mork:QuotientExpression`, `mork:SumExpression`, `mork:TypedLiteralExpression`, `mork:TypedRefExpression`. |
 | `mork:RuleMapping` | Class | Subclass of `mork:generatesRuleDefinition` some `swrl:Imp`, `mork:hasParameterBinding` min 1, `mork:hasRuleProvenance` some `mork:RuleProvenance`, `mork:hasTargetingSpec` some `mork:TargetingSpec`, `mork:GenerativeMapping`. Equivalent to `mork:DataMapping` and (`mork:generatesRuleDefinition` some `swrl:Imp`). |
 | `mork:RuleProvenance` | Class | Subclass of `mork:provenanceCreated` some `xsd:dateTime`, `mork:provenanceCreator` some `xsd:string`, `skos:Concept`. |
 | `mork:RuleScheme` | Class | Subclass of `skos:ConceptScheme`. |
@@ -5444,6 +6150,7 @@ The Axiom Index is generated from this section.
 | `mork:ShapeMapping` | Class | Subclass of `mork:generatesShapeDefinition` some `sh:Shape`, `mork:hasConstraintProvenance` some `mork:ConstraintProvenance`, `mork:hasParameterBinding` min 1, `mork:hasTargetingSpec` some `mork:TargetingSpec`, `mork:GenerativeMapping`. Equivalent to `mork:DataMapping` and (`mork:generatesShapeDefinition` some `sh:Shape`). |
 | `mork:ShapeTemplate` | Class | Subclass of `skos:Concept`. |
 | `mork:SpatialScope` | Class | Subclass of `mork:IntentNode`. |
+| `mork:SumExpression` | Class | Subclass of `mork:ArithmeticExpression`. Disjoint with `mork:ChoiceExpression`, `mork:DifferenceExpression`, `mork:ProductExpression`, `mork:QuotientExpression`, `mork:RoundingExpression`, `mork:TypedLiteralExpression`, `mork:TypedRefExpression`. |
 | `mork:TargetingSpec` | Class | Subclass of (`sh:targetClass` some `owl:Class`) or (`sh:targetObjectsOf` some `rdf:Property`) or (`sh:targetSubjectsOf` some `rdf:Property`) or (`sh:targetNode` some `owl:Thing`). |
 | `mork:TaxonomyScheme` | Class | Subclass of `skos:ConceptScheme`. |
 | `mork:TemplateBinding` | Class |  |
@@ -5451,8 +6158,11 @@ The Axiom Index is generated from this section.
 | `mork:TemporalScope` | Class | Subclass of `mork:IntentNode`. |
 | `mork:TransformMapping` | Class | Subclass of `mork:generatesTransformDefinition` some `rr:TriplesMap`, `mork:hasTransformProvenance` some `mork:TransformProvenance`, `mork:GenerativeMapping`. Equivalent to `mork:DataMapping` and (`mork:generatesTransformDefinition` some `rr:TriplesMap`). |
 | `mork:TransformProvenance` | Class | Subclass of `skos:Concept`. |
+| `mork:TypedLiteralExpression` | Class | Subclass of `mork:typedValue` some `rdfs:Literal`, `mork:ValueExpression`. Disjoint with `mork:ChoiceExpression`, `mork:DifferenceExpression`, `mork:ProductExpression`, `mork:QuotientExpression`, `mork:RoundingExpression`, `mork:SumExpression`, `mork:TypedRefExpression`. |
+| `mork:TypedRefExpression` | Class | Subclass of `mork:dataRef` some `xsd:string`, `mork:ValueExpression`. Disjoint with `mork:ChoiceExpression`, `mork:DifferenceExpression`, `mork:ProductExpression`, `mork:QuotientExpression`, `mork:RoundingExpression`, `mork:SumExpression`, `mork:TypedLiteralExpression`. |
 | `mork:UncertainMapping` | Class | Subclass of `mork:DataMapping`. Equivalent to (`mork:hypothesisMapping` some `mork:DataMapping`) or (`mork:mappingRecommendation` some `xsd:string`). |
 | `mork:UnorderedCollection` | Class | Subclass of `mork:Collection`. Equivalent to `mork:orderedItems` value "false"^^xsd:boolean. Disjoint with `mork:OrderedCollection`, `mork:SetListing`. |
+| `mork:ValueExpression` | Class | Subclass of `mork:resultDatatype` some `rdfs:Datatype`. |
 | `mork:WeightedMatch` | Class | Subclass of `mork:weighting` some `xsd:integer`, `mork:DataMapping`. |
 | `exe:admittedBy` | Object property | Range `elg:Condition`. |
 | `exe:againstClass` | Object property | Domain `exe:DesignTimeCheck`. Functional. |
@@ -5495,6 +6205,9 @@ The Axiom Index is generated from this section.
 | `mork:closureCombination` | Object property | Domain `mork:CompiledQuery`. Functional. |
 | `mork:closureProperty` | Object property | Domain `mork:CompiledQuery`. Functional. |
 | `mork:communityScheme` | Object property | Domain `mork:SemanticCommunity`. Range `mork:CommunityScheme`. |
+| `mork:comparedLeft` | Object property | Domain `mork:ChoiceExpression`. Range `mork:ValueExpression`. Functional. |
+| `mork:comparedRight` | Object property | Domain `mork:ChoiceExpression`. Range `mork:ValueExpression`. Functional. |
+| `mork:comparisonOperator` | Object property | Domain `mork:ChoiceExpression`. Range `mork:ComparisonOperator`. Functional. |
 | `mork:compilationMode` | Object property | Domain `mork:MappingScheme`. Range `mork:CompilationMode`. Functional. |
 | `mork:compiledFrom` | Object property | Domain `mork:CompiledQuery`. Functional. |
 | `mork:compiledInMode` | Object property | Domain `mork:CompiledMapping`. Range `mork:CompilationMode`. Functional. |
@@ -5554,6 +6267,7 @@ The Axiom Index is generated from this section.
 | `mork:hasTargetingSpec` | Object property | Domain `mork:GenerativeMapping`. Range `mork:TargetingSpec`. |
 | `mork:hasTransformProvenance` | Object property | Domain `mork:TransformMapping`. Range `mork:TransformProvenance`. |
 | `mork:hypothesisMapping` | Object property | Subproperty of `mork:relatedMapping`. |
+| `mork:identityRule` | Object property | Domain `mork:Datum`. Range `mork:IdentityRule`. Functional. |
 | `mork:identityTemplateMapping` | Object property | Subproperty of `mork:templateMapping`. |
 | `mork:indicativeMapping` | Object property | Subproperty of `mork:hasMapping`. |
 | `mork:intentMapping` | Object property | Domain `mork:IntentNode`. Range `mork:DataMapping`. Subproperty of `skos:mappingRelation`. |
@@ -5561,7 +6275,11 @@ The Axiom Index is generated from this section.
 | `mork:interpolationComponent` | Object property | Domain `skos:OrderedCollection`. Range (`mork:DataMapping` and (`mork:dataRef` some `xsd:string`)) or (`mork:dataInline` min 1). Subproperty of `skos:member`. |
 | `mork:intransitiveExactMatch` | Object property | Symmetric. Subproperty of `skos:closeMatch`. |
 | `mork:inverseRBoxMatch` | Object property | Subproperty of `mork:exactRBoxMatch`. |
+| `mork:joinCardinality` | Object property | Domain `mork:Datum`. Range `mork:JoinCardinality`. Functional. |
+| `mork:joinsOn` | Object property | Domain `mork:Datum`. Range `mork:JoinCondition`. |
+| `mork:leftOperand` | Object property | Domain `mork:ArithmeticExpression`. Range `mork:ValueExpression`. Functional. |
 | `mork:lexicalMatch` | Object property | Subproperty of `mork:possibleMatch`. |
+| `mork:linkCardinality` | Object property | Domain `mork:Datum`. Range `mork:JoinCardinality`. Functional. |
 | `mork:lookupComparison` | Object property | Range `mork:LookupComparison`. Functional. |
 | `mork:lookupDatatype` | Object property | Range `rdfs:Datatype`. Functional. |
 | `mork:lookupProperty` | Object property | Domain `mork:LookupExpression`. Range `owl:DatatypeProperty`. Functional. |
@@ -5573,6 +6291,7 @@ The Axiom Index is generated from this section.
 | `mork:matchedConcepts` | Object property | Domain `mork:CommunityMatch`. |
 | `mork:matchesCommunity` | Object property | Domain `mork:CommunityMatch`. Range `mork:SemanticCommunity`. |
 | `mork:memberConcept` | Object property | Domain `mork:CommunityMembership`. |
+| `mork:memberName` | Object property | Domain `mork:Datum`. Functional. |
 | `mork:memberOf` | Object property | Inverse of `mork:memberProperty`. Subproperty of `mork:compositeBroader`. |
 | `mork:memberProperty` | Object property | Subproperty of `mork:compositeNarrower`. |
 | `mork:missingOrUnrelatedMatch` | Object property | Subproperty of `skos:relatedMatch`. |
@@ -5602,6 +6321,7 @@ The Axiom Index is generated from this section.
 | `mork:projectionTargetOntology` | Object property | Domain `mork:OntologicalProjection`. |
 | `mork:propertyMappingAssertions` | Object property | Subproperty of `owl:topObjectProperty`. |
 | `mork:proposedFor` | Object property | Domain `mork:ProposalRun`. |
+| `mork:readsLibrary` | Object property | Domain `mork:MappingScheme`. Range `mork:MappingLibrary`. |
 | `mork:readsOutputOf` | Object property | Domain `mork:CompiledQuery`. |
 | `mork:referenceDataMapping` | Object property | Range `mork:dataRef` some `xsd:string`. Subproperty of `mork:templateMapping`. |
 | `mork:referenceDataPath` | Object property | Subproperty of `mork:pathMatch`. |
@@ -5612,8 +6332,11 @@ The Axiom Index is generated from this section.
 | `mork:representationScheme` | Object property | Range `mork:RepresentationScheme`. Subproperty of `skos:inScheme`. |
 | `mork:representedAs` | Object property | Subproperty of `skos:relatedMatch`. |
 | `mork:resolvesIdentityFor` | Object property | Domain `mork:DataMapping`. Range `mork:Datum`. Subproperty of `mork:precedes`. |
+| `mork:resultDatatype` | Object property | Domain `mork:ValueExpression`. Range `rdfs:Datatype`. Functional. |
 | `mork:reviewDecision` | Object property | Domain `mork:MappingReview`. Range `mork:ReviewDecision`. |
 | `mork:reviewOf` | Object property | Domain `mork:MappingReview`. |
+| `mork:rightOperand` | Object property | Domain `mork:ArithmeticExpression`. Range `mork:ValueExpression`. Functional. |
+| `mork:roundedOperand` | Object property | Domain `mork:RoundingExpression`. Range `mork:ValueExpression`. Functional. |
 | `mork:scopeValue` | Object property | Domain `mork:SpatialScope`. Range `skos:Concept`. |
 | `mork:semanticMatch` | Object property | Subproperty of `mork:possibleMatch`. |
 | `mork:shadowDomain` | Object property |  |
@@ -5628,8 +6351,12 @@ The Axiom Index is generated from this section.
 | `mork:templateBinding` | Object property | Domain `mork:DataMapping`. Range `mork:DataMapping`. |
 | `mork:templateClassMapping` | Object property | Subproperty of `mork:templateMapping`. |
 | `mork:templateMapping` | Object property | Subproperty of `mork:deferredMapping`. |
+| `mork:unmatchedSeverity` | Object property | Domain `mork:Datum`. Range `mork:FindingSeverity`. Functional. |
+| `mork:valueExpression` | Object property | Domain `mork:DataMapping`. Range `mork:ValueExpression`. Functional. |
 | `mork:weightedBroader` | Object property | Inverse of `mork:weightedNarrower`. Subproperty of `mork:broaderMapping`. |
 | `mork:weightedNarrower` | Object property | Subproperty of `mork:narrowerMapping`. |
+| `mork:whenFalse` | Object property | Domain `mork:ChoiceExpression`. Range `mork:ValueExpression`. Functional. |
+| `mork:whenTrue` | Object property | Domain `mork:ChoiceExpression`. Range `mork:ValueExpression`. Functional. |
 | `mork:yieldConcept` | Object property | Subproperty of `owl:topObjectProperty`. |
 | `exe:checkHolds` | Datatype property | Domain `exe:DesignTimeCheck`. Range `xsd:boolean`. Functional. |
 | `exe:siblingsDisjoint` | Datatype property | Domain `exe:OwlArtefact`. Range `xsd:boolean`. Functional. |
@@ -5655,6 +6382,7 @@ The Axiom Index is generated from this section.
 | `mork:dagTemplateFrequency` | Datatype property | Domain `mork:DAGTemplate`. Range `xsd:integer`. Functional. |
 | `mork:data` | Datatype property | Subproperty of `owl:topDataProperty`. |
 | `mork:dataInline` | Datatype property | Subproperty of `mork:data`. |
+| `mork:dataMember` | Datatype property | Domain `mork:DataMapping`. Range `xsd:boolean`. Functional. |
 | `mork:dataRef` | Datatype property | Functional. Subproperty of `mork:data`. |
 | `mork:deprecationReason` | Datatype property | Domain `mork:DataMapping`. Range `xsd:string`. |
 | `mork:detectionAlgorithm` | Datatype property | Domain `mork:CommunityScheme`. Range `xsd:string`. Functional. |
@@ -5687,13 +6415,16 @@ The Axiom Index is generated from this section.
 | `mork:mappingVersion` | Datatype property | Domain `mork:MappingScheme`. Range `xsd:string`. |
 | `mork:matchConfidence` | Datatype property | Domain `mork:CommunityMatch`. Range `xsd:decimal`. Functional. |
 | `mork:matchScore` | Datatype property | Domain `mork:CommunityMatch`. Range `xsd:decimal`. Functional. |
+| `mork:memberRef` | Datatype property | Domain `mork:Datum`. Range `xsd:string`. Functional. |
 | `mork:name` | Datatype property | Range `xsd:string`. Subproperty of `owl:topDataProperty`. |
 | `mork:observationTimestamp` | Datatype property | Domain `mork:SectionObservation`. Range `xsd:dateTime`. Functional. |
 | `mork:orderedItems` | Datatype property | Subproperty of `mork:itemsConstrained`. |
 | `mork:outputTokens` | Datatype property | Domain `mork:ProposalRun`. Range `xsd:nonNegativeInteger`. Functional. |
+| `mork:ownRef` | Datatype property | Domain `mork:JoinCondition`. Range `xsd:string`. Functional. |
 | `mork:paramName` | Datatype property | Domain `mork:ParameterBinding`. Range `xsd:string`. |
 | `mork:paramType` | Datatype property | Domain `mork:ParameterBinding`. Range `xsd:string`. |
 | `mork:paramValue` | Datatype property | Domain `mork:ParameterBinding`. |
+| `mork:parentRef` | Datatype property | Domain `mork:JoinCondition`. Range `xsd:string`. Functional. |
 | `mork:path` | Datatype property | Subproperty of `mork:identifier`. |
 | `mork:placeholderName` | Datatype property | Domain `mork:TemplateBinding`. Range `xsd:string`. Functional. |
 | `mork:projectedClassFrequency` | Datatype property | Domain `mork:OntologicalProjection`. Range `xsd:integer`. Functional. |
@@ -5709,8 +6440,10 @@ The Axiom Index is generated from this section.
 | `mork:readAt` | Datatype property | Domain `mork:CompiledMapping`. Range `xsd:dateTime`. Functional. |
 | `mork:reference` | Datatype property | Subproperty of `mork:identifier`. |
 | `mork:referenceIdentifier` | Datatype property | Domain `mork:NormativeReferenceItent`. Range `xsd:string`. |
+| `mork:reportsUnmatched` | Datatype property | Domain `mork:Datum`. Range `xsd:boolean`. Functional. |
 | `mork:reviewNote` | Datatype property | Domain `mork:MappingReview`. Range `xsd:string`. Functional. |
 | `mork:reviewStatus` | Datatype property | Domain `mork:ConstraintProvenance` or `mork:RuleProvenance` or `mork:ProjectionProvenance`. Range `xsd:string`. |
+| `mork:roundingScale` | Datatype property | Domain `mork:RoundingExpression`. Range `xsd:integer`. Functional. |
 | `mork:scopeInclusion` | Datatype property | Domain `mork:SpatialScope`. Range `xsd:string`. |
 | `mork:scopeType` | Datatype property | Domain `mork:SpatialScope`. Range `xsd:string`. |
 | `mork:stratum` | Datatype property | Domain `mork:CompiledQuery`. Range `xsd:integer`. Functional. |
@@ -5722,6 +6455,7 @@ The Axiom Index is generated from this section.
 | `mork:temporalDuration` | Datatype property | Domain `mork:TemporalScope`. Range `xsd:dayTimeDuration`. |
 | `mork:temporalUnit` | Datatype property | Domain `mork:TemporalScope`. Range `xsd:string`. |
 | `mork:totalTokens` | Datatype property | Domain `mork:ProposalRun`. Range `xsd:nonNegativeInteger`. Functional. |
+| `mork:typedValue` | Datatype property | Domain `mork:TypedLiteralExpression`. Range `rdfs:Literal`. Functional. |
 | `mork:uniqueItems` | Datatype property | Subproperty of `mork:itemsConstrained`. |
 | `mork:weighting` | Datatype property | Range `xsd:integer`. Subproperty of `owl:topDataProperty`. |
 | `exe:AboveExclusion` | Individual | Type `exe:Diagnostic`. |
@@ -5735,6 +6469,8 @@ The Axiom Index is generated from this section.
 | `exe:SeveralCandidates` | Individual | Type `exe:Diagnostic`. |
 | `exe:ValueSpaceMismatch` | Individual | Type `exe:Diagnostic`. |
 | `mork:Accepted` | Individual | Type `mork:ReviewDecision`, `owl:NamedIndividual`. |
+| `mork:AnyNumberOfMatches` | Individual | Type `mork:JoinCardinality`, `owl:NamedIndividual`. |
+| `mork:AtMostOneMatch` | Individual | Type `mork:JoinCardinality`, `owl:NamedIndividual`. |
 | `mork:Bottom` | Individual | Type `mork:OwlAxiom`, `owl:NamedIndividual`. |
 | `mork:CastComparison` | Individual | Type `mork:LookupComparison`, `owl:NamedIndividual`. |
 | `mork:Corrected` | Individual | Type `mork:ReviewDecision`, `owl:NamedIndividual`. |
@@ -5746,20 +6482,28 @@ The Axiom Index is generated from this section.
 | `mork:DeferredObjectPropertyDefinition` | Individual | Type `mork:OwlObjectProperty`, `owl:NamedIndividual`. |
 | `mork:DefiningRestriction` | Individual | Type `mork:AxiomForm`, `owl:NamedIndividual`. |
 | `mork:DraftMode` | Individual | Type `mork:CompilationMode`, `owl:NamedIndividual`. |
+| `mork:EqualTo` | Individual | Type `mork:ComparisonOperator`, `owl:NamedIndividual`. |
 | `mork:ErrorFinding` | Individual | Type `mork:FindingSeverity`, `owl:NamedIndividual`. |
 | `mork:ExistentialRestriction` | Individual | Type `mork:AxiomForm`, `owl:NamedIndividual`. |
 | `mork:GlobalAxioms` | Individual | Type `mork:AxiomForm`, `owl:NamedIndividual`. |
+| `mork:GreaterThan` | Individual | Type `mork:ComparisonOperator`, `owl:NamedIndividual`. |
+| `mork:GreaterThanOrEqual` | Individual | Type `mork:ComparisonOperator`, `owl:NamedIndividual`. |
 | `mork:InfoFinding` | Individual | Type `mork:FindingSeverity`, `owl:NamedIndividual`. |
 | `mork:InstanceOutput` | Individual | Type `mork:OutputBox`, `owl:NamedIndividual`. |
 | `mork:IntersectionOfClasses` | Individual | Type `mork:ClassCombination`, `owl:NamedIndividual`. |
 | `mork:JSON` | Individual | Type `mork:SerializationFormat`, `owl:NamedIndividual`. |
+| `mork:LessThan` | Individual | Type `mork:ComparisonOperator`, `owl:NamedIndividual`. |
+| `mork:LessThanOrEqual` | Individual | Type `mork:ComparisonOperator`, `owl:NamedIndividual`. |
 | `mork:LexicalComparison` | Individual | Type `mork:LookupComparison`, `owl:NamedIndividual`. |
+| `mork:MemberIdentity` | Individual | Type `mork:IdentityRule`, `owl:NamedIndividual`. |
 | `mork:MorkOntologyScheme` | Individual | Type `mork:OntologicalScheme`, `owl:NamedIndividual`. |
+| `mork:NotEqualTo` | Individual | Type `mork:ComparisonOperator`, `owl:NamedIndividual`. |
 | `mork:OwlNothing` | Individual | Type `mork:OwlAxiom`, `owl:NamedIndividual`. |
 | `mork:ProductionMode` | Individual | Type `mork:CompilationMode`, `owl:NamedIndividual`. |
 | `mork:RDF` | Individual | Type `mork:SerializationFormat`, `owl:NamedIndividual`. |
 | `mork:Rejected` | Individual | Type `mork:ReviewDecision`, `owl:NamedIndividual`. |
 | `mork:ReviewMode` | Individual | Type `mork:CompilationMode`, `owl:NamedIndividual`. |
+| `mork:SourceNodeIdentity` | Individual | Type `mork:IdentityRule`, `owl:NamedIndividual`. |
 | `mork:TermComparison` | Individual | Type `mork:LookupComparison`, `owl:NamedIndividual`. |
 | `mork:TerminologyOutput` | Individual | Type `mork:OutputBox`, `owl:NamedIndividual`. |
 | `mork:UnionOfClasses` | Individual | Type `mork:ClassCombination`, `owl:NamedIndividual`. |
@@ -5790,6 +6534,25 @@ Section 6 states no restriction table, so no `shapes/structural.ttl` is generate
 | `mork:PrecedenceAcyclicityShape` | a mapping that precedes itself, directly or through the properties `mork:precedes` is derived from |
 | `mork:SoftPrecedenceAcyclicityShape` | the same for `mork:softPrecedes` and the inverse of `mork:hypothesisMapping` |
 | `mork:IntentRefinementAcyclicityShape` | an intent node that refines itself through `mork:refinesIntent` |
+| `mork:ValueExpressionShape` | a value expression that states no result datatype, or more than one |
+| `mork:ArithmeticExpressionShape`, `mork:TypedRefExpressionShape`, `mork:TypedLiteralExpressionShape`, `mork:RoundingExpressionShape`, `mork:ChoiceExpressionShape` | an arithmetic expression without both operands, a reference without a `mork:dataRef`, a typed literal without a value, a rounding expression without its operand and scale, and a choice without its operator, both compared operands and both branches |
+| `mork:ValueOperandShape` | an operand that is not a typed value expression, so an untyped operand is refused |
+| `mork:ValueOperandNumericShape` | an operand of arithmetic or rounding whose datatype is not numeric |
+| `mork:ChoiceOrderingOperandsShape`, `mork:ChoiceComparedOperandsShape`, `mork:ChoiceBranchDatatypeShape` | a choice that compares by order operands that are not numeric, one that compares operands of different datatypes that are not both numeric, and a branch whose datatype is not the choice's |
+| `mork:ArithmeticDatatypeShape`, `mork:QuotientDatatypeShape`, `mork:RoundingDatatypeShape`, `mork:TypedLiteralDatatypeShape` | a result datatype that is not the one the node gives: the widest of an arithmetic node's operands, with a quotient at least decimal, the operand's under rounding, and a typed literal's own |
+| `mork:ValueExpressionAcyclicityShape` | a value expression that is an operand of itself, directly or through others |
+| `mork:ValueExpressionAssertionShape` | a mapping whose value expression is not a typed value expression, and a mapping that states a value expression beside `mork:dataRef` or `mork:dataInline` |
+| `mork:SourceNodeIdentityShape` | a datum with a source node identity that states another identity, names a class to type the node with, iterates nothing, or states an identity rule that is neither `mork:SourceNodeIdentity` nor `mork:MemberIdentity` |
+| `mork:MemberDatumShape` | a datum made for each member that states a member reference that is empty, not a string or stated twice, a member name that is not an IRI or is stated twice, an identity rule other than `mork:MemberIdentity`, no R-Box match to write its link with, another identity beside `mork:MemberIdentity`, or no root datum with `mork:SourceNodeIdentity` above it |
+| `mork:MemberPlacementShape` | a member name on a mapping with no member reference, and an assertion with `mork:dataMember` beneath no datum that states a member reference or beside a `mork:dataRef` or `mork:dataInline` |
+| `mork:JoinConditionShape` | a join condition that states no `mork:parentRef` or no `mork:ownRef`, or states one twice, or that is empty or not a string, or states a comparison that is not one of the three or a datatype twice |
+| `mork:JoinDatumShape` | a join datum that states no join cardinality of the two, no `mork:reportsUnmatched` that is a boolean, a link cardinality that is not one of the two or is stated twice, an unmatched severity that is not a warning or information or is stated twice, an identity rule other than `mork:SourceNodeIdentity`, no R-Box match to write its link with, or a condition that is not a `mork:JoinCondition` |
+| `mork:JoinPlacementShape` | a datum that states a join cardinality, a link cardinality, `mork:reportsUnmatched` or an unmatched severity and no `mork:joinsOn`, so it is no join |
+| `mork:LibraryMemberShape` | a mapping of a library that also belongs to a scheme that is not a library, since a library's mappings are templates and are never compiled on their own |
+| `mork:LibraryTemplateReadShape` | a template of a library that names a template that is neither in its own library nor in a library its library reads |
+| `mork:LibraryReadingAcyclicityShape` | a scheme that reads itself through `mork:readsLibrary`, so a library that reads a library that reads it back is refused. A cycle of `mork:templateMapping` across libraries is found by `mork:PrecedenceAcyclicityShape`, which reads the edges whichever scheme their ends are in |
+| `mork:LibraryTemplateAnnotationShape` | a template of a library with no `skos:prefLabel` or no `skos:definition`, as a warning. `skos:scopeNote` and `skos:example` are optional |
+| `mork:TemplateIndexShape` | a template, the object of `mork:templateMapping`, that states one `mork:mappingIndex` on two of its children, whether it names them directly, in a collection or by `mork:compositeBroaderMapping`, so no instantiation of it can be read |
 
 The order relations are transitive, which OWL 2 DL forbids from also being asymmetric or irreflexive, so their acyclicity is checked here and not in the ontology. Each shape follows the relation and the named properties it is derived from, so a cycle is found whether or not the relation has been materialised.
 
@@ -5816,6 +6579,7 @@ The order relations are transitive, which OWL 2 DL forbids from also being asymm
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
 @prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
 mork:GenerativeMappingGovernanceStateClosedShape a sh:NodeShape ;
 	sh:targetClass mork:GenerativeMapping ;
@@ -5901,6 +6665,531 @@ mork:IntentRefinementAcyclicityShape a sh:NodeShape ;
 			}
 		""" ;
 	] .
+
+# Typed value expressions. A value expression states its result datatype, and each node is checked against its direct
+# operands only, so the whole expression is checked by induction. Every shape targets the closed list of concrete
+# classes and never relies on subclass entailment, so a mapping graph is checked without the ontology beside it.
+
+mork:ValueExpressionShape a sh:NodeShape ;
+	sh:targetClass mork:TypedRefExpression , mork:TypedLiteralExpression , mork:SumExpression , mork:DifferenceExpression , mork:ProductExpression ,
+		mork:QuotientExpression , mork:RoundingExpression , mork:ChoiceExpression ;
+	sh:property [ sh:path mork:resultDatatype ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+		sh:message "A value expression states exactly one result datatype." ] .
+
+mork:ArithmeticExpressionShape a sh:NodeShape ;
+	sh:targetClass mork:SumExpression , mork:DifferenceExpression , mork:ProductExpression , mork:QuotientExpression ;
+	sh:property [ sh:path mork:leftOperand ; sh:minCount 1 ; sh:maxCount 1 ;
+		sh:message "An arithmetic expression has exactly one left operand." ] ;
+	sh:property [ sh:path mork:rightOperand ; sh:minCount 1 ; sh:maxCount 1 ;
+		sh:message "An arithmetic expression has exactly one right operand." ] .
+
+mork:TypedRefExpressionShape a sh:NodeShape ;
+	sh:targetClass mork:TypedRefExpression ;
+	sh:property [ sh:path mork:dataRef ; sh:minCount 1 ; sh:maxCount 1 ;
+		sh:message "A typed reference reads exactly one mork:dataRef." ] .
+
+mork:TypedLiteralExpressionShape a sh:NodeShape ;
+	sh:targetClass mork:TypedLiteralExpression ;
+	sh:property [ sh:path mork:typedValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ;
+		sh:message "A typed literal expression has exactly one literal value." ] .
+
+mork:RoundingExpressionShape a sh:NodeShape ;
+	sh:targetClass mork:RoundingExpression ;
+	sh:property [ sh:path mork:roundedOperand ; sh:minCount 1 ; sh:maxCount 1 ;
+		sh:message "A rounding expression has exactly one operand." ] ;
+	sh:property [ sh:path mork:roundingScale ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+		sh:message "A rounding expression has exactly one scale, an integer." ] .
+
+mork:ChoiceExpressionShape a sh:NodeShape ;
+	sh:targetClass mork:ChoiceExpression ;
+	sh:property [ sh:path mork:comparisonOperator ; sh:minCount 1 ; sh:maxCount 1 ;
+		sh:in ( mork:LessThan mork:LessThanOrEqual mork:EqualTo mork:NotEqualTo mork:GreaterThanOrEqual mork:GreaterThan ) ;
+		sh:message "A choice states exactly one comparison operator, one of the six the vocabulary names." ] ;
+	sh:property [ sh:path mork:comparedLeft ; sh:minCount 1 ; sh:maxCount 1 ;
+		sh:message "A choice has exactly one left compared operand." ] ;
+	sh:property [ sh:path mork:comparedRight ; sh:minCount 1 ; sh:maxCount 1 ;
+		sh:message "A choice has exactly one right compared operand." ] ;
+	sh:property [ sh:path mork:whenTrue ; sh:minCount 1 ; sh:maxCount 1 ;
+		sh:message "A choice has exactly one branch for a true comparison." ] ;
+	sh:property [ sh:path mork:whenFalse ; sh:minCount 1 ; sh:maxCount 1 ;
+		sh:message "A choice has exactly one branch for a false comparison." ] .
+
+mork:ValueOperandShape a sh:NodeShape ;
+	sh:targetClass mork:TypedRefExpression , mork:TypedLiteralExpression , mork:SumExpression , mork:DifferenceExpression , mork:ProductExpression ,
+		mork:QuotientExpression , mork:RoundingExpression , mork:ChoiceExpression ;
+	sh:sparql [
+		sh:message "An operand is not a typed value expression. It has none of the types of the value expression vocabulary, so it states no datatype." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this (mork:leftOperand|mork:rightOperand|mork:roundedOperand|mork:comparedLeft|mork:comparedRight|mork:whenTrue|mork:whenFalse) ?value .
+				FILTER NOT EXISTS {
+					?value a ?kind .
+					FILTER (?kind IN (mork:TypedRefExpression, mork:TypedLiteralExpression, mork:SumExpression, mork:DifferenceExpression,
+						mork:ProductExpression, mork:QuotientExpression, mork:RoundingExpression, mork:ChoiceExpression))
+				}
+			}
+		"""
+	] .
+
+mork:ValueOperandNumericShape a sh:NodeShape ;
+	sh:targetClass mork:TypedRefExpression , mork:TypedLiteralExpression , mork:SumExpression , mork:DifferenceExpression , mork:ProductExpression ,
+		mork:QuotientExpression , mork:RoundingExpression , mork:ChoiceExpression ;
+	sh:sparql [
+		sh:message "An operand of arithmetic or rounding is not numeric. Its datatype is none of xsd:integer, xsd:decimal, xsd:float and xsd:double." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this (mork:leftOperand|mork:rightOperand|mork:roundedOperand) ?value .
+				?value mork:resultDatatype ?datatype .
+				FILTER (?datatype NOT IN (xsd:integer, xsd:decimal, xsd:float, xsd:double))
+			}
+		"""
+	] .
+
+mork:ChoiceOrderingOperandsShape a sh:NodeShape ;
+	sh:targetClass mork:ChoiceExpression ;
+	sh:sparql [
+		sh:message "A choice compares by order and one of its compared operands is not numeric." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this mork:comparisonOperator ?operator ;
+					(mork:comparedLeft|mork:comparedRight) ?value .
+				?value mork:resultDatatype ?datatype .
+				FILTER (?operator IN (mork:LessThan, mork:LessThanOrEqual, mork:GreaterThanOrEqual, mork:GreaterThan))
+				FILTER (?datatype NOT IN (xsd:integer, xsd:decimal, xsd:float, xsd:double))
+			}
+		"""
+	] .
+
+mork:ChoiceComparedOperandsShape a sh:NodeShape ;
+	sh:targetClass mork:ChoiceExpression ;
+	sh:sparql [
+		sh:message "A choice compares two operands of different datatypes that are not both numeric." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this mork:comparedLeft ?left ;
+					mork:comparedRight ?value .
+				?left mork:resultDatatype ?leftType .
+				?value mork:resultDatatype ?rightType .
+				FILTER (?leftType != ?rightType)
+				FILTER (!(?leftType IN (xsd:integer, xsd:decimal, xsd:float, xsd:double) && ?rightType IN (xsd:integer, xsd:decimal, xsd:float, xsd:double)))
+			}
+		"""
+	] .
+
+mork:ChoiceBranchDatatypeShape a sh:NodeShape ;
+	sh:targetClass mork:ChoiceExpression ;
+	sh:sparql [
+		sh:message "A branch of a choice has a datatype other than the choice's own result datatype." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:resultDatatype ?actual ;
+					(mork:whenTrue|mork:whenFalse) ?value .
+				?value mork:resultDatatype ?branchType .
+				FILTER (?branchType != ?actual)
+			}
+		"""
+	] .
+
+mork:ArithmeticDatatypeShape a sh:NodeShape ;
+	sh:targetClass mork:SumExpression , mork:DifferenceExpression , mork:ProductExpression ;
+	sh:sparql [
+		sh:message "The result datatype of a sum, difference or product is not the widest of its operands' datatypes under numeric promotion." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this mork:leftOperand ?left ;
+					mork:rightOperand ?right ;
+					mork:resultDatatype ?actual .
+				?left mork:resultDatatype ?leftType .
+				?right mork:resultDatatype ?rightType .
+				BIND(IF(?leftType = xsd:integer, 1, IF(?leftType = xsd:decimal, 2, IF(?leftType = xsd:float, 3, IF(?leftType = xsd:double, 4, 0)))) AS ?leftRank)
+				BIND(IF(?rightType = xsd:integer, 1, IF(?rightType = xsd:decimal, 2, IF(?rightType = xsd:float, 3, IF(?rightType = xsd:double, 4, 0)))) AS ?rightRank)
+				BIND(IF(?leftRank > ?rightRank, ?leftRank, ?rightRank) AS ?widest)
+				BIND(IF(?widest > 1, ?widest, 1) AS ?rank)
+				BIND(IF(?rank = 1, xsd:integer, IF(?rank = 2, xsd:decimal, IF(?rank = 3, xsd:float, xsd:double))) AS ?expected)
+				BIND(?actual AS ?value)
+				FILTER (?leftRank > 0 && ?rightRank > 0 && ?actual != ?expected)
+			}
+		"""
+	] .
+
+mork:QuotientDatatypeShape a sh:NodeShape ;
+	sh:targetClass mork:QuotientExpression ;
+	sh:sparql [
+		sh:message "The result datatype of a quotient is not the widest of its operands' datatypes under numeric promotion, and at least xsd:decimal." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this mork:leftOperand ?left ;
+					mork:rightOperand ?right ;
+					mork:resultDatatype ?actual .
+				?left mork:resultDatatype ?leftType .
+				?right mork:resultDatatype ?rightType .
+				BIND(IF(?leftType = xsd:integer, 1, IF(?leftType = xsd:decimal, 2, IF(?leftType = xsd:float, 3, IF(?leftType = xsd:double, 4, 0)))) AS ?leftRank)
+				BIND(IF(?rightType = xsd:integer, 1, IF(?rightType = xsd:decimal, 2, IF(?rightType = xsd:float, 3, IF(?rightType = xsd:double, 4, 0)))) AS ?rightRank)
+				BIND(IF(?leftRank > ?rightRank, ?leftRank, ?rightRank) AS ?widest)
+				BIND(IF(?widest > 2, ?widest, 2) AS ?rank)
+				BIND(IF(?rank = 1, xsd:integer, IF(?rank = 2, xsd:decimal, IF(?rank = 3, xsd:float, xsd:double))) AS ?expected)
+				BIND(?actual AS ?value)
+				FILTER (?leftRank > 0 && ?rightRank > 0 && ?actual != ?expected)
+			}
+		"""
+	] .
+
+mork:RoundingDatatypeShape a sh:NodeShape ;
+	sh:targetClass mork:RoundingExpression ;
+	sh:sparql [
+		sh:message "The result datatype of a rounding expression is not the datatype of its operand." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:roundedOperand ?operand ;
+					mork:resultDatatype ?actual .
+				?operand mork:resultDatatype ?operandType .
+				BIND(?actual AS ?value)
+				FILTER (?operandType != ?actual)
+			}
+		"""
+	] .
+
+mork:TypedLiteralDatatypeShape a sh:NodeShape ;
+	sh:targetClass mork:TypedLiteralExpression ;
+	sh:sparql [
+		sh:message "The literal of a typed literal expression does not have the expression's result datatype." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:typedValue ?value ;
+					mork:resultDatatype ?actual .
+				FILTER (datatype(?value) != ?actual)
+			}
+		"""
+	] .
+
+mork:ValueExpressionAcyclicityShape a sh:NodeShape ;
+	sh:targetClass mork:TypedRefExpression , mork:TypedLiteralExpression , mork:SumExpression , mork:DifferenceExpression , mork:ProductExpression ,
+		mork:QuotientExpression , mork:RoundingExpression , mork:ChoiceExpression ;
+	sh:sparql [
+		sh:message "A value expression is an operand of itself, directly or through other expressions." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				$this (mork:leftOperand|mork:rightOperand|mork:roundedOperand|mork:comparedLeft|mork:comparedRight|mork:whenTrue|mork:whenFalse)+ $this .
+			}
+		"""
+	] .
+
+mork:ValueExpressionAssertionShape a sh:NodeShape ;
+	sh:targetSubjectsOf mork:valueExpression ;
+	sh:sparql [
+		sh:message "The value expression of a mapping is not a typed value expression." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:valueExpression ?value .
+				FILTER NOT EXISTS {
+					?value a ?kind .
+					FILTER (?kind IN (mork:TypedRefExpression, mork:TypedLiteralExpression, mork:SumExpression, mork:DifferenceExpression,
+						mork:ProductExpression, mork:QuotientExpression, mork:RoundingExpression, mork:ChoiceExpression))
+				}
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A mapping states a value expression and also a mork:dataRef or a mork:dataInline, so it has two values." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:valueExpression ?expression ;
+					?property ?value .
+				FILTER (?property IN (mork:dataRef, mork:dataInline))
+			}
+		"""
+	] .
+
+mork:SourceNodeIdentityShape a sh:NodeShape ;
+	sh:targetSubjectsOf mork:identityRule ;
+	sh:sparql [
+		sh:message "A datum states an identity rule that is neither mork:SourceNodeIdentity nor mork:MemberIdentity." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:identityRule ?value .
+				FILTER (?value NOT IN (mork:SourceNodeIdentity, mork:MemberIdentity))
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A datum with a source node identity states another identity, by an IRI, a name, a template or an A-Box match." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:identityRule mork:SourceNodeIdentity ;
+					?property ?value .
+				FILTER (?property IN (mork:individualIRI, mork:identityTemplateMapping, mork:conceptFQNameTemplate, mork:conceptNameTemplate,
+					mork:conceptName, mork:exactABoxMatch, mork:broadABoxCategoryMatch, mork:narrowABoxCategoryMatch))
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A datum with a source node identity has an expression that resolves its identity, so it states another identity." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:identityRule mork:SourceNodeIdentity .
+				?value mork:resolvesIdentityFor $this .
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A datum with a source node identity names a class to type the node with, by a deferred mapping or a T-Box match, and it writes no type." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:identityRule mork:SourceNodeIdentity ;
+					?property ?value .
+				FILTER (?property IN (mork:deferredMapping, mork:exactTBoxMatch, mork:broadTBoxCategoryMatch, mork:narrowTBoxCategoryMatch))
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A datum with a source node identity iterates nothing. It is not a mork:Datum, or names no source concept with mork:mappingFor." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				$this mork:identityRule mork:SourceNodeIdentity .
+				FILTER (NOT EXISTS { $this a mork:Datum } || NOT EXISTS { $this mork:mappingFor ?concept })
+			}
+		"""
+	] .
+
+mork:MemberDatumShape a sh:NodeShape ;
+	sh:targetSubjectsOf mork:memberRef ;
+	sh:property [ sh:path mork:memberRef ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+		sh:message "A datum states at most one mork:memberRef, a path that is a string and not empty." ] ;
+	sh:property [ sh:path mork:memberName ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+		sh:message "A datum made for each member states at most one mork:memberName, a property named by an IRI." ] ;
+	sh:property [ sh:path mork:identityRule ; sh:in ( mork:MemberIdentity ) ;
+		sh:message "A datum made for each member states no identity rule but mork:MemberIdentity." ] ;
+	sh:sparql [
+		sh:message "A datum made for each member states no R-Box match to write the link from its parent with." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				FILTER NOT EXISTS {
+					$this ?property ?value .
+					FILTER (?property IN (mork:exactRBoxMatch, mork:inverseRBoxMatch, mork:broadRBoxCategoryMatch))
+				}
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A datum whose node is the member states another identity, by a template, a name, an IRI or an A-Box match, or a member name, and it mints nothing." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value WHERE {
+				$this mork:identityRule mork:MemberIdentity ;
+					?property ?value .
+				FILTER (?property IN (mork:individualIRI, mork:identityTemplateMapping, mork:conceptFQNameTemplate, mork:conceptNameTemplate,
+					mork:conceptName, mork:exactABoxMatch, mork:broadABoxCategoryMatch, mork:narrowABoxCategoryMatch, mork:memberName))
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A datum made for each member is not beneath a root datum with mork:SourceNodeIdentity, whose node it takes the members of." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				FILTER NOT EXISTS {
+					?parent (mork:compositeNarrowerMapping|^mork:compositeBroaderMapping|^mork:broaderApplicative) $this ;
+						mork:identityRule mork:SourceNodeIdentity .
+				}
+			}
+		"""
+	] .
+
+mork:MemberPlacementShape a sh:NodeShape ;
+	sh:targetSubjectsOf mork:memberName , mork:dataMember ;
+	sh:sparql [
+		sh:message "A mapping states mork:memberName and no mork:memberRef, so it has no members." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				$this mork:memberName ?name .
+				FILTER NOT EXISTS { $this mork:memberRef ?path }
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "An assertion states mork:dataMember beneath no datum that states mork:memberRef, or states a value beside it." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				$this mork:dataMember true .
+				FILTER (NOT EXISTS { ?parent (mork:compositeNarrowerMapping|^mork:compositeBroaderMapping|^mork:broaderApplicative) $this ; mork:memberRef ?path }
+					|| EXISTS { $this mork:dataRef ?value } || EXISTS { $this mork:dataInline ?value })
+			}
+		"""
+	] .
+
+mork:JoinConditionShape a sh:NodeShape ;
+	sh:targetClass mork:JoinCondition ;
+	sh:property [ sh:path mork:parentRef ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+		sh:message "A join condition states exactly one mork:parentRef, a path that is a string and not empty." ] ;
+	sh:property [ sh:path mork:ownRef ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+		sh:message "A join condition states exactly one mork:ownRef, a path that is a string and not empty." ] ;
+	sh:property [ sh:path mork:lookupComparison ; sh:maxCount 1 ; sh:in ( mork:CastComparison mork:LexicalComparison mork:TermComparison ) ;
+		sh:message "A join condition states at most one mork:lookupComparison, mork:CastComparison, mork:LexicalComparison or mork:TermComparison." ] ;
+	sh:property [ sh:path mork:lookupDatatype ; sh:maxCount 1 ;
+		sh:message "A join condition states at most one mork:lookupDatatype." ] .
+
+mork:JoinDatumShape a sh:NodeShape ;
+	sh:targetSubjectsOf mork:joinsOn ;
+	sh:property [ sh:path mork:joinsOn ; sh:class mork:JoinCondition ;
+		sh:message "A join datum names as a condition a term that is not a mork:JoinCondition." ] ;
+	sh:property [ sh:path mork:lookupComparison ; sh:maxCount 0 ;
+		sh:message "A join datum states no mork:lookupComparison. Each mork:JoinCondition states its own, or none, which means a term comparison." ] ;
+	sh:property [ sh:path mork:lookupDatatype ; sh:maxCount 0 ;
+		sh:message "A join datum states no mork:lookupDatatype. Each mork:JoinCondition states its own." ] ;
+	sh:property [ sh:path mork:joinCardinality ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( mork:AtMostOneMatch mork:AnyNumberOfMatches ) ;
+		sh:message "A join datum states exactly one join cardinality, mork:AtMostOneMatch or mork:AnyNumberOfMatches." ] ;
+	sh:property [ sh:path mork:linkCardinality ; sh:maxCount 1 ; sh:in ( mork:AtMostOneMatch mork:AnyNumberOfMatches ) ;
+		sh:message "A join datum states at most one link cardinality, mork:AtMostOneMatch or mork:AnyNumberOfMatches." ] ;
+	sh:property [ sh:path mork:reportsUnmatched ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+		sh:message "A join datum states exactly one mork:reportsUnmatched, true or false." ] ;
+	sh:property [ sh:path mork:unmatchedSeverity ; sh:maxCount 1 ; sh:in ( mork:WarningFinding mork:InfoFinding ) ;
+		sh:message "A join datum states at most one mork:unmatchedSeverity, mork:WarningFinding or mork:InfoFinding." ] ;
+	sh:property [ sh:path mork:identityRule ; sh:minCount 1 ; sh:hasValue mork:SourceNodeIdentity ;
+		sh:message "A join datum takes the node it finds, so it states mork:identityRule mork:SourceNodeIdentity." ] ;
+	sh:sparql [
+		sh:message "A join datum states no R-Box match to write the link from its parent with." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				FILTER NOT EXISTS {
+					$this ?property ?value .
+					FILTER (?property IN (mork:exactRBoxMatch, mork:inverseRBoxMatch, mork:broadRBoxCategoryMatch))
+				}
+			}
+		"""
+	] .
+
+mork:JoinPlacementShape a sh:NodeShape ;
+	sh:targetSubjectsOf mork:joinCardinality , mork:linkCardinality , mork:reportsUnmatched , mork:unmatchedSeverity ;
+	sh:sparql [
+		sh:message "A datum states a join cardinality, a link cardinality, mork:reportsUnmatched or an unmatched severity and no mork:joinsOn, so it is no join." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				FILTER NOT EXISTS { $this mork:joinsOn ?condition }
+			}
+		"""
+	] .
+
+# Template libraries. Each shape targets the libraries, which are few, and reports the member that offends as the value, so
+# a library with a thousand templates costs one focus node and the queries start from the library, the end that is bound.
+
+mork:LibraryMemberShape a sh:NodeShape ;
+	sh:targetClass mork:MappingLibrary ;
+	sh:sparql [
+		sh:message "A library's mappings are templates and are never compiled on their own, so a mapping of a library belongs to no scheme that is not a library. {?value} belongs to {?other}." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value ?other WHERE {
+				?value mork:mappingScheme $this , ?other .
+				FILTER (?other != $this)
+				FILTER NOT EXISTS { ?other a mork:MappingLibrary }
+			}
+		"""
+	] .
+
+mork:LibraryTemplateReadShape a sh:NodeShape ;
+	sh:targetClass mork:MappingLibrary ;
+	sh:sparql [
+		sh:message "A template of a library names a template only in its own library or in a library its library reads. {?value} names {?template}, which is in neither." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this ?value ?template WHERE {
+				?value mork:mappingScheme $this ; mork:templateMapping ?template .
+				FILTER EXISTS { ?template mork:mappingScheme ?home }
+				FILTER NOT EXISTS { ?template mork:mappingScheme $this }
+				FILTER NOT EXISTS { $this mork:readsLibrary ?read . ?template mork:mappingScheme ?read }
+			}
+		"""
+	] .
+
+mork:LibraryReadingAcyclicityShape a sh:NodeShape ;
+	sh:targetSubjectsOf mork:readsLibrary ;
+	sh:sparql [
+		sh:message "The scheme reads itself: mork:readsLibrary forms a cycle, so no library can be read before the library that reads it." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			SELECT $this WHERE {
+				$this mork:readsLibrary+ $this .
+			}
+		"""
+	] .
+
+# A template carries the annotations a card for it is built from. Their absence is a warning, so a library can be drafted
+# before it is annotated.
+
+mork:LibraryTemplateAnnotationShape a sh:NodeShape ;
+	sh:targetClass mork:MappingLibrary ;
+	sh:severity sh:Warning ;
+	sh:sparql [
+		sh:message "A template of a library states a skos:prefLabel. {?value} states none." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+			SELECT $this ?value WHERE {
+				?value mork:mappingScheme $this .
+				FILTER NOT EXISTS { ?value skos:prefLabel ?label }
+			}
+		"""
+	] ;
+	sh:sparql [
+		sh:message "A template of a library states a skos:definition. {?value} states none." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+			SELECT $this ?value WHERE {
+				?value mork:mappingScheme $this .
+				FILTER NOT EXISTS { ?value skos:definition ?definition }
+			}
+		"""
+	] .
+
+# A template states a mork:mappingIndex once. Two of its children that state the same index would each stand for the same child
+# of an instantiation, so the template is refused wherever it is read (README section 5.5). A child is one the template names
+# with mork:compositeNarrowerMapping, directly or as a member of its collection, or one that names the template with
+# mork:compositeBroaderMapping.
+
+mork:TemplateIndexShape a sh:NodeShape ;
+	sh:targetObjectsOf mork:templateMapping ;
+	sh:sparql [
+		sh:message "A template states a mork:mappingIndex once. The template {$this} states {?index} on both {?first} and {?second}." ;
+		sh:select """
+			PREFIX mork: <http://www.nebularis.org/ontologies/Mork#>
+			PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+			PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+			SELECT $this ?first ?second ?index WHERE {
+				$this (mork:compositeNarrowerMapping | ^mork:compositeBroaderMapping | mork:compositeNarrowerMapping/skos:memberList/rdf:rest*/rdf:first) ?first , ?second .
+				?first mork:mappingIndex ?index .
+				?second mork:mappingIndex ?same .
+				FILTER (isIRI(?first) && isIRI(?second) && STR(?first) < STR(?second) && ?index = ?same)
+			}
+		"""
+	] .
 ```
 -->
 
@@ -5915,6 +7204,7 @@ Example files are written by hand and are not extracted. The Zoo files show defe
 - [`examples/Mork2RML/loan_mapping.ttl`](examples/Mork2RML/loan_mapping.ttl) and its compiled [`loan_mapping.rml`](examples/Mork2RML/loan_mapping.rml) show a JSON source compiled by `mork2rml`.
 - [`examples/Meta_RML/RMLMap.ttl`](examples/Meta_RML/RMLMap.ttl) and [`GPTAttempt.ttl`](examples/Meta_RML/GPTAttempt.ttl) are an RML mapping and a model's attempt to write one.
 - [`examples/MorkSharp/MorkConfig.ttl`](examples/MorkSharp/MorkConfig.ttl) is a mapping configuration for the C# tooling.
+- [`examples/Library`](examples/Library) holds two template libraries, one reading the other, a scheme that instantiates from them and the same scheme with the templates copied in, with the source, the reference data and the graph the compilers write (5.5).
 - The library catalogue of [`tools/mork_rdf/tests/fixtures`](../../tools/mork_rdf/tests/fixtures) maps an RDF source into a works vocabulary with one mapping for each construct, and the compiler's README follows it to the SPARQL.
 - The Teaching Pack's cassettes in [`mtp/data/cassettes`](mtp/data/cassettes) are worked mappings in MCN.
 
@@ -5935,6 +7225,15 @@ Not applicable.
 
 ## 12. Release Notes
 
+- **0.23.0**.
+  - may invalidate. A template states a `mork:mappingIndex` once. New: `mork:TemplateIndexShape`, which refuses a template that states one index on two of its children. Positions of a collection and indexes are counted from 0, an index against a collection stands for the position, and several children of an instantiation that state one index each complete the template child and write their values, as children that bind one template child do. The definitions of `mork:mappingIndex` and `mork:IndexedMapping` and the scope note of `mork:templateMapping` say so, and section 5.5 states the whole rule.
+  - no effect. A template's children are read through their instantiation. A child that stands for a template's child is merged with it, a template child that states no path and that no child stands for writes nothing and is reported, and all three ways of correlating children that the scope note of `mork:templateMapping` gives are read, `mork:templateBinding`, the order of a `skos:OrderedCollection` and `mork:mappingIndex`, in every compiler. A scheme can be written as an equivalent graph with its templates merged in. No term or shape changes.
+  - no effect. A set of templates can be kept apart from the schemes that instantiate them. New: `mork:MappingLibrary`, a subclass of `mork:MappingScheme` whose mappings are templates, and `mork:readsLibrary`, by which a scheme names each library it reads, with shapes that refuse a library mapping that is also in a scheme that is not a library, a template of a library that names a template outside its library and the libraries it reads, and a scheme that reads itself through `mork:readsLibrary`, and that warn of a template of a library with no `skos:prefLabel` or `skos:definition`. A scheme that names no library means what it meant before.
+  - no effect. An assertion that states `mork:dataMember` writes a member that is a blank node and has a stable name (`mork:memberName`) as the value of that name, and never as a blank node. No term or shape changes, and the compiler's description of a check records the severity its rows are reported as.
+  - no effect. A datum may be made for each node a path reaches, the members of a collection. New: `mork:MemberExpression`, `mork:MemberIdentity` and the properties `mork:memberRef`, `mork:memberName` and `mork:dataMember`, with shapes for a datum made for each member and for the placement of a member name and `mork:dataMember`. `mork:SourceNodeIdentityShape` now allows `mork:MemberIdentity` and states its rules for `mork:SourceNodeIdentity` alone.
+  - no effect. A datum may take a node of a second class of the source by equality of values, a join. New: `mork:JoinCondition` and `mork:JoinCardinality` with its individuals `mork:AtMostOneMatch` and `mork:AnyNumberOfMatches`, and the properties `mork:joinsOn`, `mork:parentRef`, `mork:ownRef`, `mork:joinCardinality` (how many nodes one value finds), `mork:linkCardinality` (how many one parent finds in all, any number where unset), `mork:reportsUnmatched` and `mork:unmatchedSeverity` (a warning where unset), with shapes that refuse a join datum that states no cardinality, no `mork:reportsUnmatched`, another identity or no R-Box match, a condition that lacks a path or states a comparison that is not one of the three, and a cardinality, a link cardinality, `mork:reportsUnmatched` or an unmatched severity with no condition. A condition states its own comparison and datatype, with `mork:lookupComparison` and `mork:lookupDatatype`, and one that states no comparison means a term comparison. A join datum states neither property and a shape refuses one that does, so a datum's comparison is never a fallback. A mapping that states none of them means what it meant before, and a lookup is unchanged.
+  - no effect. Typed value expressions sit beside the template expressions, which stay a monoid over strings. New: `mork:ValueExpression` with `mork:TypedRefExpression`, `mork:TypedLiteralExpression`, `mork:ArithmeticExpression` and its `mork:SumExpression`, `mork:DifferenceExpression`, `mork:ProductExpression` and `mork:QuotientExpression`, `mork:RoundingExpression` and `mork:ChoiceExpression`, `mork:ComparisonOperator` with its six individuals, and the properties `mork:valueExpression`, `mork:resultDatatype`, `mork:leftOperand`, `mork:rightOperand`, `mork:typedValue`, `mork:roundedOperand`, `mork:roundingScale`, `mork:comparisonOperator`, `mork:comparedLeft`, `mork:comparedRight`, `mork:whenTrue` and `mork:whenFalse`. New shapes refuse an untyped operand, a non-numeric operand of arithmetic, a result datatype the operands do not give, a choice missing a branch, a cycle and a mapping with two values.
+  - no effect. A datum may take the source node it iterates as its identity. New: `mork:IdentityRule`, its individual `mork:SourceNodeIdentity` and `mork:identityRule`, with a shape that refuses a datum with that identity that states another identity, names a class to type the node with or iterates nothing. A datum that states no identity rule means what it meant before.
 - **0.22.0**.
   - no effect. Imports re-pinned to release 0.22.0, with no other change.
 - **0.21.0**.
@@ -5959,5 +7258,5 @@ Earlier versions are listed in the [ontology release register](../../docs/archit
 - **The definition annotation.** The layout puts a term's definition in `rdfs:comment`, and MORK had used `skos:definition`. Keeping both would state each definition twice, so the migration keeps one. A further annotation label in the grammar for `skos:definition` would let the module keep its original property.
 - **New definitions.** The 34 definitions that the migration adds are drafted from each term's position in the vocabulary and from how the compilers use it, and the maintainers should review them.
 - **Citations of the foundations.** Several definitions and axiom annotations cite sections of the MORK foundations paper, which this repository does not hold. They should cite a published document, or drop the citation.
-- **Not read by any compiler.** `mork:templateClassMapping` is not read by the RDF-to-RDF backend, so a class creation that names one compiles without those axioms, and generative mappings are compiled only by the Eligibility backends of 5.14. Neither is a choice, and each should have a decision.
+- **Not read by any compiler.** `mork:templateClassMapping` is not read by the RDF-to-RDF backend, so a class creation that names one compiles without those axioms, and generative mappings are compiled only by the Eligibility backends of 5.14. Neither is a choice, and each should have a decision. The RDF-to-RDF backend does not yet read the value expressions or the source node identity of 5.4 either, so a scheme that uses them is checked by the shapes and compiled by nothing.
 - **Plain literals.** 20 definitions and 13 scope notes are `xsd:string` typed literals, since the grammar writes a text with a line break or markup that way. The grammar could accept a plain Turtle literal.

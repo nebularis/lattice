@@ -116,3 +116,31 @@ def test_a_validation_reports_on_its_target_part_never_on_the_context_it_reads()
     context = jobs.run_job(JOB, "validate", "vocabulary", Graph(), Graph(), str(ROOT), "2026-10-31T00:00:00Z", scheme)
     assert URIRef("urn:x:Perils") not in set(context.objects(None, jobs.SH.focusNode))
     assert context.value(JOB, CST.conforms) == Literal(True)
+
+
+def test_the_template_cards_and_the_check_read_the_libraries_a_compile_reads():
+    """The job's input holds the saved mapping part, and its context the closure of the workspace's dependencies (SVA-Q92)."""
+    libraries = ROOT / "ontology" / "mork" / "examples" / "Library"
+    held, depended_on = Graph().parse(libraries / "common-library.ttl"), Graph().parse(libraries / "profile-library.ttl")
+    config = _input("template_cards", {}, source=False) + held
+    cards = _result(run_tool(JOB, config, depended_on))
+    assert "library:LabelTemplate | template | Label" in cards and "PersonTemplate | template | Person" in cards
+    assert "LabelTemplate" not in _result(run_tool(JOB, _input("template_cards", {}, source=False), depended_on))  # only what is read is listed
+    assert "no template library can be read" in _result(run_tool(JOB, _input("template_cards", {}, source=False)))
+    people = """@b <https://example.org/proposal/people#>
+@p src=<http://example.org/src#>
+@p lib=<http://example.org/profiles#>
+%R Source fm mork:RDF
+%X
+src:Person RE
+%T Concepts
+PersonConcept C ra src:Person
+%M People md mork:ReviewMode rdl lib:Profiles sdl [src <http://example.org/src#>]
+Map_Person MD f PersonConcept tp lib:PersonTemplate r src:id
+Map_PersonName M cb Map_Person tb lib:NameChild r src:name
+"""
+    request = _input("check_mapping", {"mcn": people}, source=False)
+    unread = json.loads(_result(run_tool(JOB, request)))
+    assert "LibraryNotGiven" in {f["code"] for f in unread["findings"]}
+    read = json.loads(_result(run_tool(JOB, request, depended_on)))
+    assert read["errors"] == 0 and "LibraryNotGiven" not in {f["code"] for f in read["findings"]}

@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# What shop-scheme.ttl writes over shop-source.ttl and shop-reference.ttl, compiled with the base http://example.org/out/,
+# and what shop-scheme-copied.ttl writes too. The ebook's medium is the scheme's own row and not the library's. The third
+# book's genre code is not in the code list, so it has no genre, and the compiled checks report it as an unresolved lookup
+# with the code as the value.
+
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix tgt: <http://example.org/tgt#> .
+@prefix out: <http://example.org/out/> .
+
+out:book\/978-0441013593 a tgt:Work ; tgt:title "Dune" ; tgt:medium tgt:Print ; tgt:genre tgt:SF .
+out:book\/978-0441569595 a tgt:Work ; tgt:title "Neuromancer" ; tgt:medium tgt:EBook ; tgt:genre tgt:SF .
+out:book\/978-0349006635 a tgt:Work ; tgt:title "Rebecca" ; tgt:medium tgt:Print .

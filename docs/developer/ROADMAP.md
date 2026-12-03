@@ -27,7 +27,7 @@
 
 <!-- BEGIN GENERATED work-board-glance. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Built from the status records on 26 branches, the units' own state from this tree, the newest board day 2026-11-26.
+Built from the status records on 28 branches, the units' own state from this tree, the newest board day 2026-12-03.
 
 | Unit | Kind | State | Next | Slices | Moved on |
 |---|---|---|---|---|---|
@@ -50,7 +50,7 @@ Built from the status records on 26 branches, the units' own state from this tre
 | [insurml-alignment](plans/insurml-alignment.md) | epic | planned | IMA-0.1 | 24 planned |  |
 | knowledge-index | unit | building 2026-10-26 |  | no board |  |
 | [lattice-tutorial](plans/lattice-tutorial.md) | multi-slice unit | building 2026-11-06 | TUT-1 | 5 built, 4 briefed, 1 merged, 1 building | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
-| [ledger](plans/ledger.md) | unit | building 2026-11-25 · merged 2026-10-27 on fml/isabelle-layers, vyd-win, vyd-win2, vyvid-migration · merged 2026-11-18 on spi/worktree-s · verified 2026-11-16 on spi/sql-backend · built 2026-10-27 on ccs-trunk · built 2026-11-08 on claude/adoring-torvalds-ce7ffe, getting-started-vyd, vyvid-quanta-builtin · built 2026-11-09 on ccr-242894ed-j78yu1, claude/modest-ramanujan-cgvs0p, fm/ledger-proofs-second-widening, tutorial/studio-guide · built 2026-11-12 on docs/placement-vehicles-structure-h0e5v9 · built 2026-11-13 on ledger/lg-19-cloud-run · built 2026-11-16 on fm/ledger-proofs-on-the-target-kernel, ledger/lg-22-cloud-run · built 2026-11-23 on spi/multi-store-architecture, spi/worktree-s2 | LG-3 | 19 merged, 8 verified, 5 planned, 2 built, 1 briefed, 1 building, 1 blocked | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
+| [ledger](plans/ledger.md) | unit | building 2026-11-25 · merged 2026-10-27 on fml/isabelle-layers, vyd-win, vyd-win2, vyvid-migration · merged 2026-11-18 on spi/worktree-s · verified 2026-11-16 on spi/sql-backend · built 2026-10-27 on ccs-trunk · built 2026-11-08 on claude/adoring-torvalds-ce7ffe, getting-started-vyd, vyvid-quanta-builtin · built 2026-11-09 on ccr-242894ed-j78yu1, fm/ledger-proofs-second-widening, tutorial/studio-guide · built 2026-11-12 on docs/placement-vehicles-structure-h0e5v9 · built 2026-11-13 on ledger/lg-19-cloud-run · built 2026-11-16 on fm/ledger-proofs-on-the-target-kernel, ledger/lg-22-cloud-run · built 2026-11-17 on claude/dotnet-engine-kit, claude/dotnet-services-plan, claude/modest-ramanujan-cgvs0p · built 2026-11-23 on spi/multi-store-architecture, spi/worktree-s2 | LG-3 | 19 merged, 8 verified, 5 planned, 2 built, 1 briefed, 1 building, 1 blocked | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [mork-transforms](plans/mork-transforms.md) | multi-slice unit | built 2026-10-30 |  | no board |  |
 | [multi-store-architecture](plans/multi-store-architecture.md) | unit | built 2026-11-20 · built 2026-11-25 on spi/multi-store-architecture | MSA-I2 | 16 verified, 10 planned, 7 built, 6 merged, 1 briefed | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [normative-rule-substrate](plans/normative-rule-substrate.md) | multi-slice unit | blocked | NRS-2 | 7 blocked, 4 planned, 2 dropped |  |
@@ -63,15 +63,16 @@ Built from the status records on 26 branches, the units' own state from this tre
 | phase-2-status | unit | planned |  | no board |  |
 | phase-3-status | unit | planned |  | no board |  |
 | phase-4-status | unit | planned |  | no board |  |
-| [projection-maintenance](plans/projection-maintenance.md) | multi-slice unit | built 2026-11-02 | PM-0 | 6 built, 3 planned | claude/modest-ramanujan-cgvs0p |
+| [projection-maintenance](plans/projection-maintenance.md) | multi-slice unit | built 2026-11-02 | PM-0 | 6 built, 3 planned |  |
 | [python-test-melting](plans/python-test-melting.md) | unit | built 2026-10-27 |  | no board |  |
 | rdf-sparql-patterns-status | unit | built 2026-09-22 | RSP-1 | 2 built, 1 planned |  |
 | [studio-publication](plans/studio-publication.md) | multi-slice unit in four phases | built 2026-10-31 | PB-1 | 17 built |  |
 | [studio-quality](plans/studio-quality.md) | multi-slice unit | built 2026-10-31 | SQ-1 | 4 planned, 2 built |  |
+| [studio-visual-authoring](plans/studio-visual-authoring.md) | multi-slice unit | built 2026-12-03 | SVA-R0 | 63 built | docs/placement-vehicles-structure |
 | [studio-worker-liveness](plans/studio-worker-liveness.md) | multi-slice unit | built 2026-11-06 | WL-0 | 10 built |  |
 | [temporal-binding-consumer-hardening](plans/temporal-binding-consumer-hardening.md) | unit | built 2026-09-25 |  | no board |  |
 | [v-rig-studio](plans/v-rig-studio.md) | multi-slice unit | planned | VS-1 | 7 planned |  |
-| [v-rig](plans/v-rig.md) | unit | built 2026-11-25 · merged 2026-11-08 on ccr-242894ed-j78yu1, claude/modest-ramanujan-cgvs0p, docs/placement-vehicles-structure-h0e5v9, fm/ledger-proofs-on-the-target-kernel, fm/ledger-proofs-second-widening, getting-started-vyd, ledger/lg-19-cloud-run, ledger/lg-22-cloud-run, spi/multi-store-architecture, spi/sql-backend, spi/worktree-s, spi/worktree-s2, tutorial/studio-guide | VR-8 | 7 merged, 3 planned, 1 built, 1 briefed | docs/placement-vehicles-structure |
+| [v-rig](plans/v-rig.md) | unit | built 2026-11-25 · merged 2026-11-08 on ccr-242894ed-j78yu1, claude/dotnet-engine-kit, claude/dotnet-services-plan, claude/modest-ramanujan-cgvs0p, docs/placement-vehicles-structure-h0e5v9, fm/ledger-proofs-on-the-target-kernel, fm/ledger-proofs-second-widening, getting-started-vyd, ledger/lg-19-cloud-run, ledger/lg-22-cloud-run, spi/multi-store-architecture, spi/sql-backend, spi/worktree-s, spi/worktree-s2, tutorial/studio-guide | VR-8 | 7 merged, 3 planned, 1 built, 1 briefed | docs/placement-vehicles-structure |
 | vocabulary-temporal-binding | unit | built 2026-09-25 | VTB-1 | 2 built, 2 verified |  |
 | [vyvid-migration](plans/vyvid-migration.md) | multi-slice unit | built 2026-11-12 · verified 2026-11-06 on claude/adoring-torvalds-ce7ffe, vyd-win, vyd-win2 | VM-9 | 9 merged, 4 built | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [windows-portability](plans/windows-portability.md) | unit | built 2026-11-07 | XP-0 | 8 built |  |
@@ -525,6 +526,78 @@ gantt
 ```mermaid
 %%{init: {"themeVariables": {"taskBkgColor": "#f2c14e", "taskBorderColor": "#b8860b", "taskTextColor": "#000000", "activeTaskBkgColor": "#4e9af1", "activeTaskBorderColor": "#1f5fbf", "activeTaskBorderColor": "#1f5fbf", "doneTaskBkgColor": "#8fcf8f", "doneTaskBorderColor": "#2f7d32", "critBkgColor": "#f28b82", "critBorderColor": "#b23a30", "taskTextDarkColor": "#000000", "taskTextLightColor": "#000000"}}}%%
 gantt
+    title Studio-visual-authoring
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section studio-visual-authoring
+    SVA-B1 catalog reading :svab1, 2026-11-12, 2026-11-13
+    SVA-B2a several imports held by one :svab2a, 2026-11-12, 2026-11-13
+    SVA-B2b LATTICE documents served by :svab2b, 2026-11-13, 2026-11-14
+    SVA-B2c the browser live validation :svab2c, 2026-11-16, 2026-11-17
+    SVA-B2d the writer reads an import :svab2d, 2026-11-16, 2026-11-17
+    SVA-B3 the Baseline view imports :svab3, 2026-11-13, 2026-11-14
+    SVA-B4 the import graph :svab4, 2026-11-13, 2026-11-14
+    SVA-B5 a sample with imports and :svab5, 2026-11-16, 2026-11-17
+    SVA-D1 sample documents for every :svad1, 2026-11-25, 2026-11-26
+    SVA-H1 the stack secrets in one :svah1, 2026-11-15, 2026-11-16
+    SVA-M1 the mapping schemes listed on :svam1, 2026-11-12, 2026-11-13
+    SVA-M2a MORK template library :svam2a, 2026-12-01, 2026-12-02
+    SVA-M2b template libraries in :svam2b, 2026-12-02, 2026-12-03
+    SVA-M2c a library as a unit :svam2c, 2026-12-01, 2026-12-02
+    SVA-M2d the Libraries section :svam2d, 2026-12-02, 2026-12-03
+    SVA-M2e template cards for the :svam2e, 2026-12-02, 2026-12-03
+    SVA-M3a a mapping queries over an :svam3a, 2026-11-20, 2026-11-21
+    SVA-M3b the sample pane :svam3b, 2026-11-20, 2026-11-21
+    SVA-M4 the output explorer :svam4, 2026-11-17, 2026-11-18
+    SVA-O1 the canvas kit :svao1, 2026-11-12, 2026-11-13
+    SVA-O2 the class and object property :svao2, 2026-11-12, 2026-11-13
+    SVA-O2a edge labels placed apart :svao2a, 2026-11-13, 2026-11-14
+    SVA-O3 the axiom reader and the :svao3, 2026-11-12, 2026-11-13
+    SVA-O4 routing finished edges bent :svao4, 2026-11-15, 2026-11-16
+    SVA-O5 the kit behaviour held in a :svao5, 2026-11-15, 2026-11-16
+    SVA-O6 one reader of shapes for the :svao6, 2026-11-15, 2026-11-16
+    SVA-O7 a new node clear of the :svao7, 2026-11-16, 2026-11-17
+    SVA-P1 landing places in a compile :svap1, 2026-11-17, 2026-11-18
+    SVA-P1a the compiled profile states :svap1a, 2026-11-18, 2026-11-19
+    SVA-P1b the studio reads the compiled :svap1b, 2026-11-19, 2026-11-20
+    SVA-P1c a general class of landing :svap1c, 2026-11-19, 2026-11-20
+    SVA-P2 edits on the persistence :svap2, 2026-12-01, 2026-12-02
+    SVA-P3 the persistence simulation :svap3, 2026-11-19, 2026-11-20
+    SVA-P3a the caller libraries :svap3a, 2026-11-19, 2026-11-20
+    SVA-P4 the persistence simulator pane :svap4, 2026-11-19, 2026-11-20
+    SVA-P5 an object generated from the :svap5, 2026-11-19, 2026-11-20
+    SVA-R0 probes of the broker for :svar0, 2026-11-12, 2026-11-13
+    SVA-R1 the decision record :svar1, 2026-11-12, 2026-11-15
+    SVA-R2 the service runs pending :svar2, 2026-11-16, 2026-11-17
+    SVA-R3 the run worker :svar3, 2026-11-17, 2026-11-18
+    SVA-R4 the browser run controller :svar4, 2026-11-16, 2026-11-17
+    SVA-R4a the runs contract corrected :svar4a, 2026-11-16, 2026-11-17
+    SVA-R5 the run protocol failure :svar5, 2026-11-17, 2026-11-18
+    SVA-S1 the surface canvas :svas1, 2026-11-28, 2026-11-29
+    SVA-S2 the surface simulation :svas2, 2026-11-23, 2026-11-24
+    SVA-S2a a promotion kept by the :svas2a, 2026-11-23, 2026-11-24
+    SVA-S2b the first instance of a class :svas2b, 2026-11-23, 2026-11-24
+    SVA-S2c projections lowered and run in :svas2c, 2026-11-25, 2026-11-26
+    SVA-S2d a sketch of a projection :svas2d, 2026-11-23, 2026-11-24
+    SVA-S2e the projection expression :svas2e, 2026-11-23, 2026-11-24
+    SVA-S2f mork rdf compiles a :svas2f, 2026-11-24, 2026-11-25
+    SVA-S2g graph construction projections :svas2g, 2026-11-24, 2026-11-25
+    SVA-S2h join projections :svas2h, 2026-11-24, 2026-11-25
+    SVA-S2i expansion projections :svas2i, 2026-11-25, 2026-11-26
+    SVA-S2j expansion combined with graph :svas2j, 2026-11-25, 2026-11-26
+    SVA-S3 the surface simulator pane :svas3, 2026-11-28, 2026-11-29
+    SVA-U1 columns the author collapses :svau1, 2026-11-16, 2026-11-17
+    SVA-V1 the real-stack browser suite :svav1, 2026-12-02, 2026-12-03
+    SVA-X1 register rows renumbered past :svax1, 2026-11-19, 2026-11-20
+    SVA-X2 user-facing text under main :svax2, 2026-11-19, 2026-11-20
+    SVA-X3 the run queues on the :svax3, 2026-12-03, 2026-12-04
+    SVA-X4 this unit debt rows :svax4, 2026-11-23, 2026-11-24
+    SVA-X5 the secret-read guard false :svax5, 2026-11-26, 2026-11-27
+```
+
+```mermaid
+%%{init: {"themeVariables": {"taskBkgColor": "#f2c14e", "taskBorderColor": "#b8860b", "taskTextColor": "#000000", "activeTaskBkgColor": "#4e9af1", "activeTaskBorderColor": "#1f5fbf", "activeTaskBorderColor": "#1f5fbf", "doneTaskBkgColor": "#8fcf8f", "doneTaskBorderColor": "#2f7d32", "critBkgColor": "#f28b82", "critBorderColor": "#b23a30", "taskTextDarkColor": "#000000", "taskTextLightColor": "#000000"}}}%%
+gantt
     title Studio-worker-liveness
     dateFormat YYYY-MM-DD
     axisFormat %d %b
@@ -970,8 +1043,10 @@ Branches with a commit `main` lacks, from the same reading.
 | Branch | Tip | Ahead of main | Upstream | Moves |
 |---|---|---|---|---|
 | `ccs-trunk` | 2026-11-04 | 54 | pushed | FM-4 |
-| `claude/modest-ramanujan-cgvs0p` | 2026-11-27 | 168 | pushed | PM-5, SVA-B1, SVA-B2a, SVA-B2b, SVA-B2c, SVA-B2d, SVA-B3, SVA-B4, SVA-B5, SVA-D1, SVA-H1, SVA-M1, SVA-M2a, SVA-M2b, SVA-M2c, SVA-M2d, SVA-M2e, SVA-M3a, SVA-M3b, SVA-M4, SVA-O1, SVA-O2, SVA-O2a, SVA-O3, SVA-O4, SVA-O5, SVA-O6, SVA-O7, SVA-P1, SVA-P1a, SVA-P1b, SVA-P1c, SVA-P2, SVA-P3, SVA-P3a, SVA-P4, SVA-P5, SVA-R0, SVA-R1, SVA-R2, SVA-R3, SVA-R4, SVA-R4a, SVA-R5, SVA-S1, SVA-S2, SVA-S2a, SVA-S2b, SVA-S2c, SVA-S2d, SVA-S2e, SVA-S2f, SVA-S2g, SVA-S2h, SVA-S2i, SVA-S2j, SVA-S3, SVA-U1, SVA-V1, SVA-X1, SVA-X2, SVA-X3, SVA-X4, SVA-X5 |
-| `docs/placement-vehicles-structure` | 2026-11-27 | 152 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-36, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8, VR-10, VR-11, VR-12, VR-8, VR-9 |
+| `claude/dotnet-engine-kit` | 2026-12-03 | 8 | pushed | DN-0, DN-0k, DN-1, DN-10a, DN-10b, DN-10c, DN-11, DN-12, DN-13, DN-14, DN-15, DN-2a, DN-2b, DN-2c, DN-3a, DN-3b, DN-3c, DN-3d, DN-3e, DN-3f, DN-4a, DN-4b, DN-5a, DN-5b, DN-6, DN-7, DN-8a, DN-8b, DN-8c, DN-9a, DN-9b, DN-9c, DN-9d, DN-9e |
+| `claude/dotnet-services-plan` | 2026-12-02 | 218 | pushed | DN-0, DN-1, DN-10a, DN-10b, DN-10c, DN-11, DN-12, DN-13, DN-14, DN-15, DN-2a, DN-2b, DN-2c, DN-3a, DN-3b, DN-3c, DN-3d, DN-3e, DN-3f, DN-4a, DN-4b, DN-5a, DN-5b, DN-6, DN-7, DN-8a, DN-8b, DN-8c, DN-9a, DN-9b, DN-9c, DN-9d, DN-9e |
+| `claude/modest-ramanujan-cgvs0p` | 2026-12-02 | 224 | pushed | no mark |
+| `docs/placement-vehicles-structure` | 2026-11-27 | 153 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-36, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, SVA-X3, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8, VR-10, VR-11, VR-12, VR-8, VR-9 |
 | `fm/ledger-proofs-on-the-target-kernel` | 2026-11-16 | 11 | pushed | no mark |
 | `fml/isabelle-layers` | 2026-11-04 | 33 | pushed | no mark |
 | `getting-started-vyd` | 2026-11-09 | 3 | pushed | no mark |
@@ -1042,7 +1117,7 @@ flowchart LR
 
 <!-- BEGIN GENERATED work-board-decisions. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Read from the registers in this tree: 34 Proposed decisions, 23 pending design decisions, 126 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
+Read from the registers in this tree: 35 Proposed decisions, 24 pending design decisions, 146 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
 
 ### 9.1 Proposed decisions
 
@@ -1079,9 +1154,10 @@ Read from the registers in this tree: 34 Proposed decisions, 23 pending design d
 | [A-144](../architecture/decisions/ADR-A144-odrl-import-through-mork.md) | The contract builder imports ODRL policies as proposals, through a MORK mapping | Proposed, 2026-10-29 |
 | [A-147](../architecture/decisions/ADR-A147-skolem-rule-for-mapped-sources.md) | How a MORK run names a source's blank nodes: from the node that reaches each and its descr | Proposed, 2026-10-29 |
 | [A-148](../architecture/decisions/ADR-A148-mork-transform-backends.md) | MORK mappings over XML and JSON compiled to an XSLT stylesheet writing N-Triples and a JOL | Proposed, 2026-10-30 |
-| [A-149](../architecture/decisions/ADR-A149-publication-from-the-studio.md) | Explicit publication from the studio: each aggregate a version under ADR-A51's IRIs in a r | Proposed, 2026-10-31 |
 | [A-151](../architecture/decisions/ADR-A151-the-work-board.md) | The work board: a slice's state written once on its home unit's board as a word and a day, | Proposed, 2026-11-02 |
 | [A-150](../architecture/decisions/ADR-A150-performance-integration-and-load-testing.md) | Benchmark reports kept in git, components measured alone, topologies started isolated from | Proposed, 2026-10-31 |
+| [A-153](../architecture/decisions/ADR-A153-verification-rig-module.md) | A standalone module for the verification rig's intermediate representation: located and di | Proposed, 2026-11-08 |
+| [A-156](../architecture/decisions/ADR-A156-mork-template-libraries.md) | A template library in MORK: a class for a library of templates and a property by which a s | Proposed, 2026-12-01 |
 
 ### 9.2 Pending design decisions
 
@@ -1112,6 +1188,7 @@ Every row of [pending-design-decisions.md](pending-design-decisions.md), which l
 | PDD-22 | Where the rules of a pass that reads and writes a ledger are stated. |
 | PDD-23 | Whether a read over a set of ledgers names the version of what chose the set. |
 | PDD-24 | How a studio command's digest treats blank nodes. |
+| PDD-25 | Whether the studio harness should leave Erlang's port mapper daemon, `epmd`, running after a suite. |
 
 <!-- END GENERATED work-board-decisions -->
 

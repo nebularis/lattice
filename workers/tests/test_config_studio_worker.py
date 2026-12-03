@@ -16,7 +16,7 @@ from rdflib.namespace import RDF, XSD
 from lattice_workers import config_studio_jobs as jobs
 from lattice_workers.config_studio_jobs import CST, SH
 from lattice_workers.config_studio_consumer import InvalidMessage
-from lattice_workers.config_studio_worker import ConfigStudioWorker, WriterStore
+from lattice_workers.config_studio_worker import ConfigStudioWorker, WriterStore, declare_topology
 from lattice_workers.fuseki_gsp import GraphNotFound
 from lattice_workers.config_studio_publish import version_graph
 
@@ -229,8 +229,11 @@ def test_surface_compile():
     assert g.value(job, CST.status) == CST.Succeeded
     assert g.value(job, CST.conforms) == Literal(True)
     files = artefacts(g, job)
-    assert files and all(media == "text/turtle" and path.endswith(".ttl") and group == path.split("/")[0]
-                         for path, (media, _, group) in files.items())
+    modules = {path: v for path, v in files.items() if v[2] != "maintenance"}
+    assert modules and all(media == "text/turtle" and path.endswith(".ttl") and group == path.split("/")[0] for path, (media, _, group) in modules.items())
+    # the operations the surface simulator runs, in the layout the studio stages for its own promotions
+    maintenance = {path: v for path, v in files.items() if v[2] == "maintenance"}
+    assert "maintenance/manifest.json" in maintenance and all(path.startswith("maintenance/") for path in maintenance)
 
 
 def _without_times(g: Graph) -> Graph:
@@ -444,6 +447,12 @@ DECLARED = [
     ("bind", "lattice.studio.jobs.long", "lattice.studio", "lattice.studio.jobs.long", {}),
     ("queue", "lattice.studio.transforms", True, {}),
     ("bind", "lattice.studio.transforms", "lattice.studio", "lattice.studio.transforms", {}),
+    ("queue", "lattice.studio.runs.interactive", True, {}),
+    ("bind", "lattice.studio.runs.interactive", "lattice.studio", "lattice.studio.runs.interactive", {}),
+    ("queue", "lattice.studio.runs", True, {}),
+    ("bind", "lattice.studio.runs", "lattice.studio", "lattice.studio.runs", {}),
+    ("queue", "lattice.studio.runs.rdf", True, {}),
+    ("bind", "lattice.studio.runs.rdf", "lattice.studio", "lattice.studio.runs.rdf", {}),
     ("queue", "lattice.studio.dead", True, {}),
     ("bind", "lattice.studio.dead", "lattice.studio.dlx", "#", {}),
 ]
@@ -1033,3 +1042,43 @@ def test_a_job_reads_its_workspaces_parts_and_the_imports_it_holds_as_context():
         store.graphs[job_iri].add((job, CST.contextGraph, URIRef(name)))
     context = ConfigStudioWorker(store, ROOT, _clock())._context(store.graphs[job_iri], job)
     assert {str(o) for o in context.objects(example, example)} == {"part", "import"}
+
+
+# The worker declares each queue bound to the exchange the topology names for it, and to no other.
+class RecordingTopologyChannel:
+    def __init__(self) -> None:
+        self.declared: dict[str, dict] = {}
+        self.bindings: list[tuple[str, str, str]] = []
+
+    def exchange_declare(self, **_kwargs) -> None:
+        pass
+
+    def queue_declare(self, queue, durable=False, arguments=None) -> None:
+        self.declared[queue] = arguments or {}
+
+    def queue_bind(self, queue, exchange, routing_key) -> None:
+        self.bindings.append((queue, exchange, routing_key))
+
+
+def _packaged_topology() -> dict:
+    return json.loads(resources.files("lattice_workers").joinpath("config-studio-topology.json").read_text(encoding="utf-8"))
+
+
+def test_each_queue_is_bound_to_the_exchange_its_field_names_and_to_no_other() -> None:
+    topology = _packaged_topology()
+    channel = RecordingTopologyChannel()
+    declare_topology(channel, topology)
+    assert len(topology["queues"]) == 7
+    for queue in topology["queues"]:
+        bound = [(e, k) for q, e, k in channel.bindings if q == queue["name"]]
+        assert bound == [(queue["bindsTo"], queue["routingKey"])], queue["name"]
+    assert {q["name"] for q in topology["queues"] if q["bindsTo"] == topology["deadLetterExchange"]} == {"lattice.studio.dead"}
+
+
+def test_only_a_dead_lettered_queue_names_the_dead_letter_exchange_as_an_argument() -> None:
+    topology = _packaged_topology()
+    channel = RecordingTopologyChannel()
+    declare_topology(channel, topology)
+    for queue in topology["queues"]:
+        expected = {} if queue["deadLettersTo"] is None else {"x-dead-letter-exchange": queue["deadLettersTo"]}
+        assert channel.declared[queue["name"]] == expected, queue["name"]

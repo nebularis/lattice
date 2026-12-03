@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Two people and two employees, for profile-scheme-rdf.ttl.
+
+@prefix src: <http://example.org/src#> .
+@prefix ex:  <http://example.org/records/> .
+
+ex:ann a src:Person ; src:id "p1" ; src:name "Ann" .
+ex:bo  a src:Person ; src:id "p2" ; src:name "Bo" .
+ex:cy  a src:Employee ; src:id "e1" ; src:name "Cy" ; src:mail "cy@example.org" .
+ex:di  a src:Employee ; src:id "e2" ; src:name "Di" ; src:mail "di@example.org" .

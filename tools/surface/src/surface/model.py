@@ -21,12 +21,27 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
-from typing import List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 from rdflib import Graph, Literal, URIRef
 from rdflib.paths import InvPath, Path, SequencePath
 
-from .namespaces import FND, QNT, RDF, SRF, VOC
+from .expression import (
+    ARITHMETIC_KINDS,
+    COMPARISON_OPERATORS,
+    EXPRESSION_KINDS,
+    CHOICE,
+    OPERAND_SLOTS,
+    ORDERING_OPERATORS,
+    QUOTIENT,
+    ROUNDING,
+    TYPED_LITERAL,
+    comparable,
+    is_numeric,
+    promoted,
+)
+from . import shaclpath
+from .namespaces import FND, QNT, RDF, SRF, VOC, XSD
 
 
 class ContractError(ValueError):
@@ -196,6 +211,146 @@ class RoleBinding:
     role_kind: URIRef
     binds_property: Optional[URIRef] = None
     binds_carrier: Optional[URIRef] = None
+    #: The datatype of the value the bound property carries (``srf:bindsDatatype``), as an expression reads it.
+    datatype: Optional[URIRef] = None
+
+
+@dataclass(frozen=True)
+class Expression:
+    """One node of a derivation's expression (``srf:ProjectionExpression``), with its operands transcribed.
+
+    ``operands`` are in the order ``expression.OPERAND_SLOTS`` gives for the kind. An operand is another
+    ``Expression`` or the ``RoleBinding`` of an evidence role of the same contract.
+    """
+
+    iri: URIRef
+    kind: URIRef
+    datatype: URIRef
+    operands: Tuple["Operand", ...] = ()
+    literal: Optional[Literal] = None
+    scale: Optional[int] = None
+    comparison: Optional[URIRef] = None
+
+
+Operand = Union[Expression, RoleBinding]
+
+
+def operand_datatype(operand: Operand) -> Optional[URIRef]:
+    return operand.datatype
+
+
+@dataclass(frozen=True)
+class WrittenValue:
+    """One value a constructed node carries (``srf:writes``): the property it is written as, and either the evidence binding it is
+    read from or, for a node made for each member of an expansion, the member itself (``srf:fromMember``, law ``srf:P25``)."""
+
+    property: URIRef
+    binding: Optional[RoleBinding] = None
+    from_member: bool = False
+
+
+@dataclass(frozen=True)
+class ConstructedNode:
+    """The node a graph construction writes for an instance (``srf:ConstructedNode``, laws ``srf:P10`` to ``srf:P13``).
+
+    ``identity`` is ``srf:PerInstance`` or ``srf:ByKey``. ``key`` holds the required-evidence bindings of a keyed node, in
+    the order of their properties, and is empty for a node for each instance. ``writes`` is in the order of the
+    properties written, so the same contract always gives the same node a lowering names by position.
+    """
+
+    iri: URIRef
+    constructed_class: URIRef
+    identity: URIRef
+    key: Tuple[RoleBinding, ...]
+    writes: Tuple[WrittenValue, ...]
+    #: The result-target role binding that states the node, which binds the property linking the instance to it.
+    link: RoleBinding
+    #: Whether the member is a part of the key, after the key bindings (``srf:keyMember``, a node of an expansion only).
+    key_member: bool = False
+    #: The property of the members whose value names a member in the identity (``srf:memberName``), or None for the member itself.
+    member_name: Optional[URIRef] = None
+
+    @property
+    def keyed(self) -> bool:
+        return str(self.identity) == str(SRF.ByKey)
+
+    @property
+    def member_node(self) -> bool:
+        """Whether the member itself is the node (``srf:MemberNode``), so nothing is minted."""
+        return str(self.identity) == str(SRF.MemberNode)
+
+
+@dataclass(frozen=True)
+class JoinPair:
+    """One equality of a join statement (``srf:joinsOn``): the binding that reads the contract's own carrier and the one that reads the second."""
+
+    left: RoleBinding
+    right: RoleBinding
+
+    @property
+    def datatype(self) -> Optional[URIRef]:
+        """The datatype the pair compares by, which is the second carrier's, and the one the left value is cast to (law ``srf:P17``).
+        None where the right binding states none, and the two values are then compared as the same term."""
+        return self.right.datatype
+
+
+@dataclass(frozen=True)
+class JoinStatement:
+    """The relation a join projection writes (``srf:JoinStatement``, laws ``srf:P14`` to ``srf:P17``).
+
+    ``pairs`` are in the order of their properties, so the same contract always gives the same statement a lowering names by
+    position. ``matches`` is ``srf:AtMostOne`` or ``srf:AnyNumber``, how many instances of the second carrier one value names,
+    and ``srf:AtMostOne`` where the statement states none. ``links`` is how many links one instance may have, ``srf:AtMostOne``
+    or ``srf:AnyNumber``, and ``srf:AnyNumber`` where it states none. ``required`` is whether the join is on required evidence,
+    which every binding of the statement shares (law ``srf:P17``), and not on candidate evidence.
+    """
+
+    iri: URIRef
+    pairs: Tuple[JoinPair, ...]
+    matches: URIRef
+    #: The class the right bindings read, the same in every pair (law ``srf:P16``).
+    second_carrier: URIRef
+    required: bool
+    #: The result-target role binding that states the join, which binds the property linking each instance to the instance it names.
+    link: RoleBinding
+
+    #: How many links one instance may have. The default is any number.
+    links: URIRef = SRF.AnyNumber
+
+    @property
+    def at_most_one(self) -> bool:
+        """Whether one value names at most one instance of the second carrier."""
+        return str(self.matches) == str(SRF.AtMostOne)
+
+    @property
+    def at_most_one_link(self) -> bool:
+        """Whether one instance may have at most one link."""
+        return str(self.links) == str(SRF.AtMostOne)
+
+
+@dataclass(frozen=True)
+class ExpansionStatement:
+    """The relation an expansion projection restates (``srf:ExpansionStatement``, laws ``srf:P18`` to ``srf:P21``).
+
+    ``evidence`` is the evidence binding the statement expands from, which binds the property the members are reached by.
+    ``path`` is the SHACL property path from an instance to its members, as the contract states it or as a named source
+    (``srf:ListMembers``, ``srf:TransitiveClosure``) gives it, and ``source`` is that named source, or None where the
+    contract states the path itself. ``required`` is whether the evidence is required, which makes an instance without it
+    excluded and reported, and not merely one with no members.
+    """
+
+    iri: URIRef
+    evidence: RoleBinding
+    path: "shaclpath.PathNode"
+    source: Optional[URIRef]
+    required: bool
+    #: The result-target role binding that states the expansion, which binds the property each member is written as.
+    link: RoleBinding
+
+    @property
+    def path_text(self) -> str:
+        """The path as a MORK mapping reads it."""
+        return shaclpath.text(self.path)
 
 
 @dataclass(frozen=True)
@@ -229,6 +384,14 @@ class ProjectionContract:
     role_bindings: Sequence[RoleBinding]
     backend_policy: Optional[BackendPolicy] = None
     population_budget: Optional[int] = None
+    #: The expression a derivation states on its result-target role binding (law ``srf:P6``).
+    expression: Optional[Expression] = None
+    #: The node a graph construction states on its result-target role binding (law ``srf:P10``).
+    construction: Optional[ConstructedNode] = None
+    #: The relation a join states on its result-target role binding (law ``srf:P14``).
+    join: Optional[JoinStatement] = None
+    #: The relation an expansion states on its result-target role binding (law ``srf:P18``).
+    expansion: Optional[ExpansionStatement] = None
 
     def roles(self, kind: URIRef) -> List[RoleBinding]:
         return [b for b in self.role_bindings if str(b.role_kind) == str(kind)]
@@ -437,6 +600,117 @@ class SurfaceGraphAnalyser:
             role_kind=self._iri(iri, SRF.roleKind),
             binds_property=self._iri(iri, SRF.bindsProperty, required=False),
             binds_carrier=self._iri(iri, SRF.bindsCarrier, required=False),
+            datatype=self._iri(iri, SRF.bindsDatatype, required=False),
+        )
+
+    # -- a derivation's expression (laws srf:P6 to srf:P9) --------------------
+
+    def expression(
+        self,
+        iri: URIRef,
+        contract: URIRef,
+        bindings: Dict[str, RoleBinding],
+        reaching: Tuple[str, ...] = (),
+    ) -> Expression:
+        """Transcribe the expression rooted at ``iri``, applying the checks the shapes make."""
+        if str(iri) in reaching:
+            raise ContractError(f"{contract} states an expression that is an operand of itself at {iri} (law srf:P9)")
+        kinds = [kind for kind in EXPRESSION_KINDS if str(kind) in self._types(iri)]
+        if len(kinds) != 1:
+            raise ContractError(
+                f"{iri} in the expression of {contract} is not exactly one kind of projection expression (law srf:P7)"
+            )
+        kind = kinds[0]
+        name = str(kind).rsplit("#", 1)[-1]
+        datatype = self._iri(iri, SRF.resultDatatype, required=False)
+        if datatype is None:
+            raise ContractError(f"{iri} is a {name} with no result datatype (law srf:P8)")
+
+        operands: List[Operand] = []
+        for slot in OPERAND_SLOTS[kind]:
+            slot_name = str(slot).rsplit("#", 1)[-1]
+            value = self._iri(iri, slot, required=False)
+            if value is None:
+                raise ContractError(f"{iri} is a {name} with no {slot_name} (law srf:P7)")
+            binding = bindings.get(str(value))
+            if binding is not None:
+                if str(binding.role_kind) not in EVIDENCE_ROLES or binding.binds_property is None:
+                    raise ContractError(
+                        f"{iri} reads {value} as its {slot_name}, which is not an evidence role binding that "
+                        f"binds a property (law srf:P7)"
+                    )
+                operands.append(binding)
+            elif any(str(k) in self._types(value) for k in EXPRESSION_KINDS):
+                operands.append(self.expression(value, contract, bindings, reaching + (str(iri),)))
+            else:
+                raise ContractError(
+                    f"{iri} reads {value} as its {slot_name}, which is neither an expression nor an evidence "
+                    f"role binding of {contract} (law srf:P7)"
+                )
+            if operand_datatype(operands[-1]) is None:
+                raise ContractError(f"{iri} reads {value} as its {slot_name}, which states no datatype (law srf:P8)")
+
+        literal: Optional[Literal] = None
+        scale: Optional[int] = None
+        comparison: Optional[URIRef] = None
+
+        if kind in ARITHMETIC_KINDS:
+            left, right = (operand_datatype(o) for o in operands)
+            if not (is_numeric(left) and is_numeric(right)):
+                raise ContractError(f"{iri} is a {name} with an operand that is not numeric (law srf:P8)")
+            expected = promoted(left, right, at_least_decimal=kind == QUOTIENT)
+            if str(datatype) != str(expected):
+                raise ContractError(
+                    f"{iri} is a {name} of {left} and {right}, so its result datatype is {expected} "
+                    f"and not {datatype} (law srf:P8)"
+                )
+        elif kind == ROUNDING:
+            operand_type = operand_datatype(operands[0])
+            if not is_numeric(operand_type):
+                raise ContractError(f"{iri} rounds an operand that is not numeric (law srf:P8)")
+            if str(datatype) != str(operand_type):
+                raise ContractError(
+                    f"{iri} rounds a {operand_type} so its result datatype is {operand_type} and not {datatype} (law srf:P8)"
+                )
+            raw_scale = self.g.value(iri, SRF.roundingScale, any=False)
+            if not isinstance(raw_scale, Literal) or str(raw_scale.datatype) != str(XSD.integer):
+                raise ContractError(f"{iri} states no integer rounding scale (law srf:P8)")
+            scale = int(raw_scale)
+        elif kind == TYPED_LITERAL:
+            raw = self.g.value(iri, SRF.typedValue, any=False)
+            if not isinstance(raw, Literal):
+                raise ContractError(f"{iri} is a typed literal expression with no literal value (law srf:P8)")
+            if str(raw.datatype) != str(datatype):
+                raise ContractError(
+                    f"{iri} states a literal of datatype {raw.datatype} and a result datatype {datatype} (law srf:P8)"
+                )
+            literal = raw
+        else:
+            assert kind == CHOICE
+            comparison = self._iri(iri, SRF.comparisonOperator, required=False)
+            if comparison is None or str(comparison) not in {str(o) for o in COMPARISON_OPERATORS}:
+                raise ContractError(f"{iri} is a choice with no comparison operator of the vocabulary (law srf:P8)")
+            left, right, when_true, when_false = (operand_datatype(o) for o in operands)
+            if not comparable(left, right):
+                raise ContractError(
+                    f"{iri} compares a {left} with a {right}, which are neither one datatype nor both numeric (law srf:P8)"
+                )
+            if str(comparison) in {str(o) for o in ORDERING_OPERATORS} and not (is_numeric(left) and is_numeric(right)):
+                raise ContractError(f"{iri} compares by order operands that are not numeric (law srf:P8)")
+            for branch in (when_true, when_false):
+                if str(branch) != str(datatype):
+                    raise ContractError(
+                        f"{iri} is a choice of datatype {datatype} with a branch of datatype {branch} (law srf:P8)"
+                    )
+
+        return Expression(
+            iri=iri,
+            kind=kind,
+            datatype=datatype,
+            operands=tuple(operands),
+            literal=literal,
+            scale=scale,
+            comparison=comparison,
         )
 
     def backend_policy(self, iri: URIRef) -> BackendPolicy:
@@ -509,6 +783,11 @@ class SurfaceGraphAnalyser:
                 f"candidate-evidence or required-evidence role binding (law srf:P2)"
             )
 
+        expression = self._derived_expression(iri, projection_kind, bindings)
+        construction = self._constructed_node(iri, projection_kind, bindings)
+        join = self._join_statement(iri, projection_kind, bindings)
+        expansion = self._expansion_statement(iri, projection_kind, bindings)
+
         policy_iri = self._iri(iri, SRF.backendPolicy, required=False)
         budget = self._literal(iri, SRF.populationBudget, required=False)
         return ProjectionContract(
@@ -522,6 +801,305 @@ class SurfaceGraphAnalyser:
             role_bindings=tuple(bindings),
             backend_policy=self.backend_policy(policy_iri) if policy_iri is not None else None,
             population_budget=int(budget) if budget is not None else None,
+            expression=expression,
+            construction=construction,
+            join=join,
+            expansion=expansion,
+        )
+
+    def _derived_expression(
+        self, iri: URIRef, projection_kind: URIRef, bindings: Sequence[RoleBinding]
+    ) -> Optional[Expression]:
+        """The expression a derivation states on its result-target binding, and none for any other kind (law srf:P6)."""
+        by_iri = {str(b.iri): b for b in bindings}
+        derived = [(b, self.g.value(b.iri, SRF.derivedAs, any=False)) for b in bindings]
+        stated = [(b, e) for b, e in derived if e is not None]
+        is_derivation = str(projection_kind) == str(SRF.DerivationProjection)
+        for binding, _ in stated:
+            if str(binding.role_kind) != str(SRF.ResultTargetRole) or not is_derivation:
+                raise ContractError(
+                    f"{iri} states an expression on {binding.iri}, which is not the result-target role binding "
+                    f"of a derivation (law srf:P6)"
+                )
+        if not is_derivation:
+            return None
+        if not stated:
+            raise ContractError(
+                f"{iri} is a derivation and states no expression on its result-target role binding (law srf:P6)"
+            )
+        target, root = stated[0]
+        if target.binds_property is None:
+            raise ContractError(
+                f"{iri} states an expression on {target.iri}, which binds no property to write the value on (law srf:P6)"
+            )
+        if not isinstance(root, URIRef):
+            raise ContractError(f"{iri} states an expression that is not named by an IRI (law srf:P6)")
+        expression = self.expression(root, iri, by_iri)
+        if target.datatype is None or str(target.datatype) != str(expression.datatype):
+            raise ContractError(
+                f"{iri} states a result-target datatype of {target.datatype} for an expression of "
+                f"datatype {expression.datatype} (law srf:P8)"
+            )
+        return expression
+
+    def _constructed_node(
+        self, iri: URIRef, projection_kind: URIRef, bindings: Sequence[RoleBinding]
+    ) -> Optional[ConstructedNode]:
+        """The node a graph construction states on its result-target binding, and none for any other kind (laws srf:P10 to srf:P13)."""
+        stated = [(b, self.g.value(b.iri, SRF.constructedAs, any=False)) for b in bindings]
+        stated = [(b, n) for b, n in stated if n is not None]
+        is_construction = str(projection_kind) == str(SRF.GraphConstructionProjection)
+        is_expansion = str(projection_kind) == str(SRF.ExpansionProjection)
+        for binding, _ in stated:
+            # An expansion states a construction beside its expansion statement, on the one binding (law srf:P22).
+            if str(binding.role_kind) != str(SRF.ResultTargetRole) or not (is_construction or is_expansion):
+                raise ContractError(
+                    f"{iri} states a construction on {binding.iri}, which is not the result-target role binding "
+                    f"of a graph construction or of an expansion (laws srf:P10, srf:P22)"
+                )
+        if not is_construction and not (is_expansion and stated):
+            return None
+        if not stated:
+            raise ContractError(
+                f"{iri} is a graph construction and states no construction on its result-target role binding (law srf:P10)"
+            )
+        link, node = stated[0]
+        if link.binds_property is None:
+            raise ContractError(
+                f"{iri} states a construction on {link.iri}, which binds no property to link each instance to its node (law srf:P10)"
+            )
+        if not isinstance(node, URIRef) or str(SRF.ConstructedNode) not in self._types(node):
+            raise ContractError(f"{iri} states a construction that is not a srf:ConstructedNode named by an IRI (law srf:P10)")
+        by_iri = {str(b.iri): b for b in bindings}
+
+        constructed_class = self._iri(node, SRF.constructedClass, required=False)
+        if constructed_class is None:
+            raise ContractError(f"{node} states no class for the node it constructs (law srf:P11)")
+        identity = self._iri(node, SRF.nodeIdentity, required=False)
+        allowed = (SRF.PerInstance, SRF.ByKey) + ((SRF.MemberNode,) if is_expansion else ())
+        if identity is None or str(identity) not in (str(i) for i in allowed):
+            raise ContractError(f"{node} states no identity, a node for each instance or for each value of a key, or the member itself for a node of an expansion (laws srf:P11, srf:P23)")
+
+        key_iris = sorted((k for k in self.g.objects(node, SRF.keyBinding)), key=str)
+        keyed = str(identity) == str(SRF.ByKey)
+        flag = self.g.value(node, SRF.keyMember, any=False)
+        key_member = isinstance(flag, Literal) and flag.toPython() is True
+        member_name = self._iri(node, SRF.memberName, required=False)
+        if not is_expansion and (flag is not None or member_name is not None):
+            raise ContractError(f"{node} states a key member or a member name and is not a node of an expansion (law srf:P23)")
+        if flag is not None and not isinstance(flag, Literal):
+            raise ContractError(f"{node} states a key member that is not a boolean (law srf:P24)")
+        if keyed and not key_iris and not key_member:
+            raise ContractError(f"{node} is keyed and names no key binding and no key member (laws srf:P11, srf:P24)")
+        if not keyed and (key_iris or key_member):
+            raise ContractError(f"{node} is not keyed and names a key binding or a key member (laws srf:P11, srf:P24)")
+        if str(identity) == str(SRF.MemberNode) and member_name is not None:
+            raise ContractError(f"{node} is the member itself and names a member name, which it never spells (law srf:P24)")
+        key: List[RoleBinding] = []
+        for value in key_iris:
+            binding = by_iri.get(str(value))
+            if binding is None or str(binding.role_kind) != str(SRF.RequiredEvidenceRole) or binding.binds_property is None:
+                raise ContractError(
+                    f"{node} names {value} as a key binding, which is not a required-evidence role binding of "
+                    f"{iri} that binds a property (law srf:P13)"
+                )
+            key.append(binding)
+        key.sort(key=lambda b: str(b.binds_property))
+
+        writes: List[WrittenValue] = []
+        for written in self.g.objects(node, SRF.writes):
+            prop = self._iri(written, SRF.writesProperty, required=False)
+            source = self._iri(written, SRF.fromBinding, required=False)
+            from_member = self.g.value(written, SRF.fromMember, any=False)
+            if from_member is not None and not (is_expansion and isinstance(from_member, Literal) and from_member.toPython() is True):
+                raise ContractError(f"{node} writes {prop} from the member, which only a node of an expansion does, and states it true (laws srf:P23, srf:P25)")
+            if prop is None or (source is None) == (from_member is None):
+                raise ContractError(f"{node} writes a value that states no property, or not exactly one of an evidence binding and the member (laws srf:P12, srf:P25)")
+            if from_member is not None:
+                writes.append(WrittenValue(property=prop, from_member=True))
+                continue
+            binding = by_iri.get(str(source))
+            if binding is None or str(binding.role_kind) not in EVIDENCE_ROLES or binding.binds_property is None:
+                raise ContractError(
+                    f"{node} writes {prop} from {source}, which is not an evidence role binding of {iri} that "
+                    f"binds a property (law srf:P12)"
+                )
+            writes.append(WrittenValue(property=prop, binding=binding))
+        if not writes:
+            raise ContractError(f"{node} writes no value (law srf:P11)")
+        writes.sort(key=lambda w: str(w.property))
+        for first, second in zip(writes, writes[1:]):
+            if str(first.property) == str(second.property):
+                raise ContractError(f"{node} writes {first.property} more than once (law srf:P11)")
+        return ConstructedNode(
+            iri=node,
+            constructed_class=constructed_class,
+            identity=identity,
+            key=tuple(key),
+            writes=tuple(writes),
+            link=link,
+            key_member=key_member,
+            member_name=member_name,
+        )
+
+    def _join_statement(
+        self, iri: URIRef, projection_kind: URIRef, bindings: Sequence[RoleBinding]
+    ) -> Optional[JoinStatement]:
+        """The relation a join states on its result-target binding, and none for any other kind (laws srf:P14 to srf:P17)."""
+        stated = [(b, self.g.value(b.iri, SRF.joinedAs, any=False)) for b in bindings]
+        stated = [(b, j) for b, j in stated if j is not None]
+        is_join = str(projection_kind) == str(SRF.JoinProjection)
+        for binding, _ in stated:
+            if str(binding.role_kind) != str(SRF.ResultTargetRole) or not is_join:
+                raise ContractError(
+                    f"{iri} states a join on {binding.iri}, which is not the result-target role binding of a join (law srf:P14)"
+                )
+        if not is_join:
+            return None
+        if not stated:
+            raise ContractError(f"{iri} is a join and states no join statement on its result-target role binding (law srf:P14)")
+        link, statement = stated[0]
+        if link.binds_property is None:
+            raise ContractError(
+                f"{iri} states a join on {link.iri}, which binds no property to link each instance to the instance it names (law srf:P14)"
+            )
+        if not isinstance(statement, URIRef) or str(SRF.JoinStatement) not in self._types(statement):
+            raise ContractError(f"{iri} states a join that is not a srf:JoinStatement named by an IRI (law srf:P14)")
+
+        # Neither count is required. A statement that states no match count means srf:AtMostOne and one that states no link count
+        # means srf:AnyNumber, and the lowering writes each into the scheme, so the compiled form leaves neither implicit.
+        matches = self._iri(statement, SRF.joinMatches, required=False) or SRF.AtMostOne
+        if str(matches) not in (str(SRF.AtMostOne), str(SRF.AnyNumber)):
+            raise ContractError(f"{statement} states a match count that is not srf:AtMostOne or srf:AnyNumber (law srf:P15)")
+        links = self._iri(statement, SRF.joinLinks, required=False) or SRF.AnyNumber
+        if str(links) not in (str(SRF.AtMostOne), str(SRF.AnyNumber)):
+            raise ContractError(f"{statement} states a link count that is not srf:AtMostOne or srf:AnyNumber (law srf:P15)")
+        pair_nodes = list(self.g.objects(statement, SRF.joinsOn))
+        if not pair_nodes:
+            raise ContractError(f"{statement} names no pair of bindings that must be equal (law srf:P15)")
+
+        carrier = self._iri(iri, SRF.carrier)
+        by_iri = {str(b.iri): b for b in bindings}
+
+        def side(pair, predicate) -> RoleBinding:
+            name = self._iri(pair, predicate, required=False)
+            if name is None:
+                raise ContractError(f"{statement} has a pair that names no {predicate} binding (law srf:P15)")
+            binding = by_iri.get(str(name))
+            if binding is None or str(binding.role_kind) not in EVIDENCE_ROLES or binding.binds_property is None:
+                raise ContractError(
+                    f"{statement} names {name}, which is not an evidence role binding of {iri} that binds a property (law srf:P16)"
+                )
+            return binding
+
+        pairs: List[JoinPair] = []
+        for node in pair_nodes:
+            left, right = side(node, SRF.joinLeft), side(node, SRF.joinRight)
+            if left.binds_carrier is not None and str(left.binds_carrier) != str(carrier):
+                raise ContractError(
+                    f"{statement} reads {left.iri} on the left, which names {left.binds_carrier} and not the carrier of {iri} (law srf:P16)"
+                )
+            if right.binds_carrier is None or str(right.binds_carrier) == str(carrier):
+                raise ContractError(
+                    f"{statement} reads {right.iri} on the right, which names no carrier other than the carrier of {iri} (law srf:P16)"
+                )
+            if str(left.role_kind) != str(right.role_kind):
+                raise ContractError(f"{statement} pairs {left.iri} and {right.iri}, which are not of one evidence kind (law srf:P17)")
+            if left.datatype is not None and right.datatype is None:
+                raise ContractError(
+                    f"{statement} pairs {left.iri}, which states a datatype, with {right.iri}, which states none to cast it to (law srf:P17)"
+                )
+            pairs.append(JoinPair(left=left, right=right))
+        pairs.sort(key=lambda p: (str(p.left.binds_property), str(p.right.binds_property)))
+
+        if len({str(p.right.binds_carrier) for p in pairs}) > 1:
+            raise ContractError(f"{statement} reads more than one second carrier (law srf:P16)")
+        if len({str(b.role_kind) for p in pairs for b in (p.left, p.right)}) > 1:
+            raise ContractError(f"{statement} is on a mix of required and candidate evidence (law srf:P17)")
+        return JoinStatement(
+            iri=statement,
+            pairs=tuple(pairs),
+            matches=matches,
+            links=links,
+            second_carrier=pairs[0].right.binds_carrier,
+            required=str(pairs[0].left.role_kind) == str(SRF.RequiredEvidenceRole),
+            link=link,
+        )
+
+    def _expansion_statement(
+        self, iri: URIRef, projection_kind: URIRef, bindings: Sequence[RoleBinding]
+    ) -> Optional[ExpansionStatement]:
+        """The relation an expansion states on its result-target binding, and none for any other kind (laws srf:P18 to srf:P21)."""
+        stated = [(b, self.g.value(b.iri, SRF.expandedAs, any=False)) for b in bindings]
+        stated = [(b, e) for b, e in stated if e is not None]
+        is_expansion = str(projection_kind) == str(SRF.ExpansionProjection)
+        for binding, _ in stated:
+            if str(binding.role_kind) != str(SRF.ResultTargetRole) or not is_expansion:
+                raise ContractError(
+                    f"{iri} states an expansion on {binding.iri}, which is not the result-target role binding of an expansion (law srf:P18)"
+                )
+        if not is_expansion:
+            return None
+        if not stated:
+            raise ContractError(f"{iri} is an expansion and states no expansion statement on its result-target role binding (law srf:P18)")
+        link, statement = stated[0]
+        if link.binds_property is None:
+            raise ContractError(
+                f"{iri} states an expansion on {link.iri}, which binds no property to write each member as (law srf:P18)"
+            )
+        if not isinstance(statement, URIRef) or str(SRF.ExpansionStatement) not in self._types(statement):
+            raise ContractError(f"{iri} states an expansion that is not a srf:ExpansionStatement named by an IRI (law srf:P18)")
+
+        carrier = self._iri(iri, SRF.carrier)
+        by_iri = {str(b.iri): b for b in bindings}
+        sources = list(self.g.objects(statement, SRF.expandsFrom))
+        if len(sources) != 1:
+            raise ContractError(f"{statement} names {len(sources)} bindings it expands from and not exactly one (law srf:P19)")
+        evidence = by_iri.get(str(sources[0]))
+        if evidence is None or str(evidence.role_kind) not in EVIDENCE_ROLES or evidence.binds_property is None:
+            raise ContractError(
+                f"{statement} expands from {sources[0]}, which is not an evidence role binding of {iri} that binds a property (law srf:P19)"
+            )
+        if evidence.binds_carrier is not None and str(evidence.binds_carrier) != str(carrier):
+            raise ContractError(
+                f"{statement} expands from {evidence.iri}, which names {evidence.binds_carrier} and not the carrier of {iri} (law srf:P19)"
+            )
+
+        named = list(self.g.objects(statement, SRF.expansionSource))
+        stated_paths = list(self.g.objects(statement, SRF.membersPath))
+        if len(named) + len(stated_paths) != 1:
+            raise ContractError(
+                f"{statement} states {len(named)} named sources and {len(stated_paths)} paths, and must state exactly one of them (law srf:P20)"
+            )
+        source: Optional[URIRef] = None
+        if named:
+            source = named[0] if isinstance(named[0], URIRef) else None
+            if str(source) == str(SRF.ListMembers):
+                path = shaclpath.list_members(evidence.binds_property)
+            elif str(source) == str(SRF.TransitiveClosure):
+                path = shaclpath.transitive_closure(evidence.binds_property)
+            else:
+                raise ContractError(f"{statement} states a source that is not srf:ListMembers or srf:TransitiveClosure (law srf:P20)")
+        else:
+            try:
+                path = shaclpath.read_path(self.g, stated_paths[0])
+            except shaclpath.PathError as error:
+                raise ContractError(f"{statement} states a members path that is not one an expansion states: {error} (law srf:P20)") from error
+            if evidence.binds_property not in shaclpath.properties(path):
+                raise ContractError(
+                    f"{statement} states a members path that does not read {evidence.binds_property}, the property of {evidence.iri} it expands from (law srf:P20)"
+                )
+        if link.binds_property in shaclpath.properties(path):
+            raise ContractError(
+                f"{statement} states members that read {link.binds_property}, the property {link.iri} writes, so the expansion would feed on its own output (law srf:P21)"
+            )
+        return ExpansionStatement(
+            iri=statement,
+            evidence=evidence,
+            path=path,
+            source=source,
+            required=str(evidence.role_kind) == str(SRF.RequiredEvidenceRole),
+            link=link,
         )
 
     def projection_contracts(self, only: Optional[str] = None) -> List[ProjectionContract]:

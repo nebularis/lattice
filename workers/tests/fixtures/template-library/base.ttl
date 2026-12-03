@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MPL-2.0
+# A template library for any source that describes things with a name and a note, at the foot of a chain of libraries. Its
+# templates state no source path. A library that reads it builds on them, and a scheme that reads that library gives the paths.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix tgt:  <http://example.org/tgt#> .
+@prefix base: <http://example.org/base#> .
+
+<http://example.org/library/base> a mork:MappingLibrary ;
+    skos:prefLabel "Base templates"@en ;
+    sh:declare [ sh:prefix "tgt" ; sh:namespace "http://example.org/tgt#"^^xsd:anyURI ] .
+
+base:Name a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/library/base> ;
+    skos:prefLabel "Name"@en ;
+    skos:definition "Writes a source value as the name of the node it sits beneath. The instantiation gives the path to the value."@en ;
+    mork:exactRBoxMatch tgt:name .
+
+base:Note a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/library/base> ;
+    skos:prefLabel "Note"@en ;
+    skos:definition "Writes a source value as the note of the node it sits beneath. The instantiation gives the path to the value."@en ;
+    mork:exactRBoxMatch tgt:note .

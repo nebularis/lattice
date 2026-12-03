@@ -174,6 +174,7 @@ cst:Defer a cst:ReviewDecision ; rdfs:comment "The proposal is set aside for lat
 cst:Meaning a cst:Target ; rdfs:comment "The meaning configuration, stated meaning in ins:, validated with Instrument's shapes." .
 cst:Review a cst:Target ; rdfs:comment "The review configuration, proposals and their decisions." .
 cst:Mapping a cst:Target ; rdfs:comment "The mapping configuration, MORK mapping schemes and the guards they name, validated with MORK's shapes." .
+cst:Projection a cst:Target ; rdfs:comment "The projection part of a surface step, a run of kind simulate over the compile job of the surface part. It is no configuration part of its own, since the projections are contracts of the surface part, and names the run that answers them." .
 
 cst:DocumentTemplate a owl:Class ;
     rdfs:comment "The sections a document drafted from it holds, and what each may hold." .
@@ -232,12 +233,16 @@ cst:Job a owl:Class ;
     rdfs:comment "One validation or compilation of one configuration graph against one baseline revision. Described in its own graph, whose IRI is the job's." .
 
 cst:JobKind a owl:Class ;
-    owl:equivalentClass [ a owl:Class ; owl:oneOf ( cst:Validate cst:Compile cst:Analyse cst:Assemble cst:Propose cst:DryRunJob cst:ToolCall cst:Rebuild ) ] .
+    owl:equivalentClass [ a owl:Class ; owl:oneOf ( cst:Validate cst:Compile cst:Analyse cst:Assemble cst:Propose cst:DryRunJob cst:ToolCall cst:Rebuild cst:SampleRun cst:SimulationStep ) ] .
 cst:Validate a cst:JobKind ; rdfs:comment "Validate the configuration and the baseline against the target's SHACL shapes." .
 cst:Compile a cst:JobKind ; rdfs:comment "Compile the configuration with the target's compiler." .
 cst:Rebuild a cst:JobKind ; rdfs:comment "Rebuild the studio's promotions whole from the store. A rebuild job names no workspace, target or input, and its update may carry the promotion graphs (ADR-A149 decision 14)." .
 cst:Fence a cst:JobKind ; rdfs:comment "Digest what an import leaves in the graph, so the workspace holds it, stored once and read only (ADR-A149 decision 6)." .
-cst:holdsImport a owl:ObjectProperty ; rdfs:domain cst:Workspace ; rdfs:range cst:Graph ; rdfs:comment "A fenced import the workspace holds, urn:lattice:studio:import:{digest}, labelled with rdfs:label. Its jobs read it as context." .
+cst:holdsImport a owl:ObjectProperty ; rdfs:domain cst:Workspace ; rdfs:range cst:Graph ; rdfs:comment "A fenced import the workspace holds, urn:lattice:studio:import:{digest}, labelled with rdfs:label, and with cst:declaresOntology and cst:declaresVersion where its document declares them. Its jobs read it as context." .
+cst:declaresOntology a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:comment "The ontology IRI the document of a fenced import declares, the one named owl:Ontology in it. A fence job's result gives it, and the writer copies it from the job onto the import's root in the workspace's description. Absent when the document declares no named ontology or several." .
+cst:declaresVersion a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:comment "The version IRI the ontology a fenced import declares gives with owl:versionIRI. Given only with cst:declaresOntology, and absent when the ontology has none or several." .
+cst:stagedAs a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:range xsd:string ; rdfs:comment "The name of the staged copy of an ontology document, under ontologies/ in the staged folder, in the index staging writes (SVA-B2b). The service finds a document through the index only and never gives the name to a client." .
+cst:Baseline a cst:Target ; rdfs:comment "The workspace's baseline, a target of validate jobs only. Its validation reports an owl:imports no held document declares, as a warning (SVA-Q7)." .
 cst:Publish a cst:JobKind ; rdfs:comment "Name the version a unit of the saved part would be published as, under ADR-A149's rule, writing nothing but the job." .
 cst:unit a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain cst:Job ; rdfs:comment "The root of the unit a publish job publishes." .
 cst:lineage a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:comment "The lineage a publish job names, the root's own IRI, a fnd:PersistentIdentity." .
@@ -300,12 +305,44 @@ cst:report a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain cst:Job ; 
 cst:code a owl:DatatypeProperty ; rdfs:domain sh:ValidationResult ; rdfs:range xsd:string ;
     rdfs:comment "The compiler's name for a finding, for example CrossAxisViolation. Absent on a SHACL finding." .
 
+cst:engine a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain sh:ValidationReport ; rdfs:range xsd:string ;
+    rdfs:comment "On the report of a sample run, what evaluated the mapping, for example mork_rdf and the store it ran on for an RDF source, Saxon-HE for an XML source and JOLT for a JSON source." .
+
 cst:artefact a owl:ObjectProperty ; rdfs:domain cst:Job ; rdfs:range cst:Artefact .
 
 cst:Transform a owl:Class ; rdfs:subClassOf cst:Job ;
     rdfs:comment "A run of a compile job's transforms over a sample source in XML or JSON, answered on the request that asked for it and never stored (ADR-A148)." .
-cst:compileJob a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain cst:Transform ; rdfs:range cst:Job ;
-    rdfs:comment "The compile job of the mapping part whose stylesheets or chains the run took." .
+cst:compileJob a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain [ a owl:Class ; owl:unionOf ( cst:Transform cst:Run ) ] ; rdfs:range cst:Job ;
+    rdfs:comment "The compile job whose compiled artefacts the run took: of the mapping part for a transform or a sample run, and of the part a simulation names for a simulation step." .
+
+cst:Run a owl:Class ; rdfs:subClassOf cst:Job ;
+    rdfs:comment "A run of a finished compile job's artefacts over an input that is not saved. It is accepted at once, stores nothing, is never listed and cannot be read again, and its result reaches the browser as frames (ADR-A154). Its cst:kind is cst:SampleRun or cst:SimulationStep." .
+cst:SampleRun a cst:JobKind ; rdfs:comment "A run of the compiled mapping part over a sample source, a run of kind sample. Its cst:target is cst:Mapping." .
+cst:SimulationStep a cst:JobKind ; rdfs:comment "One step of a simulator over a sample world, a run of kind simulate. Its cst:target is cst:Persistence, cst:Surface or cst:Projection." .
+cst:deadline a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain cst:Run ; rdfs:range xsd:dateTime ;
+    rdfs:comment "The absolute time by which the run must have ended. After it the broker drops a request no worker took, a worker stops the execution, and the accepting service instance ends the run with a failed frame." .
+
+# A step of a simulator, held in the graph <urn:lattice:studio:step> of a simulate run's input (SVA-P3, SVA-S2).
+cst:SimulationStepRequest a owl:Class ;
+    rdfs:comment "One step of a simulator, the request a simulate run carries beside its sample world. A persistence step names the compiled profile's class, the operation and the transaction time, and states each parameter of the operation. A surface step names cst:Surface as its part and the transaction time, and states its edit in graphs of its own." .
+cst:forClass a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain cst:SimulationStepRequest ;
+    rdfs:comment "The target class of the compiled profile the step runs an operation of, as dal:forTarget states it. Not cst:target, which names a part of the configuration." .
+cst:forDeployment a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain cst:SimulationStepRequest ;
+    rdfs:comment "The deployment of the compiled profile, as dal:forDeployment states it, where the class has more than one. Left out where the profile has none." .
+cst:forPart a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain cst:SimulationStepRequest ; rdfs:range cst:Target ;
+    rdfs:comment "The part of the configuration the step simulates, cst:Surface for a surface step. A persistence step names its class instead and leaves this out." .
+cst:operation a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain cst:SimulationStepRequest ; rdfs:range xsd:string ;
+    rdfs:comment "The operation to run, by the name the compiled profile gives it, as dal:forOperation does, for example cas-replace." .
+cst:transactionTime a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain cst:SimulationStepRequest ; rdfs:range xsd:dateTime ;
+    rdfs:comment "The time the step runs at, with a time zone. Each NOW() of the operation is replaced with it, and the month of a log graph is its month. The step never reads a clock (PRI-56)." .
+cst:parameter a owl:ObjectProperty ; rdfs:domain cst:SimulationStepRequest ; rdfs:range cst:StepParameter ;
+    rdfs:comment "A parameter of the operation, other than a payload and the request digest, which the caller library computes." .
+cst:StepParameter a owl:Class ;
+    rdfs:comment "The value of one parameter of a simulation step's operation." .
+cst:parameterName a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain cst:StepParameter ; rdfs:range xsd:string ;
+    rdfs:comment "The name of a parameter the operation declares, for example root or expectedSeq." .
+cst:parameterValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain cst:StepParameter ; rdfs:range xsd:string ;
+    rdfs:comment "The parameter's value as text, read by the kind the profile declares for it. An IRI as the IRI, a position or an epoch as a whole number, a string as it is." .
 
 cst:Artefact a owl:Class ;
     rdfs:comment "A file a compilation produced, kept as text so the author can read it." .

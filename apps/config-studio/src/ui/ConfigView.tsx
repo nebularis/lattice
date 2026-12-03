@@ -10,8 +10,11 @@ import { readPath, writePath, type Step } from "../rdf/path";
 import type { Issue } from "../rdf/report";
 import type { Part } from "../state";
 import { FieldControl, TermPicker } from "./Fields";
+import { PersistenceCanvas } from "./PersistenceCanvas";
+import { SurfaceCanvas } from "./SurfaceCanvas";
+import { PrefixesSection } from "./Prefixes";
 import { ConceptsSection, ExpansionSection, LineSection, ProfileTestsSection, RangesSection, ResolutionSection, TemporalSection, TestsSection } from "./Specials";
-import { Modal, SeverityIcon, useDismiss } from "./kit";
+import { Modal, SeverityIcon, Split, useDismiss } from "./kit";
 import { useStudio } from "./Workspace";
 
 export function ConfigView({ part, selected, field }: { part: Part; selected?: string; field?: string }) {
@@ -20,6 +23,10 @@ export function ConfigView({ part, selected, field }: { part: Part; selected?: s
   const [filter, setFilter] = useState("");
   const [adding, setAdding] = useState<Kind>();
   const [menu, setMenu] = useState(false);
+  // The canvas each part with one offers is chosen for that part alone.
+  const [canvases, setCanvases] = useState<Partial<Record<Part, boolean>>>({});
+  const canvas = canvases[part] ?? false;
+  const setCanvas = (on: boolean) => setCanvases((c) => ({ ...c, [part]: on }));
   const menuRef = useDismiss(menu, () => setMenu(false));
   const issues = studio.model.issues[part];
   const graph = studio.model.state.configs[part]!.current;
@@ -28,7 +35,7 @@ export function ConfigView({ part, selected, field }: { part: Part; selected?: s
   let group = "";
 
   return (
-    <div className="split">
+    <Split>
       <div className="list">
         <div className="list-head">
           <div className="row" style={{ position: "relative" }} ref={menuRef}>
@@ -82,7 +89,20 @@ export function ConfigView({ part, selected, field }: { part: Part; selected?: s
         })}
       </div>
       <div className="detail-pane">
-        {selected && graph.has(selected) ? (
+        {(part === "persistence" || part === "surface") && (
+          <div className="mode-switch" role="group" aria-label="Detail pane" style={{ margin: "12px 16px 0", maxWidth: 240 }}>
+            <button aria-pressed={!canvas} onClick={() => setCanvas(false)}>Details</button>
+            <button aria-pressed={canvas} onClick={() => setCanvas(true)}>Canvas</button>
+          </div>
+        )}
+        {part === "persistence" && canvas ? (
+          <PersistenceCanvas />
+        ) : part === "surface" && canvas ? (
+          <>
+            <SurfaceCanvas selected={selected} />
+            {selected && graph.has(selected) && <NodeEditor key={selected} part={part} node={selected} focusField={field} />}
+          </>
+        ) : selected && graph.has(selected) ? (
           <NodeEditor key={selected} part={part} node={selected} focusField={field} />
         ) : (
           <div className="empty">
@@ -93,7 +113,7 @@ export function ConfigView({ part, selected, field }: { part: Part; selected?: s
         )}
       </div>
       {adding && <AddNode part={part} kind={adding} onClose={() => setAdding(undefined)} />}
-    </div>
+    </Split>
   );
 }
 
@@ -156,12 +176,13 @@ function AddNode({ part, kind, onClose }: { part: Part; kind: Kind; onClose: () 
   );
 }
 
-export function NodeEditor({ part, node, focusField }: { part: Part; node: string; focusField?: string }) {
+/** `template` puts what a template says of itself first (SVA-Q88), and `warnings` are findings the compile made about a field that name no focus the field could be found by, such as a template with no label, which the library is the focus of. */
+export function NodeEditor({ part, node, focusField, template, warnings }: { part: Part; node: string; focusField?: string; template?: boolean; warnings?: Record<string, Issue[]> }) {
   const studio = useStudio();
   const { vocab, baseline, model } = studio;
   const graph = model.state.configs[part]!.current;
   const kind = kindOf(graph, node, part);
-  const sections = useMemo(() => (kind ? sectionsFor(kind, vocab) : []), [kind?.type, vocab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sections = useMemo(() => (kind ? sectionsFor(kind, vocab, template) : []), [kind?.type, vocab, template]); // eslint-disable-line react-hooks/exhaustive-deps
   const issues = model.issues[part].filter((i) => concerns(graph, node, i));
   const placed = new Set(sections.flatMap((s) => s.fields.map((f) => f.property)));
   const loose = issues.filter((i) => !i.path || !placed.has(i.path));
@@ -211,7 +232,7 @@ export function NodeEditor({ part, node, focusField }: { part: Part; node: strin
           ) : (
             <div className="fields">
               {s.fields.map((f) => {
-                const errors = issues.filter((i) => i.path === f.property);
+                const errors = [...issues.filter((i) => i.path === f.property), ...(warnings?.[f.property] ?? [])];
                 return (
                   <div className="field" key={f.property} id={fieldId(f.property)}>
                     <div className="label">
@@ -267,6 +288,8 @@ function Special({ kind, part, node }: { kind: SpecialKind; part: Part; node: st
       return <LineSection node={node} />;
     case "profileTests":
       return <ProfileTestsSection />;
+    case "prefixes":
+      return <PrefixesSection part={part} node={node} />;
   }
 }
 

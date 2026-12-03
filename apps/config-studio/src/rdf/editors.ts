@@ -13,7 +13,7 @@ export type { ConfigPart as Part } from "./split";
 import type { ConfigPart as Part } from "./split";
 
 /** A section the vocabulary cannot derive, drawn by its own component. */
-export type Special = "path" | "concepts" | "temporal" | "resolution" | "expansion" | "tests" | "ranges" | "line" | "profileTests";
+export type Special = "path" | "concepts" | "temporal" | "resolution" | "expansion" | "tests" | "ranges" | "line" | "profileTests" | "prefixes";
 
 export interface Section {
   title: string;
@@ -61,11 +61,23 @@ const MAPPING_SECTIONS: Section[] = [
   { title: "Structure", fields: [LABEL, MORK("compositeBroaderMapping"), MORK("templateMapping"), MORK("mappingScheme"), MORK("weighting"), MORK("mappingNote")] },
 ];
 
+/** What a template says of itself, which a card for it is built from (SVA-Q77, SVA-Q88). A label and a definition are warned for where missing, and the other two are optional. */
+const ABOUT_A_TEMPLATE: Section = { title: "About the template", fields: [SKOS("prefLabel"), SKOS("definition"), SKOS("scopeNote"), SKOS("example")] };
+
 export const KINDS: Kind[] = [
   { type: MORK("Datum"), part: "mapping", title: "Datum", plural: "Data", creatable: false, sections: MAPPING_SECTIONS },
   { type: MORK("DataMapping"), part: "mapping", title: "Data mapping", plural: "Data mappings", creatable: false, sections: MAPPING_SECTIONS },
   { type: MORK("DataConcept"), part: "mapping", title: "Source concept", plural: "Source concepts", creatable: false, sections: [{ title: "Source", fields: [LABEL, MORK("path"), MORK("representedAs")] }] },
   { type: MORK("MappingScheme"), part: "mapping", title: "Mapping scheme", plural: "Mapping schemes", creatable: false, sections: [{ title: "Scheme", fields: [LABEL, MORK("compilationMode")] }] },
+  // A library is named so a card says "Template library", since the library part of the studio holds forms.
+  {
+    type: MORK("MappingLibrary"),
+    part: "mapping",
+    title: "Template library",
+    plural: "Template libraries",
+    creatable: false,
+    sections: [{ title: "Template library", fields: [SKOS("prefLabel"), MORK("readsLibrary")] }, { title: "Prefixes", special: "prefixes" }],
+  },
   // The contract builder's views draw these (ADR-A138). A form's elements are listed by their kinds, derived from the vocabulary.
   { type: CST("Assembly"), part: "assembly", title: "Assembly", plural: "Assemblies", creatable: false },
   {
@@ -339,8 +351,8 @@ export interface ResolvedSection {
   fields: Field[];
 }
 
-/** The sections and fields of a node's editor. */
-export function sectionsFor(kind: Kind, vocab: Vocabulary): ResolvedSection[] {
+/** The sections and fields of a node's editor. A template, a mapping of a library or one another mapping names, has its annotations first. */
+export function sectionsFor(kind: Kind, vocab: Vocabulary, template = false): ResolvedSection[] {
   const placed = new Set<string>();
   const resolve = (section: Section): ResolvedSection => {
     const ordered = [
@@ -356,7 +368,7 @@ export function sectionsFor(kind: Kind, vocab: Vocabulary): ResolvedSection[] {
     }
     return { title: section.title, special: section.special, fields };
   };
-  if (kind.sections) return kind.sections.map(resolve);
+  if (kind.sections) return (template && kind.part === "mapping" ? [ABOUT_A_TEMPLATE, ...kind.sections] : kind.sections).map(resolve);
   const sections = [];
   if (kind.part === "persistence" && vocab.ancestors(kind.type).some((c) => DIMENSIONS.includes(c) || c === DAL("IdentityProfile"))) {
     sections.push(resolve(APPLIES_TO));

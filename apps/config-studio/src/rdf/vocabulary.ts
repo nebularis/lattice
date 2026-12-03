@@ -73,6 +73,7 @@ const OVERRIDES: Record<string, Override> = {
   [MORK("compositeBroaderMapping")]: { kind: "reference", single: true, range: MORK("DataMapping") },
   [MORK("templateMapping")]: { kind: "reference", single: true, range: MORK("DataMapping") },
   [MORK("appliesWhen")]: { kind: "reference", single: true, range: SH("NodeShape") },
+  [MORK("readsLibrary")]: { kind: "reference", single: false, range: MORK("MappingLibrary"), label: "Template libraries it reads" },
   [MORK("mappingScheme")]: { kind: "reference", single: true, range: MORK("MappingScheme") },
   [MORK("mappingFor")]: { kind: "iri", single: true },
   [MORK("mappingNote")]: { kind: "text", single: true },
@@ -98,6 +99,9 @@ const OVERRIDES: Record<string, Override> = {
   // SKOS is not among the vocabularies the studio is served.
   [SKOS("prefLabel")]: { kind: "text", single: true, label: "Preferred label", lang: "en" },
   [SKOS("definition")]: { kind: "text", single: true, label: "Definition", lang: "en" },
+  // What a template says of when to use it and how, as a card for it is built (SVA-Q77). A template may have several examples.
+  [SKOS("scopeNote")]: { kind: "text", single: true, label: "When to use it", lang: "en" },
+  [SKOS("example")]: { kind: "text", single: false, label: "Examples", lang: "en" },
   [SKOS("broader")]: { kind: "reference", single: false, range: SKOS("Concept"), label: "Broader concept" },
   [SKOS("inScheme")]: { kind: "reference", single: true, range: VOC("ConceptScheme"), label: "In scheme" },
   [SKOS("notation")]: { kind: "text", single: true, label: "Notation" },

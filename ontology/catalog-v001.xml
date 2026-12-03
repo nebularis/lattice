@@ -4,7 +4,7 @@
 <catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog" prefer="public">
     <uri name="http://www.nebularis.org/ontologies/Governance" uri="mork/examples/Governance/GovernanceAndVersioning.ttl"/>
     <uri name="http://www.nebularis.org/ontologies/Mork" uri="mork/spec/Mork.ttl"/>
-    <uri name="http://www.nebularis.org/ontologies/Mork/0.22.0" uri="mork/spec/Mork.ttl"/>
+    <uri name="http://www.nebularis.org/ontologies/Mork/0.23.0" uri="mork/spec/Mork.ttl"/>
     <uri name="http://www.nebularis.org/ontologies/Petstore" uri="mork/examples/Zoo/Petstore.ttl"/>
     <uri name="http://www.nebularis.org/ontologies/UncertainMappings" uri="mork/examples/Zoo/UncertainMappings.ttl"/>
     <uri name="http://www.nebularis.org/ontologies/Zoo" uri="mork/examples/Zoo/Zoo.ttl"/>
@@ -37,7 +37,7 @@
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/eligibility-vocab/0.22.0" uri="eligibility/vocab/eligibility-vocab.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.22.0" uri="eligibility/spec/eligibility.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/executable" uri="mork/spec/Executable.ttl"/>
-    <uri name="https://www.nebularis.org/neuro-semantic/lattice/executable/0.22.0" uri="mork/spec/Executable.ttl"/>
+    <uri name="https://www.nebularis.org/neuro-semantic/lattice/executable/0.23.0" uri="mork/spec/Executable.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/foundation-vocab/0.22.0" uri="foundation/vocab/foundation-vocab.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0" uri="foundation/spec/foundation.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/instrument-acts/0.22.0" uri="instrument/spec/instrument-acts.ttl"/>
@@ -64,15 +64,15 @@
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/party/0.22.0" uri="party/spec/party.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/persistence" uri="persistence/spec/persistence.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/persistence-store" uri="persistence/spec/persistence-store.ttl"/>
-    <uri name="https://www.nebularis.org/neuro-semantic/lattice/persistence-store/0.23.0" uri="persistence/spec/persistence-store.ttl"/>
-    <uri name="https://www.nebularis.org/neuro-semantic/lattice/persistence/0.23.0" uri="persistence/spec/persistence.ttl"/>
+    <uri name="https://www.nebularis.org/neuro-semantic/lattice/persistence-store/0.24.0" uri="persistence/spec/persistence-store.ttl"/>
+    <uri name="https://www.nebularis.org/neuro-semantic/lattice/persistence/0.24.0" uri="persistence/spec/persistence.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/persistent-foundation" uri="persistence/spec/persistent-foundation.ttl"/>
-    <uri name="https://www.nebularis.org/neuro-semantic/lattice/persistent-foundation/0.23.0" uri="persistence/spec/persistent-foundation.ttl"/>
+    <uri name="https://www.nebularis.org/neuro-semantic/lattice/persistent-foundation/0.24.0" uri="persistence/spec/persistent-foundation.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/quantification/0.22.0" uri="quantification/spec/quantification.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/spc" uri="spc/spec/spc.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/spc/0.20.0" uri="spc/spec/spc.ttl"/>
-    <uri name="https://www.nebularis.org/neuro-semantic/lattice/surface-vocab/0.22.0" uri="surface/vocab/surface-vocab.ttl"/>
-    <uri name="https://www.nebularis.org/neuro-semantic/lattice/surface/0.22.0" uri="surface/spec/surface.ttl"/>
+    <uri name="https://www.nebularis.org/neuro-semantic/lattice/surface-vocab/0.23.0" uri="surface/vocab/surface-vocab.ttl"/>
+    <uri name="https://www.nebularis.org/neuro-semantic/lattice/surface/0.23.0" uri="surface/spec/surface.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/v-rig" uri="v-rig/spec/v-rig.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/v-rig-vocab" uri="v-rig/vocab/v-rig-vocab.ttl"/>
     <uri name="https://www.nebularis.org/neuro-semantic/lattice/v-rig-vocab/0.1.0" uri="v-rig/vocab/v-rig-vocab.ttl"/>

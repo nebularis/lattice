@@ -134,3 +134,94 @@ def describe_term(term: str, layers: Iterable[str]) -> str:
         lines.append("laws and shapes:")
         lines += [f"- {' '.join(m.split())}" for m in messages]
     return "\n".join(lines) + "\n"
+
+
+# ---- a template of a library (SVA-Q91) -------------------------------------------------------------------------------------
+
+def _mcn_value(value, names) -> str:
+    from rdflib import Literal
+
+    if isinstance(value, Literal):
+        text = str(value).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
+        if value.language:
+            return f'"{text}"@{value.language}'
+        if value.datatype and str(value.datatype) != "http://www.w3.org/2001/XMLSchema#string":
+            return f'"{text}"^{names.curie(value.datatype)}'
+        return f'"{text}"'
+    return names.curie(value)
+
+
+def template_mcn(g: Graph, template: URIRef, names) -> str:
+    """The template and every mapping beneath it in MCN, which is what a proposal writes to instantiate it and what an author
+    reads to see what it states. Each line is a node with the codes of the codebook, and a term the codebook has no code for is
+    written as a CURIE. A node a template gives as a collection of its children is left to its members, which are written."""
+    import mcn_codebook as cb
+    from rdflib import BNode, Literal
+
+    from .cards import MORK, _parts
+
+    type_codes = {spec.curie: code for code, spec in cb.TYPES.items()}
+    property_codes = {spec.curie: code for code, spec in cb.PROPERTIES.items() if spec.kind != cb.KIND_POLYMORPHIC}
+    nodes, pending = [], [template]
+    while pending:
+        node = pending.pop(0)
+        if node not in nodes:
+            nodes.append(node)
+            pending += [c for c in _parts(g, node) if (c, MORK.mappingScheme, None) in g]
+    names.trail = set()
+    lines = []
+    for node in nodes:
+        types = sorted(names.curie(t) for t in g.objects(node, RDF.type) if t != OWL.NamedIndividual and isinstance(t, URIRef))
+        tokens = [names.curie(node), "+".join(type_codes.get(t, t) for t in types) or "M"]
+        by_property: dict = {}
+        for p, o in g.predicate_objects(node):
+            if p == RDF.type or isinstance(o, BNode) or (p == MORK.compositeNarrowerMapping and (o, RDF.type, SKOS.OrderedCollection) in g):
+                continue
+            by_property.setdefault(p, []).append(o)
+        order = {spec.curie: n for n, spec in enumerate(cb.PROPERTIES.values())}
+        for p in sorted(by_property, key=lambda p: (order.get(names.curie(p), len(order)), names.curie(p))):
+            curie = names.curie(p)
+            values = sorted(by_property[p], key=lambda o: (isinstance(o, Literal), str(o), getattr(o, "language", None) or ""))
+            tokens += [property_codes.get(curie, curie), ",".join(_mcn_value(o, names) for o in values)]
+        lines.append(" ".join(tokens))
+    predeclared = {ns: p for p, ns in cb.PREDECLARED_PREFIXES.items()}
+    declarations = [f"@p {prefix}=<{ns}>" for prefix, ns in sorted(names.trail) if predeclared.get(ns) != prefix]
+    return "\n".join(declarations + ["%X"] + lines) + "\n"
+
+
+def describe_template(g: Graph, term: str) -> Optional[str]:
+    """A template of the libraries of `g` in depth, a CURIE as its card gives it or an IRI: its definition, when to use it and
+    its examples in full, what it writes, where it sits, its slots, and the template in MCN. None where `term` is no template
+    of `g`, so the caller reads it as one of LATTICE's terms."""
+    from .cards import MORK, _children, _is_slot, _parts, _read_templates, _writes
+
+    cards, names, homes = _read_templates(g)
+    card = next((c for c in cards if term in (c.curie, str(c.iri))), None)
+    if card is None:
+        return None
+    t = card.iri
+    lines = [f"# {card.curie} (template), in {', '.join(names.curie(h) for h in homes[t])}", f"label: {card.label}"]
+    for name, predicate in (("definition", SKOS.definition), ("when to use", SKOS.scopeNote)):
+        text = _one(g, t, (predicate,))
+        if text:
+            lines.append(f"{name}: {' '.join(text.split())}")
+    examples = sorted({" ".join(str(o).split()) for o in g.objects(t, SKOS.example)})
+    if examples:
+        lines += ["examples:"] + [f"- {e}" for e in examples]
+    parents = sorted((p for p in homes if t in _parts(g, p)), key=str)
+    if parents:
+        lines.append("part of: " + ", ".join(names.curie(p) for p in parents))
+    used = sorted((o for o in g.objects(t, MORK.templateMapping) if isinstance(o, URIRef)), key=str)
+    if used:
+        lines.append("instantiates: " + ", ".join(names.curie(o) for o in used))
+    writes = _writes(g, t, names)
+    if writes:
+        lines.append("writes: " + ", ".join(writes))
+    slots = [c for c in _children(g, t) if _is_slot(g, c)]
+    if slots:
+        lines.append("slots, each for the instantiation to give a path, in a child of its own that names it with mork:templateBinding (mcn tb):")
+        lines += [f"- {names.curie(c)} writes {' and '.join(_writes(g, c, names)) or 'nothing the template names'}" for c in slots]
+    elif _is_slot(g, t) and any(w.startswith(("property", "inverse", "broader property")) for w in writes):
+        lines.append("path: the instantiation gives it, on its own mapping")
+    lines += ["mcn:", template_mcn(g, t, names).rstrip("\n")]
+    return "\n".join(lines) + "\n"

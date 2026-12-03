@@ -118,10 +118,10 @@ srf:EnumerablePopulationShape a sh:NodeShape ;
 		sh:select """
 			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
 			SELECT $this WHERE {
-				VALUES ?perValueForm { srf:NominalClass srf:MembershipAssertion }
 				$this srf:indexForm ?perValueForm ;
 					  srf:valuePopulation ?population .
 				?population a srf:RangePartitionPopulation .
+				FILTER (?perValueForm IN (srf:NominalClass, srf:MembershipAssertion))
 			}
 		"""
 	] .
@@ -159,15 +159,15 @@ srf:CrosswalkRelationRequiredShape a sh:NodeShape ;
 			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
 			SELECT $this WHERE {
 				{
-					VALUES ?crosswalk { srf:CrosswalkExact srf:CrosswalkInexact }
 					$this srf:sourceFidelity ?crosswalk .
+					FILTER (?crosswalk IN (srf:CrosswalkExact, srf:CrosswalkInexact))
 					FILTER NOT EXISTS { $this srf:viaMatchRelation ?relation }
 				}
 				UNION
 				{
-					VALUES ?direct { srf:ExactSource srf:DerivedSource }
 					$this srf:sourceFidelity ?direct .
 					$this srf:viaMatchRelation ?declaredRelation .
+					FILTER (?direct IN (srf:ExactSource, srf:DerivedSource))
 				}
 			}
 		"""
@@ -198,8 +198,8 @@ srf:PromotionSignatureDisciplineShape a sh:NodeShape ;
 					  srf:targetNamespace ?namespace .
 				FILTER (!STRSTARTS(STR(?promoted), STR(?namespace)))
 				{
-					VALUES ?lossy { srf:DerivedSource srf:CrosswalkInexact }
 					$this srf:sourceFidelity ?lossy .
+					FILTER (?lossy IN (srf:DerivedSource, srf:CrosswalkInexact))
 				}
 				UNION
 				{ $this srf:realisationMode srf:DefinitionOnly }
@@ -227,10 +227,10 @@ srf:InexactPromotionAuthorityShape a sh:NodeShape ;
 		sh:select """
 			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
 			SELECT $this WHERE {
-				VALUES ?lossy { srf:DerivedSource srf:CrosswalkInexact }
 				$this srf:coversContract ?contract ;
 					  srf:derivationAuthority ?authority .
 				?contract srf:sourceFidelity ?lossy .
+				FILTER (?lossy IN (srf:DerivedSource, srf:CrosswalkInexact))
 				FILTER (?authority != srf:Advisory)
 			}
 		"""
@@ -368,12 +368,12 @@ srf:ProjectionEvidenceRequiredForJoinOrDerivationShape a sh:NodeShape ;
 		sh:select """
 			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
 			SELECT $this WHERE {
-				VALUES ?evidenceKind { srf:JoinProjection srf:DerivationProjection }
 				$this srf:projectionKind ?evidenceKind .
+				FILTER (?evidenceKind IN (srf:JoinProjection, srf:DerivationProjection))
 				FILTER NOT EXISTS {
 					$this srf:hasRoleBinding ?binding .
-					VALUES ?evidenceRole { srf:CandidateEvidenceRole srf:RequiredEvidenceRole }
 					?binding srf:roleKind ?evidenceRole .
+					FILTER (?evidenceRole IN (srf:CandidateEvidenceRole, srf:RequiredEvidenceRole))
 				}
 			}
 		"""
@@ -386,11 +386,11 @@ srf:ProjectionRoleKindSingletonShape a sh:NodeShape ;
 		sh:select """
 			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
 			SELECT $this WHERE {
-				VALUES ?singletonRole { srf:EvaluationSubjectRole srf:ResultTargetRole srf:ClosureBasisRole }
 				$this srf:hasRoleBinding ?first, ?second .
 				?first srf:roleKind ?singletonRole .
 				?second srf:roleKind ?singletonRole .
 				FILTER (?first != ?second)
+				FILTER (?singletonRole IN (srf:EvaluationSubjectRole, srf:ResultTargetRole, srf:ClosureBasisRole))
 			}
 		"""
 	] .
@@ -418,6 +418,815 @@ srf:ProjectionDeterministicOnlyLLMPolicyShape a sh:NodeShape ;
 				$this srf:deterministicOnly true ;
 					  srf:llmCompletionPolicy ?policy .
 				FILTER (?policy != srf:NoLLMCompletion)
+			}
+		"""
+	] .
+
+srf:DerivationExpressionRequiredShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionContract ;
+	sh:sparql [
+		sh:message "A derivation projection states no expression on its result-target role binding. Discharges srf:P6." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:projectionKind srf:DerivationProjection .
+				FILTER NOT EXISTS {
+					$this srf:hasRoleBinding ?binding .
+					?binding srf:roleKind srf:ResultTargetRole ;
+						srf:derivedAs ?expression .
+				}
+			}
+		"""
+	] .
+
+srf:DerivationResultPropertyRequiredShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionContract ;
+	sh:sparql [
+		sh:message "The result-target role binding of a derivation projection binds no property, so there is nothing to write the value on. Discharges srf:P6." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:projectionKind srf:DerivationProjection ;
+					srf:hasRoleBinding ?binding .
+				?binding srf:roleKind srf:ResultTargetRole .
+				FILTER NOT EXISTS { ?binding srf:bindsProperty ?property }
+			}
+		"""
+	] .
+
+srf:ProjectionExpressionPlacementShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionRoleBinding ;
+	sh:sparql [
+		sh:message "A role binding states an expression and is not the result-target role binding of a derivation projection. Discharges srf:P6." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:derivedAs ?expression .
+				FILTER NOT EXISTS {
+					$this srf:roleKind srf:ResultTargetRole .
+					?contract srf:hasRoleBinding $this ;
+						srf:projectionKind srf:DerivationProjection .
+				}
+			}
+		"""
+	] .
+
+srf:ProjectionExpressionReachedShape a sh:NodeShape ;
+	sh:targetClass srf:SumExpression , srf:DifferenceExpression , srf:ProductExpression , srf:QuotientExpression ,
+		srf:TypedLiteralExpression , srf:RoundingExpression , srf:ChoiceExpression ;
+	sh:sparql [
+		sh:message "A projection expression is not reached from the result-target role binding of any derivation, so no contract states it. Discharges srf:P6." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this a ?kind .
+				FILTER NOT EXISTS {
+					$this (^srf:leftOperand|^srf:rightOperand|^srf:roundedOperand|^srf:comparedLeft|^srf:comparedRight|^srf:whenTrue|^srf:whenFalse)* ?root .
+					?binding srf:derivedAs ?root .
+				}
+			}
+		"""
+	] .
+
+srf:ProjectionOperandEvidenceShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionContract ;
+	sh:sparql [
+		sh:message "An operand of the contract's expression is neither an expression nor a candidate-evidence or required-evidence role binding of this contract that binds a property. Discharges srf:P7." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:hasRoleBinding/srf:derivedAs ?root .
+				?root (srf:leftOperand|srf:rightOperand|srf:roundedOperand|srf:comparedLeft|srf:comparedRight|srf:whenTrue|srf:whenFalse)* ?node .
+				?node (srf:leftOperand|srf:rightOperand|srf:roundedOperand|srf:comparedLeft|srf:comparedRight|srf:whenTrue|srf:whenFalse) ?value .
+				FILTER NOT EXISTS {
+					?value a ?kind .
+					FILTER (?kind IN (srf:SumExpression, srf:DifferenceExpression, srf:ProductExpression, srf:QuotientExpression,
+						srf:TypedLiteralExpression, srf:RoundingExpression, srf:ChoiceExpression))
+				}
+				FILTER NOT EXISTS {
+					$this srf:hasRoleBinding ?value .
+					?value srf:roleKind ?role ;
+						srf:bindsProperty ?property .
+					FILTER (?role IN (srf:RequiredEvidenceRole, srf:CandidateEvidenceRole))
+				}
+			}
+		"""
+	] .
+
+srf:ProjectionOperandTypedShape a sh:NodeShape ;
+	sh:targetClass srf:SumExpression , srf:DifferenceExpression , srf:ProductExpression , srf:QuotientExpression ,
+		srf:TypedLiteralExpression , srf:RoundingExpression , srf:ChoiceExpression ;
+	sh:sparql [
+		sh:message "An operand states no datatype, neither a result datatype as an expression nor a binding datatype as a role binding. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this (srf:leftOperand|srf:rightOperand|srf:roundedOperand|srf:comparedLeft|srf:comparedRight|srf:whenTrue|srf:whenFalse) ?value .
+				FILTER NOT EXISTS { ?value (srf:resultDatatype|srf:bindsDatatype) ?datatype }
+			}
+		"""
+	] .
+
+srf:ProjectionOperandNumericShape a sh:NodeShape ;
+	sh:targetClass srf:SumExpression , srf:DifferenceExpression , srf:ProductExpression , srf:QuotientExpression ,
+		srf:TypedLiteralExpression , srf:RoundingExpression , srf:ChoiceExpression ;
+	sh:sparql [
+		sh:message "An operand of arithmetic or rounding is not numeric. Its datatype is none of xsd:integer, xsd:decimal, xsd:float and xsd:double. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this (srf:leftOperand|srf:rightOperand|srf:roundedOperand) ?value .
+				?value (srf:resultDatatype|srf:bindsDatatype) ?datatype .
+				FILTER (?datatype NOT IN (xsd:integer, xsd:decimal, xsd:float, xsd:double))
+			}
+		"""
+	] .
+
+srf:ProjectionOrderingOperandsShape a sh:NodeShape ;
+	sh:targetClass srf:ChoiceExpression ;
+	sh:sparql [
+		sh:message "A choice compares by order and one of its compared operands is not numeric. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this srf:comparisonOperator ?operator ;
+					(srf:comparedLeft|srf:comparedRight) ?value .
+				?value (srf:resultDatatype|srf:bindsDatatype) ?datatype .
+				FILTER (?operator IN (srf:LessThan, srf:LessThanOrEqual, srf:GreaterThanOrEqual, srf:GreaterThan))
+				FILTER (?datatype NOT IN (xsd:integer, xsd:decimal, xsd:float, xsd:double))
+			}
+		"""
+	] .
+
+srf:ProjectionComparedOperandsShape a sh:NodeShape ;
+	sh:targetClass srf:ChoiceExpression ;
+	sh:sparql [
+		sh:message "A choice compares two operands of different datatypes that are not both numeric. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this srf:comparedLeft ?left ;
+					srf:comparedRight ?value .
+				?left (srf:resultDatatype|srf:bindsDatatype) ?leftType .
+				?value (srf:resultDatatype|srf:bindsDatatype) ?rightType .
+				FILTER (?leftType != ?rightType)
+				FILTER (!(?leftType IN (xsd:integer, xsd:decimal, xsd:float, xsd:double) && ?rightType IN (xsd:integer, xsd:decimal, xsd:float, xsd:double)))
+			}
+		"""
+	] .
+
+srf:ProjectionBranchDatatypeShape a sh:NodeShape ;
+	sh:targetClass srf:ChoiceExpression ;
+	sh:sparql [
+		sh:message "A branch of a choice has a datatype other than the choice's own result datatype. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:resultDatatype ?actual ;
+					(srf:whenTrue|srf:whenFalse) ?value .
+				?value (srf:resultDatatype|srf:bindsDatatype) ?branchType .
+				FILTER (?branchType != ?actual)
+			}
+		"""
+	] .
+
+srf:ProjectionArithmeticDatatypeShape a sh:NodeShape ;
+	sh:targetClass srf:SumExpression , srf:DifferenceExpression , srf:ProductExpression ;
+	sh:sparql [
+		sh:message "The result datatype of a sum, difference or product is not the wider of its operands' datatypes under numeric promotion. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this srf:leftOperand ?left ;
+					srf:rightOperand ?right ;
+					srf:resultDatatype ?actual .
+				?left (srf:resultDatatype|srf:bindsDatatype) ?leftType .
+				?right (srf:resultDatatype|srf:bindsDatatype) ?rightType .
+				BIND(IF(?leftType = xsd:integer, 1, IF(?leftType = xsd:decimal, 2, IF(?leftType = xsd:float, 3, IF(?leftType = xsd:double, 4, 0)))) AS ?leftRank)
+				BIND(IF(?rightType = xsd:integer, 1, IF(?rightType = xsd:decimal, 2, IF(?rightType = xsd:float, 3, IF(?rightType = xsd:double, 4, 0)))) AS ?rightRank)
+				BIND(IF(?leftRank > ?rightRank, ?leftRank, ?rightRank) AS ?widest)
+				BIND(IF(?widest > 1, ?widest, 1) AS ?rank)
+				BIND(IF(?rank = 1, xsd:integer, IF(?rank = 2, xsd:decimal, IF(?rank = 3, xsd:float, xsd:double))) AS ?expected)
+				BIND(?actual AS ?value)
+				FILTER (?leftRank > 0 && ?rightRank > 0 && ?actual != ?expected)
+			}
+		"""
+	] .
+
+srf:ProjectionQuotientDatatypeShape a sh:NodeShape ;
+	sh:targetClass srf:QuotientExpression ;
+	sh:sparql [
+		sh:message "The result datatype of a quotient is not the wider of its operands' datatypes under numeric promotion, and at least xsd:decimal. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+			SELECT $this ?value WHERE {
+				$this srf:leftOperand ?left ;
+					srf:rightOperand ?right ;
+					srf:resultDatatype ?actual .
+				?left (srf:resultDatatype|srf:bindsDatatype) ?leftType .
+				?right (srf:resultDatatype|srf:bindsDatatype) ?rightType .
+				BIND(IF(?leftType = xsd:integer, 1, IF(?leftType = xsd:decimal, 2, IF(?leftType = xsd:float, 3, IF(?leftType = xsd:double, 4, 0)))) AS ?leftRank)
+				BIND(IF(?rightType = xsd:integer, 1, IF(?rightType = xsd:decimal, 2, IF(?rightType = xsd:float, 3, IF(?rightType = xsd:double, 4, 0)))) AS ?rightRank)
+				BIND(IF(?leftRank > ?rightRank, ?leftRank, ?rightRank) AS ?widest)
+				BIND(IF(?widest > 2, ?widest, 2) AS ?rank)
+				BIND(IF(?rank = 1, xsd:integer, IF(?rank = 2, xsd:decimal, IF(?rank = 3, xsd:float, xsd:double))) AS ?expected)
+				BIND(?actual AS ?value)
+				FILTER (?leftRank > 0 && ?rightRank > 0 && ?actual != ?expected)
+			}
+		"""
+	] .
+
+srf:ProjectionRoundingDatatypeShape a sh:NodeShape ;
+	sh:targetClass srf:RoundingExpression ;
+	sh:sparql [
+		sh:message "The result datatype of a rounding expression is not the datatype of its operand. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:roundedOperand ?operand ;
+					srf:resultDatatype ?actual .
+				?operand (srf:resultDatatype|srf:bindsDatatype) ?operandType .
+				BIND(?actual AS ?value)
+				FILTER (?operandType != ?actual)
+			}
+		"""
+	] .
+
+srf:ProjectionLiteralDatatypeShape a sh:NodeShape ;
+	sh:targetClass srf:TypedLiteralExpression ;
+	sh:sparql [
+		sh:message "The literal of a typed literal expression does not have the expression's result datatype. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:typedValue ?value ;
+					srf:resultDatatype ?actual .
+				FILTER (datatype(?value) != ?actual)
+			}
+		"""
+	] .
+
+srf:ProjectionResultTargetDatatypeShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionRoleBinding ;
+	sh:sparql [
+		sh:message "The datatype a result-target role binding states is missing or is not the result datatype of the expression it states. Discharges srf:P8." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:derivedAs ?expression .
+				?expression srf:resultDatatype ?datatype .
+				FILTER NOT EXISTS { $this srf:bindsDatatype ?datatype }
+			}
+		"""
+	] .
+
+srf:ProjectionExpressionAcyclicShape a sh:NodeShape ;
+	sh:targetClass srf:SumExpression , srf:DifferenceExpression , srf:ProductExpression , srf:QuotientExpression ,
+		srf:TypedLiteralExpression , srf:RoundingExpression , srf:ChoiceExpression ;
+	sh:sparql [
+		sh:message "A projection expression is an operand of itself, directly or through other expressions. Discharges srf:P9." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this (srf:leftOperand|srf:rightOperand|srf:roundedOperand|srf:comparedLeft|srf:comparedRight|srf:whenTrue|srf:whenFalse)+ $this .
+			}
+		"""
+	] .
+
+srf:ConstructionRequiredShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionContract ;
+	sh:sparql [
+		sh:message "A graph construction projection states no constructed node on its result-target role binding. Discharges srf:P10." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:projectionKind srf:GraphConstructionProjection .
+				FILTER NOT EXISTS {
+					$this srf:hasRoleBinding ?binding .
+					?binding srf:roleKind srf:ResultTargetRole ;
+						srf:constructedAs ?node .
+				}
+			}
+		"""
+	] .
+
+srf:ConstructionLinkPropertyRequiredShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionContract ;
+	sh:sparql [
+		sh:message "The result-target role binding of a graph construction binds no property, so there is no link from an instance to the node. Discharges srf:P10." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:projectionKind srf:GraphConstructionProjection ;
+					srf:hasRoleBinding ?binding .
+				?binding srf:roleKind srf:ResultTargetRole .
+				FILTER NOT EXISTS { ?binding srf:bindsProperty ?property }
+			}
+		"""
+	] .
+
+srf:ConstructionPlacementShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionRoleBinding ;
+	sh:sparql [
+		sh:message "A role binding states a constructed node and is not the result-target role binding of a graph construction or of an expansion that states its expansion statement on the same binding. Discharges srf:P10 and srf:P22." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:constructedAs ?node .
+				FILTER NOT EXISTS {
+					$this srf:roleKind srf:ResultTargetRole .
+					?contract srf:hasRoleBinding $this .
+					{ ?contract srf:projectionKind srf:GraphConstructionProjection }
+					UNION
+					{ ?contract srf:projectionKind srf:ExpansionProjection . $this srf:expandedAs ?statement }
+				}
+			}
+		"""
+	] .
+
+srf:ConstructionNodeTypedShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionRoleBinding ;
+	sh:sparql [
+		sh:message "A role binding states as its constructed node a term that is not a srf:ConstructedNode named by an IRI. Discharges srf:P10." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:constructedAs ?value .
+				FILTER (!isIRI(?value) || NOT EXISTS { ?value a srf:ConstructedNode })
+			}
+		"""
+	] .
+
+srf:ConstructedNodeReachedShape a sh:NodeShape ;
+	sh:targetClass srf:ConstructedNode ;
+	sh:sparql [
+		sh:message "A constructed node is not stated by the result-target role binding of any graph construction or expansion, so no contract constructs it. Discharges srf:P10." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this a srf:ConstructedNode .
+				FILTER NOT EXISTS { ?binding srf:constructedAs $this }
+			}
+		"""
+	] .
+
+srf:ConstructedKeyShape a sh:NodeShape ;
+	sh:targetClass srf:ConstructedNode ;
+	sh:sparql [
+		sh:message "A constructed node by key names no key binding and no key member, or a constructed node for each instance, or the member itself, names one. Discharges srf:P11 and srf:P24." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				{
+					$this srf:nodeIdentity srf:ByKey .
+					FILTER (NOT EXISTS { $this srf:keyBinding ?key } && NOT EXISTS { $this srf:keyMember ?member })
+				} UNION {
+					$this srf:nodeIdentity ?identity ;
+						srf:keyBinding|srf:keyMember ?part .
+					FILTER (?identity IN (srf:PerInstance, srf:MemberNode))
+				}
+			}
+		"""
+	] .
+
+srf:ConstructedPropertyOnceShape a sh:NodeShape ;
+	sh:targetClass srf:ConstructedNode ;
+	sh:sparql [
+		sh:message "A constructed node writes one property more than once. Discharges srf:P11." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:writes ?first , ?second .
+				?first srf:writesProperty ?value .
+				?second srf:writesProperty ?value .
+				FILTER (?first != ?second)
+			}
+		"""
+	] .
+
+srf:WrittenValueEvidenceShape a sh:NodeShape ;
+	sh:targetClass srf:ConstructedNode ;
+	sh:sparql [
+		sh:message "A value a constructed node writes is read from a term that is not a candidate-evidence or required-evidence role binding of the stating contract that binds a property. Discharges srf:P12." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				?link srf:constructedAs $this .
+				?contract srf:hasRoleBinding ?link .
+				$this srf:writes/srf:fromBinding ?value .
+				FILTER NOT EXISTS {
+					?contract srf:hasRoleBinding ?value .
+					?value srf:roleKind ?role ;
+						srf:bindsProperty ?property .
+					FILTER (?role IN (srf:RequiredEvidenceRole, srf:CandidateEvidenceRole))
+				}
+			}
+		"""
+	] .
+
+srf:ConstructedKeyEvidenceShape a sh:NodeShape ;
+	sh:targetClass srf:ConstructedNode ;
+	sh:sparql [
+		sh:message "A key binding of a constructed node is not a required-evidence role binding of the stating contract that binds a property. Discharges srf:P13." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				?link srf:constructedAs $this .
+				?contract srf:hasRoleBinding ?link .
+				$this srf:keyBinding ?value .
+				FILTER NOT EXISTS {
+					?contract srf:hasRoleBinding ?value .
+					?value srf:roleKind srf:RequiredEvidenceRole ;
+						srf:bindsProperty ?property .
+				}
+			}
+		"""
+	] .
+
+srf:ConstructedMemberPlacementShape a sh:NodeShape ;
+	sh:targetClass srf:ConstructedNode ;
+	sh:sparql [
+		sh:message "A constructed node states a key member, a member name or the member itself as its identity, or writes a value from the member, and is not stated beside an expansion statement on one binding. Discharges srf:P23." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				{ $this srf:keyMember ?value } UNION { $this srf:memberName ?value }
+				UNION { $this srf:nodeIdentity srf:MemberNode . BIND (srf:MemberNode AS ?value) }
+				UNION { $this srf:writes/srf:fromMember ?value }
+				FILTER NOT EXISTS {
+					?binding srf:constructedAs $this ;
+						srf:expandedAs ?statement .
+				}
+			}
+		"""
+	] .
+
+srf:ConstructedMemberNodeShape a sh:NodeShape ;
+	sh:targetClass srf:ConstructedNode ;
+	sh:sparql [
+		sh:message "A constructed node that is the member itself names a key binding, a key member or a member name, though it spells nothing. Discharges srf:P24." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:nodeIdentity srf:MemberNode ;
+					srf:keyBinding|srf:keyMember|srf:memberName ?value .
+			}
+		"""
+	] .
+
+srf:WrittenValueSourceShape a sh:NodeShape ;
+	sh:targetObjectsOf srf:writes ;
+	sh:sparql [
+		sh:message "A written value states neither an evidence role binding nor the member it is read from, or states both. It states exactly one of them. Discharges srf:P25." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				FILTER ((NOT EXISTS { $this srf:fromBinding ?binding } && NOT EXISTS { $this srf:fromMember ?member })
+					|| (EXISTS { $this srf:fromBinding ?binding } && EXISTS { $this srf:fromMember ?member }))
+			}
+		"""
+	] .
+
+srf:JoinRequiredShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionContract ;
+	sh:sparql [
+		sh:message "A join projection states no join statement on its result-target role binding. Discharges srf:P14." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:projectionKind srf:JoinProjection .
+				FILTER NOT EXISTS {
+					$this srf:hasRoleBinding ?binding .
+					?binding srf:roleKind srf:ResultTargetRole ;
+						srf:joinedAs ?statement .
+				}
+			}
+		"""
+	] .
+
+srf:JoinLinkPropertyRequiredShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionContract ;
+	sh:sparql [
+		sh:message "The result-target role binding of a join binds no property, so there is no link from an instance to the instance it names. Discharges srf:P14." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:projectionKind srf:JoinProjection ;
+					srf:hasRoleBinding ?binding .
+				?binding srf:roleKind srf:ResultTargetRole .
+				FILTER NOT EXISTS { ?binding srf:bindsProperty ?property }
+			}
+		"""
+	] .
+
+srf:JoinPlacementShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionRoleBinding ;
+	sh:sparql [
+		sh:message "A role binding states a join statement and is not the result-target role binding of a join. Discharges srf:P14." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:joinedAs ?statement .
+				FILTER NOT EXISTS {
+					$this srf:roleKind srf:ResultTargetRole .
+					?contract srf:hasRoleBinding $this ;
+						srf:projectionKind srf:JoinProjection .
+				}
+			}
+		"""
+	] .
+
+srf:JoinStatementTypedShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionRoleBinding ;
+	sh:sparql [
+		sh:message "A role binding states as its join statement a term that is not a srf:JoinStatement named by an IRI. Discharges srf:P14." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:joinedAs ?value .
+				FILTER (!isIRI(?value) || NOT EXISTS { ?value a srf:JoinStatement })
+			}
+		"""
+	] .
+
+srf:JoinStatementReachedShape a sh:NodeShape ;
+	sh:targetClass srf:JoinStatement ;
+	sh:sparql [
+		sh:message "A join statement is not stated by the result-target role binding of any join, so no contract joins by it. Discharges srf:P14." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this a srf:JoinStatement .
+				FILTER NOT EXISTS { ?binding srf:joinedAs $this }
+			}
+		"""
+	] .
+
+srf:JoinLeftBindingShape a sh:NodeShape ;
+	sh:targetClass srf:JoinStatement ;
+	sh:sparql [
+		sh:message "The left binding of a join pair is not a candidate-evidence or required-evidence role binding of the stating contract that binds a property, or it names a carrier other than the contract's own. Discharges srf:P16." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				?link srf:joinedAs $this .
+				?contract srf:hasRoleBinding ?link ;
+					srf:carrier ?own .
+				$this srf:joinsOn/srf:joinLeft ?value .
+				OPTIONAL { ?value srf:bindsCarrier ?other }
+				FILTER (NOT EXISTS {
+					?contract srf:hasRoleBinding ?value .
+					?value srf:roleKind ?role ;
+						srf:bindsProperty ?property .
+					FILTER (?role IN (srf:RequiredEvidenceRole, srf:CandidateEvidenceRole))
+				} || (BOUND(?other) && ?other != ?own))
+			}
+		"""
+	] .
+
+srf:JoinRightBindingShape a sh:NodeShape ;
+	sh:targetClass srf:JoinStatement ;
+	sh:sparql [
+		sh:message "The right binding of a join pair is not a candidate-evidence or required-evidence role binding of the stating contract that binds a property, or it names no carrier other than the contract's own. Discharges srf:P16." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				?link srf:joinedAs $this .
+				?contract srf:hasRoleBinding ?link ;
+					srf:carrier ?own .
+				$this srf:joinsOn/srf:joinRight ?value .
+				OPTIONAL { ?value srf:bindsCarrier ?other }
+				FILTER (NOT EXISTS {
+					?contract srf:hasRoleBinding ?value .
+					?value srf:roleKind ?role ;
+						srf:bindsProperty ?property .
+					FILTER (?role IN (srf:RequiredEvidenceRole, srf:CandidateEvidenceRole))
+				} || !BOUND(?other) || ?other = ?own)
+			}
+		"""
+	] .
+
+srf:JoinSecondCarrierShape a sh:NodeShape ;
+	sh:targetClass srf:JoinStatement ;
+	sh:sparql [
+		sh:message "The right bindings of a join statement name more than one second carrier. Discharges srf:P16." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:joinsOn/srf:joinRight ?first , ?second .
+				?first srf:bindsCarrier ?other .
+				?second srf:bindsCarrier ?value .
+				FILTER (?other != ?value)
+			}
+		"""
+	] .
+
+srf:JoinEvidenceKindShape a sh:NodeShape ;
+	sh:targetClass srf:JoinStatement ;
+	sh:sparql [
+		sh:message "The bindings of a join statement are not all candidate evidence or all required evidence, so the join is on a mix. Discharges srf:P17." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:joinsOn/(srf:joinLeft|srf:joinRight) ?first , ?value .
+				?first srf:roleKind ?firstKind .
+				?value srf:roleKind ?kind .
+				FILTER (?firstKind != ?kind)
+			}
+		"""
+	] .
+
+srf:JoinDatatypeShape a sh:NodeShape ;
+	sh:targetObjectsOf srf:joinsOn ;
+	sh:sparql [
+		sh:message "The left binding of a join pair states a datatype and the right binding states none to cast it to. Discharges srf:P17." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:joinLeft ?left ;
+					srf:joinRight ?right .
+				?left srf:bindsDatatype ?value .
+				FILTER NOT EXISTS { ?right srf:bindsDatatype ?datatype }
+			}
+		"""
+	] .
+
+srf:ExpansionRequiredShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionContract ;
+	sh:sparql [
+		sh:message "An expansion projection states no expansion statement on its result-target role binding. Discharges srf:P18." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:projectionKind srf:ExpansionProjection .
+				FILTER NOT EXISTS {
+					$this srf:hasRoleBinding ?binding .
+					?binding srf:roleKind srf:ResultTargetRole ;
+						srf:expandedAs ?statement .
+				}
+			}
+		"""
+	] .
+
+srf:ExpansionLinkPropertyRequiredShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionContract ;
+	sh:sparql [
+		sh:message "The result-target role binding of an expansion binds no property, so there is no property to write each member as. Discharges srf:P18." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:projectionKind srf:ExpansionProjection ;
+					srf:hasRoleBinding ?binding .
+				?binding srf:roleKind srf:ResultTargetRole .
+				FILTER NOT EXISTS { ?binding srf:bindsProperty ?property }
+			}
+		"""
+	] .
+
+srf:ExpansionPlacementShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionRoleBinding ;
+	sh:sparql [
+		sh:message "A role binding states an expansion statement and is not the result-target role binding of an expansion. Discharges srf:P18." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this srf:expandedAs ?statement .
+				FILTER NOT EXISTS {
+					$this srf:roleKind srf:ResultTargetRole .
+					?contract srf:hasRoleBinding $this ;
+						srf:projectionKind srf:ExpansionProjection .
+				}
+			}
+		"""
+	] .
+
+srf:ExpansionStatementTypedShape a sh:NodeShape ;
+	sh:targetClass srf:ProjectionRoleBinding ;
+	sh:sparql [
+		sh:message "A role binding states as its expansion statement a term that is not a srf:ExpansionStatement named by an IRI. Discharges srf:P18." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				$this srf:expandedAs ?value .
+				FILTER (!isIRI(?value) || NOT EXISTS { ?value a srf:ExpansionStatement })
+			}
+		"""
+	] .
+
+srf:ExpansionStatementReachedShape a sh:NodeShape ;
+	sh:targetClass srf:ExpansionStatement ;
+	sh:sparql [
+		sh:message "An expansion statement is not stated by the result-target role binding of any expansion, so no contract expands by it. Discharges srf:P18." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this a srf:ExpansionStatement .
+				FILTER NOT EXISTS { ?binding srf:expandedAs $this }
+			}
+		"""
+	] .
+
+srf:ExpansionEvidenceShape a sh:NodeShape ;
+	sh:targetClass srf:ExpansionStatement ;
+	sh:sparql [
+		sh:message "The binding an expansion statement expands from is not a candidate-evidence or required-evidence role binding of the stating contract that binds a property, or it names a carrier other than the contract's own. Discharges srf:P19." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this ?value WHERE {
+				?link srf:expandedAs $this .
+				?contract srf:hasRoleBinding ?link ;
+					srf:carrier ?own .
+				$this srf:expandsFrom ?value .
+				OPTIONAL { ?value srf:bindsCarrier ?other }
+				FILTER (NOT EXISTS {
+					?contract srf:hasRoleBinding ?value .
+					?value srf:roleKind ?role ;
+						srf:bindsProperty ?property .
+					FILTER (?role IN (srf:RequiredEvidenceRole, srf:CandidateEvidenceRole))
+				} || (BOUND(?other) && ?other != ?own))
+			}
+		"""
+	] .
+
+srf:ExpansionMembersShape a sh:NodeShape ;
+	sh:targetClass srf:ExpansionStatement ;
+	sh:sparql [
+		sh:message "An expansion statement states neither a named source nor a members path, or states both. It states exactly one of them. Discharges srf:P20." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			SELECT $this WHERE {
+				$this a srf:ExpansionStatement .
+				FILTER ((NOT EXISTS { $this srf:expansionSource ?source } && NOT EXISTS { $this srf:membersPath ?path })
+					|| (EXISTS { $this srf:expansionSource ?source } && EXISTS { $this srf:membersPath ?path }))
+			}
+		"""
+	] .
+
+srf:ExpansionPathShape a sh:NodeShape ;
+	sh:targetClass srf:ExpansionStatement ;
+	sh:sparql [
+		sh:message "A members path is not a SHACL property path of the forms an expansion states, a property, a sequence or an alternative of at least two paths, an inverse, zero or more or one or more. Discharges srf:P20." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			PREFIX sh: <http://www.w3.org/ns/shacl#>
+			PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+			SELECT $this ?value WHERE {
+				$this srf:membersPath ?root .
+				?root (sh:inversePath|sh:zeroOrMorePath|sh:oneOrMorePath|(sh:alternativePath/rdf:rest*/rdf:first)|(rdf:rest*/rdf:first))* ?value .
+				FILTER (isLiteral(?value) || (isBlank(?value) && (
+					EXISTS { ?value sh:zeroOrOnePath ?other }
+					|| (IF(EXISTS { ?value sh:inversePath ?other }, 1, 0)
+						+ IF(EXISTS { ?value sh:zeroOrMorePath ?other }, 1, 0)
+						+ IF(EXISTS { ?value sh:oneOrMorePath ?other }, 1, 0)
+						+ IF(EXISTS { ?value sh:alternativePath ?other }, 1, 0)
+						+ IF(EXISTS { ?value rdf:first ?other }, 1, 0)) != 1
+					|| (EXISTS { ?value sh:alternativePath ?other } && NOT EXISTS { ?value sh:alternativePath/rdf:rest/rdf:first ?other })
+					|| (EXISTS { ?value rdf:first ?other } && NOT EXISTS { ?value rdf:rest/rdf:first ?other }))))
+			}
+		"""
+	] .
+
+srf:ExpansionPathReadsEvidenceShape a sh:NodeShape ;
+	sh:targetClass srf:ExpansionStatement ;
+	sh:sparql [
+		sh:message "A members path does not read the property of the binding the expansion statement expands from. Discharges srf:P20." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			PREFIX sh: <http://www.w3.org/ns/shacl#>
+			PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+			SELECT $this ?value WHERE {
+				$this srf:membersPath ?root ;
+					srf:expandsFrom/srf:bindsProperty ?value .
+				FILTER NOT EXISTS {
+					?root (sh:inversePath|sh:zeroOrMorePath|sh:oneOrMorePath|(sh:alternativePath/rdf:rest*/rdf:first)|(rdf:rest*/rdf:first))* ?value .
+				}
+			}
+		"""
+	] .
+
+srf:ExpansionPathWritesShape a sh:NodeShape ;
+	sh:targetClass srf:ExpansionStatement ;
+	sh:sparql [
+		sh:message "An expansion statement's members read the property the result-target role binding that states it binds, so the expansion would feed on its own output. Discharges srf:P21." ;
+		sh:select """
+			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
+			PREFIX sh: <http://www.w3.org/ns/shacl#>
+			PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+			SELECT $this ?value WHERE {
+				?link srf:expandedAs $this ;
+					srf:bindsProperty ?value .
+				{
+					$this srf:membersPath ?root .
+					?root (sh:inversePath|sh:zeroOrMorePath|sh:oneOrMorePath|(sh:alternativePath/rdf:rest*/rdf:first)|(rdf:rest*/rdf:first))* ?value .
+				} UNION {
+					$this srf:expansionSource ?source ;
+						srf:expandsFrom/srf:bindsProperty ?value .
+				}
 			}
 		"""
 	] .

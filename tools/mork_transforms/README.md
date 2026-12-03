@@ -25,6 +25,10 @@ A scheme's source concepts are in a representation scheme with `mork:format mork
 
 A correspondence matches the value its source individual's `skos:notation` gives, or `mork:conceptId` or `mork:identifier`.
 
+## Templates and libraries
+
+A scheme that instantiates a template, or reads a library with `mork:readsLibrary`, is read through `mork_rdf`'s reader, as every scheme is, so each backend resolves a template from its own scheme or from a library the scheme names, merges it into its instantiations by the rule of [MORK's README section 5.5](../../ontology/mork/README.md), and never compiles a library on its own. Two things were fixed for a library. An identity expression of a library is read with the library's prefixes, and `source_formats` follows `mork:templateMapping`, so a scheme whose source concept comes from a template is found. A template child that states no path and that no child of the instantiation stands for writes nothing and is reported (`TemplateChildNotBound`) in `p.findings`.
+
 ## Identity
 
 The SPARQL backend's rules (`tools/mork_rdf` README §6), except that a datum with no key has a positional identity, for example `cover/policies/1/policy/2/cover/1` in XML, counted from 1 as XPath counts, and `cover/policies/0/covers/1` in JSON, counted from 0 as JSON Pointer counts. It is reported as `PositionalIdentity`, since it changes when a node is inserted before it. JOLT has no URI encoding, so a key it writes into an IRI is reported as `KeyNotEncoded`.

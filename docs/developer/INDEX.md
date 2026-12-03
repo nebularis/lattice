@@ -78,6 +78,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | spc-package-split | unit |  | merged 2026-09-20 |  | [status](status/spc-package-split.md) |
 | studio-publication | multi-slice unit in four phases | PB | built 2026-10-31 | PB-1 | [plan](plans/studio-publication.md), [status](status/studio-publication.md) |
 | studio-quality | multi-slice unit | SQ | built 2026-10-31 | SQ-1 | [plan](plans/studio-quality.md), [status](status/studio-quality.md) |
+| studio-visual-authoring | multi-slice unit | SVA | built 2026-12-03 | SVA-R0 | [plan](plans/studio-visual-authoring.md), [status](status/studio-visual-authoring.md), 58 Validation Packs |
 | studio-worker-liveness | multi-slice unit | WL | built 2026-11-06 | WL-0 | [plan](plans/studio-worker-liveness.md), [status](status/studio-worker-liveness.md) |
 | surface-mork-unified-projection | unit |  | merged 2026-09-22 |  | [status](status/surface-mork-unified-projection.md) |
 | surface-outstanding-items | unit |  | merged 2026-09-22 |  | [status](status/surface-outstanding-items.md) |
@@ -554,6 +555,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | PM-3b | PM-Q20 (d), the broker's checks of identity and the relay | projection-maintenance | built 2026-11-02 | the review | docs/developer/status/projection-maintenance.md#slices |
 | PM-3c | the proxy run of PM-Q22 in the browser gate | projection-maintenance | planned | PM-Q22 | docs/developer/status/projection-maintenance.md#slices |
 | PM-4 | the tier 2 maintainer | projection-maintenance | planned | PM-Q13 to PM-Q17 | docs/developer/status/projection-maintenance.md#slices |
+| PM-5 | the tier 2 maintainer keeps a promotion's dependents across aggregates | projection-maintenance | planned | PM-4 | docs/developer/status/projection-maintenance.md#slices |
 | RSP-1 | Core patterns | rdf-sparql-patterns-status | built 2026-09-22 |  | docs/developer/status/rdf-sparql-patterns-status.md#slice-status |
 | RSP-2 | Substrate and compiler | rdf-sparql-patterns-status | built 2026-09-22 |  | docs/developer/status/rdf-sparql-patterns-status.md#slice-status |
 | RSP-3 | Housekeeping first cut | rdf-sparql-patterns-status | planned |  | docs/developer/status/rdf-sparql-patterns-status.md#slice-status |
@@ -580,6 +582,69 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | SQ-4 | the model and the Hypothesis state machine | studio-quality | planned |  | docs/developer/status/studio-quality.md#slices |
 | SQ-5 | a Jepsen test against the Compose topology | studio-quality | planned |  | docs/developer/status/studio-quality.md#slices |
 | SQ-6 | Locust load runs with reports | studio-quality | planned |  | docs/developer/status/studio-quality.md#slices |
+| SVA-R0 | probes of the broker for content frames | studio-visual-authoring | built 2026-11-13 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-R1 | the decision record, the contract's Runs section, the topology and the fake service's runs | studio-visual-authoring | built 2026-11-15 | SVA-R0 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-R2 | the service's runs: pending entries, the relay's run sink, the waiting sink, the limits | studio-visual-authoring | built 2026-11-16 | SVA-R1 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-R3 | the run worker, from the transforms worker | studio-visual-authoring | built 2026-11-17 | SVA-R1 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-R4 | the browser's run controller and the dock's run pane | studio-visual-authoring | built 2026-11-16 | SVA-R1 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-R4a | the runs contract corrected from what its first client found, and the client brought into line | studio-visual-authoring | built 2026-11-16 | SVA-R4 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-U1 | columns the author collapses and resizes, kept in the browser | studio-visual-authoring | built 2026-11-16 | SVA-R4 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-R5 | the run protocol's failure cases on the real stack | studio-visual-authoring | built 2026-11-17 | SVA-R2, SVA-R3, SVA-R4 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-B1 | catalog reading, ontology headers, the import closure and its plan | studio-visual-authoring | built 2026-11-12 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-B2a | several imports held by one write, each with its ontology and version IRI | studio-visual-authoring | built 2026-11-12 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-B2b | LATTICE's documents served by IRI, and the missing import warning | studio-visual-authoring | built 2026-11-13 | SVA-B2a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-B2c | the browser's live validation takes the baseline | studio-visual-authoring | built 2026-11-16 | SVA-B2b | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-B2d | the writer reads an import's content from its fence job, and the jobless fence command goes | studio-visual-authoring | built 2026-11-16 | SVA-B2a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-B3 | the Baseline view's imports list, import dialog and missing report | studio-visual-authoring | built 2026-11-13 | SVA-B1, SVA-B2a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-B4 | the import graph | studio-visual-authoring | built 2026-11-13 | SVA-B3, SVA-O1 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-B5 | a sample with imports and schemes, the dialog's drop area, and dependencies kept apart in the state | studio-visual-authoring | built 2026-11-16 | SVA-B4 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-O1 | the canvas kit, with our own layered layout behind one function | studio-visual-authoring | built 2026-11-12 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-O2 | the class and object property view and the class hierarchy, with the shapes toggle | studio-visual-authoring | built 2026-11-13 | SVA-O1 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-O2a | edge labels placed apart, and edges against the layout's direction attached by the sides that face | studio-visual-authoring | built 2026-11-13 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-O3 | the axiom reader and the element forms | studio-visual-authoring | built 2026-11-12 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-O4 | routing finished: edges bent around nodes, attachments spread, drawings fitted, unlinked nodes placed beside | studio-visual-authoring | built 2026-11-15 | SVA-O2a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-O5 | the kit's behaviour held in a browser, and the mapping canvas on the kit's routing | studio-visual-authoring | built 2026-11-15 | SVA-O4 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-O6 | one reader of shapes for the forms and the drawing | studio-visual-authoring | built 2026-11-15 | SVA-O2 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-O7 | a new node clear of the others, and a label beside an edge shorter than it | studio-visual-authoring | built 2026-11-16 | SVA-O5 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P1 | landing places in a compile job, and the exploded view, read-only | studio-visual-authoring | built 2026-11-17 | SVA-O1 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P1a | the compiled profile states where a target's data lands | studio-visual-authoring | built 2026-11-19 | SVA-P1 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P1b | the studio reads the compiled profile for where data lands | studio-visual-authoring | built 2026-11-19 | SVA-P1a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P2 | edits on the persistence canvas | studio-visual-authoring | built 2026-12-01 | SVA-P1 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P3 | the persistence simulation executor | studio-visual-authoring | built 2026-11-19 | SVA-R3 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P3a | the caller libraries' confirmation read | studio-visual-authoring | built 2026-11-19 | SVA-P3 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P1c | a general class of landing place | studio-visual-authoring | built 2026-11-19 | SVA-P1a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P4 | the persistence simulator pane | studio-visual-authoring | built 2026-11-19 | SVA-R4, SVA-P1, SVA-P3a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-P5 | an object generated from the boundary shape | studio-visual-authoring | built 2026-11-19 | SVA-P4 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S1 | the surface canvas | studio-visual-authoring | built 2026-11-28 | SVA-O2 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2 | the surface simulation executor | studio-visual-authoring | built 2026-11-23 | SVA-P3 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2a | a promotion kept by the compiler's rule across graphs and subclasses | studio-visual-authoring | built 2026-11-23 | SVA-S2 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2b | the first instance of a class names its contracts | studio-visual-authoring | built 2026-11-23 | SVA-S2 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2d | a sketch of a projection backend | studio-visual-authoring | built 2026-11-23 | SVA-S2 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2e | the projection expression vocabulary and the lowering of a derivation | studio-visual-authoring | built 2026-11-24 | SVA-S2d | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2f | `mork_rdf` compiles a derivation | studio-visual-authoring | built 2026-11-24 | SVA-S2e | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2g | graph construction projections | studio-visual-authoring | built 2026-11-24 | SVA-S2f | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2h | join projections | studio-visual-authoring | built 2026-11-24 | SVA-S2f | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2i | expansion projections | studio-visual-authoring | built 2026-11-25 | SVA-S2f | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2j | expansion combined with graph construction | studio-visual-authoring | built 2026-11-25 | SVA-S2i | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S2c | projections lowered and run in a surface step | studio-visual-authoring | built 2026-11-25 | SVA-S2g, SVA-S2h, SVA-S2i, SVA-S2j | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-S3 | the surface simulator pane | studio-visual-authoring | built 2026-11-28 | SVA-S1, SVA-S2, SVA-P4 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M1 | the mapping schemes listed on the left | studio-visual-authoring | built 2026-11-12 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M2a | MORK's template library, with `mork_rdf` | studio-visual-authoring | built 2026-12-01 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M2b | template libraries in `mork2rml`, `mork_transforms` and MCN | studio-visual-authoring | built 2026-12-02 | SVA-M2a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M2c | a library as a unit, and a compile that reads libraries | studio-visual-authoring | built 2026-12-01 | SVA-M2a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M2d | the Libraries section | studio-visual-authoring | built 2026-12-02 | SVA-M1, SVA-M2c | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M2e | template cards for the proposer and the MCP server | studio-visual-authoring | built 2026-12-02 | SVA-M2b, SVA-M2c | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M3a | a mapping's queries over an RDF sample, as a run | studio-visual-authoring | built 2026-11-20 | SVA-P3 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M3b | the sample pane | studio-visual-authoring | built 2026-11-20 | SVA-R4, SVA-M3a | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-M4 | the output explorer | studio-visual-authoring | built 2026-11-17 | SVA-O1, SVA-R4 | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-H1 | the stack's secrets in one guarded folder, settings printed redacted, and a guard on reading them | studio-visual-authoring | built 2026-11-15 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-X1 | register rows renumbered past the other branches | studio-visual-authoring | built 2026-11-19 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-X2 | user-facing text under main's standard on naming decisions | studio-visual-authoring | built 2026-11-19 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-X3 | the run queues on the contract-driven topology | studio-visual-authoring | built 2026-12-03 | MSA-F4 on `main` | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-X4 | this unit's debt rows renumbered past the other branches | studio-visual-authoring | built 2026-11-23 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-X5 | the secret-read guard's false refusals and its failure when it cannot run | studio-visual-authoring | built 2026-11-26 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-D1 | sample documents for every capability, and the examples README | studio-visual-authoring | built 2026-11-25 |  | docs/developer/status/studio-visual-authoring.md#slices |
+| SVA-V1 | the real-stack browser suite, the liveness suite and `mise run check` on the branch | studio-visual-authoring | built 2026-12-02 |  | docs/developer/status/studio-visual-authoring.md#slices |
 | WL-0 | the plan, this record, the board | studio-worker-liveness | built 2026-11-05 |  | docs/developer/status/studio-worker-liveness.md#position |
 | WL-1 | reproductions that fail today, the view's fate on remount, a worker's idle memory | studio-worker-liveness | built 2026-11-05 |  | docs/developer/status/studio-worker-liveness.md#position |
 | WL-2 | the job on its own thread, the publisher and acknowledgement across threads | studio-worker-liveness | built 2026-11-05 |  | docs/developer/status/studio-worker-liveness.md#position |

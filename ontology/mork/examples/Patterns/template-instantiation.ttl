@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Decoded from the MCN of MTP's cassette C-TEMPLATE, so the cassette and this file are isomorphic. The library it reads, lib:Contacts, is not part of it.
+@prefix lib: <https://example.org/lattice/mtp/library#> .
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix src: <https://example.org/lattice/mtp/source#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/lattice/mtp/patterns/template-instantiation#Contact_Name> a mork:DataMapping,
+        owl:NamedIndividual ;
+    mork:compositeBroaderMapping <https://example.org/lattice/mtp/patterns/template-instantiation#Contact> ;
+    mork:dataRef "src:name" ;
+    mork:mappingScheme <https://example.org/lattice/mtp/patterns/template-instantiation#Scheme> ;
+    mork:templateBinding lib:NameSlot .
+
+<https://example.org/lattice/mtp/patterns/template-instantiation#Contact_Phone> a mork:DataMapping,
+        owl:NamedIndividual ;
+    mork:compositeBroaderMapping <https://example.org/lattice/mtp/patterns/template-instantiation#Contact> ;
+    mork:dataRef "src:phone" ;
+    mork:mappingScheme <https://example.org/lattice/mtp/patterns/template-instantiation#Scheme> ;
+    mork:templateBinding lib:PhoneSlot .
+
+<https://example.org/lattice/mtp/patterns/template-instantiation#Concepts> a mork:TaxonomyScheme,
+        owl:NamedIndividual ;
+    skos:inScheme <https://example.org/lattice/mtp/patterns/template-instantiation#Source> .
+
+<https://example.org/lattice/mtp/patterns/template-instantiation#ContactConcept> a mork:DataConcept,
+        owl:NamedIndividual ;
+    mork:conceptScheme <https://example.org/lattice/mtp/patterns/template-instantiation#Concepts> ;
+    mork:representedAs src:Contact .
+
+<https://example.org/lattice/mtp/patterns/template-instantiation#Scheme_sdl1> a owl:NamedIndividual,
+        sh:PrefixDeclaration ;
+    sh:namespace "https://example.org/lattice/mtp/source#"^^xsd:anyURI ;
+    sh:prefix "src" .
+
+<https://example.org/lattice/mtp/patterns/template-instantiation#Source> a mork:RepresentationScheme,
+        owl:NamedIndividual ;
+    rdfs:label "contacts held by a source" ;
+    mork:format mork:RDF .
+
+src:Contact a mork:Entity,
+        owl:NamedIndividual .
+
+<https://example.org/lattice/mtp/patterns/template-instantiation#Contact> a mork:Datum,
+        owl:NamedIndividual ;
+    mork:dataRef "src:id" ;
+    mork:mappingFor <https://example.org/lattice/mtp/patterns/template-instantiation#ContactConcept> ;
+    mork:mappingScheme <https://example.org/lattice/mtp/patterns/template-instantiation#Scheme> ;
+    mork:templateMapping lib:ContactTemplate .
+
+<https://example.org/lattice/mtp/patterns/template-instantiation#Scheme> a mork:MappingScheme,
+        owl:NamedIndividual ;
+    rdfs:label "contacts through a template of a library" ;
+    mork:compilationMode mork:ReviewMode ;
+    mork:readsLibrary lib:Contacts ;
+    sh:declare <https://example.org/lattice/mtp/patterns/template-instantiation#Scheme_sdl1> .
+

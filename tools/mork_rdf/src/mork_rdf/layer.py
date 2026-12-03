@@ -101,10 +101,12 @@ def validate(g: Graph, layer: MorkLayer) -> list[Finding]:
     else:
         conforms, report, _ = pyshacl.validate(entailed, shacl_graph=layer.shapes, ont_graph=layer.spec, inference="none", advanced=True,
                                                allow_warnings=True, inplace=True)
-    if conforms:
+    # A graph that only warns conforms, since warnings are allowed, and its warnings are findings still.
+    results = list(report.subjects(SH.resultSeverity, None))
+    if conforms and not results:
         return []
     findings = []
-    for result in report.subjects(SH.resultSeverity, None):
+    for result in results:
         severity = report.value(result, SH.resultSeverity)
         focus = report.value(result, SH.focusNode)
         message = str(report.value(result, SH.resultMessage) or "violates a MORK shape")

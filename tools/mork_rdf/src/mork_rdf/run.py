@@ -138,7 +138,7 @@ def run(compiled: CompiledMapping, source: Source, reference: Optional[Source] =
         except (KeyError, IndexError):
             value = None
         findings.append(Finding(query.code or "Check", query.mapping, _message(query.code),
-                                Severity.WARNING, focus=focus.value if focus is not None else None,
+                                query.severity, focus=focus.value if focus is not None else None,
                                 value=value.value if value is not None else None))
     for digest, count in report.components:
         findings.append(Finding("SkolemCanonical", None, _message("SkolemCanonical"), Severity.WARNING,
@@ -181,6 +181,17 @@ def _message(code: Optional[str]) -> str:
         "LookupUnresolved": "no reference node matches the value, so the property was not asserted",
         "LookupAmbiguous": "several reference nodes match the value, and each was asserted",
         "TermKind": "the value's kind, an IRI or a literal, is not what the target property takes",
+        "OperandMissing": "the focus node lacks a value the derived value reads, so the property was not written",
+        "ValueUndefined": "the value is undefined for the focus node, as a quotient by zero or an operand that is not a number is, so the property was not written",
+        "InstanceExcluded": "the guard excludes the focus node for want of the value, so it contributed nothing, no node, link or statement",
+        "ValueDisagrees": "the node is made from several instances and they give it different values for the property, so each was written",
+        "JoinUnmatched": "the focus node holds the values the join compares and no node of the second class has them, so no link was written",
+        "JoinAmbiguous": "one value of the focus node names several nodes where the join allows at most one for a value, so no link was written for it, and each match is named",
+        "JoinManyMatches": "the values of the focus node together find several nodes where the join allows at most one link for a node, so no link was written, and each match is named",
+        "CollectionEmpty": "the focus node holds the property the path starts from and the path reaches no node from it, so the expansion wrote no statement for it",
+        "ClosureCycle": "the node reaches itself through the closure, so it is its own member and the expansion writes it as one",
+        "MemberUnnamed": "the member has no name to spell, no value of the property that names the members or, where none is named, it is a blank node, so no node was made for it and the instance's other members were written",
+        "MemberNotIri": "the member is the node and it is no node of the source, a literal or a blank node, so nothing was written on it and the instance's other members were written",
         "Unguarded": "no guard of the mappings that share this node's path admits it, so none of them mapped it",
         "SkolemCanonical": "these blank nodes are in a cycle, shared, or reached from no named node, so they are named by their component's canonical labels, which change whenever the component does",
         "Uncovered": "the node's class is a declared source entity that no compiled root iterates, so nothing was made from it",
