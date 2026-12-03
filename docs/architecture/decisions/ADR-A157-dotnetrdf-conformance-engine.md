@@ -2,8 +2,8 @@
 
 # ADR-A157: dotNetRDF as a conformance engine, and a .NET SDK for tests alone
 
-**Status:** Proposed
-**Date:** 2026-12-03 (proposed)
+**Status:** Accepted, 2026-12-03
+**Date:** 2026-12-03
 **Related:** [ADR-A125](ADR-A125-test-support-tooling.md) (test-support tooling, and its addenda on conformance runs and the Jena kit), [ADR-A124](ADR-A124-benchmark-root.md) (benchmarks), [ADR-A83](ADR-A83-test-only-reasoning-engine-isolation.md) (a test-only engine behind a pipe), [ADR-A29](ADR-A29-repository-toolchain-and-environment-boundary.md) (`mise` is the one entry point), [ADR-A77](ADR-A77-repository-topology-and-documentation-governance.md) (a new kind of directory needs a decision)
 **Unit:** [`dotnet-services`](../../developer/plans/dotnet-services.md), slice DN-0k
 
