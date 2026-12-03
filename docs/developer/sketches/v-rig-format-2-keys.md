@@ -2,7 +2,7 @@
 
 # The rig format's next version, key by key
 
-**Unit:** `v-rig`, prefix VR ([plan](../plans/v-rig.md), [status](../status/v-rig.md)). **Status:** drafted 2026-11-26, at the maintainer's request, outside any slice. It names keys and holds no content of any rig. VR-Q20 to VR-Q22 were answered on 2026-11-26 and VR-Q23 and VR-Q24 on 2026-11-27, (a) each. Nothing here is built.
+**Unit:** `v-rig`, prefix VR ([plan](../plans/v-rig.md), [status](../status/v-rig.md)). **Status:** drafted 2026-11-26, at the maintainer's request, outside any slice. It names keys and holds no content of any rig. VR-Q20 to VR-Q22 were answered on 2026-11-26 and VR-Q23 and VR-Q24 on 2026-11-27, (a) each. The rig's owner asked for keys on 2026-11-27, passed on by the maintainer, and the keys that answer them were added on 2026-12-03 with VR-Q25 to VR-Q28, answered that day. Nothing here is built.
 
 ## 1. What this is
 
@@ -44,7 +44,7 @@ Each table follows a section of the list, in its order. *On* says which file or 
 | `agreement` | document | the id of the agreement the document belongs to. Several documents of one agreement share it | new | the persistent identity of Foundation |
 | `dated` | document | the date of the document | new | no term |
 | `effective` | document | the instant its terms take effect | new | |
-| `form`, `edition` | document | as format 1 | not mapped | |
+| `forms` | document | a list of `form`, `edition`, `issued`, true or false, and `stated_in`, so that a form listed and never issued is a fact a run can see. Format 1's `form` and `edition` stay readable | `form` and `edition`, one each, not mapped | |
 | `definitions` | document | a list of `word`, `stated_in` and `scope`, a section's id or nothing for the whole agreement | new | `ins:Definition`, and TD-183 |
 
 A reference from one provision to another stays in the body, where the tool already finds it.
@@ -54,12 +54,22 @@ A reference from one provision to another stays in the body, where the tool alre
 | Key | On | Value | Was | Term |
 |---|---|---|---|---|
 | `parties` | parties file | a list of `id`, `name` and `kind` | new. Format 1 names a party by a string | `pty:Actor` |
+| `kind` | a party of the parties file | a token for what the party is, one of `natural-person`, `organisation` and `body-of-persons`. Never a capacity, which stays on a document's `parties` (VR-Q25) | new | `pty:Actor`'s kinds |
+| `members` | a party whose `kind` is `body-of-persons` | a list of ids of the parties it is made of (VR-Q26) | new | |
 | `known_within` | a party of the parties file | a list of ids of documents and programmes within which the party has this id and no other (VR-Q24) | new | |
-| `maybe_same_as` | a party of the parties file | a list of ids of parties it may be, where the rig's writer cannot tell (VR-Q24) | new | |
+| `maybe_same_as` | a party of the parties file | a list of `party`, the id of a party it may be, where the rig's writer cannot tell (VR-Q24), and `ground`. A bare id stays readable, by rule R1, and states a doubt whose ground is not stated | new | |
+| `ground` | an entry of `maybe_same_as` | a token for why the writer doubts, one of `spelling`, `stated-in-a-document` and `other`, or listed as not known (VR-Q26) | new | |
 | `parties` | document | a list of `party`, `capacity` and `stated_in` | new | `pty:RoleOccupancy`, `pty:inRole` |
 | `composition` | document | a token, for example each for its own share or bound together, with `stated_in` | new | `pty:hasCompositionRule` |
 | `authorities` | document | a list of `holder`, `for`, `act`, `subject`, `bounds` and `stated_in` | new | Ensemble's K8, not built |
 | `reserved` | document | a list of `party`, `matter` and `stated_in`, for what a member keeps for itself | new | Ensemble's K8, not built |
+
+Two rules follow, each a check a tool can run (VR-Q26).
+
+- **A natural person has an identity within one document only.** A party whose `kind` is `natural-person` and whose `known_within` lists a programme, or more than one document, is reported.
+- **Every party of the parties file is bound by something.** A party that no document's `parties`, no layer's `insurers` and no `members` names is reported, since the format cannot otherwise tell a party from a string that was given an id.
+
+A capacity that says only that a party was mentioned is no capacity. A rig's writer lists the capacity as not known, by rule R7.
 
 ### 3.4 Amounts and units (2.3)
 
@@ -75,6 +85,7 @@ A reference from one provision to another stays in the body, where the tool alre
 | Key | On | Value | Was | Term |
 |---|---|---|---|---|
 | `period` | document | two instants, with `stated_in` | on the programme only | `fnd:hasTemporalScope` |
+| `ends_on`, a qualifier of `period` | document | a token for an event, where the period closes at the earlier of its last instant and that event | new | |
 | `sections` | document | a list of `id`, `covers` and `stated_in`, the heading's locator | new | `ins:Sectioning` |
 | `follows_form_of` | document | as format 1, qualified by `as`, by edition or as changed from time to time, and by `condition`, with `stated_in` | not mapped | incorporation in Instrument |
 | `follow_form_exceptions` | document | a list of pointers | not mapped | |
@@ -90,11 +101,22 @@ Each key sits on a record of `sections`, or on the document where the agreement 
 |---|---|---|---|
 | `trigger` | a token, for example occurrence or claims made, with `stated_in` | for the whole agreement, not mapped | no term (`cover-basis`) |
 | `retroactive_date` | an instant | not mapped | no term |
-| `extended_reporting` | a length of time, with `stated_in` | new | no term |
+| `prior_date` | an instant before which matters already pending or already told are outside the cover. A different fact from `retroactive_date` | new | no term |
+| `extended_reporting` | a list of `kind`, automatic or optional, `length`, `opens_on`, a token for the act that opens it, `adds_to_limit`, true or false, and `stated_in`. A bare length stays readable | new | no term |
 | `one_loss` | a token, for example one cause or a span of hours, with `span` and `stated_in` | new | |
+| `across_periods`, a qualifier of `one_loss` | true or false, with `belongs_to`, a token for the period the one loss then falls in | new | |
 | `retention` | an amount, with `counts_towards`, a list of limit ids, and `stated_in` | new | |
+| `each`, `condition` and `rule`, qualifiers of `retention` | `each` is a list of tokens, as on a limit. `condition` is a list of `when`, a token for an event, and `then`, a token or an amount for what the retention becomes. `rule` is a record for an amount given by rule, as on a limit (section 3.7) | new | |
+| `borne_above_retention` | a proportion of loss the covered party bears above the retention, with `up_to`, an amount of loss, `reduces_limit`, true or false, and `stated_in` | new | |
+| `waiting_period` | a length of time at the start of a loss for which nothing is paid, with `stated_in` | new | no term |
 | `on_refusal` | a token, for what follows where a request is turned away in whole or in part, with `stated_in` | new | BHL-Q1 is open |
 | `reporting` | a list of `id`, `what`, `to`, `every`, `due_within`, `specification`, `correction`, by a later entry or by replacing what was reported, `against`, a limit's id, and `stated_in` | new | no term |
+| `notice` | a list of `what`, `to`, `within`, a length of time, `shortened_by`, a threshold and the shorter length, `condition_of_cover`, true or false, and `stated_in`. A different fact from `reporting`, which carries figures a party owes, and from an event's `notified_at` | new | no term |
+| `territory` | a list of `of`, one of the act, the loss and the proceedings, `where`, a token, and `stated_in` | new | no term |
+| `allocation` | a token for how one loss is divided where only part of it is covered or where it falls under more than one limit, with `decided_by`, a token for what decides it where the parties differ, and `stated_in` | new | |
+| `settlement_refused` | a token for what follows where a covered party turns down a settlement its insurer advises, with `still_borne`, the proportion of later loss the insurer still bears, and `stated_in` | new | |
+| `joins_by_rule` | a list of `joins` or `leaves`, `rule`, a token, `threshold`, `within`, a length of time, and `stated_in`, for a party that comes under the cover or leaves it during the period | new | |
+| `premium` | an amount, with `for`, `due`, an instant or a list of instants, and `stated_in`. Where the agreement states how the amount is arrived at, `basis`, a token for the quantity it is measured on, `rate`, a proportion or an amount for each unit of the basis, `minimum`, `deposit`, and `adjusted`, a record of `on`, a token for the event, and `by`, a token for the rule. Only what the agreement writes (VR-Q28) | new | no term |
 
 ### 3.7 Limits as accounts (2.6)
 
@@ -103,6 +125,7 @@ The agreement's own limit stays `limit`, qualified. Every other limit, sublimit 
 | Key | Value | Term |
 |---|---|---|
 | `id`, `value`, `unit` | rules R6 and R2 | `ldg:statedAmount`, `ldg:unitOfAccount` |
+| `rule` | where the amount is given by rule and not as a figure, a record of `greater_of` or `lesser_of`, a list of amounts and proportions, each proportion with `of`, and `cap`, an amount | |
 | `section` | the id of the section it belongs to | |
 | `part_of`, `in_addition_to` | a limit's id. One of the two, or neither | `ldg:partOf` |
 | `each` | a list of tokens, for example each insured, each place or each loss | `ldg:keyDimension` |
@@ -125,8 +148,9 @@ Ensemble is not built, so every key here is one a layer has no term for, except 
 | K2 | `underlying` | document | a list of `value`, an agreement's id, `limit`, the amount the document believes it has, and `stated_in` | a list of ids, not mapped |
 | K2 | `underlying_shortfall` | document | a token, for what follows where an agreement beneath pays less than it states or cannot pay, with `stated_in` | new |
 | K2 | `drop_down` | document | as format 1, a reading, qualified by `stated_in` | a reading |
+| K2 | `retention`, a qualifier of `drop_down` | document | the amount borne once the agreement has dropped down | new |
 | K3 | `payment_order`, `recovery_order` | programme, and a document that states one | a list of agreement ids, with `stated_in` on a document | new |
-| K4 | `insurers` | a layer of the programme | section 3.9 | read in part |
+| K4 | `insurers` | a layer of the programme, and a document in no layer | section 3.9 | read in part |
 | K5 | `one_agreement_for` | the master's document | a list of tokens, the purposes. Each member names the master with `under` | new |
 | K6 | `shared_limits` | programme | a list of `limit`, `owner` and `drawn_by`, a list of agreement ids | new |
 | K7 | `other_cover` | document | a token, for what the agreement says of other cover, with `stated_in` | new |
@@ -142,10 +166,11 @@ Ensemble is not built, so every key here is one a layer has no term for, except 
 | `layers`, `layer`, `position`, `document`, `documents` | programme | as format 1 | read in part | |
 | `attachment` | a layer, a document | an amount, qualified by `basis`, the sum of the limits beneath or an amount of its own, and `stated_in` | the value is read | |
 | `attachment_chained` | programme | as format 1 | not mapped | |
-| `insurers` | a layer | a list of the keys below | format 1 | `pty:GroupMembership` |
+| `insurers` | a layer, and a document in no layer | a list of the keys below. On a document it is the same list, for several parties each bound for a line on one agreement | format 1, on a layer only | `pty:GroupMembership` |
 | `party` | an insurer | a party's id. Format 1's `name` stays readable | new | `pty:occupiedBy` |
 | `role`, `document` | an insurer | as format 1 | read | `pty:inRole` |
 | `written`, `signed` | an insurer | a proportion each. Format 1's `share` stays readable | new | `pty:outwardShare` for one of them, and signed shares are Ensemble's |
+| `limit` | an insurer | the line's own amount, beside its shares | new | |
 | `signing` | an insurer | a pointer to the provision that signs the line | new | |
 | `to_stand` | an insurer | true or false | new | |
 | `states` | an insurer | a list of `state`, for example offered, written, signed or in force, `at`, `recorded_at` and `for`, a list of party ids | new | PDD-11 is open |
@@ -166,12 +191,18 @@ A market's answer to a request is a document of its own kind, with these keys be
 | `effective_at` | the instant it took effect | a key of `facts`, the rig's own | `ldg:effectivePosition` |
 | `recorded_at` | the instant it became known | new. The file's order is the only order | `ldg:recordedPosition` |
 | `notified_at` | an instant | the rig's own | no term |
+| `act_at` | the instant of the act a demand alleges | new | no term |
+| `claimed_at` | the instant a demand was first made | new | no term |
+| `established` | a record of `by`, a token for what found a sum owed, `at`, an instant, and an amount | new | no term |
+| `related_to` | the id of an earlier event this one is one loss with, with `basis`, a token | new | |
 | `agreement`, `section`, `limit` | ids | new | |
 | `peril`, `place` | tokens | new | `icm:peril` |
-| `parts` | a list of `part`, for example paid or reserved, an amount, `by`, a party's id, and `at` | one amount, not mapped | |
+| `parts` | a list of `part`, for example paid, reserved, a sum demanded or costs incurred, an amount, `by`, a party's id, and `at` | one amount, not mapped | |
 | `credit_kind` | a token, on a recovery, a reinstatement or a return | new | `ldg:creditKind` |
 | `corrects` | the id of the event a correction corrects | new | |
 | `reported_for` | two instants, the period a report is for | new | no term |
+
+`act_at` and `claimed_at` are what `trigger`, `retroactive_date` and `prior_date` are read against. `established` is what one reading of `exhaustion` is read against.
 
 ## 4. An invented fragment
 
@@ -237,12 +268,14 @@ None of it is built. The lifter already carries a nested mapping as a record wit
 | rule R1, a fact written `{value: ...}` is the fact its bare form states, with qualifiers | `lift.py` | small, and VR-Q20 |
 | rule R7, `unknown` on every carrier and record | `lift.py` | small |
 | the parties file | `rig.py` | small, and VR-Q21 |
+| `maybe_same_as` read as a list of records, with a bare id still read | `lift.py` | small, and VR-Q26 |
+| the two rules of section 3.3, a natural person listed beyond one document and a party bound by nothing, each a finding | `lift.py` | small, and VR-Q26 |
 | a party declared for the rig carried in the representation, which has a carrier for a document, a programme and an event and none for a party | the module and `lift.py` | VR-Q23 |
 | an id of a party, an agreement, a limit, a section or an event resolves, as the id of a document does today | `lift.py` | small |
 | rule R5, a pointer resolves to the body node at that locator, and one that resolves to nothing is an unresolved reference | `lift.py` | small |
 | the keys of format 2 declared once, each with the fact it carries in generic words, so a run tells a key with no term from a key it does not know | the scheme and one property of the module | VR-Q22 |
 | a mapping row for each key whose Term cell names a term | the tracked scheme | the larger part |
-| a synthetic rig of format 2 beside the mini-rig, which stays as it is for the tests of format 1, holding the fourteen cases of the list's section 3 in small | the tool's tests | the largest part |
+| a synthetic rig of format 2 beside the mini-rig, which stays as it is for the tests of format 1, holding the fourteen cases of the list's section 3 in small, and a body of persons with its members, a doubtful pair with a ground, a party bound by nothing and a natural person listed within a programme | the tool's tests | the largest part |
 
 The competency questions do not change. A question that returns no row on a rig of format 1 because the format has no key for the fact can return one.
 
@@ -277,9 +310,17 @@ flowchart LR
 
 Under any option a party's `name` is never required, and a rig may list it as not known. A natural person may be given an identity within one document only, which `known_within` states without a key of its own. A question that counts parties or joins on one then says which of its rows rest on a doubtful pair or cross a carrier no party lists, which is VR-12's to write.
 
+**VR-Q25. What a party's `kind` states.** Section 3.3 gave `kind` on a party of the parties file no meaning and no set of values. One party acts in several capacities across agreements, so a capacity written as a kind would split the party or describe it wrongly. (a) `kind` states what the party is, a natural person, an organisation or a body of persons, and capacity stays on a document's `parties`. (b) `kind` is removed, and nothing says what a party is. *Leaning (a).* Answered 2026-12-03, (a). Decided by the maintainer.
+
+**VR-Q26. What a rig states about a party beyond its id.** Three additions, each of which may be taken alone. `members` lists the parties a body of persons is made of. A party of the parties file must be bound by a document, a layer or a body, or it is reported. An entry of `maybe_same_as` carries a `ground`, (a) from a closed set that names spelling, (b) as free text, or (c) not at all. *Leaning all three, and (a).* A doubt drawn from spelling alone otherwise reads the same as a doubt with a ground in a document, and a question about parties can then say which of its rows rest on spelling. Answered 2026-12-03, all three, and (a). Decided by the maintainer.
+
+**VR-Q27. Whether a document that summarises or evidences an agreement is in a rig.** VR-Q16 has a rig hold agreements only. A summary that differs from what it summarises is a case worth keeping. (a) Out of scope. (b) A document of a kind of its own, with `describes`, the agreement's id, and nothing in it a term of the agreement, which prevails. (c) A fact listed on the agreement. *Leaning (b), after VR-10 to VR-12.* Answered 2026-12-03, (b). Decided by the maintainer. Its keys are not drafted here, and no slice carries it yet.
+
+**VR-Q28. Whether a rig states the premium an agreement writes.** (a) Out of scope by design. (b) The amount, what it is for and when it is due. (c) Those, and how the agreement says the amount is arrived at, its basis, rate, minimum, deposit and adjustment. Answered 2026-12-03, (c). Decided by the maintainer. A rig is invented, so what it states is the structure an agreement can have, and it names no agreement and no party.
+
 ## 7. Order of work
 
 1. The maintainer's answers to VR-Q20 to VR-Q22, given on 2026-11-26, and to VR-Q23 and VR-Q24, given on 2026-11-27.
-2. This draft goes to the rig's owner through the maintainer, who may ask for a key (the [protocol](../notes/rig-run-protocol.md), section 3).
+2. This draft goes to the rig's owner through the maintainer, who may ask for a key (the [protocol](../notes/rig-run-protocol.md), section 3). The owner asked on 2026-11-27, and the keys added on 2026-12-03 answer the requests, with VR-Q25 to VR-Q28.
 3. What section 5 lists is built as VR-10 to VR-12 of the [plan](../plans/v-rig.md), with the synthetic rig of format 2 begun first.
 4. The rig is written once, to the list and to these keys.
