@@ -192,7 +192,7 @@ A standard says that internet-facing applications must run on an operating syste
 
 An application for this domain may run on a platform none of LATTICE's reference implementations is written for. What it then needs is stated here as a hypothesis for a plan to test.
 
-- **Compiled artefacts as files.** The compilers run at design time, and their outputs are SPARQL, SHACL and declarative profiles. A runtime that executes those outputs needs no compiler of its own.
+- **The compilers, run by the project that owns their inputs.** A compiler reads a project's own applied ontology and profiles at design time and writes SPARQL, SHACL and declarative profiles. The runtime executes those files, so no compiler is ported to it. The project needs the compilers at the same pinned release as the ontologies, installed and run outside a LATTICE checkout, over inputs that are not LATTICE's. Whether each compiler already runs that way is for the plan to measure.
 - **Evidence that its engine reads the outputs as the specification says.** The conformance runs give this for each engine they include (ADR-A125, ADR-A157).
 - **Cases a second implementation can be held to.** The shared conformance corpus for the evaluators, and the vectors of the minting and persistence caller libraries. Where a component has no such cases, a second implementation has nothing to be held to, which the [.NET sketch](dotnet-services.md) sets out for the services.
 - **Ontologies at a pinned release**, resolved through the catalog, with no network fetch.
