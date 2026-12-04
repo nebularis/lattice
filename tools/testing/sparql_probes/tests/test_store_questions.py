@@ -311,6 +311,9 @@ class DotNetRdfDepartureTests(unittest.TestCase):
                 self.assertEqual(run_quads(engine, self.DATA, grouped % ""), [("<urn:s>", None if engine == "dotnetrdf" else integer(0))])
             with self.subTest(engine=engine, form="having"):
                 self.assertEqual(run_quads(engine, self.DATA, grouped % "HAVING (COUNT(DISTINCT ?o) != 5)"), [] if engine == "dotnetrdf" else [("<urn:s>", integer(0))])
+            with self.subTest(engine=engine, control="no DISTINCT"):
+                # the control: without DISTINCT the count of an unbound variable is 0 on every engine, so the departure is DISTINCT's
+                self.assertEqual(run_quads(engine, self.DATA, grouped.replace("DISTINCT ", "") % ""), [("<urn:s>", integer(0))])
 
     def test_a_filter_that_names_no_variable_does_not_hide_a_later_ground_pattern_that_fails_except_on_dotnetrdf(self) -> None:
         # MSC5-20: TSD-81, the widened form. A ground match and then a ground failure in a GRAPH block make the group empty whatever filter follows. dotNetRDF returns one row for a filter that names no variable
