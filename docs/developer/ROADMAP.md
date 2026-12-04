@@ -27,7 +27,7 @@
 
 <!-- BEGIN GENERATED work-board-glance. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Built from the status records on 28 branches, the units' own state from this tree, the newest board day 2026-12-03.
+Built from the status records on 28 branches, the units' own state from this tree, the newest board day 2026-12-04.
 
 | Unit | Kind | State | Next | Slices | Moved on |
 |---|---|---|---|---|---|
@@ -36,7 +36,7 @@ Built from the status records on 28 branches, the units' own state from this tre
 | [asset-class](plans/asset-class.md) | unit | built 2026-11-08 | ASC-1 | 3 built |  |
 | [computable-contract-substrate](plans/computable-contract-substrate.md) | multi-slice unit | verified 2026-10-29 · merged 2026-11-02 on docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 | CCS-0 | 21 merged, 14 planned, 7 blocked, 5 briefed, 4 tagged | docs/placement-vehicles-structure, realign/config-authoring-studio, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [documentation-link-repair](plans/documentation-link-repair.md) | unit | planned |  | no board |  |
-| [dotnet-services](plans/dotnet-services.md) | multi-slice unit in phases | built 2026-12-03 | DN-0 | 33 planned, 1 built | claude/dotnet-engine-kit, claude/dotnet-services-plan |
+| [dotnet-services](plans/dotnet-services.md) | multi-slice unit in phases | built 2026-12-04 | DN-0 | 33 planned, 1 built | claude/dotnet-engine-kit, claude/dotnet-services-plan |
 | [eligibility-compiler](plans/eligibility-compiler.md) | unit | built 2026-09-25 |  | no board |  |
 | [ensemble](plans/ensemble.md) | unit | briefed | ES-0 | 8 planned, 2 briefed |  |
 | [formal-methods-track-b](plans/formal-methods-track-b.md) | phase | building 2026-10-09 · built 2026-10-09 on realign/config-authoring-studio | FMB-1 | 5 built, 1 planned, 1 building |  |
@@ -52,7 +52,7 @@ Built from the status records on 28 branches, the units' own state from this tre
 | [lattice-tutorial](plans/lattice-tutorial.md) | multi-slice unit | building 2026-11-06 | TUT-0 | 5 built, 4 briefed, 1 merged, 1 building | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [ledger](plans/ledger.md) | unit | built 2026-11-17 · merged 2026-10-27 on fml/isabelle-layers, vyd-win, vyd-win2, vyvid-migration · merged 2026-11-18 on spi/worktree-s · verified 2026-11-16 on spi/sql-backend · built 2026-11-23 on spi/multi-store-architecture, spi/worktree-s2 | LG-2 | 19 merged, 8 verified, 5 planned, 2 built, 1 briefed, 1 building, 1 blocked | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [mork-transforms](plans/mork-transforms.md) | multi-slice unit | built 2026-10-30 |  | no board |  |
-| [multi-store-architecture](plans/multi-store-architecture.md) | unit | built 2026-11-17 · built 2026-11-18 on spi/worktree-s · built 2026-11-20 on docs/placement-vehicles-structure, spi/worktree-s2 · built 2026-11-25 on spi/multi-store-architecture | MSA-I1 | 16 verified, 10 planned, 7 built, 6 merged, 1 briefed | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
+| [multi-store-architecture](plans/multi-store-architecture.md) | unit | built 2026-11-17 · built 2026-11-18 on spi/worktree-s · built 2026-11-20 on docs/placement-vehicles-structure, spi/worktree-s2 · built 2026-11-25 on spi/multi-store-architecture | MSA-I1 | 16 verified, 11 planned, 7 built, 6 merged, 1 briefed | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [normative-rule-substrate](plans/normative-rule-substrate.md) | multi-slice unit | blocked | NRS-2 | 7 blocked, 4 planned, 2 dropped |  |
 | [ontology-remediation](plans/ontology-remediation.md) | phase | built 2026-10-28 | OR-0 | 21 built |  |
 | [ontology-semantic-versioning](plans/ontology-semantic-versioning.md) | unit | built 2026-11-03 |  | no board |  |
@@ -68,7 +68,7 @@ Built from the status records on 28 branches, the units' own state from this tre
 | rdf-sparql-patterns-status | unit | built 2026-09-22 | RSP-1 | 2 built, 1 planned |  |
 | [studio-publication](plans/studio-publication.md) | multi-slice unit in four phases | built 2026-10-31 | PB-1 | 17 built |  |
 | [studio-quality](plans/studio-quality.md) | multi-slice unit | built 2026-10-31 | SQ-1 | 4 planned, 2 built |  |
-| [studio-visual-authoring](plans/studio-visual-authoring.md) | multi-slice unit | built 2026-12-02 | SVA-R0 | 62 built, 1 planned |  |
+| [studio-visual-authoring](plans/studio-visual-authoring.md) | multi-slice unit | built 2026-12-02 · built 2026-12-03 on docs/placement-vehicles-structure | SVA-R0 | 63 built | docs/placement-vehicles-structure |
 | [studio-worker-liveness](plans/studio-worker-liveness.md) | multi-slice unit | built 2026-11-06 | WL-0 | 10 built |  |
 | [temporal-binding-consumer-hardening](plans/temporal-binding-consumer-hardening.md) | unit | built 2026-09-25 |  | no board |  |
 | [v-rig-studio](plans/v-rig-studio.md) | multi-slice unit | planned | VS-1 | 7 planned |  |
@@ -590,6 +590,7 @@ gantt
     SVA-V1 the real-stack browser suite :svav1, 2026-12-02, 2026-12-03
     SVA-X1 register rows renumbered past :svax1, 2026-11-19, 2026-11-20
     SVA-X2 user-facing text under main :svax2, 2026-11-19, 2026-11-20
+    SVA-X3 the run queues on the :svax3, 2026-12-03, 2026-12-04
     SVA-X4 this unit debt rows :svax4, 2026-11-23, 2026-11-24
     SVA-X5 the secret-read guard false :svax5, 2026-11-26, 2026-11-27
 ```
@@ -724,7 +725,7 @@ gantt
     ASC-2 the module :asc2, 2026-11-08, 2026-11-09
     ASC-3 exposure adopts the edition :asc3, 2026-11-08, 2026-11-09
     section dotnet-services
-    DN-0k a decision record Proposed :dn0k, 2026-12-03, 2026-12-04
+    DN-0k a decision record Proposed :dn0k, 2026-12-04, 2026-12-05
     section ensemble
     ES-0 examples first :es0, 2026-10-21, 2026-10-22
     ES-1 the layer its README :es1, 2026-10-21, 2026-10-22
@@ -1040,16 +1041,16 @@ Branches with a commit `main` lacks, from the same reading.
 |---|---|---|---|---|
 | `ccs-trunk` | 2026-11-04 | 54 | pushed | FM-4 |
 | `claude/adoring-torvalds-ce7ffe` | 2026-11-08 | 13 | pushed | no mark |
-| `claude/dotnet-engine-kit` | 2026-12-03 | 8 | pushed | DN-0, DN-0k, DN-1, DN-10a, DN-10b, DN-10c, DN-11, DN-12, DN-13, DN-14, DN-15, DN-2a, DN-2b, DN-2c, DN-3a, DN-3b, DN-3c, DN-3d, DN-3e, DN-3f, DN-4a, DN-4b, DN-5a, DN-5b, DN-6, DN-7, DN-8a, DN-8b, DN-8c, DN-9a, DN-9b, DN-9c, DN-9d, DN-9e |
+| `claude/dotnet-engine-kit` | 2026-12-04 | 12 | pushed | DN-0, DN-0k, DN-1, DN-10a, DN-10b, DN-10c, DN-11, DN-12, DN-13, DN-14, DN-15, DN-2a, DN-2b, DN-2c, DN-3a, DN-3b, DN-3c, DN-3d, DN-3e, DN-3f, DN-4a, DN-4b, DN-5a, DN-5b, DN-6, DN-7, DN-8a, DN-8b, DN-8c, DN-9a, DN-9b, DN-9c, DN-9d, DN-9e |
 | `claude/dotnet-services-plan` | 2026-12-02 | 218 | pushed | DN-0, DN-1, DN-10a, DN-10b, DN-10c, DN-11, DN-12, DN-13, DN-14, DN-15, DN-2a, DN-2b, DN-2c, DN-3a, DN-3b, DN-3c, DN-3d, DN-3e, DN-3f, DN-4a, DN-4b, DN-5a, DN-5b, DN-6, DN-7, DN-8a, DN-8b, DN-8c, DN-9a, DN-9b, DN-9c, DN-9d, DN-9e |
 | `claude/modest-ramanujan-cgvs0p` | 2026-12-02 | 224 | pushed | no mark |
-| `docs/placement-vehicles-structure` | 2026-11-27 | 153 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-36, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8, VR-10, VR-11, VR-12, VR-8, VR-9 |
+| `docs/placement-vehicles-structure` | 2026-12-03 | 155 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-36, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, SVA-X3, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8, VR-10, VR-11, VR-12, VR-8, VR-9 |
 | `fm/ledger-proofs-on-the-target-kernel` | 2026-11-16 | 11 | pushed | no mark |
 | `fml/isabelle-layers` | 2026-11-04 | 33 | pushed | no mark |
 | `getting-started-vyd` | 2026-11-09 | 3 | pushed | no mark |
 | `persistence-mbt` | 2026-09-23 | 1 | pushed | board not on the grammar, 26 rows. Run `mise run work:normalise -- --apply` and `mise run work:rename -- --apply` there |
 | `realign/config-authoring-studio` | 2026-11-03 | 167 | pushed | CCS-8a, CCS-9b.3, CCS-9b.4, CCS-9c, CCS-9d, FM-4 |
-| `spi/multi-store-architecture` | 2026-11-25 | 159 | pushed | ADM-0, ADM-1, ADM-2, ADM-3, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F17, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I10, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5, MSA-I5a, MSA-I6, MSA-I7, MSA-I9, MSA-U1, MSA-U2, MSA-U3, MSA-U4, MSA-U5, MSA-U6, MSA-U7, MSA-U8, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8 |
+| `spi/multi-store-architecture` | 2026-12-04 | 160 | pushed | ADM-0, ADM-1, ADM-2, ADM-3, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F17, MSA-F18, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I10, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5, MSA-I5a, MSA-I6, MSA-I7, MSA-I9, MSA-U1, MSA-U2, MSA-U3, MSA-U4, MSA-U5, MSA-U6, MSA-U7, MSA-U8, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8 |
 | `spi/sql-backend` | 2026-11-17 | 3 | pushed | no mark |
 | `spi/worktree-s` | 2026-11-19 | 69 | pushed | AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-7, LG-9, MSA-F1, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8 |
 | `spi/worktree-s2` | 2026-11-23 | 125 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8 |
