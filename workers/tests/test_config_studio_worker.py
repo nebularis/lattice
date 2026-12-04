@@ -447,6 +447,12 @@ DECLARED = [
     ("bind", "lattice.studio.jobs.long", "lattice.studio", "lattice.studio.jobs.long", {}),
     ("queue", "lattice.studio.transforms", True, {}),
     ("bind", "lattice.studio.transforms", "lattice.studio", "lattice.studio.transforms", {}),
+    ("queue", "lattice.studio.runs.interactive", True, {}),
+    ("bind", "lattice.studio.runs.interactive", "lattice.studio", "lattice.studio.runs.interactive", {}),
+    ("queue", "lattice.studio.runs", True, {}),
+    ("bind", "lattice.studio.runs", "lattice.studio", "lattice.studio.runs", {}),
+    ("queue", "lattice.studio.runs.rdf", True, {}),
+    ("bind", "lattice.studio.runs.rdf", "lattice.studio", "lattice.studio.runs.rdf", {}),
     ("queue", "lattice.studio.dead", True, {}),
     ("bind", "lattice.studio.dead", "lattice.studio.dlx", "#", {}),
 ]
