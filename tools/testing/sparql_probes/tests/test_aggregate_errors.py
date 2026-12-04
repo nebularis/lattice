@@ -207,18 +207,23 @@ class DotNetRdfTests(unittest.TestCase):
         # AE-24
         self.assertEqual(set(EXPECTED["dotnetrdf"]), set(EXPECTED["jena"]))
         self.assertTrue(DIVERGENCES["dotnetrdf"])
-        self.assertEqual(set(DIVERGENCES["dotnetrdf"].values()), {"TSD-83", "TSD-84"})
+        self.assertEqual(set(DIVERGENCES["dotnetrdf"].values()), {"TSD-43", "TSD-83", "TSD-84"})
         for name, finding in DIVERGENCES["dotnetrdf"].items():
             with self.subTest(case=name):
                 self.assertNotEqual(EXPECTED["dotnetrdf"][name], EXPECTED["jena"][name], finding)
 
-    def test_dotnetrdf_skips_a_row_with_no_value_in_sum_max_and_group_concat_where_the_specification_gives_an_error(self) -> None:
-        # AE-25: TSD-84, §18.5.1.3. Jena and Oxigraph return an unbound result, rdflib skips the row as dotNetRDF does
-        for name, value in (("SUM | one unbound", "3"), ("MAX | one unbound", "2"), ("SUM | iri", "3")):
+    def test_dotnetrdf_skips_a_row_with_no_value_in_sum_where_the_specification_gives_an_error_and_in_max_where_it_allows_either(self) -> None:
+        # AE-25: TSD-84 for SUM, where the specification makes the aggregate an error. Jena and Oxigraph return an unbound result, rdflib skips the row as dotNetRDF does.
+        # MAX differs from Jena too and is no departure, since the specification allows both readings (TSD-43). Nor is a COUNT of STR of a blank node, where
+        # dotNetRDF removes the error as the specification asks and Jena returns the label
+        for name, value, finding in (("SUM | one unbound", "3", "TSD-84"), ("SUM | iri", "3", "TSD-84"), ("MAX | one unbound", "2", "TSD-43")):
             with self.subTest(case=name):
                 self.assertEqual(EXPECTED["dotnetrdf"][name], value)
                 self.assertEqual(EXPECTED["jena"][name], "unbound")
-                self.assertEqual(DIVERGENCES["dotnetrdf"][name], "TSD-84")
+                self.assertEqual(DIVERGENCES["dotnetrdf"][name], finding)
+        self.assertEqual((EXPECTED["dotnetrdf"]["COUNT(expr) | bnode"], EXPECTED["jena"]["COUNT(expr) | bnode"]), ("2", "3"))
+        self.assertEqual(DIVERGENCES["dotnetrdf"]["COUNT(expr) | bnode"], "TSD-43")
+        self.assertEqual(EXPECTED["dotnetrdf"]["COUNT(expr) | one unbound"], EXPECTED["jena"]["COUNT(expr) | one unbound"])
 
     def test_dotnetrdf_counts_distinct_over_no_value_as_unbound_where_the_specification_gives_zero(self) -> None:
         # AE-26: TSD-83

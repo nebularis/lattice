@@ -1029,7 +1029,7 @@ On a transactional in-memory dataset, which does not keep an empty graph, `CLEAR
 
 #### What SPARQL 1.1 Update says
 
-Section 3.2.1 (CLEAR) and 3.2.2 (DROP) both say that a store that records empty graphs SHOULD return failure by default if the named graph does not exist, and that stores that do not record empty graphs will always return success.
+Section 3.1.5 (CLEAR) and 3.2.2 (DROP) both say that a store that records empty graphs SHOULD return failure by default if the named graph does not exist, and that stores that do not record empty graphs will always return success.
 
 #### Expected
 
@@ -1070,7 +1070,7 @@ public class Repro {
         System.out.println("DROP GRAPH <urn:absent>                      " + drop);
         System.out.println("CLEAR GRAPH <urn:absent>                     " + clear);
         System.out.println("CREATE GRAPH <urn:new> ; CLEAR GRAPH <urn:new> " + createThenClear);
-        // SPARQL 1.1 Update 3.2.1 and 3.2.2: a store that does not record empty graphs always returns success, for CLEAR as for DROP.
+        // SPARQL 1.1 Update 3.1.5 and 3.2.2: a store that does not record empty graphs always returns success, for CLEAR as for DROP.
         System.exit(clear.equals("success") && createThenClear.equals("success") ? 0 : 1);
     }
 }
