@@ -3,7 +3,7 @@
 # .NET versions of the Java services - Status
 
 **Unit ID:** `dotnet-services`
-**Status:** built 2026-12-04
+**Status:** building 2026-12-04
 **Last updated:** 2026-12-03
 **Plan:** [dotnet-services.md](../plans/dotnet-services.md)
 **Sketch:** [dotnet-services.md](../sketches/dotnet-services.md)
@@ -22,7 +22,7 @@ The sketch's main findings are that the contract leaves much of the wire to the 
 |---|---|---|---|
 | DN-0 | probes of each .NET equivalent, and the engine spike: SaxonCS-HE, Jolt.Net, and a simulation on Jena through a server against dotNetRDF in memory | planned | DN-Q1 |
 | DN-0k | a decision record, Proposed, and then dotNetRDF in memory as a fourth engine of the conformance runs and of the benchmarks that take an engine list, behind a test-only kit | built 2026-12-04 |  |
-| DN-0p | the design-time compilers installed from the tree at a tag and run over a configuration that is not LATTICE's | planned |  |
+| DN-0p | the design-time compilers installed from the tree at a tag and run over a configuration that is not LATTICE's | building 2026-12-04 |  |
 | DN-1 | a decision record on layout, toolchain, the level of all, parity and the reference, with analyzers as checks and an empty solution that builds | planned | DN-0 |
 | DN-2a | the write wire as files: a schema for commands and replies, the limits, rules and name schemes as tables | planned | `studio-visual-authoring` merged |
 | DN-2b | the HTTP wire as files: an OpenAPI document, the kind and target tables, the MCP catalogue, a table of refusals | planned | DN-2a |
