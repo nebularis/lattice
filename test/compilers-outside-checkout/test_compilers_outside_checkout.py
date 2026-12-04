@@ -136,7 +136,8 @@ def test_persistence_recipe_vectors(env: Env, tree: Path, outside: Path) -> None
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
     "persistence witness reads the specification, shapes, examples and witnesses of the checkout from witness.py:60-66, which counts "
-    "the parents of __file__ (PACKAGE_DIR.parents[3]), so an installed copy looks for them above its site-packages folder"))
+    "the parents of __file__ (PACKAGE_DIR.parents[3]), so an installed copy looks for them above its site-packages folder. "
+    "A limit we keep and no fault. The subcommand checks the compiler's own fixtures and is for a LATTICE checkout alone"))
 def test_persistence_witness_coverage(env: Env, tree: Path, outside: Path) -> None:
     ok(run([env.script("persistence"), "witness"], outside))
 

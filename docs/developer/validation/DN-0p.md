@@ -68,6 +68,12 @@ Of the four kinds the slice named, only Persistence has a command that fails on 
 | A7 | the repository catalogue reader is used as a library and no package provides it | `tools/mork_rdf/src/mork_rdf/layer.py:26-48`, `tools/wording_assembler/src/wording_assembler/layer.py:26-48` | `compile_scheme` without a `MorkLayer` raises `RuntimeError`, and the wording assembler does the same without a `Layer` | give the layer a way to be read from a path, or ship the files as package data. A project can pass its own `MorkLayer` today |
 | A8 | the default `--tbox` is a path relative to the working directory | `tools/spc/python/src/spc/cli.py:96`, `:197` | `spc verify` and `spc pipeline` look for a file the package does not ship | ship `spc.owl.ttl` as package data and default to it |
 
+## Decided by the maintainer, 2026-12-04
+
+- `persistence witness` is an internal check of the compiler's own fixtures. It runs in a LATTICE checkout alone, and its expected failure outside one is a limit we keep.
+- The witness module is to be imported only when that subcommand runs, so the command starts with its declared dependencies. That fix changes the compiler's source and is proposed to the `multi-store-architecture` unit. When it lands, the expected failure of the bare install passes and its mark is removed.
+- How `mork_rdf` and the wording assembler find their layer outside a checkout waits until a project needs them there.
+
 ## Artefacts
 
 `test/compilers-outside-checkout/` (`README.md`, `conftest.py`, `outside_support.py`, `test_compilers_outside_checkout.py`) and `mise.toml` (the task `check:compilers-outside-checkout`). `docs/developer/status/dotnet-services.md` for the row. No source under `tools/` and no generated output changes.
