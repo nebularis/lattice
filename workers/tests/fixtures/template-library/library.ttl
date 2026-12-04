@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MPL-2.0
+# A template library for any source that describes things with a name and a note. No template states a source path, so each
+# scheme that instantiates them gives the paths, in children of its own. The library names no source vocabulary, so it serves
+# sources it has never seen.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix tgt:  <http://example.org/tgt#> .
+@prefix lib:  <http://example.org/library#> .
+
+<http://example.org/library/records> a mork:MappingLibrary ;
+    skos:prefLabel "Record templates"@en ;
+    sh:declare [ sh:prefix "tgt" ; sh:namespace "http://example.org/tgt#"^^xsd:anyURI ] .
+
+lib:EntryTemplate a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme <http://example.org/library/records> ;
+    skos:prefLabel "Entry"@en ;
+    skos:definition "Makes one target entry for each source record, with a name and a note. It states no path."@en ;
+    skos:scopeNote "Use it for any source whose records have a name and a note. The instantiation gives the source class and the path to the identifier, and a child for the name and one for the note, each instantiating the template of its own below and giving its path."@en ;
+    skos:example "A catalogue item with a title and a remark, a table row with a caption and a comment."@en ;
+    mork:exactTBoxMatch tgt:Entry ;
+    mork:conceptName "entry" .
+
+lib:EntryName a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/library/records> ;
+    skos:prefLabel "Entry name"@en ;
+    skos:definition "Writes the record's name as the name of the entry. The instantiation's child gives the path to the name."@en ;
+    mork:exactRBoxMatch tgt:name .
+
+lib:EntryNote a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/library/records> ;
+    skos:prefLabel "Entry note"@en ;
+    skos:definition "Writes the record's note as the note of the entry. The instantiation's child gives the path to the note."@en ;
+    mork:exactRBoxMatch tgt:note .

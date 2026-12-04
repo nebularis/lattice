@@ -21,6 +21,24 @@
       "deadLettersTo": null
     },
     {
+      "name": "lattice.studio.runs.interactive",
+      "bindsTo": "lattice.studio",
+      "routingKey": "lattice.studio.runs.interactive",
+      "deadLettersTo": null
+    },
+    {
+      "name": "lattice.studio.runs",
+      "bindsTo": "lattice.studio",
+      "routingKey": "lattice.studio.runs",
+      "deadLettersTo": null
+    },
+    {
+      "name": "lattice.studio.runs.rdf",
+      "bindsTo": "lattice.studio",
+      "routingKey": "lattice.studio.runs.rdf",
+      "deadLettersTo": null
+    },
+    {
       "name": "lattice.studio.dead",
       "bindsTo": "lattice.studio.dlx",
       "routingKey": "#",

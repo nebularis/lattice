@@ -12,6 +12,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +25,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.apache.jena.datatypes.xsd.XSDDatatype;
 import org.apache.jena.rdf.model.Model;
+import org.apache.jena.rdf.model.ModelFactory;
 import org.apache.jena.rdf.model.RDFNode;
 import org.apache.jena.rdf.model.Resource;
 import org.apache.jena.rdf.model.ResourceFactory;
@@ -35,8 +37,12 @@ import org.nebularis.lattice.studio.auth.Authenticator;
 import org.nebularis.lattice.studio.auth.LocalAuthenticator;
 import org.nebularis.lattice.studio.auth.Principal;
 import org.nebularis.lattice.studio.jobs.JobBus;
+import org.nebularis.lattice.studio.jobs.RunMessage;
 import org.nebularis.lattice.studio.model.Parts;
 import org.nebularis.lattice.studio.model.Workspace;
+import org.nebularis.lattice.studio.runs.RunRegistry;
+import org.nebularis.lattice.studio.runs.TabEvents;
+import org.nebularis.lattice.studio.runs.TabSink;
 import org.nebularis.lattice.studio.authoring.Documents;
 import org.nebularis.lattice.studio.store.Cst;
 import org.nebularis.lattice.studio.store.Graphs;
@@ -58,6 +64,8 @@ public final class StudioApi {
     private static final List<String> GRAPH_NAMES = Workspace.GRAPHS;
     /** The configurations a job checks, and those of them that compile. */
     private static final List<String> TARGETS = GRAPH_NAMES.subList(1, GRAPH_NAMES.size());
+    /** The baseline is also a target of validate jobs, which report an import no held document declares (SVA-B2b), and of no other kind. */
+    private static final String BASELINE = "baseline";
     private static final List<String> COMPILED = List.of("eligibility", "surface", "persistence", "mapping");
     /** The proposers a propose job may name, and the target each is recorded as (ADR-A138 decision 5). */
     private static final Map<String, Resource> PROPOSERS = Map.of(
@@ -74,12 +82,16 @@ public final class StudioApi {
     private final Clock clock;
     private final Supplier<UUID> ids;
     private final Path assets;
+    private final StagedOntologies ontologies;
     /** The optional features the deployment turned on, from {@code LATTICE_STUDIO_FEATURES}. */
     private final Set<String> features;
 
     private final Authenticator auth;
     /** Where a browser's MQTT client connects for events, or null when the studio offers none (PM-Q20 (d)). */
     private volatile String eventsUrl;
+    /** Where this instance keeps the runs it accepted, or null when it offers none. */
+    private volatile RunRegistry runRegistry;
+    private volatile TabEvents tabEvents;
     /** The broker's checks, answered only under the path segment the broker was configured with. */
     private volatile String brokerSecret;
     /**
@@ -123,6 +135,7 @@ public final class StudioApi {
         this.clock = clock;
         this.ids = ids;
         this.assets = assets;
+        this.ontologies = new StagedOntologies(assets);
         this.mcp = new StudioMcp(store, ops, this.writes, clock, ids, assets, this::runTool);
     }
 
@@ -163,7 +176,10 @@ public final class StudioApi {
         List<String> out = new java.util.ArrayList<>();
         for (String[] lane : new String[][] {
             {org.nebularis.lattice.studio.jobs.Topology.JOBS_QUEUE, "validations, compilations and the rest", "mise run studio:worker"},
-            {org.nebularis.lattice.studio.jobs.Topology.JOBS_LONG_QUEUE, "proposals by a language model and publications", "mise run studio:worker-long"}}) {
+            {org.nebularis.lattice.studio.jobs.Topology.JOBS_LONG_QUEUE, "proposals by a language model and publications", "mise run studio:worker-long"},
+            {org.nebularis.lattice.studio.jobs.Topology.RUNS_INTERACTIVE_QUEUE, "steps of a simulator", "mise run studio:transforms"},
+            {org.nebularis.lattice.studio.jobs.Topology.RUNS_QUEUE, "runs of a mapping over an XML or JSON sample", "mise run studio:transforms"},
+            {org.nebularis.lattice.studio.jobs.Topology.RUNS_RDF_QUEUE, "runs of a mapping over a Turtle or N-Triples sample", "mise run studio:worker"}}) {
             long[] last = consumerChecks.computeIfAbsent(lane[0], k -> new long[] {Long.MIN_VALUE, -1});
             synchronized (last) {
                 long now = System.nanoTime();
@@ -285,6 +301,27 @@ public final class StudioApi {
         return found != null && found.readableBy(principal.name(), principal.admin());
     }
 
+    /**
+     * Whether {@code principal} may read the workspace {@code id}, by the rule {@code GET /api/workspaces/{ws}} applies, from the graph as
+     * it is now. A run's frame is checked by it as it is delivered (ADR-A154 decision 5).
+     */
+    public boolean mayReadWorkspace(Principal principal, String id) {
+        if (!Graphs.isId(id)) {
+            return false;
+        }
+        Workspace found = ops.workspace(store, id);
+        return found != null && found.readableBy(principal.name(), principal.admin());
+    }
+
+    /**
+     * Offers runs (ADR-A154): {@code registry} remembers each run this instance accepts, and {@code tabs} is where a frame reaches the
+     * tab that submitted it. Without a registry every run is answered {@code 503}, as in the in-process mode that has no broker. {@code tabs} is null where no events are served, and a run is then accepted only with {@code wait=true}.
+     */
+    public void runs(RunRegistry registry, TabEvents tabs) {
+        this.runRegistry = registry;
+        this.tabEvents = tabs;
+    }
+
     /** Offers events over the broker's MQTT at {@code url}, which the session names, and the broker's checks under {@code secret}. */
     public void events(String url, String secret) {
         this.eventsUrl = url;
@@ -404,6 +441,9 @@ public final class StudioApi {
         if (s.length == 1 && s[0].equals("vocabulary")) {
             return method.equals("GET") ? vocabulary(req) : notAllowed("GET");
         }
+        if (s.length == 1 && s[0].equals("ontologies")) {
+            return method.equals("GET") ? ontologies(req) : notAllowed("GET");
+        }
         if (s.length == 1 && s[0].equals("publication-units")) {
             return method.equals("GET") ? asset("publication-units.ttl") : notAllowed("GET");
         }
@@ -479,6 +519,9 @@ public final class StudioApi {
             if (s.length == 3 && s[2].equals("transforms")) {
                 return method.equals("POST") ? transform(req, ws) : notAllowed("POST");
             }
+            if (s.length == 3 && s[2].equals("runs")) {
+                return method.equals("POST") ? run(req, ws) : notAllowed("POST");
+            }
             if (s.length == 3 && s[2].equals("publications")) {
                 return method.equals("POST") ? publish(req, ws) : notAllowed("POST");
             }
@@ -530,6 +573,37 @@ public final class StudioApi {
             return notFound();
         }
         String etag = "\"" + sha256(bytes).substring(0, 32) + "\"";
+        String cache = "no-cache";
+        if (matches(req.header("if-none-match"), etag)) {
+            return ApiResponse.empty(304).with("ETag", etag).with("Cache-Control", cache);
+        }
+        return ApiResponse.turtle(200, bytes).with("ETag", etag).with("Cache-Control", cache);
+    }
+
+    /**
+     * The index of LATTICE's staged ontology documents, or with {@code iri} one of them (SVA-B2b). A document is found through the
+     * index loaded at start, by the IRI it declares, and never by a path or file name from the request.
+     */
+    private ApiResponse ontologies(ApiRequest req) {
+        if (!ontologies.present()) {
+            return notFound();
+        }
+        Map<String, List<String>> asked = queryAll(req.query());
+        List<String> iris = asked.getOrDefault("iri", List.of());
+        if (asked.isEmpty() && req.query() != null && !req.query().isEmpty()) {
+            return ApiResponse.text(400, "the query is not percent-encoded");
+        }
+        if (!asked.containsKey("iri")) {
+            return cached(req, ontologies.listing(), ontologies.etag());
+        }
+        if (iris.size() != 1 || !StagedOntologies.isAbsoluteIri(iris.get(0))) {
+            return ApiResponse.text(400, "iri must be one absolute IRI");
+        }
+        byte[] document = ontologies.document(iris.get(0));
+        return document == null ? notFound() : cached(req, document, "\"" + sha256(document).substring(0, 32) + "\"");
+    }
+
+    private static ApiResponse cached(ApiRequest req, byte[] bytes, String etag) {
         String cache = "no-cache";
         if (matches(req.header("if-none-match"), etag)) {
             return ApiResponse.empty(304).with("ETag", etag).with("Cache-Control", cache);
@@ -895,11 +969,11 @@ public final class StudioApi {
         if ("propose".equals(kind) && "odrl".equals(target) && !features.contains("odrl")) {
             return notFound();
         }
-        if (!("validate".equals(kind) && TARGETS.contains(target)) && !("compile".equals(kind) && COMPILED.contains(target))
+        if (!("validate".equals(kind) && (TARGETS.contains(target) || BASELINE.equals(target))) && !("compile".equals(kind) && COMPILED.contains(target))
             && !("assemble".equals(kind) && "assembly".equals(target)) && !("fence".equals(kind) && "import".equals(target))
             && !("propose".equals(kind) && PROPOSERS.containsKey(target))
             && !("dry-run".equals(kind) && ("meaning".equals(target) || "mapping".equals(target)))) {
-            return ApiResponse.text(400, "kind must be validate, with target one of " + TARGETS + ", compile, with target one of " + COMPILED
+            return ApiResponse.text(400, "kind must be validate, with target baseline or one of " + TARGETS + ", compile, with target one of " + COMPILED
                 + ", assemble, with target assembly, propose, with target one of " + PROPOSERS.keySet()
                 + ", dry-run, with target meaning or mapping, fence, with target import, or analyse, with target a document");
         }
@@ -951,7 +1025,7 @@ public final class StudioApi {
         }
         String job = ids.get().toString();
         String jobIri = Graphs.job(job);
-        Model description = jobDescription(jobIri, id, ws, kind, target, Graphs.jobInput(job));
+        Model description = jobDescription(jobIri, id, ws, kind, target, Graphs.jobInput(job), fromVersion);
         if (fromVersion != null) {
             description.createResource(jobIri).addProperty(Cst.fromVersion, description.createResource(fromVersion));
         }
@@ -974,14 +1048,19 @@ public final class StudioApi {
                 Thread.currentThread().interrupt();
             }
             LOG.error("publishing {} failed", jobIri, e);
-            description.removeAll(description.createResource(jobIri), Cst.status, null);
-            description.createResource(jobIri).addProperty(Cst.status, Cst.Failed)
-                .addProperty(Cst.failureMessage, "the job could not be handed to the worker: " + e.getClass().getSimpleName());
-            org.apache.jena.query.Dataset failed = org.apache.jena.query.DatasetFactory.create();
-            failed.addNamedModel(jobIri, description);
-            writes.send(Command.jobUpdate(id, job, failed));
+            failed(id, job, description, "the job could not be handed to the worker: " + e.getClass().getSimpleName());
         }
         return ApiResponse.turtle(202, Turtle.write(description)).with("Location", "/api/jobs/" + job);
+    }
+
+    /** Marks a submitted job failed with {@code message}, as the service may when no worker can take it. */
+    private void failed(String id, String job, Model description, String message) {
+        String jobIri = Graphs.job(job);
+        description.removeAll(description.createResource(jobIri), Cst.status, null);
+        description.createResource(jobIri).addProperty(Cst.status, Cst.Failed).addProperty(Cst.failureMessage, message);
+        org.apache.jena.query.Dataset failed = org.apache.jena.query.DatasetFactory.create();
+        failed.addNamedModel(jobIri, description);
+        writes.send(Command.jobUpdate(id, job, failed));
     }
 
     /** An analysis reads the document as saved, so the request has no body, and the job's input is the document's graph. */
@@ -1068,44 +1147,62 @@ public final class StudioApi {
     }
 
     /**
-     * Puts the import a finished fence job read into the store, once by its digest, and into this workspace's holdings.
-     * Answers 201 with the workspace's description.
+     * Puts the imports the finished fence jobs read into the store, once each by its digest, and into this workspace's holdings, in
+     * one command, so the description is replaced once. {@code job} is given once or more, at most {@link Command#MAX_FENCED} times,
+     * and {@code label} once for each in the same order, or not at all for a single job, which is then labelled "Import". A job that is
+     * not a finished fence job of this workspace refuses the whole request, and two jobs of one digest hold it once, under the first's
+     * label. The command sent carries each import's digest, label and job and no content, which the writer reads from the job. The
+     * job's import.nt is read here only to answer 409 or 422 as the contract says. Answers 201 with the workspace's description.
      */
     private ApiResponse fence(ApiRequest req, String id) {
-        Map<String, String> query = query(req.query());
-        String job = query.get("job");
-        String label = query.get("label") == null ? "Import" : query.get("label").trim();
-        if (load(id) == null || job == null || !Graphs.isId(job)) {
+        Map<String, List<String>> query = queryAll(req.query());
+        List<String> jobs = query.getOrDefault("job", List.of());
+        List<String> labels = query.getOrDefault("label", List.of());
+        if (load(id) == null || jobs.isEmpty() || !jobs.stream().allMatch(Graphs::isId)) {
             return notFound();
         }
-        if (label.isEmpty() || label.length() > 200) {
+        if (jobs.size() > Command.MAX_FENCED) {
+            return ApiResponse.text(400, "at most " + Command.MAX_FENCED + " jobs are held in one request");
+        }
+        if (labels.size() != jobs.size() && !(labels.isEmpty() && jobs.size() == 1)) {
+            return ApiResponse.text(400, "job and label are given the same number of times, in matching order, and label may be left out for one job");
+        }
+        List<String> named = labels.isEmpty() ? List.of("Import") : labels.stream().map(String::trim).toList();
+        if (named.stream().anyMatch(l -> l.isEmpty() || l.length() > 200)) {
             return ApiResponse.text(400, "label is 1 to 200 characters");
         }
-        Resource node = ResourceFactory.createResource(Graphs.job(job));
-        Model m = store.graph(Graphs.job(job));
-        if (!m.contains(node, Cst.workspace, ResourceFactory.createResource(Graphs.workspace(id)))) {
-            return notFound();
-        }
-        String content = null;
-        for (Resource artefact : m.listObjectsOfProperty(node, Cst.artefact).toList().stream().filter(o -> o.isResource()).map(o -> o.asResource()).toList()) {
-            if (artefact.hasLiteral(Cst.path, "import.nt") && artefact.hasProperty(Cst.content)) {
-                content = artefact.getProperty(Cst.content).getString();
+        Map<String, Command.Fenced> held = new LinkedHashMap<>();
+        for (int i = 0; i < jobs.size(); i++) {
+            String job = jobs.get(i);
+            Resource node = ResourceFactory.createResource(Graphs.job(job));
+            Model m = store.graph(Graphs.job(job));
+            if (!m.contains(node, Cst.workspace, ResourceFactory.createResource(Graphs.workspace(id)))) {
+                return notFound();
             }
+            String content = null;
+            for (Resource artefact : m.listObjectsOfProperty(node, Cst.artefact).toList().stream().filter(o -> o.isResource()).map(o -> o.asResource()).toList()) {
+                if (artefact.hasLiteral(Cst.path, "import.nt") && artefact.hasProperty(Cst.content)) {
+                    content = artefact.getProperty(Cst.content).getString();
+                }
+            }
+            var digest = m.getProperty(node, Cst.digest);
+            if (!m.contains(node, Cst.kind, Cst.Fence) || !m.contains(node, Cst.status, Cst.Succeeded) || digest == null || content == null) {
+                return ApiResponse.text(409, "the job is not a finished fence job with an import to hold");
+            }
+            if (held.containsKey(digest.getString())) {
+                continue;
+            }
+            try {
+                Turtle.parse(content.getBytes(StandardCharsets.UTF_8), Lang.NTRIPLES);
+            } catch (RiotException e) {
+                return ApiResponse.text(422, "the job's import.nt does not parse as N-Triples");
+            }
+            held.put(digest.getString(), new Command.Fenced(digest.getString(), named.get(i), job));
         }
-        var digest = m.getProperty(node, Cst.digest);
-        if (!m.contains(node, Cst.kind, Cst.Fence) || !m.contains(node, Cst.status, Cst.Succeeded) || digest == null || content == null) {
-            return ApiResponse.text(409, "the job is not a finished fence job with an import to hold");
-        }
-        Model graph;
-        try {
-            graph = Turtle.parse(content.getBytes(StandardCharsets.UTF_8), Lang.NTRIPLES);
-        } catch (RiotException e) {
-            return ApiResponse.text(422, "the job's import.nt does not parse as N-Triples");
-        }
-        Reply reply = writes.send(Command.fence(id, digest.getString(), label, graph));
-        Workspace held = reply.applied() ? load(id) : null;
-        return held == null ? refusal(reply) : ApiResponse.turtle(201, Turtle.write(held.toModel()))
-            .with("Location", "/api/workspaces/" + id + "/imports/" + digest.getString());
+        Reply reply = writes.send(Command.fence(id, List.copyOf(held.values())));
+        Workspace now = reply.applied() ? load(id) : null;
+        return now == null ? refusal(reply) : ApiResponse.turtle(201, Turtle.write(now.toModel()))
+            .with("Location", "/api/workspaces/" + id + "/imports/" + held.keySet().iterator().next());
     }
 
     private ApiResponse getImport(String id, String digest) {
@@ -1132,6 +1229,15 @@ public final class StudioApi {
     }
 
     private Model jobDescription(String jobIri, String ws, Workspace workspace, String kind, String target, String input) {
+        return jobDescription(jobIri, ws, workspace, kind, target, input, null);
+    }
+
+    /**
+     * The description of a job. A compile of a published version, {@code fromVersion}, reads the versions that version pins and
+     * what they pin, and nothing of the workspace but its baseline, so a version compiles as it was published wherever and
+     * whenever it is compiled, and never against a draft or a later version of what it pinned (ADR-A149 decisions 5 and 10).
+     */
+    private Model jobDescription(String jobIri, String ws, Workspace workspace, String kind, String target, String input, String fromVersion) {
         Model m = org.apache.jena.rdf.model.ModelFactory.createDefaultModel();
         Resource job = m.createResource(jobIri);
         job.addProperty(RDF.type, Cst.Job);
@@ -1152,13 +1258,23 @@ public final class StudioApi {
         job.addProperty(Cst.workspace, m.createResource(Graphs.workspace(ws)));
         job.addProperty(Cst.configGraph, m.createResource(input));
         job.addProperty(Cst.baselineGraph, m.createResource(workspace.baselineGraph()));
-        if (List.of("validate", "compile", "dry-run").contains(kind)) {
+        if (fromVersion != null) {
+            String own = dependencyGraph(fromVersion);
+            PinClosure.of(own == null ? List.of() : List.of(own), this::pinnedGraphs).stream()
+                .filter(graph -> !graph.equals(own))
+                .forEach(graph -> job.addProperty(Cst.contextGraph, m.createResource(graph)));
+        } else if (List.of("validate", "compile", "dry-run").contains(kind)) {
             // A job reads the workspace's other parts as context, and validates only its target (ADR-A149).
             for (String part : Workspace.CONFIGS) {
                 if (!part.equals(target)) {
                     job.addProperty(Cst.contextGraph, m.createResource(Graphs.config(ws, part)));
                 }
             }
+        }
+        if (kind.equals("tool")) {
+            // A MORK tool that reads template libraries reads those a compile of the mapping part reads: the saved part, and below the
+            // dependencies' versions (SVA-Q92).
+            job.addProperty(Cst.contextGraph, m.createResource(Graphs.config(ws, "mapping")));
         }
         if (kind.equals("publish")) {
             // A publish job's input is its saved part, and the other parts tell the worker what the workspace has not published.
@@ -1168,14 +1284,16 @@ public final class StudioApi {
                 }
             }
         }
-        if (List.of("validate", "compile", "dry-run", "publish").contains(kind)) {
-            for (String dependency : workspace.dependencies()) {
-                String graph = dependencyGraph(dependency);
-                if (graph != null) {
-                    job.addProperty(Cst.contextGraph, m.createResource(graph));
-                }
+        // A mapping proposal and a MORK tool read the template libraries of the dependencies as a compile does, and no import (SVA-Q92).
+        boolean readsLibraries = kind.equals("tool") || (kind.equals("propose") && Cst.MappingLanguageModelProposer.equals(PROPOSERS.get(target)));
+        if (fromVersion == null && (readsLibraries || List.of("validate", "compile", "dry-run", "publish").contains(kind))) {
+            // Each version the dependencies reach by cst:pins, once, beside the dependencies' own (ADR-A149 decision 7).
+            PinClosure.of(
+                workspace.dependencies().stream().map(this::dependencyGraph).filter(java.util.Objects::nonNull).toList(),
+                this::pinnedGraphs).forEach(graph -> job.addProperty(Cst.contextGraph, m.createResource(graph)));
+            if (!readsLibraries) {
+                workspace.imports().keySet().forEach(root -> job.addProperty(Cst.contextGraph, m.createResource(Graphs.importedGraphOf(root))));
             }
-            workspace.imports().keySet().forEach(root -> job.addProperty(Cst.contextGraph, m.createResource(Graphs.importedGraphOf(root))));
         }
         job.addProperty(Cst.status, Cst.Queued);
         job.addProperty(Cst.submittedAt, m.createTypedLiteral(now().toString(), XSDDatatype.XSDdateTime));
@@ -1219,12 +1337,11 @@ public final class StudioApi {
     private static final List<String> SAMPLE_TYPES = List.of("application/xml", "text/xml", "application/json");
 
     /**
-     * Runs the transforms a compile job of the mapping part wrote over a sample source in XML or JSON, through the
-     * transforms worker, and answers with its reply. Nothing is stored, since a run is derived and can be repeated.
+     * The rule a transform and a run share for their compile job: {@code 404} when the workspace does not hold the job, and {@code 409}
+     * when it is not a finished compilation of {@code part}. Null when it is.
      */
-    private ApiResponse transform(ApiRequest req, String id) {
-        String job = query(req.query()).get("job");
-        if (load(id) == null || job == null || !Graphs.isId(job)) {
+    private ApiResponse checkCompile(String id, String job, String part) {
+        if (job == null || !Graphs.isId(job)) {
             return notFound();
         }
         Resource compile = ResourceFactory.createResource(Graphs.job(job));
@@ -1232,9 +1349,25 @@ public final class StudioApi {
         if (!m.contains(compile, Cst.workspace, ResourceFactory.createResource(Graphs.workspace(id)))) {
             return notFound();
         }
-        if (!m.contains(compile, Cst.kind, Cst.Compile) || !m.contains(compile, Cst.target, Cst.target("mapping"))
+        if (!m.contains(compile, Cst.kind, Cst.Compile) || !m.contains(compile, Cst.target, Cst.target(part))
             || !m.contains(compile, Cst.status, Cst.Succeeded)) {
-            return ApiResponse.text(409, "the job is not a finished compilation of the mapping part");
+            return ApiResponse.text(409, "the job is not a finished compilation of the " + part + " part");
+        }
+        return null;
+    }
+
+    /**
+     * Runs the transforms a compile job of the mapping part wrote over a sample source in XML or JSON, through the
+     * transforms worker, and answers with its reply. Nothing is stored, since a run is derived and can be repeated.
+     */
+    private ApiResponse transform(ApiRequest req, String id) {
+        String job = query(req.query()).get("job");
+        if (load(id) == null) {
+            return notFound();
+        }
+        ApiResponse refused = checkCompile(id, job, "mapping");
+        if (refused != null) {
+            return refused;
         }
         String media = media(req);
         if (!SAMPLE_TYPES.contains(media)) {
@@ -1269,6 +1402,149 @@ public final class StudioApi {
             return ApiResponse.text(502, "the transforms worker's reply does not describe the run");
         }
         return ApiResponse.turtle(200, Turtle.write(answer));
+    }
+
+    /**
+     * What a kind of run takes (ADR-A154): the part its compile job must have compiled, its queue, its media types and its deadline.
+     * {@code rdfRoutingKey} is the queue of a run whose input is RDF, which another worker answers, and is null for a kind with one queue.
+     */
+    private record RunKind(String kind, String part, String routingKey, String rdfRoutingKey, Resource term, Duration limit, List<String> types) {
+        /** The routing key of a run over an input of {@code media}. */
+        String routingKeyFor(String media) {
+            return rdfRoutingKey != null && RDF_SAMPLE_TYPES.contains(media) ? rdfRoutingKey : routingKey;
+        }
+    }
+
+    /** The sample media types that the studio's Python worker answers with {@code mork_rdf}'s driver (ADR-A154 addendum of 2026-11-20). */
+    private static final List<String> RDF_SAMPLE_TYPES = List.of("text/turtle", "application/n-triples");
+
+    private static final List<String> SAMPLE_SOURCE_TYPES = List.of("text/turtle", "application/n-triples", "application/xml", "text/xml", "application/json");
+    private static final RunKind SAMPLE_RUN = new RunKind("sample", "mapping", org.nebularis.lattice.studio.jobs.Topology.RUNS_ROUTING_KEY,
+        org.nebularis.lattice.studio.jobs.Topology.RUNS_RDF_ROUTING_KEY, Cst.SampleRun, Duration.ofSeconds(120), SAMPLE_SOURCE_TYPES);
+    private static final Duration SIMULATE_LIMIT = Duration.ofSeconds(15);
+    private static final Map<String, RunKind> SIMULATE_RUNS = Map.of(
+        "persistence", new RunKind("simulate", "persistence", org.nebularis.lattice.studio.jobs.Topology.RUNS_INTERACTIVE_ROUTING_KEY, null,
+            Cst.SimulationStep, SIMULATE_LIMIT, List.of(TRIG)),
+        "surface", new RunKind("simulate", "surface", org.nebularis.lattice.studio.jobs.Topology.RUNS_INTERACTIVE_ROUTING_KEY, null,
+            Cst.SimulationStep, SIMULATE_LIMIT, List.of(TRIG)),
+        // The projection part of a surface step is answered by the studio's Python worker with mork_rdf's driver, from the queue of its other runs,
+        // over the compile job of the surface part and the same body a surface step has (ADR-A154, addendum of 2026-11-25).
+        "projection", new RunKind("simulate", "surface", org.nebularis.lattice.studio.jobs.Topology.RUNS_RDF_ROUTING_KEY, null,
+            Cst.SimulationStep, SIMULATE_LIMIT, List.of(TRIG)));
+    private static final String RUN_PREFIX = "urn:lattice:studio:run:";
+    /** How long past a run's deadline a waiting request waits for its last frame, so the failed one the service sends at the deadline is heard. */
+    private static final Duration WAIT_GRACE = Duration.ofSeconds(1);
+
+    private static RunKind runKind(String kind, String target) {
+        if ("sample".equals(kind) && "mapping".equals(target)) {
+            return SAMPLE_RUN;
+        }
+        return "simulate".equals(kind) && target != null ? SIMULATE_RUNS.get(target) : null;
+    }
+
+    /**
+     * Accepts a run of a finished compile job's artefacts over the body, which is not saved (ADR-A154 decision 2). The answer is
+     * {@code 202} at once and the frames reach the submitting tab, or with {@code wait=true} the request collects them and answers
+     * them (decision 10).
+     */
+    private ApiResponse run(ApiRequest req, String id) {
+        if (load(id) == null) {
+            return notFound();
+        }
+        Map<String, String> q = query(req.query());
+        RunKind kind = runKind(q.get("kind"), q.get("target"));
+        if (kind == null) {
+            return ApiResponse.text(400, "kind and target are sample and mapping, or simulate and persistence, surface or projection");
+        }
+        String tab = q.get("tab");
+        if (!org.nebularis.lattice.studio.events.BrokerAuth.isTab(tab)) {
+            return ApiResponse.text(400, "tab is 1 to 32 of a-z0-9");
+        }
+        Instant now = clock.instant();
+        Instant deadline = now().plus(kind.limit());
+        if (q.containsKey("deadline")) {
+            try {
+                deadline = java.time.OffsetDateTime.parse(q.get("deadline")).toInstant();
+            } catch (java.time.format.DateTimeParseException e) {
+                return ApiResponse.text(400, "deadline is a date and time with a time zone");
+            }
+            if (!deadline.isAfter(now) || deadline.isAfter(now.plus(kind.limit()))) {
+                return ApiResponse.text(400, "deadline is in the future and at most " + kind.limit().toSeconds() + " s from now");
+            }
+        }
+        String job = q.get("job");
+        ApiResponse refused = checkCompile(id, job, kind.part());
+        if (refused != null) {
+            return refused;
+        }
+        String media = media(req);
+        if (!kind.types().contains(media)) {
+            return ApiResponse.text(415, "Content-Type must be one of " + kind.types());
+        }
+        byte[] input = req.body() == null ? new byte[0] : req.body();
+        if (input.length > MAX_BODY_BYTES) {
+            return tooLarge();
+        }
+        RunRegistry registry = runRegistry;
+        TabEvents tabs = tabEvents;
+        Principal principal = CURRENT.get();
+        if (registry == null || principal == null) {
+            return ApiResponse.text(503, "this service offers no runs, since it has no broker");
+        }
+        boolean wait = "true".equals(q.get("wait"));
+        if (!wait && (tabs == null || eventsUrl == null)) {
+            return ApiResponse.text(400, "this deployment offers no events to a browser, so a run must be sent with wait=true");
+        }
+        String run = RUN_PREFIX + ids.get();
+        RunRegistry.Collector collector = wait ? new RunRegistry.Collector() : null;
+        RunRegistry.Admission admission = registry.accept(run, principal, tab, id, deadline,
+            wait ? collector : new TabSink(principal.name(), tab, tabs, clock, ids));
+        if (!admission.accepted()) {
+            return ApiResponse.text(429, "the tab already has " + RunRegistry.MAX_PENDING_PER_TAB + " runs pending")
+                .with("Retry-After", Long.toString(admission.retryAfterSeconds()));
+        }
+        // The run is recorded before it is published, since a worker can answer before the publish call returns and its first frame
+        // must find the run. It is forgotten again if the broker did not take the request, so a failed publish leaves nothing pending.
+        try {
+            bus.publishRun(new RunMessage(kind.routingKeyFor(media), run, Graphs.job(job), kind.kind(), q.get("target"), deadline.toString(), media,
+                Math.max(1, Duration.between(clock.instant(), deadline).toMillis()), input));
+        } catch (Exception e) {
+            registry.cancel(run);
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            LOG.error("handing {} to the run worker failed", run, e);
+            return ApiResponse.text(503, "the run could not be handed to a worker");
+        }
+        if (!wait) {
+            return ApiResponse.turtle(202, Turtle.write(runDescription(run, kind, q.get("target"), job, deadline)));
+        }
+        // A client that closes this request early is not noticed here, so the run simply ends at its deadline, is forgotten, and
+        // this virtual thread ends with it. Nothing outlives the deadline plus the grace.
+        boolean answered;
+        try {
+            answered = collector.await(Duration.between(clock.instant(), deadline).plus(WAIT_GRACE));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            registry.cancel(run);
+            return ApiResponse.text(503, "the request was interrupted");
+        }
+        if (!answered || collector.timedOut()) {
+            registry.cancel(run);
+            return ApiResponse.text(504, "the run did not finish by its deadline");
+        }
+        return new ApiResponse(200, new LinkedHashMap<>(Map.of("Content-Type", "application/json")),
+            collector.json().getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static Model runDescription(String run, RunKind kind, String target, String job, Instant deadline) {
+        Model m = ModelFactory.createDefaultModel();
+        m.setNsPrefix("cst", Cst.NS);
+        m.setNsPrefix("xsd", org.apache.jena.vocabulary.XSD.NS);
+        m.createResource(run).addProperty(RDF.type, Cst.Run).addProperty(Cst.kind, kind.term()).addProperty(Cst.target, Cst.target(target))
+            .addProperty(Cst.compileJob, m.createResource(Graphs.job(job)))
+            .addLiteral(Cst.deadline, m.createTypedLiteral(deadline.toString(), org.apache.jena.datatypes.xsd.XSDDatatype.XSDdateTime));
+        return m;
     }
 
     private ApiResponse listJobs(String id, boolean unfinished) {
@@ -1485,6 +1761,14 @@ public final class StudioApi {
         return v.matches() && v.group(1).equals(iri) ? Graphs.version(iri, v.group(2)) : null;
     }
 
+    /** The graphs of the versions a version's graph pins that the registry holds. A pin of anything but a version is left out. */
+    private List<String> pinnedGraphs(String graph) {
+        Model m = store.graph(graph);
+        return m.listObjectsOfProperty(Cst.pins).toList().stream()
+            .filter(o -> o.isURIResource() && VERSION_IRI.matcher(o.asResource().getURI()).matches())
+            .map(o -> dependencyGraph(o.asResource().getURI())).filter(java.util.Objects::nonNull).toList();
+    }
+
     private Instant now() {
         return clock.instant().truncatedTo(ChronoUnit.SECONDS);
     }
@@ -1543,6 +1827,24 @@ public final class StudioApi {
                 String[] kv = pair.split("=", 2);
                 out.putIfAbsent(URLDecoder.decode(kv[0], StandardCharsets.UTF_8),
                     kv.length == 2 ? URLDecoder.decode(kv[1], StandardCharsets.UTF_8) : "");
+            }
+        } catch (IllegalArgumentException e) {
+            out.clear();
+        }
+        return out;
+    }
+
+    /** Every value of each parameter, in the order given. A query that is not percent-encoded gives none. */
+    private static Map<String, List<String>> queryAll(String raw) {
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        if (raw == null || raw.isEmpty()) {
+            return out;
+        }
+        try {
+            for (String pair : raw.split("&")) {
+                String[] kv = pair.split("=", 2);
+                out.computeIfAbsent(URLDecoder.decode(kv[0], StandardCharsets.UTF_8), k -> new ArrayList<>())
+                    .add(kv.length == 2 ? URLDecoder.decode(kv[1], StandardCharsets.UTF_8) : "");
             }
         } catch (IllegalArgumentException e) {
             out.clear();

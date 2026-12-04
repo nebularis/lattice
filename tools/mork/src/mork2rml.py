@@ -731,7 +731,8 @@ class MorkToRmlCompiler:
             default_format: Default serialization format.
             default_iterator: Default iterator expression.
         """
-        self.mork = mork_graph
+        self.mork = _with_templates_merged(mork_graph)
+        mork_graph = self.mork
         self.base_iri = base_iri.rstrip("/") + "/"
         self.rml_base = rml_base.rstrip("/") + "/"
         self.default_source = default_source or "input.json"
@@ -1091,121 +1092,13 @@ class MorkToRmlCompiler:
 
     def _compile_template_composition(self, spec: MappingSpec):
         """
-        Case 5: templateMapping.
-        Merges the template's specification with the instantiation's,
-        then compiles as the resulting case (Definition 3.7).
+        Case 5: templateMapping. A scheme's templates are merged into its instantiations before this compiler reads the
+        graph (`mork_rdf.merge`), so a node that still names a template belongs to no scheme, which a merge needs.
         """
-        node = spec.node
-        template_node = spec.template_mapping
-
-        if template_node is None or template_node not in self.specs:
-            logger.warning(
-                "Template composition node %s has no resolvable template", node
-            )
-            # Fall through to compile with whatever we have
-            self._compile_passthrough(spec)
-            return
-
-        template_spec = self.specs[template_node]
-
-        # Merge: instantiation overrides template (Definition 3.7)
-        merged = self._merge_specs(spec, template_spec)
-
-        # Re-classify the merged spec and compile
-        if merged.role != MappingRole.TEMPLATE_COMPOSITION:
-            self._compile_node(merged)
-        else:
-            # Avoid infinite recursion: compile as the best non-template case
-            self._compile_passthrough(merged)
-
-    def _merge_specs(
-        self, instantiation: MappingSpec, template: MappingSpec
-    ) -> MappingSpec:
-        """
-        Merge an instantiation spec with a template spec.
-
-        The instantiation's values take priority (first strategy in
-        Definition 3.7: explicit references). Template values fill
-        gaps where the instantiation does not specify.
-        """
-
-        def pick(inst_val, tmpl_val):
-            return inst_val if inst_val is not None else tmpl_val
-
-        # Merge children: correlate by templateBinding, then by order
-        merged_children = self._merge_children(instantiation, template)
-
-        # Re-classify the merged spec
-        merged_role = self.analyser._classify_role(
-            instantiation.node,
-            pick(instantiation.exact_tbox_match, template.exact_tbox_match),
-            pick(instantiation.broad_tbox_category_match, template.broad_tbox_category_match),
-            pick(instantiation.exact_rbox_match, template.exact_rbox_match),
-            pick(instantiation.inverse_rbox_match, template.inverse_rbox_match),
-            pick(instantiation.exact_abox_match, template.exact_abox_match),
-            pick(instantiation.broad_abox_category_match, template.broad_abox_category_match),
-            pick(instantiation.deferred_mapping, template.deferred_mapping),
-            pick(instantiation.broader_applicative, template.broader_applicative),
-            None,  # No further template chaining
-            pick(instantiation.data_ref, template.data_ref),
-            pick(instantiation.reference_data_path, template.reference_data_path),
+        logger.warning(
+            "Node %s names a template but belongs to no mapping scheme, so no template is merged into it", spec.node
         )
-
-        return MappingSpec(
-            node=instantiation.node,
-            role=merged_role,
-            exact_tbox_match=pick(instantiation.exact_tbox_match, template.exact_tbox_match),
-            broad_tbox_category_match=pick(instantiation.broad_tbox_category_match, template.broad_tbox_category_match),
-            narrow_tbox_category_match=pick(instantiation.narrow_tbox_category_match, template.narrow_tbox_category_match),
-            exact_rbox_match=pick(instantiation.exact_rbox_match, template.exact_rbox_match),
-            inverse_rbox_match=pick(instantiation.inverse_rbox_match, template.inverse_rbox_match),
-            exact_abox_match=pick(instantiation.exact_abox_match, template.exact_abox_match),
-            broad_abox_category_match=pick(instantiation.broad_abox_category_match, template.broad_abox_category_match),
-            concept_name=pick(instantiation.concept_name, template.concept_name),
-            concept_name_template=pick(instantiation.concept_name_template, template.concept_name_template),
-            concept_fq_name_template=pick(instantiation.concept_fq_name_template, template.concept_fq_name_template),
-            concept_short_name_template=pick(instantiation.concept_short_name_template, template.concept_short_name_template),
-            data_ref=pick(instantiation.data_ref, template.data_ref),
-            data_inline=pick(instantiation.data_inline, template.data_inline),
-            identity_template_expression=pick(instantiation.identity_template_expression, template.identity_template_expression),
-            reference_data_path=pick(instantiation.reference_data_path, template.reference_data_path),
-            deferred_mapping=pick(instantiation.deferred_mapping, template.deferred_mapping),
-            broader_applicative=pick(instantiation.broader_applicative, template.broader_applicative),
-            template_mapping=None,  # Consumed by merge
-            identity_template_mapping=pick(instantiation.identity_template_mapping, template.identity_template_mapping),
-            children=merged_children,
-            weighting=pick(instantiation.weighting, template.weighting),
-            source_format=pick_enum(instantiation.source_format, template.source_format, SourceFormat.UNKNOWN),
-            source_uri=pick(instantiation.source_uri, template.source_uri),
-            iterator_path=pick(instantiation.iterator_path, template.iterator_path),
-        )
-
-    def _merge_children(
-        self, instantiation: MappingSpec, template: MappingSpec
-    ) -> FrozenSet[URIRef]:
-        """
-        Merge children between instantiation and template.
-
-        Follows the three-strategy resolution of Definition 3.7:
-        1. Explicit templateBinding references
-        2. OrderedCollection ordering
-        3. IndexedMapping mappingIndex correlation
-        """
-        # Strategy 1: Check for explicit templateBinding
-        bound_children = set()
-        for child in instantiation.children:
-            for tmpl_child in self.mork.objects(child, MORK.templateBinding):
-                if tmpl_child in template.children:
-                    bound_children.add(child)
-
-        if bound_children:
-            # Include explicitly bound children plus any unbound
-            # instantiation children
-            return frozenset(instantiation.children | template.children)
-
-        # Strategy 2/3: Take the union (the execution engine handles
-        # correlation at runtime based on ordered collections or indexes)
-        return frozenset(instantiation.children | template.children)
+        self._compile_passthrough(spec)
 
     # -------------------------------------------------------------------
     # Case 6: Reference data lookup
@@ -1615,6 +1508,27 @@ def _safe_local_name(uri: URIRef) -> str:
         local = s
     # Sanitise
     return re.sub(r"[^a-zA-Z0-9_-]", "_", local)
+
+
+def _with_templates_merged(graph: Graph) -> Graph:
+    """The graph a compiler reads. A graph that instantiates no template and reads no library is read as it is, and any other
+    is each scheme of it with its templates merged in by `mork_rdf.merge`, so a template is resolved as the other backends
+    resolve it, from its own scheme or a library the scheme reads, and a library is never compiled on its own."""
+    if not any(next(graph.triples((None, p, None)), None) is not None for p in (MORK.templateMapping, MORK.readsLibrary)) and (None, RDF.type, MORK.MappingLibrary) not in graph:
+        return graph
+    from mork_rdf.merge import merge_all
+
+    from mork_rdf.model import Severity
+
+    merged = merge_all(graph)
+    errors = [f for f in merged.findings if f.severity is Severity.ERROR]
+    if errors:
+        # The merge refused part of the input, for example a renamed prefix that clashes again, so RML written from its graph
+        # could read a path with the wrong namespace. RML is written from a merge with no error or not at all.
+        raise ValueError("the templates cannot be merged in: " + "; ".join(f"{f.code}: {f.message}" for f in errors))
+    for finding in merged.findings:
+        logger.warning("%s: %s", finding.code, finding.message)
+    return merged.graph
 
 
 def pick_enum(inst_val, tmpl_val, unknown_val):

@@ -2,9 +2,12 @@
 """Proposing a MORK mapping scheme with a language model (MORK README §5.18, the studio's mapping mode).
 
 The model is asked over the Chat Completions wire format, with `mork_propose`'s tools offered as functions: the teaching
-pack, the target cards, the source's cards, candidate target terms, one target term in depth, and the check. It calls
+pack, the target cards, the source's cards, the cards of the template libraries the workspace can read, candidate target terms, one target
+term or template in depth, and the check. It calls
 them as the trial agents did, until it answers with a scheme in MCN. Every tool reads only the job's own documents, the
-source vocabulary and the sample source, so the model never names a file. The workspace's own reviews are given to it as
+source vocabulary, the sample source and the template libraries, so the model never names a file. The libraries are those a compile of the
+job's input reads: the mapping part, the workspace's baseline and the closure of its dependencies (SVA-Q92), and the check is given the same
+ones, so a proposal that instantiates a template is checked, compiled and run with it. The workspace's own reviews are given to it as
 rules (`History.rules`), so what the author corrected before is said before the model proposes again. The model is
 reached through an `LLMProvider` (`llm_providers`), so a deployment chooses its endpoint and provider.
 
@@ -38,9 +41,10 @@ TOOLS = [
     {"name": "target_cards", "description": "One line per term of the named LATTICE layers.",
      "parameters": {"type": "object", "properties": {"layers": {"type": "array", "items": {"type": "string", "enum": LAYERS}}}, "required": ["layers"]}},
     {"name": "source_cards", "description": "One line per term of the source vocabulary.", "parameters": {"type": "object", "properties": {}}},
+    {"name": "template_cards", "description": "One line per template of the template libraries the workspace can read, with its slots, which an instantiation gives a path each.", "parameters": {"type": "object", "properties": {}}},
     {"name": "candidate_terms", "description": "The LATTICE terms likeliest to match one source term, a CURIE or IRI of the source vocabulary.",
      "parameters": {"type": "object", "properties": {"term": {"type": "string"}, "k": {"type": "integer"}}, "required": ["term"]}},
-    {"name": "describe_term", "description": "One LATTICE term in depth, with the laws its layer's shapes state. Read it for each target term you mean to write.",
+    {"name": "describe_term", "description": "One LATTICE term or one template in depth, with the laws its layer's shapes state, or its slots and its MCN. Read it for each target term you mean to write and each template you mean to use.",
      "parameters": {"type": "object", "properties": {"term": {"type": "string"}}, "required": ["term"]}},
     {"name": "check_mapping", "description": "Decode, validate and compile a proposal in MCN, run it over the sample source when there is one, and hold what it writes to LATTICE's laws. Findings at severity info are not errors.",
      "parameters": {"type": "object", "properties": {"mcn": {"type": "string"}}, "required": ["mcn"]}},
@@ -54,7 +58,9 @@ class _Tools:
     source: Path
     sample: Optional[Path]
     namespace: str
+    libraries: Graph = field(default_factory=Graph)
     checks: list = field(default_factory=list)
+    _sample: Optional[Graph] = None
 
     def call(self, name: str, args: dict) -> str:
         from mork_propose import server
@@ -65,12 +71,16 @@ class _Tools:
             return server.target_cards([layer for layer in args.get("layers") or LAYERS if layer in LAYERS])
         if name == "source_cards":
             return server.source_cards(str(self.source), self.namespace)
+        if name == "template_cards":
+            return server.template_cards_in(self.libraries)
         if name == "candidate_terms":
             return server.candidate_terms(str(self.source), str(args["term"]), LAYERS, int(args.get("k") or 8), self.namespace)
         if name == "describe_term":
-            return server.describe_term(str(args["term"]))
+            return server.describe_term_in(str(args["term"]), self.libraries)
         if name == "check_mapping":
-            out = server.check_mapping(str(args["mcn"]), str(self.sample) if self.sample else "")
+            if self.sample is not None and self._sample is None:
+                self._sample = Graph().parse(self.sample)
+            out = server.check_mapping_in(str(args["mcn"]), self._sample, self.libraries)
             self.checks.append(out)
             return out
         raise ValueError(f"no tool is named {name}")
@@ -79,8 +89,9 @@ class _Tools:
 def _instructions(namespace: str, base: str, rules: list[str]) -> str:
     lines = [
         "Propose a MORK mapping scheme from the source vocabulary to LATTICE's stated meaning, in MCN.",
-        "Read teaching_pack first, then the source's cards and the target cards. Ask candidate_terms where a source term's match is unclear, "
-        "and describe_term for each target term you mean to write. Run check_mapping until it reports no error, then answer with the scheme alone "
+        "Read teaching_pack first, then the source's cards and the target cards. Read template_cards for the templates of the libraries you may "
+        "read, and instantiate one where it writes what a source term means. Ask candidate_terms where a source term's match is unclear, "
+        "and describe_term for each target term and template you mean to write. Run check_mapping until it reports no error, then answer with the scheme alone "
         "in one fenced block marked mcn.",
         f"The source vocabulary's namespace is {namespace or 'given by its cards'}. Use {base} as the scheme's @b base, so nothing you mint "
         "names a node the workspace already holds.",
@@ -109,9 +120,23 @@ def _document(config: Graph, role: URIRef) -> Optional[tuple[str, str, Optional[
     return str(content), media, (str(config.value(docs[0], CST.sourceNamespace)) if config.value(docs[0], CST.sourceNamespace) else None)
 
 
+def template_libraries(*graphs: Graph) -> Graph:
+    """The graphs a compile reads, merged, less the documents of the job: the template libraries a proposal may read are among them, the
+    mapping part's own, the baseline's and those of the dependencies a job names as its context. A source or a sample is no library."""
+    out = Graph()
+    for g in graphs:
+        documents = set(g.subjects(RDF.type, CST.ImportDocument))
+        for s, p, o in g:
+            if s not in documents:
+                out.add((s, p, o))
+    return out
+
+
 def propose_mapping(job: URIRef, config: Graph, model: LLMProvider, submitted_at: str, rounds: int = 40,
-                    clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> Graph:
-    """The job's result: the final check's findings and one artefact for the mapping part."""
+                    clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc), context: Optional[Graph] = None) -> Graph:
+    """The job's result: the final check's findings and one artefact for the mapping part. `context` holds the published versions the
+    workspace depends on, which a compile reads beside the input, and the template libraries among them are offered as those of the
+    input are."""
     from .config_studio_jobs import catalogue
 
     catalogue()  # puts the catalogue reader, which mork_propose finds its files with, on the path of an installed worker
@@ -134,7 +159,7 @@ def propose_mapping(job: URIRef, config: Graph, model: LLMProvider, submitted_at
             sample_path.write_text(sample[0], encoding="utf-8")
         history = History(Path(folder) / "history.ttl")
         history.graph += config
-        tools = _Tools(source_path, sample_path, source[2] or "")
+        tools = _Tools(source_path, sample_path, source[2] or "", template_libraries(config, context if context is not None else Graph()))
         messages = [{"role": "system", "content": _instructions(source[2] or "", base, history.rules())},
                     {"role": "user", "content": "Propose the mapping scheme."}]
         read = written = 0

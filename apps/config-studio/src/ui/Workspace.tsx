@@ -4,7 +4,7 @@
 
 import { PublishView } from "./PublishView";
 import { ModeControl, PrincipalMenu } from "./Session";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   BookOpen,
   ChevronDown,
@@ -33,12 +33,14 @@ import {
 } from "lucide-react";
 import { Baseline } from "../rdf/baseline";
 import { items, nodeFor, type Item } from "../rdf/editors";
+import { CONFIG_PARTS } from "../rdf/split";
 import { assembliesOf, formsOf } from "../rdf/builder";
 import { termsOf } from "../rdf/meaning";
-import { INS, MORK, compact, type Graph } from "@lattice/authoring-domain";
+import { schemesOf } from "../rdf/mapping";
+import { INS, compact, type Graph } from "@lattice/authoring-domain";
 import type { Issue } from "../rdf/report";
 import type { Vocabulary } from "../rdf/vocabulary";
-import { PARTS, isDirty, useWorkspace, type Part, type WorkspaceModel } from "../state";
+import { PARTS, isDirty, useWorkspace, validationSummary, type Part, type WorkspaceModel } from "../state";
 import { BaselineView } from "./BaselineView";
 import { BuildView } from "./BuildView";
 import { AssemblyView, LibraryView, useAssembler } from "./BuilderView";
@@ -46,8 +48,14 @@ import { InstrumentView } from "./InstrumentView";
 import { MappingView } from "./MappingView";
 import { MeaningView } from "./MeaningView";
 import { ConfigView } from "./ConfigView";
-import { Code, Diff, Modal, SeverityIcon, Spinner, go, href } from "./kit";
+import { CollapseButton, Code, ColumnsContext, Diff, Modal, ResizeHandle, SeverityIcon, Spinner, go, href, useStoredColumn, useWindowWidth } from "./kit";
+import { DOCK, LIST, NAV_WIDTH, RAIL, columnKey, dockDefaultCollapsed, dockDefaultWidth, maxWidth, resolveWidth } from "./columns";
+import { SampleContext, SamplePane, useSampleSession } from "./RunPane";
+import { SimulatorPane } from "./SimulatorPane";
+import { SurfaceRunnerContext, SurfaceSimulatorPane, useSurfaceRunnerSession } from "./SurfaceSimulatorPane";
 import { Overview } from "./Overview";
+import { usePicked } from "../persistence/canvasStore";
+import { localName } from "@lattice/authoring-domain";
 
 export interface Studio {
   id: string;
@@ -61,6 +69,10 @@ export interface Studio {
   partOf: (node: string) => Part | undefined;
   /** Navigate to a node of a configuration, optionally flashing one of its fields. */
   open: (part: Part, node?: string, field?: string) => void;
+  /** Shows the simulator in the dock, which the surface canvas does where a click on a target lists its rows. */
+  showSimulator: () => void;
+  /** Shows the inspector in the dock, which the persistence canvas does where a click opens the node that decided an element (SVA-Q71 (a)). */
+  showInspector: () => void;
 }
 
 const StudioContext = createContext<Studio | null>(null);
@@ -100,9 +112,36 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
   lastView.current[mode] = view;
   const node = route[1];
   const activePart: Part = (PARTS as string[]).includes(view) ? (view as Part) : view === "instrument" ? "meaning" : "persistence";
-  const [inspector, setInspector] = useState(() => window.innerWidth >= 1560);
+  // How the page's width is shared (SVA-U1). The navigation and the dock are collapsed and the dock is resized by the author, and each is kept in this browser.
+  const windowWidth = useWindowWidth();
+  const [navState, updateNav] = useStoredColumn(columnKey("nav"));
+  const [dockState, updateDock] = useStoredColumn(columnKey("dock"));
+  const [listWidth, setListWidth] = useState(0);
+  // The dock holds the inspector, in mapping mode the Sample pane, which runs what the mapping view keeps (SVA-R4), and in the persistence view the Simulator (SVA-P4).
+  const [dock, setDock] = useState<"inspector" | "sample" | "simulator">("inspector");
+  // The sample and its last run are the workspace's, so the pane in the dock and the view beside it read the same session. It is given the mapping part and the
+  // revisions of the other parts as they are, and nothing it is given runs anything.
+  const sample = useSampleSession(id);
+  // What sends the surface simulator's runs for each applied persistence step lives here and not in a pane, so a step made in the persistence view is sent whichever pane is open (SVA-Q64 (c)).
+  const runner = useSurfaceRunnerSession(id);
+  const mappingPart = state.configs.mapping?.current;
+  const sampleContext = CONFIG_PARTS.filter((p) => p !== "mapping").map((p) => state.configs[p]?.revision ?? "").join(" ");
+  useEffect(() => {
+    if (sample && mappingPart) sample.setInputs({ graph: mappingPart, context: sampleContext });
+  }, [sample, mappingPart, sampleContext]);
   const [problemsOpen, setProblemsOpen] = useState(true);
   const [palette, setPalette] = useState(false);
+
+  const navCollapsed = navState.collapsed ?? false;
+  const navWidth = navCollapsed ? RAIL : NAV_WIDTH;
+  const dockCollapsed = dockState.collapsed ?? dockDefaultCollapsed(windowWidth);
+  // the default does not follow what is collapsed, so collapsing a column gives its room to the middle and never to the dock
+  const dockOthers = navWidth + listWidth;
+  const simulating = view === "persistence" || view === "surface";
+  const dockShows = mode === "mapping" ? (dock === "sample" ? "sample" : "inspector") : simulating ? (dock === "simulator" ? "simulator" : "inspector") : "inspector";
+  const dockOpenWidth = resolveWidth(dockState.width, { min: DOCK.min, default: dockDefaultWidth(windowWidth, NAV_WIDTH + LIST.default, mode === "mapping" || simulating) }, windowWidth, dockOthers);
+  const dockWidth = dockCollapsed ? RAIL : dockOpenWidth;
+  const columns = useMemo(() => ({ view, navWidth, dockWidth, reportList: setListWidth }), [view, navWidth, dockWidth]);
 
   const baseline = state.baseline?.index;
   const itemLists = useMemo(
@@ -166,13 +205,24 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
     partOf: (n) => PARTS.find((p) => state.configs[p]!.current.has(n)),
     // A proposal is reviewed in the meaning view.
     open: (part, n, field) => go("w", id, part === "review" ? "meaning" : part, ...(n ? [n] : []), ...(field ? [field] : [])),
+    showSimulator: () => {
+      setDock("simulator");
+      if (dockCollapsed) updateDock({ collapsed: false });
+    },
+    showInspector: () => {
+      setDock("inspector");
+      if (dockCollapsed) updateDock({ collapsed: false });
+    },
   };
   const config = state.configs[activePart]!;
   const editing = (PARTS as string[]).includes(view);
 
   return (
     <StudioContext.Provider value={studio}>
-      <div className="shell">
+      <SampleContext.Provider value={sample}>
+      <SurfaceRunnerContext.Provider value={runner}>
+      <ColumnsContext.Provider value={columns}>
+      <div className="shell" style={{ "--nav-w": `${navWidth}px`, "--dock-w": `${dockWidth}px` } as CSSProperties}>
         <header className="topbar">
           <a href="#/" className="brand" style={{ textDecoration: "none", color: "inherit" }} aria-label="All workspaces">
             <span className="mark">
@@ -207,12 +257,19 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
           <button className="btn primary" onClick={() => go("w", id, "build")}>
             <Hammer size={15} /> Build
           </button>
-          <button className="btn ghost icon" aria-label="Toggle inspector" aria-pressed={inspector} onClick={() => setInspector(!inspector)}>
+          <button className="btn ghost icon" aria-label="Toggle inspector" aria-pressed={!dockCollapsed} onClick={() => updateDock({ collapsed: !dockCollapsed })}>
             <PanelRight size={16} />
           </button>
         </header>
 
-        <nav className="nav" aria-label="Workspace">
+        <nav className={`nav${navCollapsed ? " rail" : ""}`} aria-label="Workspace">
+          {navCollapsed ? (
+            <CollapseButton column="nav" noun="navigation" collapsed onToggle={() => updateNav({ collapsed: false })} />
+          ) : (
+            <>
+          <div className="col-head">
+            <CollapseButton column="nav" noun="navigation" collapsed={false} onToggle={() => updateNav({ collapsed: true })} />
+          </div>
           <div className="mode-switch" role="group" aria-label="Mode">
             <button aria-pressed={mode === "configure"} onClick={() => go("w", id, lastView.current.configure)}>
               Configure
@@ -227,7 +284,7 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
           {mode === "mapping" ? (
             <>
               <div className="group">Mapping</div>
-              <NavLink to="mapping" view={view} id={id} icon={<Network size={16} />} label="Schemes" count={state.configs.mapping!.current.ofType(MORK("MappingScheme")).length} issues={model.issues.mapping} dirty={dirty.mapping} />
+              <NavLink to="mapping" view={view} id={id} icon={<Network size={16} />} label="Schemes" count={schemesOf(state.configs.mapping!.current).length} issues={model.issues.mapping} dirty={dirty.mapping} />
               <div className="group">Output</div>
               <NavLink to="build" view={view} id={id} icon={<FileCode2 size={16} />} label="Build" />
               <NavLink to="publish" view={view} id={id} icon={<Send size={16} />} label="Publish" />
@@ -245,7 +302,7 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
           ) : (
             <>
               <NavLink to="overview" view={view} id={id} icon={<LayoutDashboard size={16} />} label="Overview" />
-              <NavLink to="baseline" view={view} id={id} icon={<Shapes size={16} />} label="Baseline" count={baseline.classes.size} />
+              <NavLink to="baseline" view={view} id={id} icon={<Shapes size={16} />} label="Baseline" count={baseline.classes.size} issues={model.issues.baseline} />
               <div className="group">Configuration</div>
               {PART_NAV.map((n) => (
                 <NavLink key={n.part} to={n.part} view={view} id={id} icon={n.icon} label={n.label} count={itemLists[n.part].length} issues={model.issues[n.part]} dirty={dirty[n.part]} />
@@ -253,6 +310,8 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
               <div className="group">Output</div>
               <NavLink to="build" view={view} id={id} icon={<FileCode2 size={16} />} label="Build" />
               <NavLink to="publish" view={view} id={id} icon={<Send size={16} />} label="Publish" />
+            </>
+          )}
             </>
           )}
         </nav>
@@ -270,12 +329,60 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
           {view === "publish" && <PublishView />}
         </main>
 
-        <aside className={`side${inspector ? "" : " closed"}`} aria-label="Inspector">
-          {inspector && <Inspector part={activePart} node={editing ? node : undefined} />}
+        <aside className={`side${dockCollapsed ? " collapsed" : ""}`} aria-label="Inspector">
+          <div className={dockCollapsed ? "rail" : "col-head"}>
+            <CollapseButton column="dock" noun="dock" collapsed={dockCollapsed} onToggle={() => updateDock({ collapsed: !dockCollapsed })} />
+          </div>
+          {!dockCollapsed && (mode === "mapping" || simulating) && (
+            <div className="tabs" role="tablist" aria-label="Dock">
+              <button role="tab" aria-selected={dockShows === "inspector"} onClick={() => setDock("inspector")}>
+                Inspector
+              </button>
+              {mode === "mapping" ? (
+                <button role="tab" aria-selected={dockShows === "sample"} onClick={() => setDock("sample")}>
+                  Sample
+                </button>
+              ) : (
+                <button role="tab" aria-selected={dockShows === "simulator"} onClick={() => setDock("simulator")}>
+                  Simulator
+                </button>
+              )}
+            </div>
+          )}
+          {!dockCollapsed && dockShows === "inspector" && <Inspector part={activePart} node={editing ? node : undefined} />}
+          {/* kept mounted while the Inspector shows or the dock is collapsed, so a run in flight and its result stay */}
+          {mode === "mapping" && (
+            <div className="dock-sample" hidden={dockCollapsed || dockShows !== "sample"}>
+              <SamplePane />
+            </div>
+          )}
+          {/* kept mounted while the persistence view shows, for the same reason, and the surface view has its own */}
+          {view === "persistence" && (
+            <div className="dock-sample" hidden={dockCollapsed || dockShows !== "simulator"}>
+              <SimulatorPane />
+            </div>
+          )}
+          {view === "surface" && (
+            <div className="dock-sample" hidden={dockCollapsed || dockShows !== "simulator"}>
+              <SurfaceSimulatorPane />
+            </div>
+          )}
+          {!dockCollapsed && (
+            <ResizeHandle
+              label="Resize the dock"
+              width={dockOpenWidth}
+              min={DOCK.min}
+              max={maxWidth(windowWidth, dockOthers)}
+              grows="ArrowLeft"
+              onResize={(width) => updateDock({ width })}
+              onReset={() => updateDock({ width: undefined })}
+            />
+          )}
         </aside>
 
         <Problems open={problemsOpen} toggle={() => setProblemsOpen(!problemsOpen)} />
       </div>
+      </ColumnsContext.Provider>
 
       {palette && <Palette onClose={() => setPalette(false)} />}
       {state.conflict && <ConflictDialog />}
@@ -287,6 +394,8 @@ export function Workspace({ id, route, vocab }: { id: string; route: string[]; v
           </button>
         </div>
       )}
+      </SurfaceRunnerContext.Provider>
+      </SampleContext.Provider>
     </StudioContext.Provider>
   );
 }
@@ -306,29 +415,28 @@ function NavLink(props: { to: View; view: View; id: string; icon: React.ReactNod
 }
 
 function ValidationPill({ model }: { model: WorkspaceModel }) {
-  const running = PARTS.some((p) => model.state.configs[p]?.validation.state === "running");
-  const failed = PARTS.find((p) => model.state.configs[p]?.validation.state === "failed");
-  const all = PARTS.flatMap((p) => model.issues[p]);
+  const { running, failed } = validationSummary(model.state);
+  const all = [...PARTS.flatMap((p) => model.issues[p]), ...model.issues.baseline];
   const violations = all.filter((i) => i.severity === "Violation").length;
   const warnings = all.filter((i) => i.severity === "Warning").length;
   if (running) {
     return (
-      <span className="chip accent" role="status">
+      <span className="chip accent" role="status" aria-label="Validation">
         <Spinner size={12} /> Validating
       </span>
     );
   }
   if (failed) {
     return (
-      <span className="chip warn" role="status" title={model.state.configs[failed]?.validation.message}>
+      <span className="chip warn" role="status" aria-label="Validation" title={failed.message}>
         Validation unavailable
       </span>
     );
   }
-  if (violations) return <span className="chip bad" role="status">{violations} {violations === 1 ? "violation" : "violations"}</span>;
-  if (warnings) return <span className="chip warn" role="status">{warnings} {warnings === 1 ? "warning" : "warnings"}</span>;
+  if (violations) return <span className="chip bad" role="status" aria-label="Validation">{violations} {violations === 1 ? "violation" : "violations"}</span>;
+  if (warnings) return <span className="chip warn" role="status" aria-label="Validation">{warnings} {warnings === 1 ? "warning" : "warnings"}</span>;
   return (
-    <span className="chip ok" role="status">
+    <span className="chip ok" role="status" aria-label="Validation">
       Conforms
     </span>
   );
@@ -351,6 +459,28 @@ function SaveButton({ model, dirty }: { model: WorkspaceModel; dirty: Record<Par
   );
 }
 
+/** The nodes that decided the element the persistence canvas last picked, each with the dimension it won (SVA-Q71 (a)). Opening one shows it in the inspector. */
+function DecidedBy() {
+  const { id, open } = useStudio();
+  const picked = usePicked(id);
+  if (!picked) return null;
+  return (
+    <section className="panel decided" aria-label="Decided by">
+      <div className="field-label">Decided by, for {picked.title}</div>
+      {picked.decided.length === 0 && <p className="small muted">{picked.note}</p>}
+      <ul className="landing-list" style={{ listStyle: "none", paddingLeft: 0 }}>
+        {picked.decided.map((d) => (
+          <li key={`${d.title}|${d.node}`} className="small">
+            <strong>{d.title}</strong>{" "}
+            {d.node ? <button className="btn ghost sm" onClick={() => open("persistence", d.node!)}>{d.name}</button> : <span className="muted">{d.name}</span>}
+            {d.through.length > 0 && <span className="muted"> through {d.through.map(localName).join(", ")}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Inspector({ part, node }: { part: Part; node?: string }) {
   const { model } = useStudio();
   const config = model.state.configs[part]!;
@@ -361,6 +491,7 @@ function Inspector({ part, node }: { part: Part; node?: string }) {
   const after = useMemo(() => config.current.toTurtle(), [config.current]);
   return (
     <>
+      {part === "persistence" && <DecidedBy />}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === "turtle"} onClick={() => setTab("turtle")}>
           Turtle
@@ -385,12 +516,14 @@ function Inspector({ part, node }: { part: Part; node?: string }) {
 }
 
 function Problems({ open, toggle }: { open: boolean; toggle: () => void }) {
-  const { model, open: openNode } = useStudio();
-  const jump = (part: Part, issue: Issue) => {
+  const { id, model, open: openNode } = useStudio();
+  const jump = (part: Part | "baseline", issue: Issue) => {
+    // A finding on the baseline opens the Baseline view, where its missing imports are listed.
+    if (part === "baseline") return go("w", id, "baseline");
     const node = nodeFor(model.state.configs[part]!.current, issue);
     if (node) openNode(part, node, issue.path);
   };
-  const rows = PARTS.flatMap((part) => model.issues[part].map((issue) => ({ part, issue })));
+  const rows = [...PARTS, "baseline" as const].flatMap((part) => model.issues[part].map((issue) => ({ part, issue })));
   const v = rows.filter((r) => r.issue.severity === "Violation").length;
   const w = rows.length - v;
   return (

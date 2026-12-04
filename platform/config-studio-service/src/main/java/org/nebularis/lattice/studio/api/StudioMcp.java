@@ -202,11 +202,15 @@ final class StudioMcp {
         list.add(tool("mork_source_cards", "One line per term of a source vocabulary.",
             schema(Map.of("workspace", "the workspace's id", "source", source, "namespace", "the source's own namespace, to read only its terms"),
                 List.of("workspace", "source"))));
+        list.add(tool("mork_template_cards", "One line per template of the template libraries the workspace can read, its saved mapping part's and "
+            + "its dependencies', with the slots an instantiation gives a path each. Instantiate one with mork:templateMapping.",
+            schema(Map.of("workspace", "the workspace's id"), List.of("workspace"))));
         list.add(tool("mork_candidate_terms", "The LATTICE terms likeliest to match one source term, best first.",
             schema(Map.of("workspace", "the workspace's id", "source", source, "term", "a CURIE or IRI of the source vocabulary",
                 "namespace", "the source's own namespace"), List.of("workspace", "source", "term"))));
         list.add(tool("mork_check_mapping", "Decode, validate and compile a proposal in MCN, check its target terms, and run it over a sample "
-            + "source when one is given, holding what it writes to LATTICE's laws. Findings at severity info are not errors. Run it until it reports no error.",
+            + "source when one is given, holding what it writes to LATTICE's laws, with the template libraries mork_template_cards lists. "
+            + "Findings at severity info are not errors. Run it until it reports no error.",
             schema(Map.of("workspace", "the workspace's id", "mcn", "the proposal, in MCN", "sample", "a sample source as Turtle"), List.of("workspace", "mcn"))));
         list.add(tool("mork_propose_mapping", "Save a checked proposal to a workspace's mapping part, with a proposal run recording the model and the "
             + "tokens it spent, for a person to review in the studio's mapping mode. It is never accepted until someone reviews it.",
@@ -290,6 +294,7 @@ final class StudioMcp {
                 case "mork_target_cards" -> targetCards(required(args, "layers"));
                 case "mork_describe_term" -> describeTerm(required(args, "term"));
                 case "mork_source_cards" -> morkTool(workspace(args), "source_cards", args);
+                case "mork_template_cards" -> morkTool(workspace(args), "template_cards", args);
                 case "mork_candidate_terms" -> morkTool(workspace(args), "candidate_terms", args);
                 case "mork_check_mapping" -> morkTool(workspace(args), "check_mapping", args);
                 case "mork_propose_mapping" -> proposeMapping(workspace(args), args, session);

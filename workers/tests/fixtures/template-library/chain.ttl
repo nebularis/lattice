@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MPL-2.0
+# A template library that reads the base library and builds on its templates. It states no source path either, so a scheme that
+# reads this library alone, and not the base library, gives the paths in children that instantiate its templates.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix tgt:  <http://example.org/tgt#> .
+@prefix base: <http://example.org/base#> .
+@prefix chain: <http://example.org/chain#> .
+
+<http://example.org/library/chain> a mork:MappingLibrary ;
+    skos:prefLabel "Chained record templates"@en ;
+    mork:readsLibrary <http://example.org/library/base> ;
+    sh:declare [ sh:prefix "tgt" ; sh:namespace "http://example.org/tgt#"^^xsd:anyURI ] .
+
+chain:Entry a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme <http://example.org/library/chain> ;
+    skos:prefLabel "Entry"@en ;
+    skos:definition "Makes one target entry for each source record. It states no path."@en ;
+    mork:exactTBoxMatch tgt:Entry ;
+    mork:conceptName "entry" .
+
+chain:EntryName a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/library/chain> ;
+    skos:prefLabel "Entry name"@en ;
+    skos:definition "The base library's name template, for the name of an entry."@en ;
+    mork:templateMapping base:Name .
+
+chain:EntryNote a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/library/chain> ;
+    skos:prefLabel "Entry note"@en ;
+    skos:definition "The base library's note template, for the note of an entry."@en ;
+    mork:templateMapping base:Note .

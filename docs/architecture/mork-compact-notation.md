@@ -329,12 +329,35 @@ Multiple types are joined with `+`: `M+MD`, `C+RE`. A CURIE whose local name beg
 | `EI` | `mork:InterpolationExpression` |  |
 | `EK` | `mork:LookupExpression` |  |
 | `EB` | `mork:TemplateBinding` | positional form `[name expr]` |
+| `EM` | `mork:MemberExpression` | the member of a datum made for each member |
+
+**Typed value expression** (a numeric value is built from these, not from the string template expressions)
+
+| Code | Class | Notes |
+|---|---|---|
+| `V` | `mork:ValueExpression` | abstract, prefer the specific codes |
+| `VR` | `mork:TypedRefExpression` | reads `dataRef` as the result datatype |
+| `VL` | `mork:TypedLiteralExpression` | its value is `typedValue` |
+| `VA` | `mork:ArithmeticExpression` | abstract, prefer `VS`, `VD`, `VP` and `VQ` |
+| `VS` | `mork:SumExpression` |  |
+| `VD` | `mork:DifferenceExpression` |  |
+| `VP` | `mork:ProductExpression` |  |
+| `VQ` | `mork:QuotientExpression` |  |
+| `VN` | `mork:RoundingExpression` |  |
+| `VC` | `mork:ChoiceExpression` |  |
+
+**Join**
+
+| Code | Class | Notes |
+|---|---|---|
+| `JN` | `mork:JoinCondition` | one equality of a join datum |
 
 **Scheme** (normally introduced by block headers, usable as explicit types in `%X`)
 
 | Code | Class | Notes |
 |---|---|---|
 | `SM` | `mork:MappingScheme` | block header %M |
+| `SL` | `mork:MappingLibrary` | a mapping scheme whose mappings are templates. written in `%X`, its members naming it with `ms` |
 | `ST` | `mork:TaxonomyScheme` | block header %T |
 | `SR` | `mork:RepresentationScheme` | block header %R |
 | `SO` | `mork:OntologicalScheme` | block header %O |
@@ -365,6 +388,9 @@ Multiple types are joined with `+`: `M+MD`, `C+RE`. A CURIE whose local name beg
 | `RD` | `mork:ReviewDecision` |  |
 | `FS` | `mork:FindingSeverity` |  |
 | `OB` | `mork:OutputBox` |  |
+| `OP` | `mork:ComparisonOperator` |  |
+| `ID` | `mork:IdentityRule` |  |
+| `JK` | `mork:JoinCardinality` |  |
 
 **Compiled mapping (the output of the RDF-to-RDF compiler, usually written by it)**
 
@@ -399,6 +425,7 @@ Kind: *object* takes an IRI, inline node or payload, *data* takes a literal type
 |---|---|---|---|
 | `ms` | `mork:mappingScheme` | object |  |
 | `cs` | `mork:conceptScheme` | object |  |
+| `rdl` | `mork:readsLibrary` | object |  |
 | `rs` | `mork:representationScheme` | object |  |
 | `os` | `mork:ontologicalScheme` | object |  |
 | `is` | `mork:intentScheme` | object |  |
@@ -675,6 +702,7 @@ Kind: *object* takes an IRI, inline node or payload, *data* takes a literal type
 |---|---|---|---|
 | `nn` | `skos:note` | data | xsd:string |
 | `sd` | `skos:definition` | data | xsd:string |
+| `pl` | `skos:prefLabel` | data | xsd:string |
 | `lb` | `rdfs:label` | data | xsd:string |
 | `rc` | `rdfs:comment` | data | xsd:string |
 | `ex` | `skos:example` | data | xsd:string |
@@ -709,6 +737,44 @@ Kind: *object* takes an IRI, inline node or payload, *data* takes a literal type
 | `cmb` | `mork:classCombination` | object |  |
 | `lcm` | `mork:lookupComparison` | object |  |
 | `ldt` | `mork:lookupDatatype` | object |  |
+
+**Value expression and identity rule**
+
+| Code | Property | Kind | Literal type |
+|---|---|---|---|
+| `vex` | `mork:valueExpression` | object |  |
+| `rdt` | `mork:resultDatatype` | object |  |
+| `lop` | `mork:leftOperand` | object |  |
+| `rop` | `mork:rightOperand` | object |  |
+| `tvl` | `mork:typedValue` | data | inferred |
+| `rdo` | `mork:roundedOperand` | object |  |
+| `rsc` | `mork:roundingScale` | data | xsd:integer |
+| `cop` | `mork:comparisonOperator` | object |  |
+| `cml` | `mork:comparedLeft` | object |  |
+| `cmr` | `mork:comparedRight` | object |  |
+| `wt` | `mork:whenTrue` | object |  |
+| `wf` | `mork:whenFalse` | object |  |
+| `irl` | `mork:identityRule` | object |  |
+
+**Join**
+
+| Code | Property | Kind | Literal type |
+|---|---|---|---|
+| `jon` | `mork:joinsOn` | object |  |
+| `par` | `mork:parentRef` | data | xsd:string |
+| `own` | `mork:ownRef` | data | xsd:string |
+| `jcd` | `mork:joinCardinality` | object |  |
+| `rpu` | `mork:reportsUnmatched` | data | xsd:boolean |
+| `lkc` | `mork:linkCardinality` | object |  |
+| `usv` | `mork:unmatchedSeverity` | object |  |
+
+**Member**
+
+| Code | Property | Kind | Literal type |
+|---|---|---|---|
+| `mrf` | `mork:memberRef` | data | xsd:string |
+| `mnm` | `mork:memberName` | object |  |
+| `dmb` | `mork:dataMember` | data | xsd:boolean |
 
 **Compiled mapping**
 
@@ -871,6 +937,16 @@ Reserved tokens begin with `.` and are valid only in object position.
 | `.cast` | `mork:CastComparison` |
 | `.lexcmp` | `mork:LexicalComparison` |
 | `.termcmp` | `mork:TermComparison` |
+| `.lt` | `mork:LessThan` |
+| `.le` | `mork:LessThanOrEqual` |
+| `.eq` | `mork:EqualTo` |
+| `.ne` | `mork:NotEqualTo` |
+| `.ge` | `mork:GreaterThanOrEqual` |
+| `.gt` | `mork:GreaterThan` |
+| `.src` | `mork:SourceNodeIdentity` |
+| `.mem` | `mork:MemberIdentity` |
+| `.amo` | `mork:AtMostOneMatch` |
+| `.any` | `mork:AnyNumberOfMatches` |
 | `.err` | `mork:ErrorFinding` |
 | `.wrn` | `mork:WarningFinding` |
 | `.inf` | `mork:InfoFinding` |
@@ -881,10 +957,10 @@ Reserved tokens begin with `.` and are valid only in object position.
 
 A term of `Mork.ttl` may be left without a code when it is never written directly, for example an abstract superproperty. Such a term is listed here with the reason, and the coverage check in [test_mcn_decoder.py](../../tools/mork/src/test_mcn_decoder.py) accepts a missing code only for a term listed here. A term written with a CURIE in code position is still decodable (§4), so a listing never limits what a document can say.
 
-| Term | Reason |
-|---|---|
+No term is listed now.
 
-No term is listed at this version. Every class, object property, datatype property and named individual of `Mork.ttl` has a code or a reserved token.
+
+Every other class, object property, datatype property and named individual of `Mork.ttl` has a code or a reserved token.
 
 ---
 

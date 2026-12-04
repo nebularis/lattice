@@ -202,6 +202,13 @@ name = "spikes"
 path = "spikes/"
 owns = "experiments"
 group = "services"
+
+[[roots]]
+name = "licences"
+path = "LICENSES/"
+owns = "the text of each licence a file names, one file for each identifier"
+adrs = ["ADR-A155"]
+row = "the text of each licence a file's SPDX header or `REUSE.toml` names, as `<identifier>.txt` (ADR-A155)"
 ```
 
 ## Tool packages
@@ -246,7 +253,7 @@ import-names = ["spc"]
 name = "surface"
 path = "tools/surface"
 import-names = ["surface"]
-reaches = ["contracts/config-studio", "ontology/surface", "test/conformance"]
+reaches = ["contracts/config-studio", "ontology/mork", "ontology/surface", "test/conformance"]
 
 [[tools]]
 name = "testing/ledger_corpus"
@@ -268,6 +275,12 @@ name = "testing/jena"
 path = "tools/testing/jena"
 import-names = ["lattice_testing_jena"]
 reaches = ["platform/sparql-testkit"]
+
+[[tools]]
+name = "testing/dotnetrdf"
+path = "tools/testing/dotnetrdf"
+import-names = ["lattice_testing_dotnetrdf"]
+reaches = ["platform/sparql-testkit-dotnet"]
 
 [[tools]]
 name = "testing/oxigraph"
@@ -357,6 +370,7 @@ paths = [
     ".build/",
     "docs/_site/",
     "platform/reasoning-testkit/target/reasoning-testkit.jar",
+    "platform/sparql-testkit-dotnet/src/SparqlTestkit/bin/Release/net10.0/SparqlTestkit.dll",
     "platform/sparql-testkit/target/sparql-testkit.jar",
 ]
 ```

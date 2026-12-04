@@ -111,3 +111,49 @@ def test_a_schemes_source_formats_and_its_attribution_table():
     assert rows["Policy"]["prefix"] == BASE + "policy/" and rows["Cover"]["prefix"] == BASE + "cover/"
     assert rows["Cover"]["glue"] == {"property": "urn:example:target#coverOf", "parentIsSubject": False}
     assert {(a["mapping"].rsplit("#", 1)[1], a["inverse"]) for a in rows["Policy"]["assertions"]} == {("Holder", False), ("Insurer", True), ("Status", False)}
+
+
+# --- a library of templates, and a template's children through their instantiation (README §8 of mork_rdf) -------------------
+
+def _examples() -> Path:
+    import lattice_repo_catalogue as reader
+
+    catalogue = reader.load()
+    return catalogue.root / catalogue.module("mork").directory("examples") / "Library"
+
+
+LIBRARY = _examples()
+JSON_SCHEMES = ("http://example.org/jmapping#People", "http://example.org/jmapping#Staff")
+
+
+def _library(name: str, *parts: str) -> Graph:
+    g = Graph()
+    for part in (name, *parts):
+        g.parse(LIBRARY / part, format="turtle")
+    return g
+
+
+def test_the_plan_of_a_scheme_that_reads_a_library_is_the_plan_of_the_templates_written_out_by_hand():
+    library, written = _library("profile-scheme-json.ttl", "profile-library.ttl"), _library("profile-scheme-json-written-out.ttl")
+    for scheme in JSON_SCHEMES:
+        a, b = plan(library, scheme, "json", base=BASE, at=AT), plan(written, scheme, "json", base=BASE, at=AT)
+        assert not a.errors and not b.errors
+        assert compile_jolt(a)[0] == compile_jolt(b)[0]
+        assert [r["glue"] for r in attribution(a)] == [r["glue"] for r in attribution(b)]
+    assert "TemplateChildNotBound" in {f.code for f in plan(library, JSON_SCHEMES[0], "json", base=BASE, at=AT).findings}
+
+
+@engines
+def test_a_scheme_that_reads_a_library_writes_what_the_templates_written_out_by_hand_write_on_jolt():
+    library, written = _library("profile-scheme-json.ttl", "profile-library.ttl"), _library("profile-scheme-json-written-out.ttl")
+    source = (LIBRARY / "profile-source.json").read_text(encoding="utf-8")
+    out = {}
+    for name, g in (("library", library), ("written", written)):
+        graph = Graph()
+        for scheme in JSON_SCHEMES:
+            chain, _ = compile_jolt(plan(g, scheme, "json", base=BASE, at=AT))
+            graph += Graph().parse(data=run("jolt", chain, source), format="json-ld")
+        out[name] = graph
+    assert len(out["library"]) > 8 and isomorphic(out["library"], out["written"])
+    names = {str(o) for _, p, o in out["library"] if str(p) == "http://example.org/tgt#name"}
+    assert names == {"Ann", "Bo", "Cy", "Di"}

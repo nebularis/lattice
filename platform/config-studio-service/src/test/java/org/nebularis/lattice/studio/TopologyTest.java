@@ -38,8 +38,10 @@ class TopologyTest {
             names.add(q.getAsObject().getString("name"));
             keys.add(q.getAsObject().getString("routingKey"));
         });
-        assertEquals(List.of(Topology.JOBS_QUEUE, Topology.JOBS_LONG_QUEUE, Topology.TRANSFORMS_QUEUE, Topology.DEAD_QUEUE), names);
+        assertEquals(List.of(Topology.JOBS_QUEUE, Topology.JOBS_LONG_QUEUE, Topology.TRANSFORMS_QUEUE, Topology.RUNS_INTERACTIVE_QUEUE,
+            Topology.RUNS_QUEUE, Topology.RUNS_RDF_QUEUE, Topology.DEAD_QUEUE), names);
         assertEquals(List.of(Topology.JOBS_ROUTING_KEY, Topology.JOBS_LONG_ROUTING_KEY, Topology.TRANSFORMS_ROUTING_KEY,
+            Topology.RUNS_INTERACTIVE_ROUTING_KEY, Topology.RUNS_ROUTING_KEY, Topology.RUNS_RDF_ROUTING_KEY,
             Topology.DEAD_ROUTING_KEY), keys);
         JsonObject writes = json.get("writes").getAsObject();
         assertEquals(Topology.WRITES, writes.getString("superStream"));
@@ -67,8 +69,14 @@ class TopologyTest {
             List.of("bind", "lattice.studio.jobs.long", "lattice.studio", "lattice.studio.jobs.long", Map.of()),
             List.of("queue", "lattice.studio.transforms", true, Map.of()),
             List.of("bind", "lattice.studio.transforms", "lattice.studio", "lattice.studio.transforms", Map.of()),
+            List.of("queue", "lattice.studio.runs.interactive", true, Map.of()),
+            List.of("bind", "lattice.studio.runs.interactive", "lattice.studio", "lattice.studio.runs.interactive", Map.of()),
+            List.of("queue", "lattice.studio.runs", true, Map.of()),
+            List.of("bind", "lattice.studio.runs", "lattice.studio", "lattice.studio.runs", Map.of()),
+            List.of("queue", "lattice.studio.runs.rdf", true, Map.of()),
+            List.of("bind", "lattice.studio.runs.rdf", "lattice.studio", "lattice.studio.runs.rdf", Map.of()),
             List.of("queue", "lattice.studio.dead", true, Map.of()),
-            List.of("bind", "lattice.studio.dead", "lattice.studio.dlx", "#", Map.of())), calls.subList(0, 10));
+            List.of("bind", "lattice.studio.dead", "lattice.studio.dlx", "#", Map.of())), calls.subList(0, 16));
     }
 
     /**
@@ -101,6 +109,29 @@ class TopologyTest {
                 }
                 return null;
             });
+    }
+
+    @Test
+    void theRunQueuesAreDeclaredLikeTheTransformsQueueAndNeitherIsDeadLettered() throws IOException {
+        java.util.Map<String, java.util.Map<String, Object>> declared = new java.util.LinkedHashMap<>();
+        java.util.List<String[]> bound = new java.util.ArrayList<>();
+        com.rabbitmq.client.Channel channel = (com.rabbitmq.client.Channel) java.lang.reflect.Proxy.newProxyInstance(
+            getClass().getClassLoader(), new Class<?>[] {com.rabbitmq.client.Channel.class}, (self, method, args) -> {
+                if (method.getName().equals("queueDeclare") && args.length == 5) {
+                    @SuppressWarnings("unchecked") java.util.Map<String, Object> arguments = (java.util.Map<String, Object>) args[4];
+                    declared.put((String) args[0], arguments);
+                    assertEquals(java.util.List.of(true, false, false), java.util.List.of(args[1], args[2], args[3]), (String) args[0]);
+                } else if (method.getName().equals("queueBind") && args.length >= 3) {
+                    bound.add(new String[] {(String) args[0], (String) args[1], (String) args[2]});
+                }
+                return null;
+            });
+        Topology.declare(channel);
+        for (String queue : new String[] {Topology.RUNS_INTERACTIVE_QUEUE, Topology.RUNS_QUEUE, Topology.RUNS_RDF_QUEUE}) {
+            assertEquals(declared.get(Topology.TRANSFORMS_QUEUE), declared.get(queue), queue);
+            assertTrue(declared.get(queue).isEmpty(), queue);
+            assertTrue(bound.stream().anyMatch(b -> b[0].equals(queue) && b[1].equals(Topology.EXCHANGE) && b[2].equals(queue)), queue);
+        }
     }
 
     @Test

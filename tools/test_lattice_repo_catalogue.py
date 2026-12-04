@@ -265,6 +265,7 @@ import shutil  # noqa: E402
 import agent_guidance  # noqa: E402
 
 # AGENTS.md's "Where things are" table at commit 82fc2b25, before it was generated.
+# The table as it was at 82fc2b25, with the root `LICENSES/` that ADR-A155 added on 2026-11-25.
 TABLE_AT_82FC2B25 = """\
 | Root | Owns |
 |---|---|
@@ -272,6 +273,7 @@ TABLE_AT_82FC2B25 = """\
 | `tools/` | executable reference implementations and developer toolchains. `tools/testing/` holds test-support packages, used only by tests, checks and benchmarks (ADR-A125) |
 | `benchmark/` | checks that measure, run on demand and never part of `check`. They fail on a wrong result, never on time (ADR-A124) |
 | `platform/`, `apps/`, `packages/`, `contracts/`, `deployment/`, `workers/`, `test/`, `spikes/` | services, applications, libraries, data contracts, the local environment, the worker runtime, end-to-end suites, experiments |
+| `LICENSES/` | the text of each licence a file's SPDX header or `REUSE.toml` names, as `<identifier>.txt` (ADR-A155) |
 | `docs/architecture/` | architecture documents and the ADRs, in `decisions/` |
 | `docs/developer/` | sketches, plans, status records, review requests, Validation Packs, the registers, and durable guidance |
 | `.claude/skills/` | the skills below |"""
@@ -286,7 +288,7 @@ def _write(root: Path, relative: str, text: str) -> None:
 
 def test_rc3_t1_the_catalogue_declares_the_roots_tool_packages_documentation_areas_and_generated_paths() -> None:
     catalogue = rc.load(ROOT)
-    assert [a.path for a in catalogue.roots][:3] == ["ontology/", "tools/", "benchmark/"] and len(catalogue.roots) == 11
+    assert [a.path for a in catalogue.roots][:3] == ["ontology/", "tools/", "benchmark/"] and len(catalogue.roots) == 12
     assert [a.path for a in catalogue.docs] == ["docs/architecture/", "docs/developer/", ".claude/skills/"]
     assert sorted(t.path for t in catalogue.tools) == sorted(
         p.parent.relative_to(ROOT).as_posix() for p in (ROOT / "tools").rglob("pyproject.toml") if ".venv" not in p.parts

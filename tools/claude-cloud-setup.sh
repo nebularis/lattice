@@ -38,6 +38,7 @@
 #   api.launchpad.net  ppa.launchpadcontent.net  the deadsnakes PPA
 #   download.java.net  builds.hex.pm  repo.yarnpkg.com
 #   rocq-prover.org  proofcraft.systems
+#   dot.net  builds.dotnet.microsoft.com  the .NET SDK, for the dotNetRDF test kit alone (ADR-A157)
 #
 # Rules the cloud imposes (code.claude.com/docs/en/cloud-environments):
 #   - a setup script that exits non-zero stops the session from starting, so

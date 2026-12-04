@@ -7,10 +7,14 @@ import { ChevronRight, Download, Network, Plus, RefreshCw, Shapes, Upload } from
 import { Baseline, type BaselineClass } from "../rdf/baseline";
 import { KINDS, checkReferences } from "../rdf/editors";
 import { DAL, Graph, SRF, compact } from "@lattice/authoring-domain";
+import { ontologyList, shortIri, type HeldImport } from "../rdf/held";
 import { split } from "../rdf/split";
-import { Modal, Spinner, download, go, readFiles } from "./kit";
+import { download, go, Modal, readFiles, Spinner, Split } from "./kit";
 import { addFor, declaredFor } from "./Overview";
 import { useStudio } from "./Workspace";
+import { ClassAxioms, IndividualAxioms, PropertyAxioms } from "./AxiomForms";
+import { ImportDialog } from "./ImportDialog";
+import { OntologyCanvas } from "./OntologyCanvas";
 
 const kind = (type: string) => KINDS.find((k) => k.type === type)!;
 
@@ -19,14 +23,31 @@ export function BaselineView({ selected }: { selected?: string }) {
   const { baseline, id } = studio;
   const [filter, setFilter] = useState("");
   const [replacing, setReplacing] = useState(false);
+  // The ontology drawing takes the place of the detail, around the selected class when one is selected.
+  const [diagram, setDiagram] = useState(false);
+  const [importing, setImporting] = useState(false);
+  // What the workspace holds, with each held import's graph as far as the workspace has loaded it, for what the imports import.
+  // The workspace's state loads them once, and this view reads them from it and fetches nothing.
+  const summary = studio.model.state.summary!;
+  const { heldGraphs, dependencyGraphs } = studio.model;
+  const dependencies = useMemo(() => Object.keys(dependencyGraphs).sort().map((d) => dependencyGraphs[d]), [dependencyGraphs]);
+  const held = useMemo<HeldImport[]>(
+    () => summary.imports.map((i) => ({ digest: i.digest, label: i.label, ontology: i.ontology, version: i.version, graph: heldGraphs[i.digest] })),
+    [summary.imports, heldGraphs],
+  );
+  const ontologies = useMemo(() => ontologyList(baseline.graph, held), [baseline.graph, held]);
+  const missing = ontologies.filter((e) => e.kind === "missing").length;
   const roots = baseline.roots().sort((a, b) => a.label.localeCompare(b.label));
   const q = filter.toLowerCase();
   const matches = (c: BaselineClass): boolean => !q || c.label.toLowerCase().includes(q) || c.children.some((x) => matches(baseline.classes.get(x)!));
   const scheme = baseline.schemes.find((s) => s.iri === selected);
   const current = selected && baseline.classes.get(selected);
+  const property = selected && !current ? baseline.properties.get(selected) : undefined;
+  // Any other subject the baseline states something about opens as an individual.
+  const individual = selected && !current && !property && !scheme && baseline.declares(selected) ? selected : undefined;
 
   return (
-    <div className="split">
+    <Split>
       <div className="list">
         <div className="list-head">
           <div className="row">
@@ -40,6 +61,40 @@ export function BaselineView({ selected }: { selected?: string }) {
           </div>
           <input className="input" placeholder="Filter classes" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter classes" />
         </div>
+        <section className="onto-list" aria-label="Ontologies">
+          <div className="onto-head">
+            <h4>Ontologies</h4>
+            <button className="btn sm" onClick={() => setImporting(true)}>
+              Import ontologies
+            </button>
+          </div>
+          {ontologies.map((e) =>
+            e.kind === "own" ? (
+              <div key="own" className="onto-row" title={[e.ontology, e.version].filter(Boolean).join("\n") || undefined}>
+                <span className="chip baseline">this workspace</span>
+                <span className="grow ellipsis">{e.ontology ? shortIri(e.ontology) : <span className="muted">The baseline declares no ontology.</span>}</span>
+              </div>
+            ) : e.kind === "held" ? (
+              <div key={e.digest} className="onto-row" title={[e.ontology, e.version].filter(Boolean).join("\n") || undefined}>
+                <span className="chip ok">held</span>
+                <span className="grow">
+                  <span className="name ellipsis">{e.label === e.ontology ? shortIri(e.label) : e.label}</span>
+                  {e.label !== e.ontology && <span className="detail ellipsis">{e.ontology ? shortIri(e.ontology) : "declares no ontology IRI"}</span>}
+                </span>
+              </div>
+            ) : (
+              <div key={e.iri} className="onto-row missing" title={`Imported by ${e.importedBy.join(", ")}`}>
+                <span className="chip warn">missing</span>
+                <span className="grow ellipsis">{shortIri(e.iri)}</span>
+              </div>
+            ),
+          )}
+          {missing > 0 && (
+            <p className="onto-note small">
+              {missing} {missing === 1 ? "import is" : "imports are"} not held.
+            </p>
+          )}
+        </section>
         <h4>Classes</h4>
         {roots.filter(matches).map((c) => (
           <ClassNode key={c.iri} c={c} depth={0} selected={selected} matches={matches} />
@@ -56,7 +111,46 @@ export function BaselineView({ selected }: { selected?: string }) {
         ))}
       </div>
       <div className="detail-pane">
+        <div className="mode-switch" role="group" aria-label="Detail pane" style={{ margin: "12px 16px 0", maxWidth: 240 }}>
+          <button aria-pressed={!diagram} onClick={() => setDiagram(false)}>Details</button>
+          <button aria-pressed={diagram} onClick={() => setDiagram(true)}>Diagram</button>
+        </div>
+        {diagram && (
+          <div className="editor">
+            <OntologyCanvas
+              workspace={id}
+              baseline={baseline}
+              selected={selected}
+              imports={{ held, vocabulary: studio.model.state.configs.vocabulary?.current, dependencies, onOpenImport: () => setImporting(true) }}
+            />
+          </div>
+        )}
+        {!diagram && (<>
         {current && <ClassDetail c={current} />}
+        {property && (
+          <div className="editor">
+            <div className="editor-head">
+              <div className="grow">
+                <span className="chip baseline">Property</span>
+                <h2 style={{ marginTop: 8 }}>{property.label}</h2>
+                <div className="iri">{property.iri}</div>
+              </div>
+            </div>
+            <PropertyAxioms baseline={baseline} iri={property.iri} />
+          </div>
+        )}
+        {individual && (
+          <div className="editor">
+            <div className="editor-head">
+              <div className="grow">
+                <span className="chip baseline">Individual</span>
+                <h2 style={{ marginTop: 8 }}>{baseline.label(individual)}</h2>
+                <div className="iri">{individual}</div>
+              </div>
+            </div>
+            <IndividualAxioms baseline={baseline} iri={individual} />
+          </div>
+        )}
         {scheme && (
           <div className="editor">
             <div className="editor-head">
@@ -71,7 +165,7 @@ export function BaselineView({ selected }: { selected?: string }) {
             </div>
           </div>
         )}
-        {!current && !scheme && (
+        {!current && !scheme && !property && !individual && (
           <div className="empty">
             <Shapes size={28} />
             <h3>
@@ -80,9 +174,11 @@ export function BaselineView({ selected }: { selected?: string }) {
             <p>Pick a class to see its properties and what configures it.</p>
           </div>
         )}
+        </>)}
       </div>
       {replacing && <ReplaceBaseline onClose={() => setReplacing(false)} />}
-    </div>
+      {importing && <ImportDialog workspace={id} baseline={baseline.graph} held={held} onHeld={studio.model.setSummary} onClose={() => setImporting(false)} />}
+    </Split>
   );
 }
 
@@ -196,6 +292,8 @@ function ClassDetail({ c }: { c: BaselineClass }) {
           </tbody>
         </table>
       </div>
+
+      <ClassAxioms baseline={baseline} iri={c.iri} />
     </div>
   );
 }

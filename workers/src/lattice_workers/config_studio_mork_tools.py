@@ -3,7 +3,9 @@
 MCP). The service hands each call over as a tool job, whose input holds one `cst:ToolRequest`, naming the tool and its
 arguments as JSON, and the documents it reads, each a `cst:ImportDocument` with its `cst:documentRole`. The result is one
 artefact, `result`. The tools that need neither, the teaching pack, the target cards and one term in depth, are staged
-with the studio's assets and served by the service itself."""
+with the studio's assets and served by the service itself. The tools that read template libraries, `template_cards` and `check_mapping`,
+read those a compile reads: the job's input, which the service gives the saved mapping part, and the context its description names, the
+closure of the workspace's dependencies (SVA-Q92)."""
 
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ from rdflib.namespace import RDF
 
 from .config_studio_jobs import CST, _Result, catalogue
 
-TOOLS = ("source_cards", "candidate_terms", "check_mapping", "decode_mcn")
+TOOLS = ("source_cards", "template_cards", "candidate_terms", "check_mapping", "decode_mcn")
 LAYERS = ["instrument", "eligibility", "party", "behaviour", "quantification"]
 _FORMATS = {"text/turtle": "ttl", "application/n-triples": "nt"}
 
@@ -37,7 +39,7 @@ def _document(config: Graph, role: URIRef, folder: Path) -> Optional[Path]:
     return path
 
 
-def run_tool(job: URIRef, config: Graph) -> Graph:
+def run_tool(job: URIRef, config: Graph, context: Optional[Graph] = None) -> Graph:
     catalogue()  # puts the catalogue reader, which mork_propose finds its files with, on the path of an installed worker
     from mork_propose import server
 
@@ -55,14 +57,19 @@ def run_tool(job: URIRef, config: Graph) -> Graph:
         source = _document(config, CST.SourceVocabulary, folder)
         sample = _document(config, CST.SampleSource, folder)
         namespace = str(args.get("namespace") or "")
+        from .config_studio_mapping_proposer import template_libraries
+
+        libraries = template_libraries(config, context if context is not None else Graph())
         if name in ("source_cards", "candidate_terms") and source is None:
             raise ValueError(f"{name} reads a source vocabulary")
         if name == "source_cards":
             out, media = server.source_cards(str(source), namespace), "text/plain"
         elif name == "candidate_terms":
             out, media = server.candidate_terms(str(source), str(args["term"]), LAYERS, int(args.get("k") or 8), namespace), "text/plain"
+        elif name == "template_cards":
+            out, media = server.template_cards_in(libraries), "text/plain"
         elif name == "check_mapping":
-            out, media = server.check_mapping(str(args["mcn"]), str(sample) if sample else ""), "application/json"
+            out, media = server.check_mapping_in(str(args["mcn"]), Graph().parse(sample) if sample else None, libraries), "application/json"
         else:
             import mcn_decoder
 

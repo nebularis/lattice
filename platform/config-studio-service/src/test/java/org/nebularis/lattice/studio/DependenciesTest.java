@@ -160,6 +160,133 @@ class DependenciesTest {
         assertFalse(pinned.contains(second));
     }
 
+    private static String unit(int i) {
+        return "https://example.org/unit/chain/" + i;
+    }
+
+    private static String digest(int i) {
+        return String.format("%016x", i + 1);
+    }
+
+    private static String chainVersion(int i) {
+        return unit(i) + "/rev/1-" + digest(i);
+    }
+
+    /** Publishes unit {@code i}'s only version through the writer, pinning each of the versions {@code pinned} names. */
+    private void publishPinning(int i, int... pinned) {
+        Model m = ModelFactory.createDefaultModel();
+        Resource v = m.createResource(chainVersion(i));
+        v.addProperty(Cst.Fnd.hasIdentity, m.createResource(unit(i)));
+        for (int p : pinned) {
+            v.addProperty(Cst.pins, m.createResource(chainVersion(p)));
+        }
+        assertEquals(200, f.writes.send(Command.publish(WS, unit(i), chainVersion(i), m)).status());
+    }
+
+    private Model submitted(String kind) {
+        Map<String, String> headers = Map.of("content-type", Fixture.TURTLE);
+        // A mapping's dry run reads its sample source from one document.
+        boolean dryRun = kind.equals("dry-run");
+        String query = "kind=" + kind + "&target=" + (dryRun ? "mapping" : "surface") + (kind.equals("publish") ? "&unit=" + UNIT : "");
+        String body = dryRun ? CONFIG + "<urn:x:doc> a cst:ImportDocument ; cst:documentContent \"<urn:a> <urn:b> <urn:c> .\" ; cst:documentMediaType \"text/turtle\" .\n" : CONFIG;
+        ApiResponse r = f.send("POST", BASE + "/jobs", query, headers, body.getBytes(StandardCharsets.UTF_8));
+        assertEquals(202, r.status());
+        return f.store.graph(Graphs.job(r.headers().get("Location").substring("/api/jobs/".length())));
+    }
+
+    private static Set<String> contextsOf(Model job) {
+        return job.listObjectsOfProperty(Cst.contextGraph).toList().stream().map(o -> o.asResource().getURI())
+            .filter(g -> g.startsWith(Graphs.VERSION_PREFIX)).collect(Collectors.toSet());
+    }
+
+    @Test
+    void aJobReadsEachVersionAFollowedLineagePinsAsWellAsTheLineagesOwn() {
+        // The second library reads the first, so its version pins the first's, and the workspace depends on the second alone.
+        publishPinning(0);
+        publishPinning(1, 0);
+        publishPinning(2, 1, 0);
+        assertEquals(200, depend(null, unit(1)).status());
+        Set<String> chain = Set.of(Graphs.version(unit(1), digest(1)), Graphs.version(unit(0), digest(0)));
+        for (String kind : List.of("validate", "compile", "dry-run", "publish")) {
+            assertEquals(chain, contextsOf(submitted(kind)), kind);
+        }
+        // A dependency on a version reads its pins too, and a version two others pin is read once.
+        assertEquals(200, depend(null, chainVersion(2), unit(1)).status());
+        assertEquals(Set.of(Graphs.version(unit(2), digest(2)), Graphs.version(unit(1), digest(1)), Graphs.version(unit(0), digest(0))),
+            contextsOf(submitted("compile")));
+        // A pin the registry does not hold names no graph, and a job that reads nothing is unaffected.
+        publishPinning(3, 9);
+        assertEquals(200, depend(null, unit(3)).status());
+        assertEquals(Set.of(Graphs.version(unit(3), digest(3))), contextsOf(submitted("validate")));
+    }
+
+    @Test
+    void aMappingProposalReadsTheLibrariesOfTheDependenciesAsACompileDoesAndNoOtherProposerDoes() {
+        publishPinning(0);
+        publishPinning(1, 0);
+        assertEquals(200, depend(null, unit(1)).status());
+        String document = CONFIG + "<urn:x:doc> a cst:ImportDocument ; cst:documentRole cst:SourceVocabulary ; cst:documentContent \"<urn:a> <urn:b> <urn:c> .\" ; cst:documentMediaType \"text/turtle\" .\n";
+        ApiResponse proposal = f.send("POST", BASE + "/jobs", "kind=propose&target=mapping-language-model", Map.of("content-type", Fixture.TURTLE), document.getBytes(StandardCharsets.UTF_8));
+        assertEquals(202, proposal.status());
+        Model job = f.store.graph(Graphs.job(proposal.headers().get("Location").substring("/api/jobs/".length())));
+        Set<String> chain = Set.of(Graphs.version(unit(1), digest(1)), Graphs.version(unit(0), digest(0)));
+        assertEquals(chain, contextsOf(job));
+        assertEquals(chain, job.listObjectsOfProperty(Cst.contextGraph).toList().stream().map(o -> o.asResource().getURI()).collect(Collectors.toSet()),
+            "the proposal reads the versions and nothing else, its input being the mapping part");
+        ApiResponse rml = f.send("POST", BASE + "/jobs", "kind=propose&target=sentence-forms", Map.of("content-type", Fixture.TURTLE), CONFIG.getBytes(StandardCharsets.UTF_8));
+        assertEquals(202, rml.status());
+        assertEquals(Set.of(), contextsOf(f.store.graph(Graphs.job(rml.headers().get("Location").substring("/api/jobs/".length())))));
+    }
+
+    @Test
+    void aCompileOfAVersionReadsWhatItPinsAndNothingOfTheWorkspace() {
+        // The scheme's version pins the second library's, which pins the first's. The workspace follows another lineage and holds parts.
+        publishPinning(0);
+        publishPinning(1, 0);
+        publishPinning(2, 1);
+        publishPinning(5);
+        assertEquals(200, depend(null, unit(5)).status());
+        ApiResponse r = f.send("POST", BASE + "/jobs", "kind=compile&target=surface&version=" + chainVersion(2),
+            Map.of("content-type", Fixture.TURTLE), new byte[0]);
+        assertEquals(202, r.status());
+        String job = Graphs.job(r.headers().get("Location").substring("/api/jobs/".length()));
+        Model m = f.store.graph(job);
+        Set<String> contexts = m.listObjectsOfProperty(m.createResource(job), Cst.contextGraph).toList().stream()
+            .map(o -> o.asResource().getURI()).collect(Collectors.toSet());
+        // Its pins and what they pin, and not itself, which is the job's input, the workspace's dependency, its parts or its imports.
+        assertEquals(Set.of(Graphs.version(unit(1), digest(1)), Graphs.version(unit(0), digest(0))), contexts);
+        assertTrue(m.contains(m.createResource(job), Cst.fromVersion, m.createResource(chainVersion(2))));
+        // A draft's compile in the same workspace still reads the workspace's dependency.
+        assertEquals(Set.of(Graphs.version(unit(5), digest(5))), contextsOf(submitted("compile")));
+    }
+
+    @Test
+    void aCycleOfPinsEndsWhereItCloses() {
+        publishPinning(0, 1);
+        publishPinning(1, 0);
+        assertEquals(200, depend(null, unit(0)).status());
+        Model job = submitted("compile");
+        assertEquals(Set.of(Graphs.version(unit(0), digest(0)), Graphs.version(unit(1), digest(1))), contextsOf(job));
+        assertTrue(job.contains(job.createResource(job.listSubjectsWithProperty(RDF.type, Cst.Job).next().getURI()), Cst.status, Cst.Queued));
+    }
+
+    @Test
+    void aLongChainOfPinsIsReadWhole() {
+        int depth = 40;
+        for (int i = depth - 1; i >= 0; i--) {
+            if (i == depth - 1) {
+                publishPinning(i);
+            } else {
+                publishPinning(i, i + 1);
+            }
+        }
+        assertEquals(200, depend(null, unit(0)).status());
+        Model job = submitted("validate");
+        Resource node = job.listSubjectsWithProperty(RDF.type, Cst.Job).next();
+        assertTrue(job.contains(node, Cst.status, Cst.Queued));
+        assertEquals(depth, contextsOf(job).size());
+    }
+
     @Test
     void theWriterAcceptsAVersionGraphAsContextAndRefusesAMalformedOne() {
         String good = Graphs.version(UNIT, D1);

@@ -2602,3 +2602,65 @@ class TestGuardsAndPrefixesCompile:
                                   at=datetime(2026, 10, 29, tzinfo=timezone.utc))
         assert {f.code for f in compiled.findings} & {"GuardUnsupported", "BadPath"} == set()
         assert len(compiled.queries) == queries
+
+
+# ===========================================================================
+# A library of templates with its annotations (Sec 8.1, 8.2, 8.5)
+# ===========================================================================
+
+LIBRARY_EXAMPLES = SPEC_MD.parent.parent.parent / "ontology" / "mork" / "examples" / "Library"
+SH_NS = "http://www.w3.org/ns/shacl#"
+
+
+def _without_declarations(graph: Graph):
+    """The graph less its prefix declarations, which MCN gives an IRI and a type and Turtle leaves a blank node, and the
+    (scheme, prefix, namespace) each declares."""
+    declared = set()
+    for scheme, declaration in list(graph.subject_objects(URIRef(SH_NS + "declare"))):
+        declared.add((scheme, str(graph.value(declaration, URIRef(SH_NS + "prefix"))), str(graph.value(declaration, URIRef(SH_NS + "namespace")))))
+        for triple in list(graph.triples((declaration, None, None))) + [(scheme, URIRef(SH_NS + "declare"), declaration)]:
+            graph.remove(triple)
+    return graph, declared
+
+
+class TestLibraryOfTemplates:
+    COMMON = """\
+@b <http://example.org/library#>
+@p tgt=<http://example.org/tgt#>
+%X
+Common SL pl "Common templates"@en sdl [tgt http://example.org/tgt#]
+LabelTemplate M ms Common pl "Label"@en sd "Writes a source value as the title of the node it sits beneath."@en sco "Use it for any value that names its subject. The instantiation gives the path to the value."@en ex "A book's title, a work's name."@en xr tgt:title
+CodeLookupTemplate M+ML ms Common pl "Code list lookup"@en sd "Finds the concept of a code list whose notation equals a source value, and writes that concept as the genre."@en sco "Use it where a source holds a code and the target holds the concept the code stands for. The instantiation gives the path to the code."@en xr tgt:genre xt skos:Concept rp skos:notation
+"""
+    CATALOGUE = """\
+@b <http://example.org/library#>
+@p tgt=<http://example.org/tgt#>
+@p src=<http://example.org/src#>
+%X
+Catalogue SL pl "Catalogue templates"@en rdl Common sdl [cat http://example.org/src#],[tgt http://example.org/tgt#]
+BookTitleTemplate M ms Catalogue pl "Book title"@en sd "The label template, read at the catalogue's title property."@en sco "Use it beneath a datum for a book."@en ex "Dune"@en tp LabelTemplate r cat:title
+GenreTemplate M ms Catalogue pl "Book genre"@en sd "The code list lookup, read at the catalogue's genre property."@en sco "Use it beneath a datum for a book, with a reference graph that holds the genre code list."@en tp CodeLookupTemplate r cat:genre
+MediumTemplate M ms Catalogue pl "Book medium"@en sd "Writes the medium a book's format belongs to, from a table of the formats."@en sco "Use it beneath a datum for a book. A scheme replaces a row of the table with a binding."@en xr tgt:medium r cat:format cn PaperbackRow,HardbackRow,EbookRow
+PaperbackRow M ms Catalogue pl "Paperback"@en sd "A paperback is a print medium."@en f src:Paperback xa tgt:Print
+HardbackRow M ms Catalogue pl "Hardback"@en sd "A hardback is a print medium."@en f src:Hardback xa tgt:Print
+EbookRow M ms Catalogue pl "Ebook"@en sd "An ebook is a digital medium."@en f src:Ebook xa tgt:Digital
+"""
+
+    @staticmethod
+    def _compare(text: str, name: str):
+        decoded, original = decode(text), Graph().parse(str(LIBRARY_EXAMPLES / name), format="turtle")
+        _strip_named_individual(decoded)
+        _strip_named_individual(original)
+        (decoded, declared_decoded), (original, declared_original) = _without_declarations(decoded), _without_declarations(original)
+        _, only_decoded, only_original = graph_diff(to_isomorphic(decoded), to_isomorphic(original))
+        return len(only_decoded), len(only_original), declared_decoded == declared_original
+
+    def test_a_library_with_its_annotations_round_trips(self):
+        assert self._compare(self.COMMON, "common-library.ttl") == (0, 0, True)
+
+    def test_a_library_that_reads_a_library_and_instantiates_its_templates_round_trips(self):
+        assert self._compare(self.CATALOGUE, "catalogue-library.ttl") == (0, 0, True)
+
+    def test_the_codes_of_a_library_are_the_ones_the_codebook_gives(self):
+        assert cb.TYPES["SL"].curie == "mork:MappingLibrary" and cb.PROPERTIES["pl"].curie == "skos:prefLabel" and cb.PROPERTIES["rdl"].curie == "mork:readsLibrary"
+        assert cb.PROPERTIES["pl"].kind == cb.KIND_DATA and cb.PROPERTIES["rdl"].kind == cb.KIND_OBJECT

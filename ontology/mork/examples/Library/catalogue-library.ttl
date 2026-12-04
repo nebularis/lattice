@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# A library of templates for a catalogue of books. It reads the common library (common-library.ttl), so its templates may
+# name a template there. Its paths are written with its own prefix, cat, which a scheme that instantiates from it need
+# not declare. The library's members are templates and are never compiled on their own.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix tgt:  <http://example.org/tgt#> .
+@prefix src:  <http://example.org/src#> .
+@prefix lib:  <http://example.org/library#> .
+
+lib:Catalogue a mork:MappingLibrary ;
+    skos:prefLabel "Catalogue templates"@en ;
+    mork:readsLibrary lib:Common ;
+    sh:declare [ sh:prefix "cat" ; sh:namespace "http://example.org/src#"^^xsd:anyURI ] ,
+               [ sh:prefix "tgt" ; sh:namespace "http://example.org/tgt#"^^xsd:anyURI ] .
+
+# A template that instantiates one of the library it reads, and adds the path a catalogue's titles are at.
+lib:BookTitleTemplate a mork:DataMapping ;
+    mork:mappingScheme lib:Catalogue ;
+    skos:prefLabel "Book title"@en ;
+    skos:definition "The label template, read at the catalogue's title property."@en ;
+    skos:scopeNote "Use it beneath a datum for a book."@en ;
+    skos:example "Dune"@en ;
+    mork:templateMapping lib:LabelTemplate ;
+    mork:dataRef "cat:title" .
+
+lib:GenreTemplate a mork:DataMapping ;
+    mork:mappingScheme lib:Catalogue ;
+    skos:prefLabel "Book genre"@en ;
+    skos:definition "The code list lookup, read at the catalogue's genre property."@en ;
+    skos:scopeNote "Use it beneath a datum for a book, with a reference graph that holds the genre code list."@en ;
+    mork:templateMapping lib:CodeLookupTemplate ;
+    mork:dataRef "cat:genre" .
+
+# A template with children, a table that turns a format into a medium. An instantiation may stand in for a child with its
+# own, which it correlates through mork:templateBinding.
+lib:MediumTemplate a mork:DataMapping ;
+    mork:mappingScheme lib:Catalogue ;
+    skos:prefLabel "Book medium"@en ;
+    skos:definition "Writes the medium a book's format belongs to, from a table of the formats."@en ;
+    skos:scopeNote "Use it beneath a datum for a book. A scheme replaces a row of the table with a binding."@en ;
+    mork:exactRBoxMatch tgt:medium ;
+    mork:dataRef "cat:format" ;
+    mork:compositeNarrowerMapping lib:PaperbackRow , lib:HardbackRow , lib:EbookRow .
+
+lib:PaperbackRow a mork:DataMapping ;
+    mork:mappingScheme lib:Catalogue ;
+    skos:prefLabel "Paperback"@en ;
+    skos:definition "A paperback is a print medium."@en ;
+    mork:mappingFor src:Paperback ;
+    mork:exactABoxMatch tgt:Print .
+
+lib:HardbackRow a mork:DataMapping ;
+    mork:mappingScheme lib:Catalogue ;
+    skos:prefLabel "Hardback"@en ;
+    skos:definition "A hardback is a print medium."@en ;
+    mork:mappingFor src:Hardback ;
+    mork:exactABoxMatch tgt:Print .
+
+lib:EbookRow a mork:DataMapping ;
+    mork:mappingScheme lib:Catalogue ;
+    skos:prefLabel "Ebook"@en ;
+    skos:definition "An ebook is a digital medium."@en ;
+    mork:mappingFor src:Ebook ;
+    mork:exactABoxMatch tgt:Digital .

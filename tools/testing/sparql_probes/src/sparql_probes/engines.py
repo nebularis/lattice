@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MPL-2.0
 # NB: This module has been produced using GenAI
 
-"""The engines a probe runs on: rdflib, Oxigraph and Apache Jena ARQ (ADR-A125, MSC-1).
+"""The engines a probe runs on: rdflib, Oxigraph, Apache Jena ARQ and dotNetRDF (ADR-A125, MSC-1, ADR-A157).
 
 :func:`run_query` runs one query against an rdflib ``Graph`` on a named engine and returns rows readable the same way whichever
 engine ran it, by attribute (``row.g``), by name, by position, and as a dict of the variables it binds (``row.asdict()``).
-Oxigraph and Jena get the graph as N-Triples in a disposable in-memory store. To add an engine, add its name to
+Oxigraph, Jena and dotNetRDF get the graph as N-Triples in a disposable in-memory store. To add an engine, add its name to
 :data:`REGISTRY` and a branch to :func:`run_query`. :func:`available` says which engines can run here, so a suite skips the
-others, and a conformance task that needs all three sets ``SPARQL_PROBES_REQUIRED=1`` to fail where one is missing.
+others, and a conformance task that needs all four sets ``SPARQL_PROBES_REQUIRED=1`` to fail where one is missing.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from typing import Any
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import XSD
 
-REGISTRY = ("rdflib", "oxigraph", "jena")
+REGISTRY = ("rdflib", "oxigraph", "jena", "dotnetrdf")
 
 
 def available() -> dict[str, bool]:
@@ -35,6 +35,12 @@ def available() -> dict[str, bool]:
         found["jena"] = lattice_testing_jena.available()
     except ImportError:
         found["jena"] = False
+    try:
+        import lattice_testing_dotnetrdf
+
+        found["dotnetrdf"] = lattice_testing_dotnetrdf.available()
+    except ImportError:
+        found["dotnetrdf"] = False
     return found
 
 
@@ -91,6 +97,13 @@ def run_query(graph: Graph, text: str, engine: str) -> list:
         solutions = store.query(text)
         variables = [str(v.value) for v in solutions.variables]
         return [Row(variables, [None if value is None else _from_ox(value) for value in solution]) for solution in solutions]
+    if engine == "dotnetrdf":
+        from lattice_testing_dotnetrdf import DotNetRdfStore
+
+        with DotNetRdfStore() as store:
+            store.load(data)
+            variables, solutions = store.solutions(text)
+            return [Row(variables, [solution.get(v) for v in variables]) for solution in solutions]
     from lattice_testing_jena import JenaStore
 
     with JenaStore() as store:

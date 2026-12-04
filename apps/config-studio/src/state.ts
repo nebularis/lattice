@@ -2,7 +2,8 @@
 // A workspace's state in the browser: the baseline, and per configuration the saved graph, the
 // edited graph with its undo history, its revision and its latest validation. Edits never reach
 // the service until saved. Validation runs on the edited graph, 600 ms after the last edit, with
-// at most one job in flight per configuration, and a result for an older graph is discarded.
+// at most one job in flight per configuration, and a result for an older graph is discarded. The
+// baseline is validated by the same machinery, again when the set of held imports changes.
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { ApiError, Conflict, api, awaitJob, type WorkspaceSummary } from "./api";
@@ -34,6 +35,9 @@ const DEPENDS: Record<Part, Part[]> = {
   surface: ["vocabulary"],
 };
 
+/** What is validated live: a configuration part, or the baseline, whose findings are the imports no held document declares. */
+export type Validated = Part | "baseline";
+
 export interface Validation {
   state: "idle" | "running" | "done" | "failed";
   issues: Issue[];
@@ -60,9 +64,11 @@ export interface Conflicted {
   revision: string;
 }
 
-interface State {
+export interface State {
   summary?: WorkspaceSummary;
   baseline?: { graph: Graph; index: Baseline; revision: string };
+  /** The baseline's latest validation, in the way a part's is kept on its configuration. */
+  baselineValidation?: Validation;
   configs: Partial<Record<Part, Config>>;
   conflict?: Conflicted;
   error?: string;
@@ -72,7 +78,7 @@ type Action =
   | { type: "loaded"; summary: WorkspaceSummary; baseline: Graph; baselineRevision: string; configs: Record<Part, { graph: Graph; revision: string }> }
   | { type: "edit"; part: Part; graph: Graph }
   | { type: "undo" | "redo"; part: Part }
-  | { type: "validation"; part: Part; validation: Validation }
+  | { type: "validation"; part: Validated; validation: Validation }
   | { type: "saving"; part: Part; saving: boolean }
   | { type: "saved"; part: Part; graph: Graph; revision: string }
   | { type: "conflict"; conflict?: Conflicted }
@@ -87,7 +93,7 @@ function update(state: State, part: Part, change: (c: Config) => Config): State 
   return c ? { ...state, configs: { ...state.configs, [part]: change(c) } } : state;
 }
 
-function reducer(state: State, action: Action): State {
+export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "summary":
       return { ...state, summary: action.summary };
@@ -116,6 +122,7 @@ function reducer(state: State, action: Action): State {
         c.future.length ? { ...c, current: c.future[0], future: c.future.slice(1), past: [...c.past, c.current] } : c,
       );
     case "validation":
+      if (action.part === "baseline") return { ...state, baselineValidation: action.validation };
       return update(state, action.part, (c) => ({ ...c, validation: action.validation }));
     case "saving":
       return update(state, action.part, (c) => ({ ...c, saving: action.saving }));
@@ -130,8 +137,19 @@ function reducer(state: State, action: Action): State {
   }
 }
 
+/** What the state pill reports of the validations in flight: whether any is running, and the first that could not run, a part's or the baseline's alike. */
+export function validationSummary(state: Pick<State, "configs" | "baselineValidation">): { running: boolean; failed?: Validation } {
+  const all = [...PARTS.map((p) => state.configs[p]?.validation), state.baselineValidation].filter((v): v is Validation => v !== undefined);
+  return { running: all.some((v) => v.state === "running"), failed: all.find((v) => v.state === "failed") };
+}
+
 export function isDirty(c?: Config): boolean {
   return !!c && c.current !== c.saved && c.current.toTurtle() !== c.saved.toTurtle();
+}
+
+/** What the baseline's validation depends on besides the baseline: the digests of the imports the workspace holds, in a fixed order. */
+export function heldImportsKey(imports: { digest: string }[] | undefined): string {
+  return (imports ?? []).map((i) => i.digest).sort().join(" ");
 }
 
 export function useWorkspace(id: string, vocab: Vocabulary) {
@@ -209,28 +227,43 @@ export function useWorkspace(id: string, vocab: Vocabulary) {
 
   // A fixed number of calls in a fixed order, as the rules of hooks require.
   for (const part of PARTS) useValidation(id, part, state, dispatch); // eslint-disable-line react-hooks/rules-of-hooks
+  useValidation(id, "baseline", state, dispatch);
 
   // What the workspace depends on and imports, read only (ADR-A149 decisions 6 and 7). A followed lineage is read under
   // the lineage's IRI, which a draft names, and a pinned version under its own.
-  const [context, setContext] = useState<Graph>(Graph.empty());
+  // Each dependency's graph and each held import's graph are kept apart as well as merged, so a view that draws them reads them here
+  // and never fetches them again. A dependency is keyed by the IRI the workspace names, a held import by its digest.
+  const [loaded, setLoaded] = useState<{ context: Graph; dependencies: Record<string, Graph>; versions: Record<string, string>; imports: Record<string, Graph> }>({ context: Graph.empty(), dependencies: {}, versions: {}, imports: {} });
+  const context = loaded.context;
   const dependsOn = state.summary?.dependsOn.join(" ") ?? "";
   const imports = state.summary?.imports.map((i) => i.digest).join(" ") ?? "";
   useEffect(() => {
     let stale = false;
     void (async () => {
       let g = Graph.empty();
+      const dependencies: Record<string, Graph> = {};
+      const versions: Record<string, string> = {};
+      const held: Record<string, Graph> = {};
       for (const d of dependsOn.split(" ").filter(Boolean)) {
         const pinned = d.includes("/rev/1-");
         const version = pinned ? d : (await api.lineage(d).catch(() => null))?.value(d, CST("current"));
         if (!version) continue;
         const content = await api.version(version).catch(() => null);
-        if (content) g = g.merge(pinned ? content : content.edit((e) => e.rename(version, d)));
+        if (content) {
+          const graph = pinned ? content : content.edit((e) => e.rename(version, d));
+          dependencies[d] = graph;
+          versions[d] = version;
+          g = g.merge(graph);
+        }
       }
       for (const digest of imports.split(" ").filter(Boolean)) {
         const content = await api.importGraph(id, digest).catch(() => null);
-        if (content) g = g.merge(content);
+        if (content) {
+          held[digest] = content;
+          g = g.merge(content);
+        }
       }
-      if (!stale) setContext(g);
+      if (!stale) setLoaded({ context: g, dependencies, versions, imports: held });
     })();
     return () => {
       stale = true;
@@ -248,19 +281,25 @@ export function useWorkspace(id: string, vocab: Vocabulary) {
   }, [state.configs, state.baseline, context]);
 
   const issues = useMemo(() => {
-    const out = Object.fromEntries(PARTS.map((p) => [p, [] as Issue[]])) as Record<Part, Issue[]>;
+    const out = Object.fromEntries([...PARTS, "baseline"].map((p) => [p, [] as Issue[]])) as Record<Validated, Issue[]>;
+    out.baseline = [...(state.baselineValidation?.issues ?? [])].sort(bySeverity);
     for (const part of PARTS) {
       const c = state.configs[part];
       if (!c || !state.baseline) continue;
       out[part] = [...c.validation.issues, ...checkReferences(c.current, state.baseline.index, vocab, world)].sort(bySeverity);
     }
     return out;
-  }, [state.configs, state.baseline, vocab, world]);
+  }, [state.configs, state.baseline, state.baselineValidation, vocab, world]);
 
   return {
     state,
     issues,
     world,
+    /** The graph of each dependency by the IRI the workspace names, and of each held import by its digest, as the workspace loaded them. */
+    dependencyGraphs: loaded.dependencies,
+    /** The version each dependency was read at: the one a pin names, or the current version of a followed lineage. */
+    dependencyVersions: loaded.versions,
+    heldGraphs: loaded.imports,
     edit,
     save,
     resolve,
@@ -275,14 +314,19 @@ export function useWorkspace(id: string, vocab: Vocabulary) {
 
 export type WorkspaceModel = ReturnType<typeof useWorkspace>;
 
-function useValidation(id: string, part: Part, state: State, dispatch: (a: Action) => void) {
-  const current = state.configs[part]?.current;
+function validationOf(state: State, subject: Validated): Validation | undefined {
+  return subject === "baseline" ? state.baselineValidation : state.configs[subject]?.validation;
+}
+
+function useValidation(id: string, part: Validated, state: State, dispatch: (a: Action) => void) {
+  const current = part === "baseline" ? state.baseline?.graph : state.configs[part]?.current;
   const baselineRevision = state.baseline?.revision;
   const inFlight = useRef(false);
   const queued = useRef<Graph | undefined>(undefined);
   const latest = useRef(state);
   latest.current = state;
-  const dependencies = DEPENDS[part].map((p) => state.configs[p]?.current);
+  // A part is validated again when a part it depends on changes, the baseline when the held imports do.
+  const dependencies: unknown[] = part === "baseline" ? [heldImportsKey(state.summary?.imports)] : DEPENDS[part].map((p) => state.configs[p]?.current);
   // Ends when the workspace's view goes, so no closure of an old mount goes on reading a job nobody shows (plan studio-worker-liveness, RC5).
   const gone = useRef<AbortController>(undefined);
   useEffect(() => {
@@ -293,7 +337,8 @@ function useValidation(id: string, part: Part, state: State, dispatch: (a: Actio
   useEffect(() => {
     if (!current || !baselineRevision) return;
     // The job checks this part with every other part as edited beside it, as context.
-    const body = () => {
+    const body = (graph: Graph) => {
+      if (part === "baseline") return latest.current.baseline?.graph ?? graph;
       let g = Graph.empty();
       for (const p of PARTS) g = g.merge(latest.current.configs[p]?.current ?? Graph.empty());
       return g;
@@ -310,10 +355,10 @@ function useValidation(id: string, part: Part, state: State, dispatch: (a: Actio
       }
       inFlight.current = true;
       const signal = gone.current?.signal;
-      dispatch({ type: "validation", part, validation: { state: "running", issues: latest.current.configs[part]?.validation.issues ?? [], of: graph, job: latest.current.configs[part]?.validation.job } });
+      dispatch({ type: "validation", part, validation: { state: "running", issues: validationOf(latest.current, part)?.issues ?? [], of: graph, job: validationOf(latest.current, part)?.job } });
       let submitted: string | undefined;
       try {
-        submitted = await api.submit(id, "validate", part, body());
+        submitted = await api.submit(id, "validate", part, body(graph));
         const jobId = submitted;
         const job = await awaitJob(jobId, signal);
         void api.deleteJob(jobId).catch(() => undefined);

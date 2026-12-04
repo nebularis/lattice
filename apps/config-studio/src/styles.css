@@ -217,7 +217,7 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 
 /* --- workspace shell -------------------------------------------------------- */
 
-.shell { height: 100%; display: grid; grid-template-rows: 52px 1fr auto; grid-template-columns: 236px 1fr auto; grid-template-areas: "top top top" "nav main side" "nav problems problems"; }
+.shell { height: 100%; display: grid; grid-template-rows: 52px 1fr auto; grid-template-columns: var(--nav-w, 236px) minmax(0, 1fr) var(--dock-w, 340px); grid-template-areas: "top top top" "nav main side" "nav problems problems"; }
 .topbar { grid-area: top; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
 .crumb { display: flex; align-items: center; gap: 6px; color: var(--text-3); }
 .crumb strong { color: var(--text); font-weight: 600; }
@@ -233,8 +233,7 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 .dot.ok { background: var(--ok); }
 .dot.dirty { background: var(--accent); }
 main.main { grid-area: main; overflow: auto; min-width: 0; }
-.side { grid-area: side; width: 340px; border-left: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
-.side.closed { width: 0; border: 0; overflow: hidden; }
+.side { grid-area: side; position: relative; min-width: 0; border-left: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
 .tabs { display: flex; gap: 2px; padding: 8px 8px 0; border-bottom: 1px solid var(--border); }
 .tabs button { all: unset; cursor: pointer; padding: 8px 12px; border-bottom: 2px solid transparent; color: var(--text-3); font-weight: 600; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
 .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
@@ -269,7 +268,7 @@ table.grid tr.clickable:hover td { background: var(--surface-2); }
 
 /* --- split views ------------------------------------------------------------ */
 
-.split { display: grid; grid-template-columns: 280px 1fr; height: 100%; min-height: 0; }
+.split { display: grid; grid-template-columns: 280px minmax(0, 1fr); height: 100%; min-height: 0; }
 .list { border-right: 1px solid var(--border); overflow: auto; background: var(--surface); }
 .list .list-head { position: sticky; top: 0; z-index: 2; background: var(--surface); padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
 .list h4 { margin: 14px 14px 6px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
@@ -362,7 +361,6 @@ table.grid tr.clickable:hover td { background: var(--surface-2); }
 .timeline .bar.on { background: var(--accent); }
 
 @media (max-width: 1100px) {
-  .side { position: fixed; right: 0; top: 52px; bottom: 0; z-index: 20; box-shadow: var(--shadow-lg); }
   .field { grid-template-columns: 1fr; }
   .field .help, .field .errors { grid-column: 1; }
 }
@@ -415,3 +413,356 @@ table.grid tr.clickable:hover td { background: var(--surface-2); }
 .canvas-review { position: absolute; left: 2px; top: 6px; bottom: 6px; width: 4px; border-radius: 999px; }
 .react-flow { --xy-background-color: var(--bg); --xy-edge-stroke: var(--border-strong); --xy-controls-button-background-color: var(--surface); --xy-controls-button-color: var(--text); }
 .start-warnings { position: fixed; top: 60px; right: 16px; z-index: 70; max-width: 520px; margin: 0; box-shadow: var(--shadow-lg); }
+
+/* The mapping scheme list, the first group of mapping mode's left column */
+.scheme-list { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.scheme-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 14px; border: 0; border-left: 2px solid transparent; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.scheme-row:hover { background: var(--surface-2); }
+.scheme-row[aria-current="true"] { background: var(--accent-2); border-left-color: var(--accent); }
+.scheme-row .name { font-weight: 550; }
+.scheme-row .detail { font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
+
+/* --- axiom forms --------------------------------------------------------------- */
+
+.axioms { margin-top: 16px; }
+.axiom-ref { color: var(--accent-text); text-decoration: none; }
+a.axiom-ref:hover { text-decoration: underline; }
+span.axiom-ref { color: var(--text-2); }
+.axiom-expr { min-width: 0; }
+.axiom-list, .axiom-members { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.axiom-members { margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--border); }
+.axiom-heading { font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); font-weight: 650; margin-bottom: 4px; }
+.axiom-restriction { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.axiom-quantifier { padding: 1px 8px; border-radius: 999px; background: var(--accent-2); color: var(--accent-text); font-size: 12px; font-weight: 550; }
+.axiom-filler { min-width: 0; }
+.axiom-extra { margin-top: 6px; }
+.axiom-shape + .axiom-shape { margin-top: 14px; }
+.axiom-constraint .axiom-literal { white-space: nowrap; }
+.axiom-blank { display: block; }
+table.axiom-rows.nested { margin-top: 4px; border: 1px solid var(--border); border-radius: 6px; }
+table.axiom-rows.nested th { position: static; }
+
+/* --- ontology views (SVA-O2) --------------------------------------------------- */
+
+.onto-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+.onto-controls .mode-switch button { flex: 0 0 auto; padding: 5px 10px; }
+.onto .react-flow__edge-path { stroke: var(--text-3); }
+.onto .react-flow__handle { opacity: 0; }
+.canvas-edge-label, .onto-edge-label { position: absolute; pointer-events: all; padding: 1px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-2); font-size: 11px; white-space: nowrap; }
+.canvas-edge-label.dashed, .onto-edge-label.dashed { border-style: dashed; border-color: var(--text-3); }
+
+/* Importing ontologies: the list of ontologies in the Baseline view and the import dialog (SVA-B3). */
+.onto-list { border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.onto-head { display: flex; align-items: center; gap: 8px; padding-right: 12px; }
+.onto-head h4 { flex: 1; }
+.onto-row { display: flex; align-items: center; gap: 8px; padding: 5px 14px; font-size: 12.5px; }
+.onto-row .name { display: block; font-weight: 550; }
+.onto-row .detail { display: block; font-size: 12px; color: var(--text-3); }
+.onto-row.missing { color: var(--warn); }
+.onto-note { margin: 4px 14px 0; color: var(--warn); }
+.import-step { display: grid; gap: 12px; }
+.import-inputs { display: grid; gap: 6px; }
+.import-inputs .field-label { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; }
+.import-files { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.import-plan td, .import-plan th { overflow-wrap: anywhere; }
+.import-plan tr.missing td { background: var(--warn-2); }
+.import-problems { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: var(--warn); font-size: 12.5px; }
+.import-problems li { display: flex; gap: 6px; align-items: flex-start; }
+.import-summary { margin: 0; font-weight: 600; }
+.import-failure { color: var(--bad); overflow-wrap: anywhere; }
+
+
+/* The import graph, a third view of the ontology diagram (SVA-B4). */
+.import-node { height: auto; }
+.import-node .import-note { color: var(--text-3); }
+.import-node.own { border-color: var(--accent); background: var(--accent-2); }
+.import-node.held { border-color: var(--ok); }
+.import-node.missing { border: 1.5px dashed var(--warn); background: var(--warn-2); color: var(--warn); }
+.import-node.missing .import-note, .import-node.missing .muted { color: var(--warn); }
+.import-node.scheme { border-color: var(--baseline-c); background: var(--baseline-c2); border-radius: 18px; }
+
+/* The drop area of the import dialog (SVA-B5). */
+.import-drop { border: 1.5px dashed var(--border-strong); border-radius: var(--radius); padding: 18px 14px; text-align: center; color: var(--text-2); }
+.import-drop.over { border-color: var(--accent); background: var(--accent-2); color: var(--text); }
+
+/* An import node's name and IRI wrap, so two IRIs that differ only at their end, such as two layers of one namespace, stay told apart (SVA-B5). */
+.import-node strong.ellipsis, .import-node .canvas-terms { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* The columns of the page (SVA-U1). A column collapses to a rail that holds only the button that brings it back, and the list and the dock are
+   resized by a handle on the boundary with the middle. */
+.col-head { display: flex; justify-content: flex-end; padding: 4px 6px 0; flex: none; }
+.rail { display: flex; flex-direction: column; align-items: center; padding: 6px 0; width: 36px; flex: none; }
+.nav.rail { padding: 0; width: auto; overflow: hidden; }
+.nav.rail > .col-toggle { margin: 6px auto; }
+.nav > .col-head { padding: 0 0 4px; }
+.side.collapsed { overflow: hidden; }
+.col-list { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); border-right: 1px solid var(--border); }
+.col-list.collapsed { overflow: hidden; }
+.col-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.col-body[hidden] { display: none; }
+.col-body > .list { flex: 1; min-height: 0; border-right: 0; }
+.col-handle { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 6; cursor: col-resize; touch-action: none; user-select: none; outline: none; }
+.col-handle.after { right: -4px; }
+.col-handle.before { left: -4px; }
+.col-handle::before { content: ""; position: absolute; top: 50%; left: 2px; width: 4px; height: 34px; margin-top: -17px; border-radius: 2px; background: var(--border-strong); opacity: 0.7; }
+.col-handle::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; }
+.col-handle:hover::after, .col-handle:focus-visible::after, .col-handle.dragging::after { background: var(--accent); }
+.col-handle:hover::before, .col-handle:focus-visible::before, .col-handle.dragging::before { background: var(--accent); opacity: 1; }
+
+/* The run pane in the dock, controls on the left and displays on the right (SVA-R4). Where the dock is too narrow for both, the controls stack above the displays (SVA-U1). */
+.dock-sample { flex: 1; min-height: 0; display: flex; container-type: inline-size; }
+.dock-sample[hidden] { display: none; }
+.run-pane { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(104px, 150px) minmax(0, 1fr); }
+.run-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px; border-right: 1px solid var(--border); overflow: auto; }
+.run-display { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.run-status { font-size: 12.5px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); overflow-wrap: anywhere; }
+.run-status.complete { border-color: var(--ok); }
+.run-status.failed, .run-status.refused { border-color: var(--bad); color: var(--bad); }
+.run-status.incomplete { border-color: var(--warn); }
+.run-status .muted { color: var(--text-3); }
+.run-parts { display: flex; flex-direction: column; gap: 10px; }
+.run-part { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.run-part-head { padding: 6px 10px; background: var(--surface-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.run-part-text { margin: 0; padding: 8px 10px; font: 12px/1.5 var(--mono); max-height: 240px; overflow: auto; white-space: pre; }
+.run-problem { color: var(--bad); overflow-wrap: anywhere; }
+@container (max-width: 479px) {
+  .run-pane { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .run-controls { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+}
+
+/* The output explorer (SVA-M4): the renderings of one part of a run's result, in the run pane and wherever a simulator shows a part. */
+.output-explorer { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 8px; min-width: 0; }
+.output-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.output-switch { margin: 0; }
+.output-switch button { flex: 0 0 auto; padding: 4px 10px; }
+.output-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.output-text-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.output-explorer .run-part-text { border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); padding: 8px 10px; }
+.output-problem { margin: 0; padding: 6px 10px; border: 1px solid var(--bad); border-radius: 6px; font-size: 12.5px; color: var(--text); overflow-wrap: anywhere; }
+.output-table-wrap { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
+.output-table-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; align-self: stretch; }
+.output-table-tools .input { flex: 0 1 220px; min-width: 120px; }
+.output-table-scroll { align-self: stretch; max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+.output-table { border-collapse: collapse; width: 100%; font: 12px/1.45 var(--mono); }
+.output-table th { position: sticky; top: 0; background: var(--surface-2); text-align: left; font-weight: 600; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+.output-table td { padding: 3px 8px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+.output-graph { min-width: 0; }
+.output-count { margin: 0 0 6px; }
+.output-deferred { padding: 24px 16px; }
+.term-node { width: 240px; }
+.term-node.blank { border-style: dashed; }
+.term-label { display: block; }
+.term-row { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.output-tree, .output-tree ul { list-style: none; margin: 0; padding: 0 0 0 16px; font: 12px/1.6 var(--mono); }
+.output-tree { padding-left: 0; max-height: 360px; overflow: auto; }
+.tree-toggle { all: unset; cursor: pointer; }
+.tree-toggle:focus-visible { outline: 2px solid var(--accent); }
+.tree-leaf { overflow-wrap: anywhere; }
+.tree-key, .tree-attr { color: var(--accent); }
+.tree-attr::before { content: "@"; }
+.tree-value { overflow-wrap: anywhere; }
+.tree-value.string, .tree-value.text { color: var(--ok); }
+.tree-value.number { color: var(--warn); }
+.tree-value.boolean, .tree-value.null { color: var(--bad); }
+
+/* The persistence canvas (SVA-P1) */
+.landing { padding: 12px 20px 48px; }
+.landing-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.landing-note { margin: 4px 0 8px; padding: 6px 10px; border: 1px solid var(--warn); border-radius: 6px; background: var(--warn-2); color: var(--text); font-size: 12.5px; }
+.landing-note.muted { border-color: var(--border); background: var(--surface-2); color: var(--text-2); }
+.landing-node { height: auto; width: 200px; }
+.landing-node.place { width: 260px; border-color: var(--persist); }
+.landing-node.root { border-color: var(--persist); background: var(--persist-2); }
+.landing-node.owned { border-color: var(--accent); }
+.landing-node.reference { border-style: dashed; }
+.landing-node.target { border-color: var(--persist); background: var(--persist-2); }
+.landing-node.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* The surface canvas (SVA-S1): a node for each part of a contract, the carrier, what is read, what is written and the lowered scheme. */
+.surface-node { height: auto; padding: 5px 10px 7px 12px; }
+.surface-node .surface-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.surface-node .surface-tag .chip { height: 16px; font-size: 10px; text-transform: none; letter-spacing: 0; }
+.surface-node .surface-title { display: block; overflow-wrap: anywhere; }
+.surface-node .surface-line { overflow-wrap: anywhere; line-height: 1.35; }
+.surface-node .surface-finding { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 11px; }
+.surface-node.carrier { border-color: var(--surface-c); background: var(--surface-c2); }
+.surface-node.evidence { border-color: var(--border-strong); }
+.surface-node.class { border-style: dashed; background: var(--surface-2); }
+.surface-node.statement, .surface-node.entries { border-color: var(--surface-c); }
+.surface-node.target { border-color: var(--baseline-c); background: var(--baseline-c2); }
+.surface-node.target.marked { border-color: var(--warn); border-style: dashed; }
+.surface-node.scheme { border-color: var(--accent); cursor: pointer; }
+.surface-node.scheme.stale { border-style: dashed; opacity: 0.8; }
+.surface-node.found-warning { box-shadow: 0 0 0 2px var(--warn); }
+.surface-node.found-violation { box-shadow: 0 0 0 2px var(--bad); }
+.surface-node.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+.surface-node.contract { border-color: var(--accent); background: var(--surface); cursor: pointer; }
+.surface-node .surface-build { margin-top: 3px; height: 22px; padding: 0 6px; font-size: 11.5px; }
+.path-mode { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.path-mode-head { gap: 8px; }
+.path-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.path-trail li { display: inline-flex; align-items: center; gap: 4px; }
+.path-trail .path-trail-class { padding: 3px 9px; border-radius: 8px; background: var(--surface-c2); color: var(--surface-c); font-weight: 600; font-size: 12.5px; }
+.path-trail .path-trail-hop { padding: 2px 4px 2px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 12.5px; font-weight: 550; }
+.path-trail .arrow { color: var(--text-3); }
+.path-closure { display: inline-flex; gap: 2px; }
+.path-closure .btn { min-width: 22px; height: 20px; padding: 0 5px; }
+.path-closure .btn.ghost[aria-pressed="true"], .path-closure .btn.ghost[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+.path-filter { gap: 8px; }
+.path-filter .input { max-width: 220px; }
+.path-mode-note { margin: 0; }
+.surface-node.path-option { cursor: pointer; }
+.surface-node.path-option.forward { border-color: var(--accent); }
+.surface-node.path-option.inverse { border-color: var(--surface-c); background: var(--surface-c2); }
+.surface-node.path-option.any { border-style: dashed; }
+.surface-node.path-option.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+.surface-node.path-option.reached { border-color: var(--surface-c); background: var(--surface-c2); cursor: default; }
+.surface-findings { padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.surface-findings ul { margin: 0; padding: 0; list-style: none; }
+.surface-findings li { gap: 6px; padding: 2px 0; }
+.landing-kind { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--persist); }
+.landing-label { display: block; overflow-wrap: anywhere; }
+.landing-graph { font: 11px/1.4 var(--mono); color: var(--text-2); overflow-wrap: anywhere; white-space: normal; }
+.landing-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.landing-details { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; background: var(--surface); min-width: 0; }
+.landing-details h3 { margin: 6px 0 8px; font-size: 14px; }
+.landing-rule { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); font-size: 12px; overflow-wrap: anywhere; }
+.landing-ops ul, .landing-list { margin: 4px 0 8px; padding-left: 18px; }
+.landing-path { overflow-wrap: anywhere; }
+
+/* The sample pane in the dock (SVA-M3b). Its controls hold the scheme, the compiled forms and the sample, so the column is as wide as the simulator's, and it stacks above the displays where the dock is narrow. */
+.run-pane.sample { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.run-pane.sample .run-controls { width: 100%; }
+@container (max-width: 559px) {
+  .run-pane.sample { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; overflow: auto; align-content: start; }
+  .run-pane.sample .run-display { overflow: visible; }
+  .run-pane.sample .run-controls { flex-direction: column; align-items: stretch; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+}
+.sample-field { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sample-field textarea, .sample-field select { width: 100%; box-sizing: border-box; resize: vertical; font-size: 12px; }
+.sample-forms legend { padding: 0; }
+.sample-form { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; }
+.sample-form-path { overflow-wrap: anywhere; color: var(--text-3); }
+.sample-blocked, .run-note { padding: 6px 8px; border: 1px solid var(--warn); border-radius: 6px; overflow-wrap: anywhere; }
+.run-engine { color: var(--text-2, var(--text)); }
+.sample-libraries { margin: 0; padding-left: 18px; }
+
+/* The persistence simulator in the dock (SVA-P4). Its controls hold a form, so the column is wider than the sample pane's, and it stacks above the displays where the dock is narrow. */
+.run-pane.simulator { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.run-pane.simulator .run-controls { width: 100%; }
+@container (max-width: 559px) {
+  .run-pane.simulator { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; overflow: auto; align-content: start; }
+  .run-pane.simulator .run-display { overflow: visible; }
+  .run-pane.simulator .run-controls { flex-direction: column; align-items: stretch; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+}
+.sim-field { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.sim-field textarea, .sim-field input, .sim-field select { width: 100%; box-sizing: border-box; resize: vertical; font-size: 12px; }
+.sim-world, .sim-op, .sim-object { display: flex; flex-direction: column; gap: 6px; width: 100%; align-items: flex-start; }
+.sim-form, .sim-turtle { display: flex; flex-direction: column; gap: 6px; width: 100%; align-items: flex-start; }
+.sim-owned { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.sim-member { width: 100%; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
+.sim-steps { margin: 0; padding-left: 18px; }
+.sim-list { margin: 0; padding: 0 10px; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.sim-checks, .sim-delta, .sim-outcome { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sim-none { padding: 6px 10px; margin: 0; }
+.sim-reason { overflow-wrap: anywhere; }
+.sim-place { border: 1px solid var(--persist); border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sim-place.unplaced { border-color: var(--warn); }
+.sim-graph { overflow-wrap: anywhere; color: var(--text-2); }
+.sim-lines { max-height: 160px; font-size: 11px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+.sim-lines.added { border-left: 3px solid var(--ok); }
+.sim-lines.removed { border-left: 3px solid var(--bad); }
+.sim-facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 0; }
+.sim-facts dd { margin: 0; overflow-wrap: anywhere; }
+.sim-raw summary { cursor: pointer; }
+.chip.verdict.passed, .chip.outcome.applied { border-color: var(--ok); }
+.chip.verdict.refused, .chip.outcome.refused { border-color: var(--bad); }
+.chip.outcome.lostRace { border-color: var(--warn); }
+.landing-node.place.lit { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-2, var(--ok)); background: var(--surface); }
+/* the surface simulator (SVA-S3): the contracts a step touched are lit as the places a persistence step wrote are, a target says how many rows it holds, and the rows are marked */
+.surface-node.lit { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-2, var(--ok)); background: var(--surface); }
+.surface-node .surface-instances { margin-top: 2px; }
+.count-added { color: var(--ok); font-variant-numeric: tabular-nums; }
+.count-removed { color: var(--bad); font-variant-numeric: tabular-nums; }
+.sim-rows { display: flex; flex-direction: column; gap: 6px; }
+.sim-rows .sim-lines { max-height: 220px; }
+.sim-lines .row-added { color: var(--ok); }
+.sim-lines .row-removed { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+.sim-contracts { padding: 0; gap: 4px; }
+.sim-contract { border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+.sim-contract[data-touched="true"] { border-color: var(--ok); }
+.sim-contract summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sim-contract details[open] summary { margin-bottom: 6px; }
+.sim-slots { display: flex; flex-direction: column; gap: 4px; }
+.sim-slot.failed { color: var(--bad); }
+.sim-target { border: 1px solid var(--baseline-c); border-radius: 8px; overflow: hidden; }
+.sim-pick { height: auto; padding: 1px 6px; text-align: left; white-space: normal; }
+.sim-pick[aria-pressed="true"] { border-color: var(--accent); }
+.run-pane.surface-simulator fieldset { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin: 0; width: 100%; box-sizing: border-box; }
+
+.landing-lit { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ok); }
+
+/* The expression editor (SVA-S1 part 3) */
+.canvas-edge-label.clickable, .onto-edge-label.clickable { cursor: pointer; }
+.canvas-edge-label.clickable:hover, .onto-edge-label.clickable:hover, .onto-edge-label.clickable:focus-visible { border-color: var(--accent); color: var(--text); }
+.expression-editor .expr-add { gap: 8px; padding: 6px 10px; border: 1px dashed var(--border-strong); border-radius: 8px; }
+.expr-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
+.expr-line code { font-family: var(--mono, ui-monospace, monospace); font-size: 14px; overflow-wrap: anywhere; }
+.expr-tree { overflow: auto; padding: 8px 2px 16px; min-height: 200px; }
+.expr-branch { display: flex; align-items: center; }
+.expr-children { display: flex; flex-direction: column; margin-left: 28px; }
+.expr-children > .expr-branch { position: relative; padding: 6px 0 6px 28px; }
+.expr-children > .expr-branch::before { content: ""; position: absolute; left: 0; top: 50%; width: 28px; border-top: 1.5px solid var(--border-strong); }
+.expr-children > .expr-branch::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--border-strong); }
+.expr-children > .expr-branch:first-child::after { top: 50%; }
+.expr-children > .expr-branch:last-child::after { bottom: 50%; }
+.expr-children > .expr-branch:only-child::after { display: none; }
+.expr-children { position: relative; }
+.expr-children::before { content: ""; position: absolute; left: -28px; top: 50%; width: 28px; border-top: 1.5px solid var(--border-strong); }
+.expr-node { position: relative; flex: none; width: 330px; height: auto; padding: 6px 10px 8px 12px; border-color: var(--surface-c); background: var(--surface); display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.expr-node.operand { border-color: var(--border-strong); }
+.expr-node.missing { border-style: dashed; background: var(--surface-2); }
+.expr-node.marked { border-color: var(--warn); }
+.expr-node.found-warning { box-shadow: 0 0 0 2px var(--warn); }
+.expr-node.found-violation { box-shadow: 0 0 0 2px var(--bad); }
+.expr-node .surface-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.expr-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.expr-title { overflow-wrap: anywhere; }
+.expr-datatype { height: 18px; font-size: 11px; font-family: var(--mono, ui-monospace, monospace); }
+.expr-marks { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.expr-mark { height: auto; min-height: 18px; padding: 2px 8px; border-radius: 8px; white-space: normal; font-size: 11.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.expr-mark .btn { height: 20px; padding: 0 6px; font-size: 11px; }
+.expr-fields { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.expr-field { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-2); }
+.expr-field .select, .expr-field .input { height: 24px; padding: 0 6px; font-size: 12px; max-width: 112px; }
+.expr-bad { color: var(--bad); }
+.expr-remove { align-self: flex-start; height: 22px; padding: 0 6px; font-size: 11.5px; }
+.surface-node.path-option.given { border-style: dashed; cursor: default; }
+
+/* The construction, join and expansion editors (SVA-S1 part 4) */
+.statement-editor { padding: 2px 2px 14px; }
+.stmt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.stmt-label { flex: none; min-width: 108px; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.stmt-value { font-weight: 600; overflow-wrap: anywhere; }
+.stmt-choices { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.stmt-choice { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; cursor: pointer; }
+.stmt-picker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.stmt-picker .select, .stmt-row .select { height: 26px; padding: 0 6px; font-size: 12.5px; max-width: 240px; }
+.stmt-picker .input { height: 26px; padding: 0 6px; font-size: 12.5px; }
+.stmt-undeclared { height: 18px; font-size: 10.5px; }
+.stmt-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; flex: 1 1 520px; min-width: 0; }
+.stmt-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+.stmt-item.stmt-add { border-style: dashed; background: transparent; }
+.stmt-eq { font-weight: 700; color: var(--text-2); }
+.stmt-marks { display: flex; flex-direction: column; flex-basis: 100%; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.stmt-mark { height: auto; min-height: 18px; padding: 2px 8px; border-radius: 8px; white-space: normal; font-size: 11.5px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.stmt-findings { flex-basis: 100%; margin: 0; padding: 0; list-style: none; }
+.path-trail-hop.given .hop-name { font-style: italic; }
+.run-pane.surface-simulator .run-display > * { flex-shrink: 0; }
+
+/* The persistence canvas's edits (SVA-P2): what is not yet compiled on an element, the button of a place's menu, and the choice a shared profile asks for. */
+.landing-pending { margin-top: 6px; padding: 4px 6px; border: 1px dashed var(--warn); border-radius: 6px; background: var(--warn-2); font-size: 11.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.landing-node.place .landing-pending, .landing-node.root .landing-pending { white-space: normal; }
+.landing-menu { margin-top: 6px; align-self: flex-start; }
+.edit-entry { margin: 0 0 14px; }
+.edit-shared { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--warn); border-radius: 6px; background: var(--warn-2); }

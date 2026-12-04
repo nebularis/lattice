@@ -181,7 +181,7 @@ def test_h2_4b_t6_p5_an_integer_derived_literal_keeps_its_datatype_on_rdflib_and
     ds.update(f'INSERT DATA {{ GRAPH <urn:g> {{ <urn:s> <urn:p> "1"^^<{LONG}> }} }}')
     (stored,) = [o.datatype for _, _, o in ds.graph(U("urn:g"))]
     reported = list(ds.query(f'SELECT (DATATYPE("1"^^<{LONG}>) AS ?d) WHERE {{}}'))[0][0]
-    expected = _pick(rdflib=LONG, jena=LONG, oxigraph="http://www.w3.org/2001/XMLSchema#integer")
+    expected = _pick(rdflib=LONG, jena=LONG, dotnetrdf=LONG, oxigraph="http://www.w3.org/2001/XMLSchema#integer")
     assert (str(stored), str(reported)) == (expected, expected)
 
 
@@ -216,7 +216,7 @@ def test_h2_5_t1_p5_a_long_has_one_datatype_in_every_form_on_each_engine_so_guar
     treating the two alike. If an engine ever reports different datatypes for them, guard D refuses every write there, and the
     slice stops for the maintainer (plan 4.3, gate 1)."""
     forms = _datatype_forms(f'"1"^^<{LONG}>')
-    expected = _pick(rdflib=LONG, jena=LONG, oxigraph="http://www.w3.org/2001/XMLSchema#integer")
+    expected = _pick(rdflib=LONG, jena=LONG, dotnetrdf=LONG, oxigraph="http://www.w3.org/2001/XMLSchema#integer")
     assert set(forms) == {"constant", "parameter", "values", "stored", "stored equals constant"}
     assert {k: v for k, v in forms.items() if k != "stored equals constant"} == dict.fromkeys(("constant", "parameter", "values", "stored"), expected)
     assert forms["stored equals constant"] == "true"
@@ -258,7 +258,7 @@ def test_h2_5_t4_guard_d_refuses_a_missing_or_non_numeric_epoch_on_each_engine_a
     assert not _bootstrap_written({"target": target, "epoch": U("urn:epoch")}, guards=True)
     # The addendum's second point: on a store that keeps datatypes only an xsd:long passes, on one that turns every integer
     # into xsd:integer any integer passes and the mismatch cannot arise.
-    assert _bootstrap_written({"target": target, "epoch": Literal(3, datatype=XSD.integer)}, guards=True) == _pick(rdflib=False, jena=False, oxigraph=True)
+    assert _bootstrap_written({"target": target, "epoch": Literal(3, datatype=XSD.integer)}, guards=True) == _pick(rdflib=False, jena=False, dotnetrdf=False, oxigraph=True)
     assert _bootstrap_written({"target": target, "epoch": LONG_TERM(3)}, guards=True)
 
 

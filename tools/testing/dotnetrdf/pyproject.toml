@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lattice-testing-dotnetrdf"
+version = "0.1.0"
+description = "An in-memory dotNetRDF Leviathan engine for LATTICE's tests, checks and benchmarks, driven through platform/sparql-testkit-dotnet (ADR-A157). Not a store SPI"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+  "rdflib>=7",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Two schemes over an RDF source that instantiate the person template of profile-library.ttl. Each gives the path to the
+# person's id and name in its own children. The people scheme gives no email, which its source does not hold, so nothing is
+# written for the template's email child and the compiler says so. The staff scheme gives both. Compiled over
+# profile-source.ttl they write profile-expected.ttl, and each compiles to the queries of profile-scheme-rdf-written-out.ttl.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix src:  <http://example.org/src#> .
+@prefix lib:  <http://example.org/profiles#> .
+@prefix mm:   <http://example.org/mapping#> .
+
+mm:People a mork:MappingScheme ;
+    mork:readsLibrary lib:Profiles ;
+    sh:declare [ sh:prefix "src" ; sh:namespace "http://example.org/src#"^^xsd:anyURI ] .
+
+mm:Staff a mork:MappingScheme ;
+    mork:readsLibrary lib:Profiles ;
+    sh:declare [ sh:prefix "src" ; sh:namespace "http://example.org/src#"^^xsd:anyURI ] .
+
+src:Person a mork:Entity .
+src:Employee a mork:Entity .
+mm:Concept_Person a mork:DataConcept ; mork:representedAs src:Person .
+mm:Concept_Employee a mork:DataConcept ; mork:representedAs src:Employee .
+
+mm:Map_Person a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:People ;
+    mork:templateMapping lib:PersonTemplate ;
+    mork:mappingFor mm:Concept_Person ;
+    mork:dataRef "src:id" ;
+    mork:compositeNarrowerMapping mm:Map_PersonName .
+
+mm:Map_PersonName a mork:DataMapping ;
+    mork:mappingScheme mm:People ;
+    mork:templateBinding lib:NameChild ;
+    mork:dataRef "src:name" .
+
+mm:Map_Employee a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme mm:Staff ;
+    mork:templateMapping lib:PersonTemplate ;
+    mork:mappingFor mm:Concept_Employee ;
+    mork:dataRef "src:id" ;
+    mork:compositeNarrowerMapping mm:Map_EmployeeName , mm:Map_EmployeeEmail .
+
+mm:Map_EmployeeName a mork:DataMapping ;
+    mork:mappingScheme mm:Staff ;
+    mork:templateBinding lib:NameChild ;
+    mork:dataRef "src:name" .
+
+mm:Map_EmployeeEmail a mork:DataMapping ;
+    mork:mappingScheme mm:Staff ;
+    mork:templateBinding lib:EmailChild ;
+    mork:dataRef "src:mail" .

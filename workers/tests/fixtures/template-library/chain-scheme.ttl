@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MPL-2.0
+# A scheme over a source of items with a title and a remark. It reads the chained library alone, instantiates its templates and
+# gives the paths. The templates of the base library reach it through the chained library's.
+
+@prefix mork: <http://www.nebularis.org/ontologies/Mork#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix a:    <http://example.org/a#> .
+@prefix chain: <http://example.org/chain#> .
+@prefix mm:   <http://example.org/mapping#> .
+
+<http://example.org/mapping/chain-scheme> a mork:MappingScheme ;
+    mork:compilationMode mork:DraftMode ;
+    mork:readsLibrary <http://example.org/library/chain> ;
+    sh:declare [ sh:prefix "a" ; sh:namespace "http://example.org/a#"^^xsd:anyURI ] .
+
+a:Item a mork:Entity .
+<http://example.org/mapping/chain-scheme/Concept_Item> a mork:DataConcept ; mork:representedAs a:Item .
+
+mm:Chain_Item a mork:DataMapping , mork:Datum ;
+    mork:mappingScheme <http://example.org/mapping/chain-scheme> ;
+    mork:templateMapping chain:Entry ;
+    mork:mappingFor <http://example.org/mapping/chain-scheme/Concept_Item> ;
+    mork:dataRef "a:code" ;
+    mork:compositeNarrowerMapping mm:Chain_ItemTitle , mm:Chain_ItemRemark .
+
+mm:Chain_ItemTitle a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/mapping/chain-scheme> ;
+    mork:templateMapping chain:EntryName ;
+    mork:dataRef "a:title" .
+
+mm:Chain_ItemRemark a mork:DataMapping ;
+    mork:mappingScheme <http://example.org/mapping/chain-scheme> ;
+    mork:templateMapping chain:EntryNote ;
+    mork:dataRef "a:remark" .

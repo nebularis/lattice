@@ -10,18 +10,24 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Iterable, Optional
 
 import pyoxigraph as ox
 from rdflib import Graph, Literal, URIRef
-from rdflib.namespace import OWL, RDF, RDFS
+from rdflib.namespace import OWL, RDF, RDFS, XSD
 
-from . import paths
-from .guards import GuardError, compile_guard
+from . import paths, skolem
+from .guards import GuardError, compile_guard, required_paths
 from .model import (MORK, REFERENCE_GRAPH, SKOS, CompiledMapping, CompiledQuery, CompileError, Finding, Severity, local)
 from .read import Kind, Reading, Spec, Yielded, _named, effective_confidence, iter_roots, read, resolve
 
 _PLACEHOLDER = re.compile(r"\$\{([^}]+)\}|\{\$([^}]+)\}")
+
+_ARITHMETIC = {MORK.SumExpression: "+", MORK.DifferenceExpression: "-", MORK.ProductExpression: "*", MORK.QuotientExpression: "/"}
+_COMPARISON = {MORK.LessThan: "<", MORK.LessThanOrEqual: "<=", MORK.EqualTo: "=", MORK.NotEqualTo: "!=",
+               MORK.GreaterThanOrEqual: ">=", MORK.GreaterThan: ">"}
+_NUMERIC = (XSD.integer, XSD.decimal, XSD.float, XSD.double)
+_MAX_SCALE = 18  # a power of ten that still fits the engines' integers
 
 
 def _term(value) -> str:
@@ -35,6 +41,20 @@ def _string(text: str) -> str:
     return Literal(text).n3()
 
 
+def _blank(member: str) -> str:
+    """Whether a member is a blank node. The run names a source's blank nodes by the skolem rule (README §12.2), so a blank
+    node reaches a query as a skolem IRI there and as itself on an engine that was given the source as it is."""
+    return f"(isBlank({member}) || STRSTARTS(STR({member}), {_string(skolem.PREFIX)}))"
+
+
+def _spelled(term: str) -> str:
+    """A member, or the value that names it, as the text an identifier spells (README §7.12). A node is its IRI. A literal is its
+    lexical form, and a literal of another datatype than a string adds the datatype after two carets, so `1` the integer and `1`
+    the string are two names."""
+    return (f"IF(isLiteral({term}) && DATATYPE({term}) != {_term(XSD.string)}, "
+            f"CONCAT(STR({term}), \"^^\", STR(DATATYPE({term}))), STR({term}))")
+
+
 @dataclass
 class _Frame:
     """One step of a query's context: the mapping, its focus variable, its target term and what binds them."""
@@ -45,6 +65,12 @@ class _Frame:
     match: list = field(default_factory=list)     # the patterns that find the focus node
     identity: list = field(default_factory=list)  # the patterns and BIND that form the target term
     identity_refs: list = field(default_factory=list)  # the paths the identity reads, for the IdentityUnbound check
+    restrict: list = field(default_factory=list)  # what limits the frame's solutions after it matches, so a check can leave it out
+    join: Optional[tuple] = None      # a join's (patterns reading the parent's values, the variables they bind), kept for its checks
+    member: Optional[str] = None      # the variable a datum made for each member binds it to, once, for its identity, link and values (§7.12)
+    member_text: Optional[str] = None  # what spells the member in an identifier, the member or the value of its name property
+    member_named: Optional[str] = None  # the variable that holds the member's stable name, where the datum states mork:memberName
+    merges: bool = False              # the identity reads the member, so instances that share a member share the node
 
 
 class _Compiler:
@@ -53,8 +79,14 @@ class _Compiler:
         self.queries: list[CompiledQuery] = []
         self.findings: list[Finding] = []
         self._var = 0
+        self._member: Optional[_Frame] = None  # the frame whose identity is being formed, for a MemberExpression to read (§7.12)
         # A relative IRI an identity forms resolves against the base (SPARQL 1.1 §17.4.2.8).
         self.prologue = f"BASE {paths.iri(base)}\n"
+
+    def prefixes_of(self, node) -> dict:
+        """The prefixes a path or a name in `node` is read with: its library's where it is a mapping of a library or an
+        expression of one, and the scheme's otherwise (README §8.1)."""
+        return self.r.node_prefixes.get(node, self.r.prefixes)
 
     # --- variables ---------------------------------------------------------------------------------------------------
 
@@ -147,11 +179,16 @@ class _Compiler:
         if (node, RDF.type, MORK.LiteralExpression) in g:
             value = next(iter(g.objects(node, MORK.dataInline)), Literal(""))
             return _string(str(value))
+        if (node, RDF.type, MORK.MemberExpression) in g:
+            if self._member is None:
+                raise _Refusal("MemberOutside", f"{node.n3()} is a member expression, which only the identity of a datum that states mork:memberRef reads")
+            self._member.merges = True
+            return f"ENCODE_FOR_URI({self._member.member_text})" if in_iri else self._member.member_text
         if (node, RDF.type, MORK.RefExpression) in g:
             text = next(iter(g.objects(node, MORK.dataRef)), None)
             if text is None:
                 raise _Refusal("ExpressionIncomplete", f"{node.n3()} is a reference with no mork:dataRef")
-            return self._ref(str(text), focus, patterns, refs, in_iri)
+            return self._ref(str(text), focus, patterns, refs, in_iri, node)
         if (node, RDF.type, MORK.ConcatExpression) in g:
             left, right = next(iter(g.objects(node, MORK.concatLeft)), None), next(iter(g.objects(node, MORK.concatRight)), None)
             if left is None or right is None:
@@ -189,9 +226,9 @@ class _Compiler:
             return f"STR({concept})"
         raise _Refusal("ExpressionUnknown", f"{node.n3()} is not a template expression the compiler knows")
 
-    def _ref(self, text: str, focus: str, patterns: list, refs: list, in_iri: bool) -> str:
+    def _ref(self, text: str, focus: str, patterns: list, refs: list, in_iri: bool, node=None) -> str:
         try:
-            path = paths.parse(text, self.r.prefixes)
+            path = paths.parse(text, self.prefixes_of(node))
         except paths.PathError as error:
             raise _Refusal("BadPath", str(error)) from error
         value = self.var("v")
@@ -201,6 +238,13 @@ class _Compiler:
 
     def identity(self, spec: Spec, frame: _Frame) -> None:
         """Sets the frame's target: a constant individual, or a variable bound from the identity rules of README §6."""
+        if spec.identity_rule == MORK.SourceNodeIdentity:
+            frame.target = frame.focus  # the node itself, so nothing is minted, bound or typed
+            return
+        if spec.identity_rule == MORK.MemberIdentity and frame.member is not None:
+            frame.target = frame.member  # the member itself, so nothing is minted
+            frame.merges = True
+            return
         if spec.individual_iri is not None:
             frame.target = _term(spec.individual_iri)
             return
@@ -212,7 +256,16 @@ class _Compiler:
             # A reference or lookup that is the whole identity is taken as it is, and one inside a concatenation or an
             # interpolation is encoded for an IRI, as RML treats a column and a template (README §6).
             whole = any((spec.identity, RDF.type, k) in self.g for k in (MORK.RefExpression, MORK.LookupExpression))
-            expression = self.expression(spec.identity, frame.focus, frame.identity, frame.identity_refs, not whole)
+            self._member = frame if frame.member is not None else None
+            try:
+                expression = self.expression(spec.identity, frame.focus, frame.identity, frame.identity_refs, not whole)
+            finally:
+                self._member = None
+        elif frame.member is not None:
+            # The default identity of a datum made for each member is one node for each instance and member, the hash of the
+            # instance and then the member, spelled.
+            stem = spec.concept_name or local(spec.node)
+            expression = f"CONCAT({_string(self.base + stem + '/')}, SHA256(STR({frame.focus})), \"/\", ENCODE_FOR_URI({frame.member_text}))"
         elif spec.name_template:
             expression = self._name_template(spec.name_template, frame.focus, frame.identity, frame.identity_refs)
         elif spec.concept_name and spec.concept_name.startswith("#"):
@@ -241,6 +294,13 @@ class _Compiler:
 
     # --- frames (§5.3) -----------------------------------------------------------------------------------------------
 
+    def instances(self, sources: tuple, focus: str) -> list[str]:
+        """The patterns that make `focus` an instance of one of the source classes."""
+        if len(sources) == 1:
+            return [f"{focus} {_term(RDF.type)} {_term(sources[0])} ."]
+        kind = self.var("source")
+        return [f"VALUES {kind} {{ {' '.join(_term(s) for s in sources)} }}", f"{focus} {_term(RDF.type)} {kind} ."]
+
     def root_frame(self, spec: Spec) -> _Frame:
         focus = self.var("f")
         sources = [s for s in spec.sources]
@@ -253,12 +313,7 @@ class _Compiler:
             if frame.target.startswith("?") or frame.identity:
                 raise _Refusal("NoIterator", "a root datum names the source classes it iterates with mork:mappingFor and mork:representedAs")
             return frame
-        if len(sources) == 1:
-            frame.match.append(f"{focus} {_term(RDF.type)} {_term(sources[0])} .")
-        else:
-            kind = self.var("source")
-            frame.match.append(f"VALUES {kind} {{ {' '.join(_term(s) for s in sources)} }}")
-            frame.match.append(f"{focus} {_term(RDF.type)} {kind} .")
+        frame.match += self.instances(sources, focus)
         frame.match += self.guard(spec, focus)
         for concept in self.g.objects(spec.node, MORK.mappingFor):
             if next(iter(self.g.objects(concept, MORK.path)), None) is not None:
@@ -270,9 +325,29 @@ class _Compiler:
         """A contextual datum's frame: the parent's focus, followed along its concept's `mork:path` when it names one."""
         path_text = next((str(p) for c in sorted(self.g.objects(spec.node, MORK.mappingFor), key=str) for p in self.g.objects(c, MORK.path)), None)
         frame = _Frame(spec, parent.focus, "")
+        if spec.member_ref is not None:
+            # A datum made for each member keeps its parent's focus. Its guard tests the parent's node, and the members are
+            # bound once, so the identity, the link and each value beneath it read the same one (README §7.12).
+            frame.match += self.guard(spec, frame.focus)
+            frame.member = self.var("m")
+            frame.match.append(f"{parent.focus} {paths.write(spec.member_ref)} {frame.member} .")
+            if spec.identity_rule == MORK.MemberIdentity:
+                frame.match.append(f"FILTER (isIRI({frame.member}) && !{_blank(frame.member)})")
+            else:
+                named = frame.member
+                if spec.member_name is not None:
+                    named = self.var("n")
+                    frame.member_named = named
+                    frame.match.append(f"{frame.member} {_term(spec.member_name)} {named} .")
+                else:
+                    frame.match.append(f"FILTER (!{_blank(frame.member)})")
+                frame.member_text = self.var("s")
+                frame.match.append(f"BIND ({_spelled(named)} AS {frame.member_text})")
+            self.identity(spec, frame)
+            return frame
         if path_text is not None:
             try:
-                path = paths.parse(path_text, self.r.prefixes)
+                path = paths.parse(path_text, self.prefixes_of(spec.node))
             except paths.PathError as error:
                 raise _Refusal("BadPath", str(error)) from error
             frame.focus = self.var("f")
@@ -288,6 +363,7 @@ class _Compiler:
             lines += frame.match
             if last_identity or i < len(chain) - 1:
                 lines += frame.identity
+            lines += frame.restrict
         lines += extra or []
         return "\n  ".join(lines)
 
@@ -315,11 +391,11 @@ class _Compiler:
             self.queries.append(query)
 
     def check(self, chain: list[_Frame], code: str, select: str, where: str, tail: str = "", node: Optional[Spec] = None,
-              reads: tuple = ()) -> None:
+              reads: tuple = (), severity: Severity = Severity.WARNING) -> None:
         query = f"{self.prologue}SELECT DISTINCT {select}\nWHERE {{\n  {where}\n}}{tail}"
         mapping = node or chain[-1].spec
         self.queries.append(CompiledQuery(str(mapping.node), tuple(str(f.spec.node) for f in chain) + ((str(node.node),) if node is not None and node is not chain[-1].spec else ()), "check", code, query,
-                                          reads=tuple(str(r) for r in reads)))
+                                          reads=tuple(str(r) for r in reads), severity=severity))
 
     # --- the walk ----------------------------------------------------------------------------------------------------
 
@@ -335,7 +411,7 @@ class _Compiler:
                     self._property(spec)
                 elif spec.kind in (Kind.CLASS_REFERENCE, Kind.CONTEXT):
                     continue
-                elif spec.kind is Kind.DATUM:
+                elif spec.kind in (Kind.DATUM, Kind.SOURCE_NODE):
                     frame = self.root_frame(spec)
                     self.datum([frame])
                 elif spec.kind is Kind.CORRESPONDENCE:
@@ -375,7 +451,7 @@ class _Compiler:
     def coverage(self) -> None:
         """A check naming each source node typed with a declared `mork:Entity` that no compiled root iterates, because
         its root is absent, dropped or refused (§10.3)."""
-        iterated = {s for spec in iter_roots(self.r.specs) if spec.kind in (Kind.DATUM, Kind.CLASS_CREATION) for s in spec.sources}
+        iterated = {s for spec in iter_roots(self.r.specs) if spec.kind in (Kind.DATUM, Kind.SOURCE_NODE, Kind.CLASS_CREATION) for s in spec.sources}
         uncovered = sorted((e for e in self.g.subjects(RDF.type, MORK.Entity) if isinstance(e, URIRef) and e not in iterated), key=str)
         if uncovered:
             text = (f"{self.prologue}SELECT DISTINCT ?focus ?value\nWHERE {{\n  VALUES ?value {{ {' '.join(_term(e) for e in uncovered)} }}\n"
@@ -418,23 +494,177 @@ class _Compiler:
         if frame.identity_refs:
             refs = " ".join(f"{frame.focus} {r} ?any_{i} ." for i, r in enumerate(frame.identity_refs))
             self.check(chain, "IdentityUnbound", f"({frame.focus} AS ?focus)", self.where(chain, [f"FILTER NOT EXISTS {{ {refs} }}"], last_identity=False))
-            if frame.target.startswith("?"):
-                self.check(chain, "IdentityAmbiguous", f"({frame.focus} AS ?focus)", self.where(chain), f"\nGROUP BY {frame.focus}\nHAVING (COUNT(DISTINCT {frame.target}) > 1)")
+        if (frame.identity_refs or frame.member is not None) and frame.target.startswith("?") and frame.target != frame.member:
+            # A datum made for each member gives one node for each member, so it is one focus node and one member that must give one.
+            grouped = f"{frame.focus} {frame.member}" if frame.member is not None else frame.focus
+            self.check(chain, "IdentityAmbiguous", f"({frame.focus} AS ?focus)", self.where(chain), f"\nGROUP BY {grouped}\nHAVING (COUNT(DISTINCT {frame.target}) > 1)")
+        self.construction(chain)
+        self.members(chain)
+        self.joined(chain)
         for child in spec.children:
             if child not in self.r.specs:
                 continue
             self.child(chain, self.r.specs[child])
         self.unguarded(chain, spec)
 
+    def construction(self, chain: list[_Frame]) -> None:
+        """What a contextual datum beneath a source-node datum needs beyond the datum's own queries (README §7.9). Its
+        guard excludes whole instances, so a check names each one and the value it lacks, and a node whose identity is
+        read from the source merges the instances that share it, which takes a mapping review."""
+        frame = chain[-1]
+        spec = frame.spec
+        if len(chain) < 2 or spec.kind is not Kind.CONTEXTUAL or chain[-2].spec.kind is not Kind.SOURCE_NODE or frame.focus != chain[-2].focus:
+            return
+        if spec.guard is not None:
+            try:
+                missing = required_paths(self.g, spec.guard, _term)
+            except GuardError:
+                missing = []  # the guard's own refusal says why
+            for path in missing:
+                self.check(chain, "InstanceExcluded", f"({frame.focus} AS ?focus) ({_string(path)} AS ?value)",
+                           self.where(chain[:-1], [f"FILTER NOT EXISTS {{ {frame.focus} {path} ?any }}"]))
+        if frame.identity_refs or frame.merges:
+            self.findings.append(Finding("MappingReview", str(spec.node), "its identity is read from the source, so it merges every instance that shares the value and a reviewer should confirm the merge is meant", Severity.WARNING))
+
+    # --- joins (README §7.10) ----------------------------------------------------------------------------------------
+
+    def _comparisons(self, spec: Spec) -> list:
+        """How a join compares each condition's two values, the lookup's comparisons (§7.3), as (comparison, datatype) in the
+        order of the conditions. A condition states its own comparison and datatype, and one that states no comparison is a term
+        comparison, never read from the datum or from a lookup's default. A cast with no datatype to cast to is read as lexical,
+        as a lookup reads it."""
+        out = []
+        for datum_level in (MORK.lookupComparison, MORK.lookupDatatype):
+            if (spec.node, datum_level, None) in self.g:
+                raise _Refusal("JoinDatumComparison", f"a join datum states no {_term(datum_level)}, since each mork:JoinCondition states its own")
+        for condition in spec.joins:
+            comparison = condition[4] or MORK.TermComparison
+            datatype = condition[5]
+            if comparison == MORK.CastComparison and datatype is None:
+                self.findings.append(Finding("JoinLexical", str(spec.node), f"the condition on {condition[1]} is compared lexically, since no mork:lookupDatatype names the type to cast to", Severity.INFO))
+                comparison = MORK.LexicalComparison
+            if comparison not in (MORK.LexicalComparison, MORK.TermComparison, MORK.CastComparison):
+                raise _Refusal("JoinComparisonUnknown", f"{comparison.n3()} is not a comparison a join knows")
+            out.append((comparison, datatype))
+        return out
+
+    def _join_sides(self, spec: Spec, parent_focus: str, focus: str, comparisons: list, left: Optional[list] = None) -> tuple:
+        """The patterns a join reads, each condition's value from the parent's node and the node found, and what makes them
+        equal. A term or cast comparison joins on a variable the two patterns share, so an engine can serve it from an index,
+        the cast one by binding the parent's value cast to the datatype first (§7.3). A lexical comparison cannot be served
+        by an index and is a filter. Each condition is compared as it says, so one key may mix them. The parent's variables
+        are made once, and `left` passes them on, so a query that asks whether a second node matches the same parent's values
+        makes only the second node's own."""
+        reads, pairs, own, tests = [], [], [], []
+        for index, (condition, (kind, datatype)) in enumerate(zip(spec.joins, comparisons)):
+            parent_path, own_path = condition[0], condition[2]
+            if left is None:
+                value = self.var("v")
+                reads.append(f"{parent_focus} {paths.write(parent_path)} {value} .")
+                key = value
+                if kind == MORK.CastComparison:
+                    key = self.var("key")
+                    reads.append(f"BIND (IF(isIRI({value}), {value}, STRDT(STR({value}), {_term(datatype)})) AS {key})")
+            else:
+                value, key = left[index]
+            pairs.append((value, key))
+            if kind == MORK.LexicalComparison:
+                other = self.var("v")
+                own.append(f"{focus} {paths.write(own_path)} {other} .")
+                tests.append(f"STR({key}) = STR({other})")
+            else:
+                own.append(f"{focus} {paths.write(own_path)} {key} .")
+        return reads, pairs, own, tests
+
+    def join_frame(self, spec: Spec, parent: _Frame) -> _Frame:
+        """A join datum's frame. Its focus is a node of the second class, which is also its target, and it matches the
+        node whose values equal the parent's. A guard is tested on the parent's node, since it says which nodes join."""
+        focus = self.var("f")
+        frame = _Frame(spec, focus, focus)
+        comparisons = self._comparisons(spec)
+        reads, pairs, own, tests = self._join_sides(spec, parent.focus, focus, comparisons)
+        frame.join = (reads, pairs, comparisons)
+        frame.match = reads + self.guard(spec, parent.focus) + self.instances(spec.sources, focus) + own + [f"FILTER ({t})" for t in tests]
+        # A value that finds several writes no link and a parent whose values together find several writes none either,
+        # each where the join says so, and the checks below name each match.
+        if spec.join_cardinality == MORK.AtMostOneMatch:
+            frame.restrict.append(self._by_count(spec, parent.focus, comparisons, "=", (reads, pairs)))
+        if spec.link_cardinality == MORK.AtMostOneMatch:
+            frame.restrict.append(self._by_count(spec, parent.focus, comparisons, "="))
+        return frame
+
+    def _by_count(self, spec: Spec, parent_focus: str, comparisons: list, relation: str, outer: Optional[tuple] = None) -> str:
+        """The parent nodes whose matches number one (`=`) or more than one (`>`), counted over the join again, and the
+        matches counted are the sub-select's own variable. A variable the outer query has bound and the sub-select does not
+        project is bound inside it too on rdflib, which would count the one match the outer row holds (TSD-79), so the
+        sub-select shares only what it projects. Without `outer` it projects the parent's node and counts the parent's
+        matches over all its values, with variables of its own. With `outer`, the outer query's reads and (value, key) pairs,
+        it projects each key as well and counts the matches of each value, so a parent with two codes that each name one node
+        has two values and each is counted once."""
+        focus = self.var("f")
+        if outer is None:
+            reads, _, own, tests = self._join_sides(spec, parent_focus, focus, comparisons)
+            group = parent_focus
+        else:
+            reads, pairs = outer
+            _, _, own, tests = self._join_sides(spec, parent_focus, focus, comparisons, pairs)
+            group = parent_focus + "".join(f" {key}" for _, key in pairs)
+        patterns = reads + self.guard(spec, parent_focus) + self.instances(spec.sources, focus) + own + [f"FILTER ({t})" for t in tests]
+        return (f"{{ SELECT {group} WHERE {{ {' '.join(patterns)} }} "
+                f"GROUP BY {group} HAVING (COUNT(DISTINCT {focus}) {relation} 1) }}")
+
+    def joined(self, chain: list[_Frame]) -> None:
+        """What a join datum needs beyond its link (README §7.10). Its guard excludes whole parent nodes, which a check names
+        with the value each lacks, a parent that holds the values and finds no match is reported when the join says so, as
+        its severity says, and a value that finds several, or the parent's values together, are reported with each match where
+        the join allows one. It takes a mapping review."""
+        frame = chain[-1]
+        spec = frame.spec
+        if spec.kind is not Kind.JOIN or frame.join is None:
+            return
+        parent = chain[-2]
+        reads, pairs, comparisons = frame.join
+        if spec.guard is not None:
+            try:
+                missing = required_paths(self.g, spec.guard, _term)
+            except GuardError:
+                missing = []  # the guard's own refusal says why
+            for path in missing:
+                self.check(chain, "InstanceExcluded", f"({parent.focus} AS ?focus) ({_string(path)} AS ?value)",
+                           self.where(chain[:-1], [f"FILTER NOT EXISTS {{ {parent.focus} {path} ?any }}"]))
+        self.findings.append(Finding("MappingReview", str(spec.node), "it relates each instance to the node whose values equal the instance's, so a reviewer should confirm the condition and the number of matches it allows", Severity.WARNING))
+        if spec.reports_unmatched:
+            other = self.var("f")
+            _, _, own, tests = self._join_sides(spec, parent.focus, other, comparisons, pairs)
+            absent = f"FILTER NOT EXISTS {{ {' '.join(self.instances(spec.sources, other) + own + [f'FILTER ({t})' for t in tests])} }}"
+            values = [value for value, _ in pairs]
+            value = values[0] if len(values) == 1 else "CONCAT(" + ', "/", '.join(f"STR({v})" for v in values) + ")"
+            severity = Severity.INFO if spec.unmatched_severity == MORK.InfoFinding else Severity.WARNING
+            self.check(chain, "JoinUnmatched", f"({parent.focus} AS ?focus) ({value} AS ?value)",
+                       self.where(chain[:-1], reads + self.guard(spec, parent.focus) + [absent]), severity=severity)
+        if spec.join_cardinality == MORK.AtMostOneMatch:
+            several = self._by_count(spec, parent.focus, comparisons, ">", (reads, pairs))
+            self.check(chain, "JoinAmbiguous", f"({parent.focus} AS ?focus) ({frame.focus} AS ?value)",
+                       self.where(chain[:-1], frame.match + [several]))
+        if spec.link_cardinality == MORK.AtMostOneMatch:
+            several = self._by_count(spec, parent.focus, comparisons, ">")
+            self.check(chain, "JoinManyMatches", f"({parent.focus} AS ?focus) ({frame.focus} AS ?value)",
+                       self.where(chain[:-1], frame.match + [several]))
+
     def unguarded(self, chain: list[_Frame], spec: Spec) -> None:
         """A check naming each node that guarded siblings on one path share and that no guard of theirs admits, since such
         siblings divide their path's nodes, and a node none of them takes is mapped by none (§7.7)."""
         def path_of(child: Spec) -> Optional[str]:
-            return next((str(p) for c in sorted(self.g.objects(child.node, MORK.mappingFor), key=str) for p in self.g.objects(c, MORK.path)), None)
+            text = next((str(p) for c in sorted(self.g.objects(child.node, MORK.mappingFor), key=str) for p in self.g.objects(c, MORK.path)), None)
+            try:
+                # Written with every IRI in full, so siblings of two libraries that spell one path alike are grouped by what it means.
+                return paths.write(paths.parse(text, self.prefixes_of(child.node))) if text is not None else None
+            except paths.PathError:
+                return text
 
         groups: dict = {}
         for child in (self.r.specs[c] for c in spec.children if c in self.r.specs):
-            if child.kind in (Kind.DATUM, Kind.CONTEXTUAL):
+            if child.kind in (Kind.DATUM, Kind.SOURCE_NODE, Kind.CONTEXTUAL):
                 groups.setdefault(path_of(child), []).append(child)
         for path_text, siblings in sorted(groups.items(), key=lambda kv: str(kv[0])):
             if len(siblings) < 2 or any(s_.guard is None for s_ in siblings):
@@ -453,10 +683,14 @@ class _Compiler:
 
     def child(self, chain: list[_Frame], spec: Spec) -> None:
         try:
-            if spec.kind in (Kind.CONTEXTUAL, Kind.DATUM):
+            if spec.kind in (Kind.CONTEXTUAL, Kind.DATUM, Kind.SOURCE_NODE):
                 self.datum(chain + [self.child_frame(spec, chain[-1])])
+            elif spec.kind is Kind.JOIN:
+                self.datum(chain + [self.join_frame(spec, chain[-1])])
             elif spec.kind is Kind.ASSERTION:
                 self.assertion(chain, spec)
+            elif spec.kind is Kind.DERIVATION:
+                self.derivation(chain, spec)
             elif spec.kind is Kind.LOOKUP:
                 self.lookup(chain, spec)
             elif spec.kind is Kind.CLASS_CREATION:
@@ -568,6 +802,15 @@ class _Compiler:
                 self.check(chain, "UnmappedValue", f"({parent.focus} AS ?focus) ({raw} AS ?value)", where, node=spec)
             else:
                 self._kind_check(chain, spec, prop_iri, raw, list(patterns))
+                self.disagreement(chain, spec, raw, patterns)
+        elif spec.data_member:
+            if parent.member is None:
+                raise _Refusal("MemberOutside", "mork:dataMember writes the member of the datum it sits beneath, and that datum states no mork:memberRef")
+            value = parent.member
+            if parent.member_named is not None:
+                # A blank member that has a stable name is written as the name's value and never copied as a blank node (README §7.12).
+                value = self.var("w")
+                patterns.append(f"BIND (IF({_blank(parent.member)}, {parent.member_named}, {parent.member}) AS {value})")
         elif rows:
             raise _Refusal("NoValue", "correspondences translate the values mork:dataRef reads, and this mapping has none")
         elif spec.data_inline is not None:
@@ -578,6 +821,178 @@ class _Compiler:
                 self.findings.append(Finding("BroadMatch", str(spec.node), "asserts a broader individual than the source names", Severity.WARNING))
         triple = f"{value} {prop} {parent.target} ." if inverse else f"{parent.target} {prop} {value} ."
         self.construct(chain, [triple], patterns, node=spec)
+        if spec.data_ref is not None and not rows and len(chain) == 1 and parent.spec.kind is Kind.SOURCE_NODE:
+            self.expansion(chain, spec)
+
+    def expansion(self, chain: list[_Frame], spec: Spec) -> None:
+        """What an assertion that writes onto the source node itself needs beyond its own query (README §7.11). It restates the
+        relation its path reaches as one statement on the node for each node the path reaches, which is an expansion. The query
+        is the assertion's, so a node whose path reaches nothing writes nothing, and the checks say which. A guard on the
+        assertion excludes whole nodes, each named with the required value it lacks, and a node the guard admits that holds the
+        property the path starts from and reaches nothing is reported as information, while a node that lacks the property is
+        silent. A node that reaches itself through a closure the path walks is reported by name. The number of statements a node gives depends on the data, so the
+        compiler records the engineering review ADR-A41 asks of an expansion, as the finding `ExpansionReview` that names the source."""
+        parent = chain[-1]
+        source = paths.write(spec.data_ref)
+        if spec.guard is not None:
+            try:
+                missing = required_paths(self.g, spec.guard, _term)
+            except GuardError:
+                missing = []  # the guard's own refusal says why
+            for path in missing:
+                self.check(chain, "InstanceExcluded", f"({parent.focus} AS ?focus) ({_string(path)} AS ?value)",
+                           self.where(chain, [f"FILTER NOT EXISTS {{ {parent.focus} {path} ?any }}"]), node=spec)
+        self.collection_checks(chain, spec, spec.data_ref, parent.focus)
+        self.findings.append(Finding("ExpansionReview", str(spec.node), f"it restates the relation at {source} as a statement for each node the path reaches, so the number of statements for one node depends on the data and a reviewer should confirm that the target can take it", Severity.WARNING))
+
+    def collection_checks(self, chain: list[_Frame], spec: Spec, ref, focus: str) -> None:
+        """The checks of a path that reaches a collection, over the frames of `chain` whose last holds `focus`, the node the path
+        starts from (§7.11). A node that holds nothing at the path's first step lacks the property and is silent. Only a node that
+        holds it and reaches no node by the whole path has an empty collection. A node that reaches itself through a closure the
+        path walks is its own member, which a hierarchy or a list does not have, and is named once with the closure, whichever
+        node reaches it. The guard is `spec`'s, which is tested on the node the path starts from."""
+        source = paths.write(ref)
+        start = paths.write(paths.entry(ref))
+        self.check(chain, "CollectionEmpty", f"({focus} AS ?focus) ({_string(source)} AS ?value)",
+                   self.where(chain, self.guard(spec, focus) + [f"FILTER EXISTS {{ {focus} {start} ?held }}",
+                                                                f"FILTER NOT EXISTS {{ {focus} {source} ?any }}"]),
+                   node=spec, severity=Severity.INFO)
+        for before, step in paths.closures(ref):
+            reach = paths.write(paths.Mod(step, "*"))
+            reach = reach if before is None else f"{paths.write(before)}/{reach}"
+            node = self.var("n")
+            self.check(chain, "ClosureCycle", f"({node} AS ?focus) ({_string(paths.write(paths.Mod(step, '+')))} AS ?value)",
+                       self.where(chain, self.guard(spec, focus) + [f"{focus} {reach} {node} .", f"{node} {paths.write(paths.Mod(step, '+'))} {node} ."]),
+                       node=spec)
+
+    def members(self, chain: list[_Frame]) -> None:
+        """What a datum made for each member needs beyond its own queries (README §7.12). The checks of its path are an
+        expansion's, a member that has no name, or is no node of the source where the member is the node, is reported by name and
+        skipped while the node's other members are written, and the number of nodes one instance gives depends on the data, which
+        takes the review ADR-A41 asks of an expansion."""
+        frame = chain[-1]
+        spec = frame.spec
+        if frame.member is None:
+            return
+        before, parent = chain[:-1], chain[-2]
+        self.collection_checks(before, spec, spec.member_ref, parent.focus)
+        member = self.var("m")
+        pattern = [*self.guard(spec, parent.focus), f"{parent.focus} {paths.write(spec.member_ref)} {member} ."]
+        if spec.identity_rule == MORK.MemberIdentity:
+            code, test = "MemberNotIri", f"FILTER (!isIRI({member}) || {_blank(member)})"
+        elif spec.member_name is not None:
+            code, test = "MemberUnnamed", f"FILTER NOT EXISTS {{ {member} {_term(spec.member_name)} ?name }}"
+        else:
+            code, test = "MemberUnnamed", f"FILTER {_blank(member)}"
+        self.check(before, code, f"({parent.focus} AS ?focus) ({member} AS ?value)", self.where(before, pattern + [test]), node=spec)
+        self.findings.append(Finding("ExpansionReview", str(spec.node), f"it makes a node for each node {paths.write(spec.member_ref)} reaches, so the number of nodes for one instance depends on the data and a reviewer should confirm that the target can take it", Severity.WARNING))
+
+    def disagreement(self, chain: list[_Frame], spec: Spec, value: str, patterns: list) -> None:
+        """For an assertion on a node whose identity is read from the source, a check naming each node that two instances
+        give different values for the property, one row for each value (README §7.9)."""
+        parent = chain[-1]
+        if not (parent.identity_refs or parent.merges) or not parent.target.startswith("?") or len(chain) < 2 or chain[-2].spec.kind is not Kind.SOURCE_NODE:
+            return
+        if paths.write(spec.data_ref) in parent.identity_refs:
+            return  # a value the identity reads is the same for every instance that shares the node
+        inner = self.where(chain, patterns)
+        grouped = f"{{ SELECT {parent.target} WHERE {{ {inner} }} GROUP BY {parent.target} HAVING (COUNT(DISTINCT {value}) > 1) }}"
+        self.check(chain, "ValueDisagrees", f"({parent.target} AS ?focus) ({value} AS ?value)", self.where(chain, patterns + [grouped]), node=spec)
+
+    # --- derived values (§7.8) ---------------------------------------------------------------------------------------
+
+    def value_expression(self, node, focus: str, patterns: list, bound: dict) -> str:
+        """A typed value expression as a SPARQL expression. Each distinct path it reads is bound once, its pattern
+        appended to `patterns` and its variable kept in `bound`, so an operand the focus node lacks leaves the whole
+        expression unbound. The value is cast to the node's result datatype when that is a numeric one."""
+        text, wrapped = self._value(node, focus, patterns, bound)
+        datatype = next(iter(sorted(self.g.objects(node, MORK.resultDatatype), key=str)), None)
+        if datatype in _NUMERIC:
+            return f"{_term(datatype)}({text[1:-1] if wrapped else text})"
+        return text
+
+    def _value(self, node, focus: str, patterns: list, bound: dict) -> tuple[str, bool]:
+        """The expression and whether it is an arithmetic one, written in parentheses."""
+        g = self.g
+        types = set(g.objects(node, RDF.type))
+
+        def one(prop):
+            value = next(iter(sorted(g.objects(node, prop), key=str)), None)
+            if value is None:
+                raise _Refusal("ExpressionIncomplete", f"{node.n3()} is missing {prop.n3()}")
+            return value
+
+        def operand(prop) -> str:
+            text, wrapped = self._value(one(prop), focus, patterns, bound)
+            return text
+
+        if MORK.TypedRefExpression in types:
+            text = str(one(MORK.dataRef))
+            try:
+                written = paths.write(paths.parse(text, self.prefixes_of(node)))
+            except paths.PathError as error:
+                raise _Refusal("BadPath", str(error)) from error
+            if written not in bound:
+                bound[written] = self.var("v")
+                patterns.append(f"{focus} {written} {bound[written]} .")
+            return bound[written], False
+        if MORK.TypedLiteralExpression in types:
+            value = one(MORK.typedValue)
+            if not isinstance(value, Literal):
+                raise _Refusal("ExpressionIncomplete", f"{node.n3()} has a mork:typedValue that is not a literal")
+            return _term(value), False
+        for kind, symbol in _ARITHMETIC.items():
+            if kind in types:
+                left, right = operand(MORK.leftOperand), operand(MORK.rightOperand)
+                datatype = next(iter(g.objects(node, MORK.resultDatatype)), None)
+                if kind == MORK.QuotientExpression and datatype in (XSD.float, XSD.double):
+                    # XPath divides a float or a double by zero to INF or NaN, and a quotient is undefined there
+                    right = f"IF({right} != 0, {right}, ?undefined)"
+                return f"({left} {symbol} {right})", True
+        if MORK.RoundingExpression in types:
+            scale = one(MORK.roundingScale)
+            try:
+                places = int(scale.toPython()) if isinstance(scale, Literal) else None
+            except (TypeError, ValueError):
+                places = None
+            if places is None or abs(places) > _MAX_SCALE:
+                raise _Refusal("ScaleOutOfRange", f"{node.n3()} rounds to a scale that is not an integer within {_MAX_SCALE} places of the point")
+            inner = operand(MORK.roundedOperand)
+            if places == 0:
+                return f"ROUND({inner})", False
+            factor = 10 ** abs(places)
+            if places > 0:
+                return f"(ROUND({inner} * {factor}) / {factor})", True
+            return f"(ROUND({inner} / {factor}) * {factor})", True
+        if MORK.ChoiceExpression in types:
+            comparison = one(MORK.comparisonOperator)
+            if comparison not in _COMPARISON:
+                raise _Refusal("ExpressionUnknown", f"{comparison.n3()} is not a comparison operator the compiler knows")
+            return (f"IF({operand(MORK.comparedLeft)} {_COMPARISON[comparison]} {operand(MORK.comparedRight)}, "
+                    f"{operand(MORK.whenTrue)}, {operand(MORK.whenFalse)})"), False
+        raise _Refusal("ExpressionUnknown", f"{node.n3()} is not a value expression the compiler knows")
+
+    def derivation(self, chain: list[_Frame], spec: Spec) -> None:
+        """A property whose value is a value expression over what the parent's focus node holds (README §7.8). One
+        CONSTRUCT writes it, and the checks name each focus node it could not write for."""
+        parent = chain[-1]
+        if "inverse" in spec.strata.rbox and "exact" not in spec.strata.rbox:
+            raise _Refusal("NotCompiled", "a derived value is a literal and cannot be the subject of an inverse match")
+        prop = self._property(spec)
+        guarded = self.guard(spec, parent.focus)
+        patterns, bound = list(guarded), {}
+        expression = self.value_expression(spec.value, parent.focus, patterns, bound)
+        result = self.var("value")
+        patterns.append(f"BIND ({expression} AS {result})")
+        self.construct(chain, [f"{parent.target} {prop} {result} ."], patterns, node=spec)
+        # The engineering review ADR-A41 asks of a derivation, recorded as a finding that names the property it writes.
+        self.findings.append(Finding("DerivationReview", str(spec.node), f"it writes {prop} as a value computed by an expression, so a reviewer should confirm the expression and the datatype of its result", Severity.WARNING))
+        for written in bound:
+            absent = f"FILTER NOT EXISTS {{ {parent.focus} {written} ?any }}"
+            self.check(chain, "OperandMissing", f"({parent.focus} AS ?focus) ({_string(written)} AS ?value)",
+                       self.where(chain, guarded + [absent]), node=spec)
+        self.check(chain, "ValueUndefined", f"({parent.focus} AS ?focus) ({prop} AS ?value)",
+                   self.where(chain, patterns + [f"FILTER (!BOUND({result}))"]), node=spec)
 
     def lookup(self, chain: list[_Frame], spec: Spec) -> None:
         """A property whose value is the reference node matching the value `mork:dataRef` reads (README §7.3). The
@@ -655,8 +1070,13 @@ def compile_scheme(
     target_vocabulary: Optional[Graph] = None,
     shapes: Optional["MorkLayer"] = None,
     min_confidence: Optional[float] = None,
+    libraries: Iterable[Graph] = (),
 ) -> CompiledMapping:
     """Compiles one mapping scheme of `g` for an RDF source (README §4).
+
+    `libraries` are the graphs of the template libraries the compiler is given beside the scheme, each held in a graph of
+    its own or already in `g`. The scheme reads only the libraries it names with `mork:readsLibrary` (§8.1), so a library
+    given and not named is never read, and which version of a library is given is the caller's decision.
 
     `base` is the namespace minted IRIs fall under, `at` the instant the mappings in force are read at, which is an
     input and never the clock (PRI-56), and `target_vocabulary` types the target terms, for generic matches and the
@@ -669,6 +1089,12 @@ def compile_scheme(
     if not re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", base) or not base.endswith(("/", "#")):
         raise CompileError(f"`base` must be an absolute IRI ending in / or #: {base!r}")
     scheme = URIRef(scheme)
+    libraries = tuple(libraries)
+    if libraries:
+        given = Graph()
+        for part in (g, *libraries):
+            given += part
+        g = given
     vocab = target_vocabulary if target_vocabulary is not None else Graph()
     shape_findings = validate(g, shapes if shapes is not None else load())
     reading = read(g, scheme, at, vocab, min_confidence)

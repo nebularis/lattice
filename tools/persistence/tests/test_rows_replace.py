@@ -122,15 +122,19 @@ def _both(family, tag, dg, payload, added=(), removed=(), *, before=store, bindi
     return one, two
 
 
-@pytest.mark.parametrize("family", FAMILIES)
+RECEIPT_IDS = {"": "receipt", "-patch-log": "patch-log", "-no-receipt": "no-receipt"}
+"""A case's name for each receipt tag, so a case that fails on one engine has an id a row can name (``engine_expectations.py``)."""
+FAMILY_RECEIPTS = [pytest.param(family, tag, id=f"{family}-{RECEIPT_IDS[tag]}") for family in FAMILIES for tag in RECEIPTS[family]]
+
+
+@pytest.mark.parametrize("family, tag", FAMILY_RECEIPTS)
 @pytest.mark.parametrize("dg", [False, True], ids=["row-guard", "dataset-guard"])
 @engines.each_engine_and_guards
-def test_h2_12_t4_the_rows_replace_leaves_what_the_template_replace_leaves_under_each_receipt_model(family, dg):
+def test_h2_12_t4_the_rows_replace_leaves_what_the_template_replace_leaves_under_each_receipt_model(family, tag, dg):
     _safe_engine()
-    for tag in RECEIPTS[family]:
-        template, rows_ = _both(family, tag, dg, PAYLOAD, [ADDED], [REMOVED])
-        assert everything(template) == everything(rows_), (family, tag, dg)
-        assert triples(rows_, data_graph(family)) == PAYLOAD | (BYSTANDER if family == "composite" else set())
+    template, rows_ = _both(family, tag, dg, PAYLOAD, [ADDED], [REMOVED])
+    assert everything(template) == everything(rows_), (family, tag, dg)
+    assert triples(rows_, data_graph(family)) == PAYLOAD | (BYSTANDER if family == "composite" else set())
 
 
 @pytest.mark.parametrize("family", FAMILIES)
@@ -152,9 +156,10 @@ def _empty_aggregate(family, **kw):
     return store(family, data=False, **kw)
 
 
+@pytest.mark.parametrize("case", ["E1", "E2", "E3", "E4"])
 @pytest.mark.parametrize("family", FAMILIES)
 @engines.each_engine_and_guards
-def test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves(family):
+def test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves(family, case):
     """E1 from an empty aggregate to a payload, E2 to an empty payload, E3 from empty to empty, E4 an identical re-save (the sketch's §5.3)."""
     _safe_engine()
     old = aggregate(family)
@@ -164,13 +169,13 @@ def test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves(famil
         "E3": (_empty_aggregate, set(), (), ()),
         "E4": (store, old, (), ()),
     }
-    for case, (before, payload, added, removed) in cases.items():
-        template, rows_ = _both(family, "-patch-log", False, payload, added, removed, before=before)
-        assert everything(template) == everything(rows_), case
-        assert (ROOT, U(PAT + "seq"), engines.canon(RdfLiteral(2, datatype=URIRef("http://www.w3.org/2001/XMLSchema#long")))) in triples(rows_, META), case
-        # a store built with data holds the composite's bystander, and one built without holds nothing beside the row
-        bystander = BYSTANDER if family == "composite" and before is store else set()
-        assert triples(rows_, data_graph(family)) == set(payload) | bystander, case
+    before, payload, added, removed = cases[case]
+    template, rows_ = _both(family, "-patch-log", False, payload, added, removed, before=before)
+    assert everything(template) == everything(rows_), case
+    assert (ROOT, U(PAT + "seq"), engines.canon(RdfLiteral(2, datatype=URIRef("http://www.w3.org/2001/XMLSchema#long")))) in triples(rows_, META), case
+    # a store built with data holds the composite's bystander, and one built without holds nothing beside the row
+    bystander = BYSTANDER if family == "composite" and before is store else set()
+    assert triples(rows_, data_graph(family)) == set(payload) | bystander, case
 
 
 # ---- the selection and the diagnostics ---------------------------------------------------------------------------------------------------

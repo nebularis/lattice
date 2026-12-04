@@ -52,6 +52,10 @@ playwright-report/
 **/target/
 *.class
 
+# .NET build output (the test-only dotNetRDF kit, ADR-A157)
+platform/sparql-testkit-dotnet/**/bin/
+platform/sparql-testkit-dotnet/**/obj/
+
 # Python bytecode, environments, packaging metadata, and test output
 __pycache__/
 *.py[cod]
@@ -94,6 +98,8 @@ ontology/mork/mtp/out/
 **/*Catalog*.xml
 # Generated import catalogs are tracked (ADR-A88, tools/ontology_catalog.py)
 !ontology/catalog-v001.xml
+# A sample folder whose imports a catalog resolves (contracts/config-studio/samples/README.md)
+!contracts/config-studio/samples/imports/catalog-v001.xml
 !ontology/**/spec/catalog-v001.xml
 !ontology/**/vocab/catalog-v001.xml
 WINGMAN

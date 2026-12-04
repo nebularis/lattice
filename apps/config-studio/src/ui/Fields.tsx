@@ -7,7 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Plus, X } from "lucide-react";
 import type { Baseline } from "../rdf/baseline";
 import { KINDS, create } from "../rdf/editors";
-import { Graph, XSD, compact, iri, literal, localName, type Term, typed } from "@lattice/authoring-domain";
+import { Graph, compact, iri, localName } from "@lattice/authoring-domain";
+import { setValues } from "../rdf/fieldWrite";
 import type { Field, Vocabulary } from "../rdf/vocabulary";
 import { useDismiss } from "./kit";
 
@@ -39,21 +40,24 @@ export function FieldControl(props: FieldProps) {
       </div>
     );
   }
-  const set = (objects: Term[]) => props.edit((g) => g.edit((e) => e.setAll(node, field.property, objects)));
+  // Every field writes through `setValues`, which the gestures of the persistence canvas use as well.
+  const set = (values: string[]) => props.edit((g) => setValues(g, node, field, values));
   switch (field.kind) {
     case "text":
     case "number":
-      return <TextValue {...props} value={values[0]?.value} onCommit={(v) => set(v === "" ? [] : [literalFor(field, v)])} />;
+      // Several text values, such as a template's examples, are a list of values and each is written as a value of the property.
+      if (field.kind === "text" && !field.single) return <TextList values={values.map((v) => v.value)} placeholder={`Add ${field.label.toLowerCase().replace(/s$/, "")}`} onChange={set} />;
+      return <TextValue {...props} value={values[0]?.value} onCommit={(v) => set(v === "" ? [] : [v])} />;
     case "iri":
       return field.single ? (
-        <TextValue {...props} value={values[0]?.value} iri onCommit={(v) => set(v === "" ? [] : [iri(v)])} />
+        <TextValue {...props} value={values[0]?.value} iri onCommit={(v) => set(v === "" ? [] : [v])} />
       ) : (
-        <TextList values={values.map((v) => v.value)} placeholder="An IRI" onChange={(vs) => set(vs.map((v) => iri(v)))} />
+        <TextList values={values.map((v) => v.value)} placeholder="An IRI" onChange={set} />
       );
     case "boolean":
-      return <BooleanValue value={values[0]?.value} onChange={(v) => set(v === undefined ? [] : [typed(String(v), XSD("boolean"))])} />;
+      return <BooleanValue value={values[0]?.value} onChange={(v) => set(v === undefined ? [] : [String(v)])} />;
     case "choice":
-      return <Choice field={field.openToWorld ? withWorld(field, props) : field} selected={values.map((v) => v.value)} onChange={(vs) => set(vs.map((v) => iri(v)))} />;
+      return <Choice field={field.openToWorld ? withWorld(field, props) : field} selected={values.map((v) => v.value)} onChange={set} />;
     case "class":
       return (
         <TermPicker
@@ -61,7 +65,7 @@ export function FieldControl(props: FieldProps) {
           selected={values.map((v) => v.value)}
           options={[...props.baseline.classes.values()].map((c) => ({ iri: c.iri, label: c.label, group: "Classes" }))}
           placeholder="Pick a class of the baseline"
-          onChange={(vs) => set(vs.map((v) => iri(v)))}
+          onChange={set}
         />
       );
     case "property":
@@ -71,7 +75,7 @@ export function FieldControl(props: FieldProps) {
           selected={values.map((v) => v.value)}
           options={propertyOptions(props.baseline, props.context)}
           placeholder="Pick a property of the baseline"
-          onChange={(vs) => set(vs.map((v) => iri(v)))}
+          onChange={set}
         />
       );
     case "targetClass":
@@ -84,7 +88,7 @@ export function FieldControl(props: FieldProps) {
         ...props.vocab.targets(which).map((o) => ({ iri: o.iri, label: o.label, group: compact(o.iri).split(":")[0] })),
         ...own.map((t) => ({ iri: t.iri, label: t.label, group: "Baseline" })),
       ];
-      return <TermPicker single={field.single} selected={values.map((v) => v.value)} options={options} placeholder={`Pick a ${which} it writes`} onChange={(vs) => set(vs.map((v) => iri(v)))} />;
+      return <TermPicker single={field.single} selected={values.map((v) => v.value)} options={options} placeholder={`Pick a ${which} it writes`} onChange={set} />;
     }
     case "propertyList": {
       const head = values[0];
@@ -96,23 +100,18 @@ export function FieldControl(props: FieldProps) {
           selected={list}
           options={propertyOptions(props.baseline, props.context)}
           placeholder="Add a property to the key"
-          onChange={(vs) => props.edit((g) => g.edit((e) => e.setList(node, field.property, vs.map((v) => iri(v)))))}
+          onChange={set}
         />
       );
     }
     case "textList": {
       const head = values[0];
       const list = head ? (graph.list(head) ?? []).map((t) => t.value) : [];
-      return <TextList values={list} placeholder="A string" onChange={(vs) => props.edit((g) => g.edit((e) => e.setList(node, field.property, vs.map((v) => literal(v)))))} />;
+      return <TextList values={list} placeholder="A string" onChange={set} />;
     }
     case "reference":
-      return <Reference {...props} selected={values.map((v) => v.value)} onChange={(vs) => set(vs.map((v) => iri(v)))} />;
+      return <Reference {...props} selected={values.map((v) => v.value)} onChange={set} />;
   }
-}
-
-function literalFor(field: Field, value: string): Term {
-  if (field.lang) return literal(value, field.lang);
-  return field.datatype && field.datatype !== XSD("string") ? typed(value, field.datatype) : literal(value);
 }
 
 function propertyOptions(baseline: Baseline, context?: string): Option[] {

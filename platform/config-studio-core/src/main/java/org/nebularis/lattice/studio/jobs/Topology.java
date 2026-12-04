@@ -32,6 +32,20 @@ public final class Topology {
      */
     public static final String TRANSFORMS_QUEUE = "lattice.studio.transforms";
     public static final String TRANSFORMS_ROUTING_KEY = "lattice.studio.transforms";
+    /**
+     * Runs of a compiled mapping or a simulator (ADR-A154), one queue for the short interactive steps and one for sample runs, so a
+     * long run never delays a step. A request expires at its run's deadline, so neither queue is dead-lettered.
+     */
+    public static final String RUNS_INTERACTIVE_QUEUE = "lattice.studio.runs.interactive";
+    public static final String RUNS_INTERACTIVE_ROUTING_KEY = "lattice.studio.runs.interactive";
+    public static final String RUNS_QUEUE = "lattice.studio.runs";
+    public static final String RUNS_ROUTING_KEY = "lattice.studio.runs";
+    /**
+     * Sample runs of a mapping over an RDF source, which the Python worker answers with {@code mork_rdf}'s driver (ADR-A154 addendum of
+     * 2026-11-20). Like the other run queues it expires a request at its run's deadline and is never dead-lettered.
+     */
+    public static final String RUNS_RDF_QUEUE = "lattice.studio.runs.rdf";
+    public static final String RUNS_RDF_ROUTING_KEY = "lattice.studio.runs.rdf";
     public static final String DEAD_QUEUE = "lattice.studio.dead";
     public static final String DEAD_ROUTING_KEY = "#";
     /**
