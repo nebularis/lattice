@@ -73,7 +73,7 @@ The persistence-store-probes figures, as the ratio of the time over many graphs 
 
 **Notes on the work.** NU1902 (an advisory on AngleSharp, which dotNetRDF pulls in) is an error under warnings as errors, so `Directory.Build.props` leaves that one warning a warning and the kit's README says so. The SDK is pinned in each task that starts the kit, since mise has no repository-wide pin for it. The ADR-A157 assumption that the SDK host is reachable did not hold at first and the maintainer allowed it. A shared compiler or MSBuild server left alive by a task stops the shell, so the tasks set `UseSharedCompilation=false` and `MSBUILDDISABLENODEREUSE=1`.
 
-**Hook.** Commits of this slice skip the `identifiers` hook check, since the findings of this slice are not yet in the domain. They were first numbered from TSD-80, which the domain already holds for another finding, and were renumbered TSD-81 to TSD-87 in a commit of their own.
+**Hook.** Commits of this slice up to 2026-12-04 skipped the `identifiers` hook check, since the findings of this slice were not yet in the domain. The domain holds them at its tag `v0.1.1`, the store-discovery record links each there, and the check passes with no skip from then on. They were first numbered from TSD-80, which the domain already holds for another finding, and were renumbered TSD-81 to TSD-87 in a commit of their own.
 
 Not run: `check:sparql-constraint-query-cost` on dotNetRDF, the Windows quick tasks, and the knowledge, work, roadmap and normalise tasks, which another session shares the index of.
 
