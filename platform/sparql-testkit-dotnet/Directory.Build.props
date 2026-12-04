@@ -1,0 +1,19 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>14</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The protocol is culture-free, whatever the host's locale -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- ADR-A157 decision 4: a lock file beside each project, and a restore that would change it fails -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <Deterministic>true</Deterministic>
+    <!-- No compiler server outlives the command that started it -->
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <!-- AngleSharp comes with dotNetRdf.Core for its HTML parsing, which the kit never calls. The advisory stays a visible warning and is not an error -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1902</WarningsNotAsErrors>
+  </PropertyGroup>
+</Project>

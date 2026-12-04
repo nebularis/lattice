@@ -84,12 +84,13 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "oxigraph: runs on Oxigraph, the default engine (needs tools/testing/oxigraph, mise run bootstrap:testing-oxigraph)")
     config.addinivalue_line("markers", "rdflib: runs on rdflib, which PERSISTENCE_ENGINES must name (check:persistence-conformance does)")
     config.addinivalue_line("markers", "jena: runs on Jena ARQ in memory, which PERSISTENCE_ENGINES must name (check:persistence-conformance does, needs mise run bootstrap:testing-jena)")
+    config.addinivalue_line("markers", "dotnetrdf: runs on dotNetRDF's Leviathan engine in memory, which PERSISTENCE_ENGINES must name (check:persistence-conformance does, needs mise run bootstrap:testing-dotnetrdf)")
     config.addinivalue_line("markers", "conformance: its subject is one engine's behaviour, not the generated SPARQL. check:persistence leaves it out and check:persistence-conformance runs it")
     if os.environ.get("PERSISTENCE_ENGINES_REQUIRED"):
         _require_engines_and_mem_check()
 
 
-_PACKAGES = {"oxigraph": ("lattice_testing_oxigraph", "bootstrap:testing-oxigraph"), "jena": ("lattice_testing_jena", "bootstrap:testing-jena")}
+_PACKAGES = {"oxigraph": ("lattice_testing_oxigraph", "bootstrap:testing-oxigraph"), "jena": ("lattice_testing_jena", "bootstrap:testing-jena"), "dotnetrdf": ("lattice_testing_dotnetrdf", "bootstrap:testing-dotnetrdf")}
 
 
 def _require_engines_and_mem_check() -> None:
@@ -103,11 +104,33 @@ def _require_engines_and_mem_check() -> None:
     missing = [_PACKAGES[n] for n in names if n in _PACKAGES and importlib.util.find_spec(_PACKAGES[n][0]) is None]
     if "jena" in names and not missing and not __import__("lattice_testing_jena").available():
         missing.append(("the Jena testkit jar", "bootstrap:testing-jena"))
+    if "dotnetrdf" in names and not missing and not __import__("lattice_testing_dotnetrdf").available():
+        missing.append(("the dotNetRDF testkit and the dotnet tool", "bootstrap:testing-dotnetrdf"))
     if importlib.util.find_spec("mem_check") is None:
         missing.append(("mem_check", "bootstrap:testing-mem-check"))
     if missing:
         raise pytest.UsageError("not installed: " + ", ".join(m for m, _ in missing) + ". Run mise run bootstrap, or "
                                 + ", ".join(f"mise run {t}" for _, t in missing))
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    """Mark each test that is expected to fail on the engine it runs on as a strict expected failure, with the findings that say why (``engine_expectations.py``).
+    First among the hooks, so the table is read against every test collected, before ``-k`` and ``-m`` leave some out."""
+    import engine_expectations
+
+    try:
+        engine_expectations.apply(items)
+    except pytest.UsageError as error:
+        if not hasattr(config, "workerinput") or not items:
+            raise
+        # A worker of pytest-xdist cannot show a usage error, it only crashes the run. The first test fails with the message instead.
+        message = str(error)
+
+        def refuse():
+            raise AssertionError(message)
+
+        items[0].runtest = refuse
 
 
 @pytest.fixture(params=__import__("engines").ENGINES)
@@ -122,6 +145,10 @@ def engine(request):
         jena = pytest.importorskip("lattice_testing_jena", reason="mise run bootstrap:testing-jena")
         if not jena.available():
             pytest.skip("the Jena testkit jar is not built, mise run bootstrap:testing-jena")
+    if request.param == "dotnetrdf":
+        dotnetrdf = pytest.importorskip("lattice_testing_dotnetrdf", reason="mise run bootstrap:testing-dotnetrdf")
+        if not dotnetrdf.available():
+            pytest.skip("the dotNetRDF testkit is not built, or there is no dotnet, mise run bootstrap:testing-dotnetrdf")
     previous, engines.CURRENT = engines.CURRENT, request.param
     yield request.param
     engines.CURRENT = previous

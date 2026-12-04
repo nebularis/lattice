@@ -121,16 +121,29 @@ depends = ["bootstrap:testing-jena"]
 description = "Run the Jena test-support package's own tests (ADR-A125)"
 run = "python -m pytest tools/testing/jena/tests -q"
 
+[tasks."bootstrap:testing-dotnetrdf"]
+depends = ["bootstrap:pip", "bootstrap:sparql-testkit-dotnet"]
+description = "Build the dotNetRDF testkit and install the dotNetRDF test-support package, the fourth engine of the conformance runs (ADR-A157). Tests skip without the kit"
+run = "python -m pip install -e \"./tools/testing/dotnetrdf[test]\""
+
+[tasks."check:testing-dotnetrdf"]
+depends = ["bootstrap:testing-dotnetrdf"]
+description = "Run the dotNetRDF test-support package's own tests (ADR-A157). Pins the .NET SDK, which the tests start the kit with"
+tools = { dotnet = "10.0" }
+env = { DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1" }
+run = "python -m pytest tools/testing/dotnetrdf/tests -q"
+
 [tasks."bootstrap:testing-sparql-probes"]
-depends = ["bootstrap:testing-oxigraph", "bootstrap:testing-jena"]
-description = "Install the engine probes package and the three engines it runs on (ADR-A125)"
+depends = ["bootstrap:testing-oxigraph", "bootstrap:testing-jena", "bootstrap:testing-dotnetrdf"]
+description = "Install the engine probes package and the four engines it runs on (ADR-A125, ADR-A157)"
 run = "python -m pip install -e \"./tools/testing/sparql_probes[test]\""
 
 [tasks."check:sparql-probes-conformance"]
 depends = ["bootstrap:testing-sparql-probes"]
-description = "Run the engine probes (the aggregate-over-an-error matrix, TSD-43) on rdflib, Oxigraph and Jena ARQ, with Jena executed, and the Jena package's own tests. Run on demand and before a merge into main, not part of check (ADR-A125). SPARQL_PROBES_REQUIRED=1 fails where an engine is missing instead of skipping it"
-run = "python -m pytest tools/testing/sparql_probes/tests tools/testing/jena/tests -q"
-env = { SPARQL_PROBES_REQUIRED = "1" }
+description = "Run the engine probes (the aggregate-over-an-error matrix, TSD-43) on rdflib, Oxigraph, Jena ARQ and dotNetRDF, with Jena and dotNetRDF executed, and the Jena and dotNetRDF packages' own tests. Run on demand and before a merge into main, not part of check (ADR-A125, ADR-A157). Pins the .NET SDK, which starts the dotNetRDF kit. SPARQL_PROBES_REQUIRED=1 fails where an engine is missing instead of skipping it"
+tools = { dotnet = "10.0" }
+run = "python -m pytest tools/testing/sparql_probes/tests tools/testing/jena/tests tools/testing/dotnetrdf/tests -q"
+env = { SPARQL_PROBES_REQUIRED = "1", DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1" }
 
 [tasks."check:conformance"]
 description = "Run every conformance task in turn, so one command checks every engine before a merge into main (ADR-A125, MSC-Q5). Each task is on demand and none is part of check. Add a conformance task here when a suite gains one"
@@ -329,11 +342,13 @@ description = "Run the persistence profile compiler test suite (resolver, valida
 run = "python -m pytest tools/testing/oxigraph/tests tools/persistence/tests -q -n auto --dist loadgroup -m \"not conformance\""
 env = { PERSISTENCE_ENGINES_REQUIRED = "1" }
 
+# dotNetRDF is in PERSISTENCE_ENGINES. The tests it fails are expected failures in tools/persistence/tests/engine_expectations.py, each with the finding that explains it (ADR-A157 decision 5).
 [tasks."check:persistence-conformance"]
-depends = ["bootstrap:testing-jena"]
-description = "Run the persistence tests on every engine we have (rdflib, Oxigraph and Jena ARQ in memory) and the conformance tests that check:persistence leaves out: the generated SPARQL on rdflib, the hash-seed sweeps and the probes of each engine's behaviour (ADR-A125). Run on demand and before a merge into main, not part of check. A new engine is added to PERSISTENCE_ENGINES here"
+depends = ["bootstrap:testing-jena", "bootstrap:testing-dotnetrdf"]
+description = "Run the persistence tests on every engine we have (rdflib, Oxigraph, Jena ARQ and dotNetRDF in memory) and the conformance tests that check:persistence leaves out: the generated SPARQL on rdflib, the hash-seed sweeps and the probes of each engine's behaviour (ADR-A125). Where an engine departs from SPARQL 1.1 the test is a strict expected failure listed in tools/persistence/tests/engine_expectations.py with its finding, so a passing test that a row names fails the run. Run on demand and before a merge into main, not part of check. Pins the .NET SDK, which starts the dotNetRDF kit. A new engine is added to PERSISTENCE_ENGINES here"
+tools = { dotnet = "10.0" }
 run = "python -m pytest tools/testing/oxigraph/tests tools/persistence/tests -q -n auto --dist loadgroup"
-env = { PERSISTENCE_ENGINES = "rdflib,oxigraph,jena", PERSISTENCE_ENGINES_REQUIRED = "1" }
+env = { PERSISTENCE_ENGINES = "rdflib,oxigraph,jena,dotnetrdf", PERSISTENCE_ENGINES_REQUIRED = "1", DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1" }
 
 [tasks."check:persistence-expected-profiles"]
 description = "Check that the expected compiled profiles under ontology/persistence/test/expected-profiles are what the builders and compile give now (formal-methods H2.6). Fails with the names of the stale files. Part of check:persistence"
@@ -357,8 +372,10 @@ description = "Measure full, delta and in-place-with-patch-log membership on rdf
 run = ["python -m pytest benchmark/persistence-membership -q -p no:cacheprovider", "python benchmark/persistence-membership/check.py"]
 
 [tasks."check:persistence-store-probes"]
-depends = ["bootstrap:testing-oxigraph"]
-description = "Measure what a graph variable bound outside an OPTIONAL costs on rdflib, Oxigraph and Jena when it is available, in four forms, per engine version (ADR-A124, TSD-42, TSD-Q22). Run on demand, not part of check. Fails on a wrong count, never on time. STORE_PROBES_QUICK=1 uses a smaller store"
+depends = ["bootstrap:testing-oxigraph", "bootstrap:testing-dotnetrdf"]
+tools = { dotnet = "10.0" }
+env = { DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1" }
+description = "Measure what a graph variable bound outside an OPTIONAL costs on rdflib, Oxigraph, Jena and dotNetRDF when they are available, in four forms, per engine version (ADR-A124, TSD-42, TSD-Q22). Run on demand, not part of check. Fails on a wrong count, never on time. STORE_PROBES_QUICK=1 uses a smaller store"
 run = ["python -m pytest benchmark/persistence-store-probes -q -p no:cacheprovider", "python benchmark/persistence-store-probes/check.py"]
 
 [tasks."benchmark:studio-api"]
@@ -484,11 +501,12 @@ description = "Run Eligibility's hand-written reference semantics and its differ
 run = "python -m pytest tools/reference/eligibility/tests -q"
 
 [tasks."check:reference-eligibility-conformance"]
-description = "Run Eligibility's differential tests on rdflib and on Jena (MSC-3). They run the compilers' generated SPARQL through mork_compilers.engines, so MORK_SPARQL_ENGINE picks the engine. check:reference-eligibility keeps Oxigraph. Run on demand and before a merge into main, not part of check (ADR-A125)"
-depends = ["bootstrap:testing-jena"]
+description = "Run Eligibility's differential tests on rdflib, on Jena and on dotNetRDF (MSC-3, ADR-A157). They run the compilers' generated SPARQL through mork_compilers.engines, so MORK_SPARQL_ENGINE picks the engine. check:reference-eligibility keeps Oxigraph. Run on demand and before a merge into main, not part of check (ADR-A125)"
+depends = ["bootstrap:testing-jena", "bootstrap:testing-dotnetrdf"]
 run = [
   { task = "check:reference-eligibility-conformance:rdflib" },
   { task = "check:reference-eligibility-conformance:jena" },
+  { task = "check:reference-eligibility-conformance:dotnetrdf" },
 ]
 
 [tasks."check:reference-eligibility-conformance:rdflib"]
@@ -501,6 +519,13 @@ description = "Eligibility's tests with the compilers' SPARQL on Jena ARQ (part 
 depends = ["bootstrap:testing-jena"]
 run = "python -m pytest tools/reference/eligibility/tests -q"
 env = { MORK_SPARQL_ENGINE = "jena" }
+
+[tasks."check:reference-eligibility-conformance:dotnetrdf"]
+description = "Eligibility's tests with the compilers' SPARQL on dotNetRDF's Leviathan engine (part of check:reference-eligibility-conformance). Pins the .NET SDK, which starts the kit"
+depends = ["bootstrap:testing-dotnetrdf"]
+tools = { dotnet = "10.0" }
+run = "python -m pytest tools/reference/eligibility/tests -q"
+env = { MORK_SPARQL_ENGINE = "dotnetrdf", DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1" }
 
 [tasks."check:formal-freshness"]
 description = "Check every tools/proofs/<layer>/Kernel.thy and tools/reference/<layer>/ law-coverage still matches its layer's literate README (formal-methods epic, epic principle E1)"
@@ -676,11 +701,19 @@ depends = ["bootstrap:testing-jena"]
 run = "python -m pytest tools/mork_compilers -q -n auto"
 env = { MORK_SPARQL_ENGINE = "jena" }
 
+[tasks."check:mork-compilers-conformance:dotnetrdf"]
+description = "Run the MORK backend compiler tests on dotNetRDF's Leviathan engine, through the test kit of tools/testing/dotnetrdf (ADR-A157). Part of check:mork-compilers-conformance. Pins the .NET SDK, which starts the kit. Fails where the kit is not built, since a silent skip would pass the run without dotNetRDF"
+depends = ["bootstrap:testing-dotnetrdf"]
+tools = { dotnet = "10.0" }
+run = "python -m pytest tools/mork_compilers -q -n auto"
+env = { MORK_SPARQL_ENGINE = "dotnetrdf", DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1" }
+
 [tasks."check:mork-compilers-conformance"]
-description = "Run the MORK backend compiler tests on rdflib and on Jena, one task per engine. Run on demand and before a merge into main, not part of check (ADR-A125). check:mork-compilers keeps Oxigraph"
+description = "Run the MORK backend compiler tests on rdflib, on Jena and on dotNetRDF, one task per engine. Run on demand and before a merge into main, not part of check (ADR-A125, ADR-A157). check:mork-compilers keeps Oxigraph"
 run = [
   { task = "check:mork-compilers-conformance:rdflib" },
   { task = "check:mork-compilers-conformance:jena" },
+  { task = "check:mork-compilers-conformance:dotnetrdf" },
 ]
 [tasks."check:ontology-releases"]
 description = "Flag a current ontology version with no row in docs/architecture/ontology-releases.md (ADR-A86)"
@@ -750,6 +783,27 @@ run = "mvn -q -f platform/pom.xml -pl sparql-testkit -am package -DskipTests"
 [tasks."check:sparql-testkit"]
 description = "Run the Jena harness self-tests and build its jar (ADR-A125)"
 run = "mvn -q -f platform/pom.xml -pl sparql-testkit -am verify"
+
+[tasks."bootstrap:sparql-testkit-dotnet"]
+description = "Build the test-only dotNetRDF Leviathan harness, the engine of tools/testing/dotnetrdf, the fourth engine of the conformance runs (ADR-A157). Pins the .NET SDK on this task alone and restores from the committed lock file, so a restore that would change it fails. Not part of bootstrap. Tests that need the kit skip without it"
+tools = { dotnet = "10.0" }
+dir = "{{config_root}}/platform/sparql-testkit-dotnet"
+env = { DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1", MSBUILDDISABLENODEREUSE = "1" }
+# One command per entry. A multi-line run string runs only its first line under cmd.exe on Windows.
+run = [
+  "dotnet restore src/SparqlTestkit/SparqlTestkit.csproj --locked-mode",
+  "dotnet build src/SparqlTestkit/SparqlTestkit.csproj -c Release --no-restore",
+]
+
+[tasks."check:sparql-testkit-dotnet"]
+description = "Run the dotNetRDF harness self-tests and build it (ADR-A157). Restores from the lock files and fails if a restore would change one"
+tools = { dotnet = "10.0" }
+dir = "{{config_root}}/platform/sparql-testkit-dotnet"
+env = { DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1", MSBUILDDISABLENODEREUSE = "1" }
+run = [
+  "dotnet restore tests/SparqlTestkit.Tests/SparqlTestkit.Tests.csproj --locked-mode",
+  "dotnet test tests/SparqlTestkit.Tests/SparqlTestkit.Tests.csproj -c Release --no-restore",
+]
 
 [tasks."bootstrap:mork-transforms"]
 description = "Build the MORK transform backends jar, Saxon-HE for XSLT and Bazaarvoice JOLT for JOLT chains (ADR-A148). Tests that need it skip without it"

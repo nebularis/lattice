@@ -30,7 +30,7 @@ mise run check:persistence-store-probes
 STORE_PROBES_QUICK=1 mise run check:persistence-store-probes   # 20 graphs of 500 triples
 ```
 
-It is never a dependency of `check`. It runs rdflib and Oxigraph, and Jena when `tools/testing/jena` is importable and its `available()` is true, and prints a note when Jena is skipped. To measure another Oxigraph release, install it outside the repository and put it first on `sys.path`.
+It is never a dependency of `check`. It runs rdflib and Oxigraph, and Jena and dotNetRDF when `tools/testing/jena` and `tools/testing/dotnetrdf` are importable and each `available()` is true, and prints a note for each one skipped. To measure another Oxigraph release, install it outside the repository and put it first on `sys.path`.
 
 ```bash
 mise exec -- python -m pip install --target "$SCRATCH/ox" pyoxigraph==0.5.12

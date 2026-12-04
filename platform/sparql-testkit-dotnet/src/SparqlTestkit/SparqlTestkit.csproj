@@ -1,0 +1,14 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SparqlTestkit</AssemblyName>
+    <RootNamespace>Lattice.SparqlTestkit</RootNamespace>
+    <Description>Test-only dotNetRDF Leviathan harness: in-memory datasets driven over standard input and output, so Python tests can run SPARQL on dotNetRDF (ADR-A157, ADR-A125). No product module may depend on it.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- One exact version. Core holds the Leviathan engine, the in-memory store and the parsers. No reasoners, storage connectors or Pull engine. -->
+    <PackageReference Include="dotNetRdf.Core" Version="[3.5.2]" />
+    <InternalsVisibleTo Include="SparqlTestkit.Tests" />
+  </ItemGroup>
+</Project>

@@ -484,9 +484,9 @@ def test_h2_5_t42_count_distinct_counts_xsd_long_and_xsd_integer_terms_apart_on_
         '"2"^^<http://www.w3.org/2001/XMLSchema#long> } }'
     )
     (stored,) = _scalar(ds, "SELECT (COUNT(DISTINCT ?o) AS ?n) WHERE { GRAPH <urn:g> { <urn:s> <urn:p> ?o } }")
-    assert int(stored) == (3 if engines.CURRENT in ("rdflib", "jena") else 2)  # Jena keeps the datatype and counts terms (TSD-52)
+    assert int(stored) == (3 if engines.CURRENT in ("rdflib", "jena", "dotnetrdf") else 2)  # Jena and dotNetRDF keep the datatype and count terms (TSD-52)
     (valued,) = _scalar(ds, 'SELECT (COUNT(DISTINCT ?o) AS ?n) WHERE { VALUES ?o { "1"^^<http://www.w3.org/2001/XMLSchema#long> "1"^^<http://www.w3.org/2001/XMLSchema#integer> } }')
-    assert int(valued) == (2 if engines.CURRENT in ("rdflib", "jena") else 1)
+    assert int(valued) == (2 if engines.CURRENT in ("rdflib", "jena", "dotnetrdf") else 1)
 
 
 @pytest.mark.conformance

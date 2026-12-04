@@ -52,6 +52,10 @@ playwright-report/
 **/target/
 *.class
 
+# .NET build output (the test-only dotNetRDF kit, ADR-A157)
+platform/sparql-testkit-dotnet/**/bin/
+platform/sparql-testkit-dotnet/**/obj/
+
 # Python bytecode, environments, packaging metadata, and test output
 __pycache__/
 *.py[cod]

@@ -2,7 +2,7 @@
 # NB: This module has been produced using GenAI
 
 """
-The profile read set's dependence on ``?decision`` never being unbound, on rdflib, Oxigraph and Jena (TSD-60, TSD-61, MSC-3).
+The profile read set's dependence on ``?decision`` never being unbound, on rdflib, Oxigraph, Jena and dotNetRDF (TSD-60, TSD-61, MSC-3, ADR-A157).
 
 ``mork_compilers.sparql_backend._read_set`` aggregates ``IF(?decision = "...", ...)`` over a record's per-value rows (audit items
 4 to 6 of the C9b3 aggregate-errors Validation Pack). A row whose ``?decision`` is unbound makes that aggregate an error, which is
@@ -37,15 +37,16 @@ AGGREGATES = {
 }
 
 EXPECTED = {
-    # (form, aggregate): {engine: result}
-    ("ordering", "flag"): {"rdflib": "2", "oxigraph": "unbound", "jena": "unbound"},
-    ("ordering", "missing flag"): {"rdflib": "2", "oxigraph": "unbound", "jena": "unbound"},
-    ("ordering", "reason"): {"rdflib": "z", "oxigraph": "unbound", "jena": "unbound"},
-    ("ordering", "coalesced"): {"rdflib": "2", "oxigraph": "1", "jena": "1"},
-    ("arithmetic", "flag"): {"rdflib": "raises AttributeError", "oxigraph": "unbound", "jena": "unbound"},
-    ("arithmetic", "missing flag"): {"rdflib": "raises AttributeError", "oxigraph": "unbound", "jena": "unbound"},
-    ("arithmetic", "reason"): {"rdflib": "no row", "oxigraph": "unbound", "jena": "unbound"},
-    ("arithmetic", "coalesced"): {"rdflib": "1", "oxigraph": "1", "jena": "1"},
+    # (form, aggregate): {engine: result}. dotNetRDF gives 0 or unbound in every form, because a BIND that follows a VALUES block does not see the
+    # block's variable, so ?decision is never bound (TSD-85). It is not the engine's reading of the error
+    ("ordering", "flag"): {"rdflib": "2", "oxigraph": "unbound", "jena": "unbound", "dotnetrdf": "0"},
+    ("ordering", "missing flag"): {"rdflib": "2", "oxigraph": "unbound", "jena": "unbound", "dotnetrdf": "0"},
+    ("ordering", "reason"): {"rdflib": "z", "oxigraph": "unbound", "jena": "unbound", "dotnetrdf": "unbound"},
+    ("ordering", "coalesced"): {"rdflib": "2", "oxigraph": "1", "jena": "1", "dotnetrdf": "0"},
+    ("arithmetic", "flag"): {"rdflib": "raises AttributeError", "oxigraph": "unbound", "jena": "unbound", "dotnetrdf": "0"},
+    ("arithmetic", "missing flag"): {"rdflib": "raises AttributeError", "oxigraph": "unbound", "jena": "unbound", "dotnetrdf": "0"},
+    ("arithmetic", "reason"): {"rdflib": "no row", "oxigraph": "unbound", "jena": "unbound", "dotnetrdf": "unbound"},
+    ("arithmetic", "coalesced"): {"rdflib": "1", "oxigraph": "1", "jena": "1", "dotnetrdf": "0"},
 }
 
 
@@ -87,8 +88,20 @@ class ReadSetTests(unittest.TestCase):
                 self.assertEqual(per_engine["oxigraph"], per_engine["jena"])
 
     def test_a_coalesced_decision_gives_one_answer_where_the_error_is_arithmetic(self) -> None:
-        # MSC3-13: COALESCE(?decision, "") counts the row as none of the outcomes on all three engines
-        self.assertEqual(set(EXPECTED[("arithmetic", "coalesced")].values()), {"1"})
+        # MSC3-13: COALESCE(?decision, "") counts the row as none of the outcomes on rdflib, Oxigraph and Jena. dotNetRDF gives 0 (TSD-85)
+        self.assertEqual({v for e, v in EXPECTED[("arithmetic", "coalesced")].items() if e != "dotnetrdf"}, {"1"})
+        self.assertEqual(EXPECTED[("arithmetic", "coalesced")]["dotnetrdf"], "0")
+
+    def test_dotnetrdf_does_not_show_a_bind_the_variable_of_a_values_block_before_it(self) -> None:
+        # MSC3-17: TSD-85, the cause of the dotNetRDF column above. the translation of a group (§18.2.2) joins the VALUES block in the order the group gives, so a BIND after it sees ?c
+        if "dotnetrdf" not in ENGINES:
+            self.skipTest("dotNetRDF is not available here")
+        text = "SELECT ?d WHERE { VALUES ?c { 7 } BIND(?c + 1 AS ?d) }"
+        for engine in ENGINES:
+            with self.subTest(engine=engine):
+                rows = run_query(Graph(), text, engine)
+                value = rows[0].asdict().get("d") if rows else None
+                self.assertEqual(value, None if engine == "dotnetrdf" else Literal(8))
 
     def test_rdflib_orders_a_string_against_a_number_where_the_others_raise_an_error(self) -> None:
         # MSC3-14: TSD-61

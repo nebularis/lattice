@@ -254,6 +254,16 @@ The test suite includes:
 - **`test_architecture.py`** — the Python equivalent of an ArchUnit rule: no module imports a Mustache library, the package ships no template file, and no wall-clock call exists in any resolution-critical module.
 - **`test_h2_9.py`** — Mustache retired (H2.9): `dal:SnapshotPerRevision` refused for a composite family written in place, the receipt-only composite writes gone, the template id the builder's identity, and the one-pass slot filling.
 
+### Tests that are expected to fail on one engine
+
+An engine that departs from SPARQL 1.1 can fail a test that the others pass. The departure is a finding in the [store-discovery record](../../docs/architecture/triple-store-discovery.md), and the test is a strict expected failure on that engine in `tests/engine_expectations.py`. The table is keyed by engine and then by the test's id without the engine, `test_builders.py::test_x[guards]`, and each row names the findings that explain it and, where it is worth stating, the exception type the failure raises. `conftest.py` marks the test on its engine alone, so it still runs and must pass on the others.
+
+To add a row, run the suite on the engine, copy the id of each failing test from the report with the engine left out, and give it the `TSD-nn` of the finding that causes it. Where no finding explains the failure, write one first (skill `lattice-probing`), since a row with no finding is refused. A test that checks several cases and fails for some of them is split with `pytest.mark.parametrize`, so that only the failing cases carry a row. A test that ends up with an engine of its own result asserts it with `_pick` and `engines.CURRENT`, and needs no row.
+
+To remove a row, delete it when the engine is fixed or the finding no longer holds. A test that starts to pass on its engine fails the run as an unexpected pass, which names the row to remove. A row for a test that was renamed or whose parameters changed is refused at collection, as is a row that names a finding that does not head the record or an engine we do not have. The checks hold for every engine whichever one runs, and under `-n`, where the message is the failure of the first test.
+
+A test with no `engine` parameter runs on `engines.CURRENT`, the first engine of `PERSISTENCE_ENGINES`, so its row takes effect only in a run that starts with that engine. `mise run check:persistence-conformance` runs rdflib, Oxigraph, Jena and dotNetRDF, and `PERSISTENCE_ENGINES=dotnetrdf` runs one.
+
 ### The contract of an operation (formal-methods H2.6 and H2.7)
 
 `persistence.contract.contract_of` reads an operation and returns its logical kind, its builder version, whether its parameter guard is on, its

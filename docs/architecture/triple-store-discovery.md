@@ -2,9 +2,9 @@
 
 # Triple-store discovery
 
-The project's record of how each triple store behaves lives in the Вивід domain `triple-stores`, in [findings.md](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.0/findings.md) at tag `v0.1.0`, with the query-writing rules RDF-1 to RDF-30 in [query-standards.md](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.0/query-standards.md) and [query-rules.md](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.0/query-rules.md) at the same tag, and this page says what each finding means for LATTICE, keyed to the domain's identifiers ([ADR-A152](decisions/ADR-A152-vyvid-adoption.md) decision 7). The identifiers TSD-nn and the standards STD-026 to STD-054 and STD-279 LATTICE's documents cite resolve to the domain by the moves `vyvid.toml` declares.
+The project's record of how each triple store behaves lives in the Вивід domain `triple-stores`, in [findings.md](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md), which each entry below links at the tag that first held it, `v0.1.0` or `v0.1.1`, with the query-writing rules RDF-1 to RDF-30 in [query-standards.md](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.0/query-standards.md) and [query-rules.md](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.0/query-rules.md) at the same tag, and this page says what each finding means for LATTICE, keyed to the domain's identifiers ([ADR-A152](decisions/ADR-A152-vyvid-adoption.md) decision 7). The identifiers TSD-nn and the standards STD-026 to STD-054 and STD-279 LATTICE's documents cite resolve to the domain by the moves `vyvid.toml` declares.
 
-To read one, `mise run graph:ask -- read TSD-nn` prints a finding, and `mise run graph:ask -- find <the behaviour> --kind discovery` finds the ones that touch a behaviour. A new finding is recorded in the domain, skill `lattice-probing`, never here. The index reads the domain's clone as it stands, which may be ahead of `v0.1.0`, so `read` can show a finding's newer text than the tagged file this page links, until the binding pins the domain to a tag (TD-148).
+To read one, `mise run graph:ask -- read TSD-nn` prints a finding, and `mise run graph:ask -- find <the behaviour> --kind discovery` finds the ones that touch a behaviour. A new finding is recorded in the domain, skill `lattice-probing`, never here. The index reads the domain's clone as it stands, which may be ahead of the latest tag, so `read` can show a finding's newer text than the tagged file this page links, until the binding pins the domain to a tag (TD-148).
 
 ## The findings
 
@@ -549,7 +549,7 @@ Nothing in the registers rests on it.
 
 ### TSD-70. No store compares an `owl:rational` literal by value
 
-Recorded in the domain on 2026-11-08, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-70` prints it from the domain's clone.
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-70-no-store-compares-an-owlrational-literal-by-value).
 
 **What it means for LATTICE.** Ledger records an exact share as two integers, `ldg:proportionNumerator` and `ldg:proportionDenominator`, rather than one `owl:rational` (LG-Q6, LG-2), since its runtime shapes compare and sum grants and no store compares the literal. LG2-01 in `tools/test_ledger.py` runs the probe on each engine present, so an engine that starts comparing by value fails there.
 
@@ -557,7 +557,7 @@ Nothing in the registers rests on it.
 
 ### TSD-71. An `OPTIONAL` join and a `UNION` that stands for it cost differently on each engine
 
-Recorded in the domain on 2026-11-11, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-71` prints it from the domain's clone.
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-71-an-optional-join-and-a-union-that-stands-for-it-cost-differently-on-each-engine).
 
 **What it means for LATTICE.** A ledger read that counts only the credits an account accepts joins to a credit's kind, an optional property. `benchmark/ledger-credit-kinds/` reads with `OPTIONAL` on rdflib and Jena and with `UNION` on Oxigraph, since each form costs 4 to 6 times the plain read on one engine. The `UNION` form as first written dropped a credit with no kind, which the ledger allows on a path where every account accepts all kinds, and LG-15 corrects and re-measures it (LG-Q10, LG-14, LG-15).
 
@@ -587,7 +587,7 @@ Recorded in the domain on 2026-11-16, after `v0.1.0`. `mise run graph:ask -- rea
 
 ### TSD-76. Jena overwrites a time set in advance for `NOW()`, once for each operation of an update request
 
-Recorded in the domain on 2026-11-19, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-76` prints it from the domain's clone.
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-76-jena-overwrites-a-time-set-in-advance-for-now-once-for-each-operation-of-an-update-request).
 
 **What it means for LATTICE.** The generated persistence writes read `NOW()` for the month of the receipt and event graphs and for stored times, so on Jena they cannot be replayed at a stated time, and the operations of one request record times milliseconds apart (TD-256). The studio's simulator replaces each `NOW()` in the parsed update with the step's stated time and shows the update as it ran (SVA-P3). `NowPinningProbeTest` in `platform/config-studio-transforms` runs the probe, so a Jena that starts honouring a stated time fails there.
 
@@ -595,7 +595,7 @@ TD-256 rests on it.
 
 ### TSD-77. A decimal sum or product keeps its scale on rdflib and is canonical on Oxigraph
 
-Recorded in the domain on 2026-11-24, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-77` prints it from the domain's clone.
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-77-a-decimal-sum-or-product-keeps-its-scale-on-rdflib-and-is-canonical-on-oxigraph).
 
 **What it means for LATTICE.** A projection's derived value, compiled by `mork_rdf`, is the same value on both engines and a different term, so `mork_rdf`'s tests compare derived decimals as values, and any digest over a derived decimal is taken of a canonical form LATTICE writes, never of the engine's term.
 
@@ -603,7 +603,7 @@ Nothing in the registers rests on it.
 
 ### TSD-78. A float or double divided by zero is unbound on rdflib and infinity on Oxigraph
 
-Recorded in the domain on 2026-11-24, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-78` prints it from the domain's clone.
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-78-a-float-or-double-divided-by-zero-is-unbound-on-rdflib-and-infinity-on-oxigraph).
 
 **What it means for LATTICE.** MORK makes a quotient by zero undefined, so `mork_rdf` divides a float or double only by a divisor that is not zero, which leaves the result unbound on both engines, and a check reports the instance.
 
@@ -611,8 +611,96 @@ Nothing in the registers rests on it.
 
 ### TSD-79. rdflib evaluates a sub-select with the outer query's bindings, where SPARQL evaluates it on its own
 
-Recorded in the domain on 2026-11-24, after `v0.1.0`, so it has no tagged link yet. `mise run graph:ask -- read TSD-79` prints it from the domain's clone.
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-79-rdflib-evaluates-a-sub-select-with-the-outer-querys-bindings-where-sparql-evaluates-it-on-its-own).
 
 **What it means for LATTICE.** `mork_rdf`'s compiled join keeps an instance under at most one match with a grouped sub-select, whose variables are named apart from the outer query's, so it gives the specification's answer on rdflib and Oxigraph alike. A generated query with a sub-select names its own variables apart.
+
+Nothing in the registers rests on it.
+
+### TSD-81. dotNetRDF returns the one empty solution when a filter that names no variable is in or beside a pattern that matches nothing
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-81-dotnetrdf-returns-the-one-empty-solution-when-a-filter-that-names-no-variable-is-in-or-beside-a-pattern-that-matches-nothing).
+
+**What it means for LATTICE.** A generated guard written with a filter that names no variable fails open on dotNetRDF, since a row stands where there should be none. A guard puts its pattern before its filter, makes the filter name a variable the pattern binds, or tests the engine before it relies on the form. The tests of the persistence suite that meet it are listed in `tools/persistence/tests/engine_expectations.py` under this number.
+
+Nothing in the registers rests on it.
+
+### TSD-82. dotNetRDF returns a language-tagged literal with no text for ENCODE_FOR_URI
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-82-dotnetrdf-returns-a-language-tagged-literal-with-no-text-for-encode_for_uri).
+
+**What it means for LATTICE.** A generated query does not build an IRI or a key with `ENCODE_FOR_URI` on dotNetRDF. The engine's result is not usable, and the conformance probes record it as it is.
+
+Nothing in the registers rests on it.
+
+### TSD-83. dotNetRDF evaluates an aggregate inside an expression once for each solution, and COUNT(DISTINCT) over no rows has no row
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-83-dotnetrdf-evaluates-an-aggregate-inside-an-expression-once-for-each-solution-and-countdistinct-over-no-rows-has-no-row).
+
+**What it means for LATTICE.** A generated aggregate keeps its aggregate as the whole of the projected expression, and wraps it in a sub-select or in the consumer, never in the same select, where dotNetRDF would otherwise repeat the row. A count of distinct values that a `HAVING` or a test reads uses `COUNT` without `DISTINCT` where the value is known to be unique, or reads an unbound count as 0 in the consumer.
+
+Nothing in the registers rests on it.
+
+### TSD-84. dotNetRDF skips a row whose value is an error in SUM, MAX, GROUP_CONCAT and COUNT of an expression
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-84-dotnetrdf-skips-a-row-whose-value-is-an-error-in-sum-max-group_concat-and-count-of-an-expression).
+
+**What it means for LATTICE.** An aggregate over a value that may be an error is not read as a signal that a row was in error. The decision-read-set and aggregate-error probes record each form on every engine.
+
+Nothing in the registers rests on it.
+
+### TSD-85. dotNetRDF does not show a BIND the variable of a VALUES block before it
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-85-dotnetrdf-does-not-show-a-bind-the-variable-of-a-values-block-before-it).
+
+**What it means for LATTICE.** A generated query puts a VALUES block in a sub-select or before the group, never as a sibling that a later BIND reads.
+
+Nothing in the registers rests on it.
+
+### TSD-86. dotNetRDF refuses a BIND that follows a triple pattern with no full stop
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-86-dotnetrdf-refuses-a-bind-that-follows-a-triple-pattern-with-no-full-stop).
+
+**What it means for LATTICE.** Generated SPARQL writes a full stop before a BIND, which the other engines accept as well. The driver of the dotNetRDF kit does so in `quads()`.
+
+Nothing in the registers rests on it.
+
+### TSD-87. dotNetRDF divides two integers to an integer when the division is exact
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-87-dotnetrdf-divides-two-integers-to-an-integer-when-the-division-is-exact).
+
+**What it means for LATTICE.** A projection's derived value of a division is the same number and a different term on dotNetRDF, as TSD-77 shows for a decimal sum, so a comparison is made as values and a digest is taken of a canonical form LATTICE writes.
+
+Nothing in the registers rests on it.
+
+### TSD-88. dotNetRDF never passes the filter of an OPTIONAL that names a variable bound by a BIND over an unbound variable
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-88-dotnetrdf-never-passes-the-filter-of-an-optional-that-names-a-variable-bound-by-a-bind-over-an-unbound-variable).
+
+**What it means for LATTICE.** A generated optional part with a filter does not name a variable that a `BIND` over a possibly unbound variable introduces, on dotNetRDF. It moves the condition into the pattern, or binds the variable to a constant where it can. The persistence suite lists the tests it fails under this number in `tools/persistence/tests/engine_expectations.py`.
+
+Nothing in the registers rests on it.
+
+### TSD-89. dotNetRDF refuses a BIND over an unbound variable when a later pattern uses the variable the BIND introduces
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-89-dotnetrdf-refuses-a-bind-over-an-unbound-variable-when-a-later-pattern-uses-the-variable-the-bind-introduces).
+
+**What it means for LATTICE.** A generated query does not put a pattern that uses a bound variable after the `BIND` that introduces it, on dotNetRDF. It binds the variable in a sub-select, or with `VALUES`, and joins the pattern to that. The persistence suite lists the tests that raise it under this number in `tools/persistence/tests/engine_expectations.py`.
+
+Nothing in the registers rests on it.
+
+### TSD-90. dotNetRDF matches a node after an earlier step of a sequence path of three steps or more that ends in an optional step, when the object is bound
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-90-dotnetrdf-matches-a-node-after-an-earlier-step-of-a-sequence-path-of-three-steps-or-more-that-ends-in-an-optional-step-when-the-object-is-bound).
+
+**What it means for LATTICE.** A generated guard over a path of three steps or more that ends in an optional or repeated step uses `MINUS`, or a sub-select that leaves the object free and filters outside it, on dotNetRDF, and never `FILTER NOT EXISTS` or `VALUES` over the path. The persistence suite lists the tests it fails under this number in `tools/persistence/tests/engine_expectations.py`.
+
+Nothing in the registers rests on it.
+
+### TSD-91. dotNetRDF adds no solution for an empty group that is a branch of a UNION when the other branch has solutions
+
+[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-91-dotnetrdf-adds-no-solution-for-an-empty-group-that-is-a-branch-of-a-union-when-the-other-branch-has-solutions).
+
+**What it means for LATTICE.** A generated union does not rely on an empty branch for the case where nothing matched, on dotNetRDF. It states that case as a branch with a `BIND` or a `VALUES` row. The persistence suite lists the tests it fails under this number in `tools/persistence/tests/engine_expectations.py`.
 
 Nothing in the registers rests on it.

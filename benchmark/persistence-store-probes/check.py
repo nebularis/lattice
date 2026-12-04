@@ -19,7 +19,7 @@ time over 100 graphs divided by the time over one. About 1 means the engine read
 **Pass criterion.** Every form returns the triple count of the graph, on every engine and size. A wrong count fails the check.
 **Time never fails it.** The ratios go to `report.md` and `report.json` here, which are generated and git-ignored.
 
-Engines: rdflib and Oxigraph, plus Jena when `tools/testing/jena` is importable and `available()`. TSD-40's path forms are not here,
+Engines: rdflib and Oxigraph, plus Jena and dotNetRDF when `tools/testing/jena` and `tools/testing/dotnetrdf` are importable and `available()` (ADR-A157, decision 6). TSD-40's path forms are not here,
 since they need the ledger store.
 
 Run `mise run check:persistence-store-probes`. `STORE_PROBES_QUICK=1` uses 20 graphs of 500 triples."""
@@ -157,6 +157,31 @@ class JenaEngine:
         return int(self.store.select(query)[0]["n"].value)
 
 
+class DotNetRdfEngine:
+    """dotNetRDF's Leviathan engine through `tools/testing/dotnetrdf`, loaded and queried with the SPARQL its `DotNetRdfStore` runs. The version it states is the
+    release the kit pins and the .NET runtime it ran on (ADR-A157, decision 6)."""
+
+    name = "dotnetrdf"
+
+    @staticmethod
+    def version() -> str:
+        import lattice_testing_dotnetrdf as dotnetrdf
+
+        return f"{dotnetrdf.VERSION} on .NET {dotnetrdf.runtime_version()}"
+
+    def __init__(self, graphs: int, triples: int) -> None:
+        import lattice_testing_dotnetrdf as dotnetrdf
+
+        self.store = dotnetrdf.DotNetRdfStore()
+        for i in range(graphs):
+            for start in range(0, triples, 1000):
+                rows = " ".join(f'<urn:s{j}> <urn:p> {j} .' for j in range(start, min(start + 1000, triples)))
+                self.store.update(f"INSERT DATA {{ GRAPH <urn:g:{i}> {{ {rows} }} }}")
+
+    def count(self, query: str) -> int:
+        return int(self.store.select(query)[0]["n"].value)
+
+
 def available_engines(notes: list[str] | None = None) -> list[type]:
     engines: list[type] = [RdflibEngine]
     try:
@@ -176,11 +201,26 @@ def available_engines(notes: list[str] | None = None) -> list[type]:
     except Exception as error:  # an absent or half-built package is a skip, never a failure
         if notes is not None:
             notes.append(f"jena skipped, {type(error).__name__}")
+    try:
+        sys.path.insert(0, str(catalogue_src("dotnetrdf")))
+        import lattice_testing_dotnetrdf as dotnetrdf
+
+        if dotnetrdf.available():
+            engines.append(DotNetRdfEngine)
+        elif notes is not None:
+            notes.append("dotnetrdf skipped, lattice_testing_dotnetrdf.available() is false")
+    except Exception as error:  # an absent or half-built package is a skip, never a failure
+        if notes is not None:
+            notes.append(f"dotnetrdf skipped, {type(error).__name__}")
     return engines
 
 
+def catalogue_src(package: str) -> Path:
+    return CATALOGUE.root / CATALOGUE.area("tools") / "testing" / package / "src"
+
+
 def catalogue_jena_src() -> Path:
-    return CATALOGUE.root / CATALOGUE.area("tools") / "testing" / "jena" / "src"
+    return catalogue_src("jena")
 
 
 # ---- running ---------------------------------------------------------------------------------------------------------------
