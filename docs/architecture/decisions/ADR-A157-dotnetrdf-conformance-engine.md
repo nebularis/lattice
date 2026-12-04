@@ -53,5 +53,5 @@ Decision 5 asked that a divergence be a finding and an expectation. The engine p
 4. **A test that checks several cases is split** before it gets a row, so that a case which passes on the engine stays checked.
 5. **A test that asserts an engine's own correct result** keeps the mechanism it has, the choice of an expected value by the current engine, and takes no row. The table is for a departure from the specification.
 6. **dotNetRDF joins `check:persistence-conformance`** with the table in place.
-7. **The generator's forms are not changed by this slice.** Five of the eight causes have a form that all four engines read alike. Changing the generated updates to those forms is slice MSA-F18 of the `multi-store-architecture` unit, where each form is measured on the other engines first, and each row it makes pass is removed there.
+7. **The generator's forms are not changed by this slice.** Five of the eight causes have a form that all four engines read alike. Changing the generated updates to those forms is a slice of the `multi-store-architecture` unit, planned among its fixes to running code, where each form is measured on the other engines first, and each row it makes pass is removed there.
 
