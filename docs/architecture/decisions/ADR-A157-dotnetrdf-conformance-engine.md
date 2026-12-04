@@ -43,7 +43,9 @@ The wider questions of the `dotnet-services` unit, where product .NET code lives
 - **Pin the SDK for everyone.** Simpler to describe, and every contributor then downloads an SDK that only the conformance run uses.
 - **Wait for the unit's own decision record.** The questions it answers are wider and open, and this evidence informs two of them.
 
-## Addendum, 2026-12-04, proposed: expected failures in the persistence suite
+## Addendum, 2026-12-04: expected failures in the persistence suite
+
+Accepted by the maintainer, 2026-12-04.
 
 Decision 5 asked that a divergence be a finding and an expectation. The engine probes state an engine's own result for each case, which meets it. The persistence suite asserts one result for every engine, and 117 of its cases fail on dotNetRDF from eight causes, recorded as TSD-81 to TSD-83 and TSD-88 to TSD-91. This addendum says how that suite meets decision 5.
 
