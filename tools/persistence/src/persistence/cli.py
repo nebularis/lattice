@@ -51,7 +51,6 @@ from .compiler import CompileError, compile_targets, compile_to_graph
 from .gaps import as_data, find_gaps
 from .hygiene import VIOLATION, check_prefix_antichain
 from .templatecheck import check_compiled
-from .witness import check_witness_coverage, use_color
 from .instantiate import instantiate_to_directory
 from .namespaces import DAL
 from .recipes import export_recipes
@@ -150,6 +149,10 @@ def cmd_gaps(args: argparse.Namespace) -> int:
 
 
 def cmd_witness(args: argparse.Namespace) -> int:
+    # Imported here and nowhere above. The witness module needs pyshacl and this package's test fixtures, which only a LATTICE checkout
+    # has, and every other subcommand must start with the declared dependencies alone (MSA-F19).
+    from .witness import check_witness_coverage, use_color
+
     try:
         report = check_witness_coverage()
     except ValueError as error:  # a patch fixture that no longer applies to its base
