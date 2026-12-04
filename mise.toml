@@ -342,12 +342,13 @@ description = "Run the persistence profile compiler test suite (resolver, valida
 run = "python -m pytest tools/testing/oxigraph/tests tools/persistence/tests -q -n auto --dist loadgroup -m \"not conformance\""
 env = { PERSISTENCE_ENGINES_REQUIRED = "1" }
 
-# dotNetRDF is not in PERSISTENCE_ENGINES. Its failures here have no per-engine expectation to record them in (TSD-81, TSD-82), so ADR-A157 decision 5 leaves it out of this task until they do.
+# dotNetRDF is in PERSISTENCE_ENGINES. The tests it fails are expected failures in tools/persistence/tests/engine_expectations.py, each with the finding that explains it (ADR-A157 decision 5).
 [tasks."check:persistence-conformance"]
-depends = ["bootstrap:testing-jena"]
-description = "Run the persistence tests on every engine we have (rdflib, Oxigraph and Jena ARQ in memory) and the conformance tests that check:persistence leaves out: the generated SPARQL on rdflib, the hash-seed sweeps and the probes of each engine's behaviour (ADR-A125). Run on demand and before a merge into main, not part of check. A new engine is added to PERSISTENCE_ENGINES here"
+depends = ["bootstrap:testing-jena", "bootstrap:testing-dotnetrdf"]
+description = "Run the persistence tests on every engine we have (rdflib, Oxigraph, Jena ARQ and dotNetRDF in memory) and the conformance tests that check:persistence leaves out: the generated SPARQL on rdflib, the hash-seed sweeps and the probes of each engine's behaviour (ADR-A125). Where an engine departs from SPARQL 1.1 the test is a strict expected failure listed in tools/persistence/tests/engine_expectations.py with its finding, so a passing test that a row names fails the run. Run on demand and before a merge into main, not part of check. Pins the .NET SDK, which starts the dotNetRDF kit. A new engine is added to PERSISTENCE_ENGINES here"
+tools = { dotnet = "10.0" }
 run = "python -m pytest tools/testing/oxigraph/tests tools/persistence/tests -q -n auto --dist loadgroup"
-env = { PERSISTENCE_ENGINES = "rdflib,oxigraph,jena", PERSISTENCE_ENGINES_REQUIRED = "1" }
+env = { PERSISTENCE_ENGINES = "rdflib,oxigraph,jena,dotnetrdf", PERSISTENCE_ENGINES_REQUIRED = "1", DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1" }
 
 [tasks."check:persistence-expected-profiles"]
 description = "Check that the expected compiled profiles under ontology/persistence/test/expected-profiles are what the builders and compile give now (formal-methods H2.6). Fails with the names of the stale files. Part of check:persistence"

@@ -113,6 +113,26 @@ def _require_engines_and_mem_check() -> None:
                                 + ", ".join(f"mise run {t}" for _, t in missing))
 
 
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    """Mark each test that is expected to fail on the engine it runs on as a strict expected failure, with the findings that say why (``engine_expectations.py``).
+    First among the hooks, so the table is read against every test collected, before ``-k`` and ``-m`` leave some out."""
+    import engine_expectations
+
+    try:
+        engine_expectations.apply(items)
+    except pytest.UsageError as error:
+        if not hasattr(config, "workerinput") or not items:
+            raise
+        # A worker of pytest-xdist cannot show a usage error, it only crashes the run. The first test fails with the message instead.
+        message = str(error)
+
+        def refuse():
+            raise AssertionError(message)
+
+        items[0].runtest = refuse
+
+
 @pytest.fixture(params=__import__("engines").ENGINES)
 def engine(request):
     """The engine a test that opts in with ``engines.each_engine`` runs on, one of the names ``PERSISTENCE_ENGINES`` gives (Oxigraph when

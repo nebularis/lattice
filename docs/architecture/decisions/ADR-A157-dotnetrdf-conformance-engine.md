@@ -42,3 +42,16 @@ The wider questions of the `dotnet-services` unit, where product .NET code lives
 - **Reach dotNetRDF from Python in process**, through a .NET bridge. It ties the Python environment to a runtime and breaks the isolation the pipe gives (ADR-A83).
 - **Pin the SDK for everyone.** Simpler to describe, and every contributor then downloads an SDK that only the conformance run uses.
 - **Wait for the unit's own decision record.** The questions it answers are wider and open, and this evidence informs two of them.
+
+## Addendum, 2026-12-04, proposed: expected failures in the persistence suite
+
+Decision 5 asked that a divergence be a finding and an expectation. The engine probes state an engine's own result for each case, which meets it. The persistence suite asserts one result for every engine, and 117 of its cases fail on dotNetRDF from eight causes, recorded as TSD-81 to TSD-83 and TSD-88 to TSD-91. This addendum says how that suite meets decision 5.
+
+1. **One table of expected failures.** `tools/persistence/tests/engine_expectations.py` holds a row for each test that fails on one engine, keyed by the engine and the test, and each row names the findings that explain the failure and, where it can be stated, the exception the failure raises.
+2. **A row is a strict expected failure on its engine alone.** A test that starts to pass there fails the run, so a row is removed when its cause is gone. A test that fails with another exception fails the run as well.
+3. **A row is refused** where it names no finding, a finding that does not head the store-discovery record, an engine we do not have, or a test that no longer exists.
+4. **A test that checks several cases is split** before it gets a row, so that a case which passes on the engine stays checked.
+5. **A test that asserts an engine's own correct result** keeps the mechanism it has, the choice of an expected value by the current engine, and takes no row. The table is for a departure from the specification.
+6. **dotNetRDF joins `check:persistence-conformance`** with the table in place.
+7. **The generator's forms are not changed by this slice.** Five of the eight causes have a form that all four engines read alike. Changing the generated updates to those forms is slice MSA-F18 of the `multi-store-architecture` unit, where each form is measured on the other engines first, and each row it makes pass is removed there.
+
