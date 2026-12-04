@@ -22,6 +22,7 @@ The sketch's main findings are that the contract leaves much of the wire to the 
 |---|---|---|---|
 | DN-0 | probes of each .NET equivalent, and the engine spike: SaxonCS-HE, Jolt.Net, and a simulation on Jena through a server against dotNetRDF in memory | planned | DN-Q1 |
 | DN-0k | a decision record, Proposed, and then dotNetRDF in memory as a fourth engine of the conformance runs and of the benchmarks that take an engine list, behind a test-only kit | built 2026-12-04 |  |
+| DN-0p | the design-time compilers installed from the tree at a tag and run over a configuration that is not LATTICE's | planned |  |
 | DN-1 | a decision record on layout, toolchain, the level of all, parity and the reference, with analyzers as checks and an empty solution that builds | planned | DN-0 |
 | DN-2a | the write wire as files: a schema for commands and replies, the limits, rules and name schemes as tables | planned | `studio-visual-authoring` merged |
 | DN-2b | the HTTP wire as files: an OpenAPI document, the kind and target tables, the MCP catalogue, a table of refusals | planned | DN-2a |
@@ -66,3 +67,4 @@ The sketch's main findings are that the contract leaves much of the wire to the 
 - 2026-12-03: DN-0k marked building again. The 117 persistence cases that fail on dotNetRDF were classified into eight causes, four of them new. The maintainer agreed to record the new findings with probes, and to give the persistence suite a table of expected failures keyed by engine and test, each row naming its findings.
 - 2026-12-04: DN-0k built again. dotNetRDF is in the persistence conformance task with a table of expected failures, 129 rows, each naming its findings. TSD-88 to TSD-91 are new and TSD-81 is wider. The four-engine run passed with 120 expected failures and none unexpected. An addendum to ADR-A157 is proposed. The generator's forms are a slice of `multi-store-architecture`, planned on that unit's branch among its fixes to running code.
 - 2026-12-04: the maintainer accepted the addendum of 2026-12-04 to ADR-A157. The domain holds TSD-81 to TSD-91 at its tag `v0.1.1`, and the identifier check passes with no hook skipped.
+- 2026-12-04: slice DN-0p planned at the maintainer's decision, for the first item of section 7 of the architecture description sketch. A first reading found the persistence compiler already a package whose command takes its configuration as paths, with the repository catalogue used by its build wrapper alone. It was not run from an install outside a checkout, and no other compiler was read.
