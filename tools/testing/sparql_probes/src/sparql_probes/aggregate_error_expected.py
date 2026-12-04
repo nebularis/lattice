@@ -1433,11 +1433,16 @@ EXPECTED = {
 
 def _finding(name: str, value: str) -> str:
     """The finding that records why a dotNetRDF cell differs from Jena's (ADR-A157, decision 5). TSD-83 is an aggregate inside an expression and a
-    count over no rows, TSD-84 every other cell, where dotNetRDF skips or blanks a row whose value is an error where the specification
-    makes the aggregate an error."""
+    count over no rows. TSD-84 is ``SUM`` and ``GROUP_CONCAT``, where dotNetRDF skips a row whose value is an error and the specification makes the
+    aggregate an error. TSD-43 is every other cell, where dotNetRDF does not depart: ``MAX`` and ``MIN``, which the specification leaves to two
+    readings, and a ``COUNT`` of ``STR`` of a blank node, where dotNetRDF removes the error as the specification asks and Jena returns the label."""
     if value == "none" or name.startswith("groups | c detect") or "COUNT(DISTINCT ?x)" in name:
         return "TSD-83"
-    return "TSD-84"
+    if name.endswith("| empty"):
+        return "TSD-43"  # no row at all, so no row is skipped: the difference is Jena's GROUP_CONCAT(DISTINCT) over an empty group
+    if "SUM" in name or "GROUP_CONCAT" in name:
+        return "TSD-84"
+    return "TSD-43"
 
 
 DIVERGENCES: dict[str, dict[str, str]] = {

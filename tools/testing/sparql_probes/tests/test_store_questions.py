@@ -227,7 +227,7 @@ class ParsingTests(unittest.TestCase):
     def test_max_and_min_over_a_group_with_an_unbound_row(self) -> None:
         # MSC5-11: TSD-Q21's remainder. Max over {2, no value}: rdflib 2, Oxigraph and Jena unbound. Min over the same: unbound on Oxigraph and Jena
         q = "SELECT (MAX(?y) AS ?mx) (MIN(?y) AS ?mn) WHERE { VALUES ?y { 2 UNDEF } }"
-        # dotNetRDF skips the row with no value as rdflib does for Max, and Min is unbound (TSD-84)
+        # dotNetRDF skips the row with no value as rdflib does for Max, and Min is unbound, one of the two readings the specification allows (TSD-43)
         expected = {"oxigraph": (None, None), "jena": (None, None), "dotnetrdf": (integer(2), None)}
         for engine in ENGINES:
             with self.subTest(engine=engine):

@@ -641,11 +641,11 @@ Nothing in the registers rests on it.
 
 Nothing in the registers rests on it.
 
-### TSD-84. dotNetRDF skips a row whose value is an error in SUM, MAX, GROUP_CONCAT and COUNT of an expression
+### TSD-84. dotNetRDF skips a row whose value is an error in SUM and GROUP_CONCAT, where the specification makes the aggregate an error
 
-[The finding at v0.1.1](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.1/findings.md#tsd-84-dotnetrdf-skips-a-row-whose-value-is-an-error-in-sum-max-group_concat-and-count-of-an-expression).
+[The finding at v0.1.2](https://github.com/nebularis/vyvid-triple-stores/blob/v0.1.2/findings.md#tsd-84-dotnetrdf-skips-a-row-whose-value-is-an-error-in-sum-and-group_concat-where-the-specification-makes-the-aggregate-an-error). Its first text, at `v0.1.1`, also named `MAX` and `COUNT` of an expression, and was corrected on 2026-12-04.
 
-**What it means for LATTICE.** An aggregate over a value that may be an error is not read as a signal that a row was in error. The decision-read-set and aggregate-error probes record each form on every engine.
+**What it means for LATTICE.** A `SUM` or a `GROUP_CONCAT` over a value that may be an error is not read as a signal that a row was in error, on dotNetRDF as on rdflib. A `COUNT` of an expression leaves out the rows whose expression has no value on dotNetRDF and Jena, which is what the specification asks, and `MAX` and `MIN` are left to two readings (TSD-43). The decision-read-set and aggregate-error probes record each form on every engine, and name TSD-43 for a cell where dotNetRDF differs from Jena and does not depart.
 
 Nothing in the registers rests on it.
 
