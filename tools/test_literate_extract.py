@@ -341,3 +341,59 @@ def test_isabelle_marker_renders_python_and_is_not_written_out() -> None:
 def test_isabelle_marker_needs_reference_root() -> None:
     with pytest.raises(ValueError, match="reference-root"):
         plan(parse_blocks(_mixed_readme(("isabelle-spec", KERNEL_TABLE))), "x", [], proofs_root="tools/proofs")
+
+
+# ---- OD-RC4c: an author's mistake is one line with a README path and a line, and a fault in the tool still raises ----
+
+
+def _fence_line(text: str, needle: str) -> int:
+    """The 1-based line of the turtle-spec fence that opens the block holding ``needle``."""
+    lines = text.splitlines()
+    inside = next(i for i, content in enumerate(lines) if needle in content)
+    return max(i for i in range(inside) if lines[i] == "```turtle-spec") + 1
+
+
+def _run_main(readme: Path, capsys) -> tuple[int, str]:
+    code = literate_extract.main([str(readme), "--layer", "x", "--root", str(readme.parent)])
+    return code, capsys.readouterr().err
+
+
+def test_rc4c_01_a_malformed_marker_is_one_line_with_the_path_and_the_line(tmp_path: Path, capsys) -> None:
+    readme = tmp_path / "README.md"
+    text = "# X\n\n<!-- start: {\"generated\": } -->\n<!-- end -->\n"
+    readme.write_text(text, encoding="utf-8")
+    code, err = _run_main(readme, capsys)
+    line = next(n for n, content in enumerate(text.splitlines(), 1) if '{"generated": }' in content)
+    assert code == 1
+    assert err.startswith(f"AUTHORING {readme}: line {line}: ")
+    assert err.count("\n") == 1 and "Traceback" not in err
+
+
+def test_rc4c_02_differing_spec_versions_name_the_block_that_states_the_second(tmp_path: Path, capsys) -> None:
+    readme = tmp_path / "README.md"
+    text = _readme(HEAD, RUNTIME.format(v="0.3.0"))
+    readme.write_text(text, encoding="utf-8")
+    code, err = _run_main(readme, capsys)
+    line = _fence_line(text, "x-runtime/0.3.0")
+    assert code == 1
+    assert err.startswith(f"AUTHORING {readme}: line {line}: ") and "in unison" in err
+
+
+def test_rc4c_03_a_plan_error_is_an_authoring_error_with_the_line_of_its_block() -> None:
+    text = ('<!-- start: {"output-file": "spec/y.ttl"} -->\n```turtle-spec\n# @output-file "spec/z.ttl"\n'
+            "ex:A a owl:Class .\n```\n<!-- end -->\n")
+    line = text.splitlines().index("```turtle-spec") + 1
+    with pytest.raises(literate_extract.AuthoringError, match=rf"block at line {line}: output-file is given twice"):
+        plan(parse_blocks(text), "x", [])
+
+
+def test_rc4c_04_a_shape_block_without_a_file_the_contract_does_not_expect_names_its_line() -> None:
+    text = "Intro.\n\n```turtle-shapes\nex:S a sh:NodeShape .\n```\n"
+    line = text.splitlines().index("```turtle-shapes") + 1
+    with pytest.raises(literate_extract.AuthoringError, match=rf"^line {line}: 1 turtle-shapes block"):
+        plan(parse_blocks(text), "x", [])
+
+
+def test_rc4c_05_a_plain_fault_is_not_swallowed(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        literate_extract.main([str(tmp_path / "missing.md"), "--layer", "x", "--root", str(tmp_path)])

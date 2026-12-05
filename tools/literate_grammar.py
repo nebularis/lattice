@@ -322,6 +322,7 @@ def read_section_2(readme: Readme, layer: str) -> Header:
     prefixes: Dict[str, str] = {}
     documents: Dict[str, Document] = {}
     people: List[Tuple[str, str]] = []
+    versions: Dict[str, Tuple[str, str]] = {}
     seen = set()
     for paragraph in readme.paragraphs(start, end):
         if not paragraph.is_table:
@@ -346,7 +347,15 @@ def read_section_2(readme: Readme, layer: str) -> Header:
                 target = f"ontology/{layer}/{path}"
                 documents[target] = Document(target, _iri(row[1], number, "ontology IRI"),
                                              _iri(row[2], number, "version IRI"), imports)
-                version_of(documents[target].version_iri)
+                version = version_of(documents[target].version_iri)
+                # One module's spec documents share a version, and so do its vocabulary documents (ADR-A120).
+                first = versions.setdefault(path.split("/")[0], (path, version))
+                if version != first[1]:
+                    raise GrammarError(
+                        f"line {number}: document {path!r} carries version {version} and {first[0]!r} carries "
+                        f"{first[1]}. A module's {'spec' if path.startswith('spec/') else 'vocabulary'} documents "
+                        f"move in unison (ADR-A120)"
+                    )
         elif header in (PEOPLE_COLUMNS, PEOPLE_COLUMNS[:2]):
             kind = "people"
             for number, row in rows:

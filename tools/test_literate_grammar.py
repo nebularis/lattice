@@ -183,6 +183,13 @@ def test_od2_t6_each_document_opens_with_its_own_header_and_takes_its_blocks() -
         extract(_two_documents("0.3.0"))
 
 
+def test_rc4c_01_differing_versions_in_section_2_name_the_row_of_the_second_document() -> None:
+    text = _two_documents("0.3.0")
+    line = next(n for n, content in enumerate(text.splitlines(), 1) if "`spec/x-runtime.ttl`" in content)
+    with pytest.raises(lg.GrammarError, match=rf"^line {line}: document 'spec/x-runtime.ttl' carries version 0.3.0 and 'spec/x.ttl' carries 0.2.0"):
+        extract(text)
+
+
 def test_od2_t7_a_block_for_a_document_section_2_does_not_name_is_refused() -> None:
     text = readme(section6=six(other=f'{FENCE}turtle-spec\n# @output-file "spec/other.ttl"\nex:A a owl:Class .\n{FENCE}'))
     with pytest.raises(ValueError, match="section 2's header table does not name"):

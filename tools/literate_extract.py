@@ -164,6 +164,15 @@ PREFIX_RE = re.compile(r"^@prefix\s.*$", re.MULTILINE)
 VERSION_RE = re.compile(r"owl:versionIRI\s+<[^>]*/(?P<version>\d+\.\d+\.\d+)>")
 
 
+class AuthoringError(ValueError):
+    """A mistake in a README that its author corrects, with the README's line where one block, marker or
+    row caused it. ``main()`` prints it as a message. Any other exception is a fault in the tool."""
+
+
+def _lined(line: int | None, message: str) -> str:
+    return f"line {line}: {message}" if line else message
+
+
 @dataclass(frozen=True)
 class Block:
     """One fenced block, with its tag, its ordinal within that tag, and its body.
@@ -235,10 +244,10 @@ def scan(markdown: str) -> Scan:
         end = at + 1
         while end < len(lines) and not FENCE_END_RE.match(lines[end]):
             if hidden and "-->" in lines[end]:
-                raise ValueError(f"line {end + 1}: '-->' inside a hidden block would end its comment early")
+                raise AuthoringError(f"line {end + 1}: '-->' inside a hidden block would end its comment early")
             end += 1
         if end >= len(lines):
-            raise ValueError(f"Unterminated {tag} block opened at line {at + 1}")
+            raise AuthoringError(f"Unterminated {tag} block opened at line {at + 1}")
         ordinal = counters.get(tag, 0)
         counters[tag] = ordinal + 1
         body = "\n".join(lines[at + 1:end]).rstrip() + "\n"
@@ -269,7 +278,7 @@ def scan(markdown: str) -> Scan:
                 continue
             if REGION_END_RE.match(line):
                 if not open_regions:
-                    raise ValueError(f"line {index + 1}: <!-- end --> closes no region")
+                    raise AuthoringError(f"line {index + 1}: <!-- end --> closes no region")
                 key, value, opened, options = open_regions.pop()
                 regions.append(Region(key, value, opened, index + 1, options))
                 index += 1
@@ -282,7 +291,7 @@ def scan(markdown: str) -> Scan:
                 continue
             hidden = HIDDEN_RE.match(line)
             if hidden is None:
-                raise ValueError(f"line {index + 1}: malformed marker {line.strip()!r} (ADR-A126)")
+                raise AuthoringError(f"line {index + 1}: malformed marker {line.strip()!r} (ADR-A126)")
             output_file = None
             if hidden.group("json"):
                 _, output_file = _marker_json(hidden.group("json"), index, {"output-file": str})
@@ -293,21 +302,21 @@ def scan(markdown: str) -> Scan:
             if inner is None:
                 other = ANY_FENCE_RE.match(lines[index]) if index < len(lines) else None
                 if other and other.group("info").strip().startswith("mermaid"):
-                    raise ValueError(f"line {index + 1}: a mermaid diagram is never hidden (ADR-A126)")
-                raise ValueError(f"line {index + 1}: a hidden block holds one extracted fenced block (ADR-A126)")
+                    raise AuthoringError(f"line {index + 1}: a mermaid diagram is never hidden (ADR-A126)")
+                raise AuthoringError(f"line {index + 1}: a hidden block holds one extracted fenced block (ADR-A126)")
             tag = inner.group("tag")
             if output_file is not None and tag not in EXTRACTED_TO_ONTOLOGY:
-                raise ValueError(f"line {index + 1}: a {tag} block takes no output-file (ADR-A126)")
+                raise AuthoringError(f"line {index + 1}: a {tag} block takes no output-file (ADR-A126)")
             enclosing = region_file(tag)
             if output_file is not None and enclosing is not None:
-                raise ValueError(
+                raise AuthoringError(
                     f"line {index + 1}: output-file is given twice, by the hidden block and by its region (ADR-A126)"
                 )
             index = read_block(index, tag, output_file or enclosing, True)
             while index < len(lines) and not lines[index].strip():
                 index += 1
             if index >= len(lines) or lines[index].strip() != "-->":
-                raise ValueError(f"line {index + 1}: a hidden block ends with a line holding only '-->'")
+                raise AuthoringError(f"line {index + 1}: a hidden block ends with a line holding only '-->'")
             index += 1
             continue
         section = SECTION_RE.match(line)
@@ -316,7 +325,7 @@ def scan(markdown: str) -> Scan:
         prose.append(index + 1)
         index += 1
     if open_regions:
-        raise ValueError(f"the region opened at line {open_regions[-1][2]} is never closed")
+        raise AuthoringError(f"the region opened at line {open_regions[-1][2]} is never closed")
     return Scan(blocks, regions, sections, frozenset(prose), tuple(catalogue_lines))
 
 
@@ -325,7 +334,7 @@ def _skip_fence(lines: Sequence[str], at: int, fence: str) -> int:
     for index in range(at + 1, len(lines)):
         if closing.match(lines[index]):
             return index + 1
-    raise ValueError(f"Unterminated fence opened at line {at + 1}")
+    raise AuthoringError(f"Unterminated fence opened at line {at + 1}")
 
 
 def _skip_comment(lines: Sequence[str], at: int) -> int:
@@ -334,7 +343,7 @@ def _skip_comment(lines: Sequence[str], at: int) -> int:
     for index in range(at + 1, len(lines)):
         if "-->" in lines[index]:
             return index + 1
-    raise ValueError(f"Unterminated HTML comment opened at line {at + 1}")
+    raise AuthoringError(f"Unterminated HTML comment opened at line {at + 1}")
 
 
 def _marker_json(text: str, at: int, allowed: Mapping[str, type]) -> Tuple[str, object]:
@@ -342,14 +351,14 @@ def _marker_json(text: str, at: int, allowed: Mapping[str, type]) -> Tuple[str, 
     try:
         data = json.loads(text)
     except json.JSONDecodeError as error:
-        raise ValueError(f"line {at + 1}: marker JSON does not parse ({error.msg})") from None
+        raise AuthoringError(f"line {at + 1}: marker JSON does not parse ({error.msg})") from None
     if not isinstance(data, dict) or len(data) != 1:
-        raise ValueError(f"line {at + 1}: a marker holds exactly one key, one of {', '.join(allowed)}")
+        raise AuthoringError(f"line {at + 1}: a marker holds exactly one key, one of {', '.join(allowed)}")
     ((key, value),) = data.items()
     if key not in allowed:
-        raise ValueError(f"line {at + 1}: unknown marker key {key!r}, expected one of {', '.join(allowed)}")
+        raise AuthoringError(f"line {at + 1}: unknown marker key {key!r}, expected one of {', '.join(allowed)}")
     if type(value) is not allowed[key]:
-        raise ValueError(f"line {at + 1}: marker key {key!r} takes a {allowed[key].__name__}")
+        raise AuthoringError(f"line {at + 1}: marker key {key!r} takes a {allowed[key].__name__}")
     return key, value
 
 
@@ -364,13 +373,13 @@ def _region_json(text: str, at: int) -> Tuple[str, object, Mapping[str, object]]
         options = {k: v for k, v in data.items() if k != "generated"}
         for key, value in options.items():
             if key not in GENERATED_OPTIONS:
-                raise ValueError(
+                raise AuthoringError(
                     f"line {at + 1}: unknown key {key!r} in a generated region, expected one of {', '.join(GENERATED_OPTIONS)}"
                 )
             if type(value) is not GENERATED_OPTIONS[key]:
-                raise ValueError(f"line {at + 1}: key {key!r} of a generated region takes a {GENERATED_OPTIONS[key].__name__}")
+                raise AuthoringError(f"line {at + 1}: key {key!r} of a generated region takes a {GENERATED_OPTIONS[key].__name__}")
         if "classes" in options and not all(type(c) is str for c in options["classes"]):
-            raise ValueError(f"line {at + 1}: key 'classes' takes a list of CURIEs")
+            raise AuthoringError(f"line {at + 1}: key 'classes' takes a list of CURIEs")
         key, value = _marker_json(json.dumps({"generated": data["generated"]}), at, REGION_KEYS)
         return key, value, options
     key, value = _marker_json(text, at, REGION_KEYS)
@@ -498,7 +507,7 @@ def resolve_truth_table(
                 table[combo] = bindings.get(result, result)
                 break
         else:
-            raise ValueError(f"no clause of a {arity}-ary function matches {combo}")
+            raise AuthoringError(f"no clause of a {arity}-ary function matches {combo}")
     return table
 
 
@@ -576,58 +585,80 @@ def plan(
     last_segment = layer.rsplit("/", 1)[-1]
     default_spec = f"ontology/{layer}/spec/{last_segment}.ttl"
     default_vocab = f"ontology/{layer}/vocab/{last_segment}-vocab.ttl"
+    # Each document's blocks as (line of the fence, body), so an error names the block that caused it.
+    where: Dict[str, List[Tuple[int, str]]] = {}
+
+    def line_of(target: str, pattern: re.Pattern[str] | None = None) -> int | None:
+        return next((line for line, body in where.get(target, []) if pattern is None or pattern.search(body)), None)
+
     spec_docs: Dict[str, List[str]] = {}
     for block in blocks:
         if block.tag == "turtle-spec":
             target, body = _target(block, layer, default_spec)
             spec_docs.setdefault(target, []).append(body)
+            where.setdefault(target, []).append((block.start_line, body))
     vocab_docs: Dict[str, List[str]] = {}
     for block in blocks:
         if block.tag == "turtle-vocab":
             target, body = _target(block, layer, default_vocab, under="vocab/")
             vocab_docs.setdefault(target, []).append(body)
+            where.setdefault(target, []).append((block.start_line, body))
     shape_docs: Dict[str, List[str]] = {}
     positional: List[str] = []
+    positional_lines: List[int] = []
     for block in blocks:
         if block.tag == "turtle-shapes":
             target, body = _target(block, layer, None, under="shapes/")
             if target is None:
                 positional.append(body)
+                positional_lines.append(block.start_line)
             else:
                 shape_docs.setdefault(target, []).append(body)
-    isabelle_parts = [_isabelle_body(b) for b in blocks if b.tag == "isabelle-spec"]
+                where.setdefault(target, []).append((block.start_line, body))
+    isabelle_blocks = [b for b in blocks if b.tag == "isabelle-spec"]
+    isabelle_parts = [_isabelle_body(b) for b in isabelle_blocks]
     isabelle_bodies = [body for body, _ in isabelle_parts]
     table_bodies = [body for body, marked in isabelle_parts if marked]
+    table_line = next((b.start_line for b, (_, marked) in zip(isabelle_blocks, isabelle_parts) if marked), None)
 
     if preambles is not None and positional:
-        raise ValueError(
+        raise AuthoringError(_lined(
+            positional_lines[0],
             f"{len(positional)} turtle-shapes block(s) name no file. In a README in the layout, every shape block "
             f"names its file, and the structural shapes are generated from section 6 (ADR-A126)"
-        )
+        ))
     for path in generated_shapes or {}:
         if path in shape_docs:
-            raise ValueError(f"a shape block names {path}, which is generated from section 6's restrictions")
+            raise AuthoringError(_lined(
+                line_of(path), f"a shape block names {path}, which is generated from section 6's restrictions"))
     if len(positional) != len(shape_targets):
-        raise ValueError(
+        # With no such block there is no line to name, and the README's path is all main() can give.
+        raise AuthoringError(_lined(
+            positional_lines[0] if positional_lines else None,
             f"{len(positional)} turtle-shapes block(s) without an output-file found but "
             f"{len(shape_targets)} shape file(s) in the extraction contract. The README and its "
             f"repository catalogue entry must agree (ADR-A121)"
-        )
+        ))
     if isabelle_bodies and not proofs_root:
-        raise ValueError(
+        raise AuthoringError(_lined(
+            isabelle_blocks[0].start_line,
             "isabelle-spec block(s) found but --proofs-root was not given; "
             "pass --proofs-root tools/proofs to extract them, or remove the "
             "block(s) if this layer has no formalised theory yet"
-        )
+        ))
     fun_clauses = parse_fun_clauses("\n".join(table_bodies))
-    truth_tables = {name: resolve_truth_table(clauses) for name, clauses in fun_clauses.items()}
+    try:
+        truth_tables = {name: resolve_truth_table(clauses) for name, clauses in fun_clauses.items()}
+    except AuthoringError as error:
+        raise AuthoringError(_lined(table_line, str(error))) from None
     if table_bodies and not truth_tables:
         _warn("an isabelle-spec block is marked (* @reference-table *) but holds no fun clause, so no Python is rendered")
     if truth_tables and not reference_root:
-        raise ValueError(
+        raise AuthoringError(_lined(
+            table_line,
             "an isabelle-spec block marked (* @reference-table *) holds fun clause(s) but --reference-root was not given; "
             "pass --reference-root tools/reference to render them as Python, or drop the marker if none is wanted"
-        )
+        ))
 
     outputs: Dict[str, str] = {}
     if preambles is not None:
@@ -635,14 +666,16 @@ def plan(
         # section 2 header row and section 6 compile to, and its blocks follow.
         stray = sorted((set(spec_docs) | set(vocab_docs)) - set(preambles))
         if stray:
-            raise ValueError(f"block(s) go to {', '.join(stray)}, which section 2's header table does not name")
+            raise AuthoringError(_lined(
+                line_of(stray[0]), f"block(s) go to {', '.join(stray)}, which section 2's header table does not name"))
         for target, preamble in preambles.items():
             bodies = [*spec_docs.pop(target, []), *vocab_docs.pop(target, [])]
             if any(PREFIX_RE.search(body) for body in bodies):
-                raise ValueError(
+                raise AuthoringError(_lined(
+                    line_of(target, PREFIX_RE),
                     f"a block for {target} declares a prefix. In a README in the layout, section 2's prefix "
                     f"table is the one source of prefixes (ADR-A126)"
-                )
+                ))
             # Blocks are ordered by their own text, so moving one in the README changes no generated
             # file (OD-D18, ADR-A126 decision 10). Without @prefix lines, their order cannot matter.
             outputs[target] = render([preamble, *sorted(bodies)])
@@ -655,11 +688,12 @@ def plan(
     versions = {t: VERSION_RE.search(outputs[t]) for t in spec_targets}
     found = {m.group("version") for m in versions.values() if m}
     if len(spec_targets) > 1 and len(found) > 1:
-        raise ValueError(
+        raise AuthoringError(_lined(
+            _odd_version_line(versions, line_of),
             f"{layer}'s spec documents carry different versions "
             f"({', '.join(f'{t}: {m.group(1) if m else None}' for t, m in sorted(versions.items()))}); "
             f"a layer's spec documents move in unison (ADR-A120)"
-        )
+        ))
     vocab_prefixes = PREFIX_RE.findall("\n".join(vocab_docs.get(default_vocab, [])))
     for target, bodies in vocab_docs.items():
         if target != default_vocab and vocab_prefixes:
@@ -669,15 +703,17 @@ def plan(
     vocab_versions = {t: VERSION_RE.search(outputs[t]) for t in vocab_targets}
     vocab_found = {m.group("version") for m in vocab_versions.values() if m}
     if len(vocab_targets) > 1 and len(vocab_found) > 1:
-        raise ValueError(
+        raise AuthoringError(_lined(
+            _odd_version_line(vocab_versions, line_of),
             f"{layer}'s vocabulary documents carry different versions "
             f"({', '.join(f'{t}: {m.group(1) if m else None}' for t, m in sorted(vocab_versions.items()))}); "
             f"a module's vocabulary documents move in unison (ADR-A120 addendum)"
-        )
+        ))
     for body, target in zip(positional, shape_targets):
         path = f"ontology/{layer}/{target}"
         if path in shape_docs:
-            raise ValueError(f"{path} is named both by the extraction contract and by a block's output-file")
+            raise AuthoringError(_lined(
+                line_of(path), f"{path} is named both by the extraction contract and by a block's output-file"))
         outputs[path] = render([body])
     for path, bodies in shape_docs.items():
         outputs[path] = render(bodies)
@@ -698,6 +734,14 @@ def plan(
     return outputs
 
 
+def _odd_version_line(versions: Mapping[str, re.Match[str] | None], line_of) -> int | None:  # type: ignore[no-untyped-def]
+    """The line of the first block, in the README's order, that states a version differing from the first one stated.
+    None in a README in the layout, where section 2's rows state the versions and the grammar names the row."""
+    stated = sorted((line, match.group("version")) for target, match in versions.items()
+                    if match and (line := line_of(target, VERSION_RE)))
+    return next((line for line, version in stated if version != stated[0][1]), None)
+
+
 def _isabelle_body(block: Block) -> tuple[str, bool]:
     """An ``isabelle-spec`` block's body with the ``(* @reference-table *)`` directive removed from its
     first line, and whether it carried one."""
@@ -715,7 +759,7 @@ def _target(block: Block, layer: str, default: str | None, under: str = "") -> t
     first, _, rest = block.body.partition("\n")
     match = OUTPUT_FILE_RE.match(first)
     if match and block.output_file:
-        raise ValueError(
+        raise AuthoringError(
             f"{block.tag} block at line {block.start_line}: output-file is given twice, by a marker "
             f"and by the block's first line (ADR-A126)"
         )
@@ -727,7 +771,7 @@ def _target(block: Block, layer: str, default: str | None, under: str = "") -> t
         return default, block.body
     if _escapes_layer(path) or not path.endswith(".ttl") or not path.startswith(under):
         where = f"under the module's {under}" if under else "inside the layer directory"
-        raise ValueError(
+        raise AuthoringError(
             f"{block.tag} block at line {block.start_line}: @output-file must name a .ttl "
             f"file {where}, not {path!r}"
         )
@@ -792,7 +836,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     readme_path = Path(args.readme)
     text = readme_path.read_text(encoding="utf-8")
-    result = scan(text)
+    try:
+        result = scan(text)
+    except AuthoringError as error:
+        print(f"AUTHORING {readme_path}: {error}", file=sys.stderr)
+        return 1
     errors, warnings = layout_problems(result.sections, result.catalogue_lines)
     for message in warnings:
         _warn(f"{readme_path}: {message}")
@@ -810,10 +858,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     except literate_grammar.GrammarError as error:
         print(f"GRAMMAR {readme_path}: {error}", file=sys.stderr)
         return 1
-    outputs = plan(
-        result.blocks, args.layer, shapes, args.proofs_root, args.reference_root,
-        compiled.documents if compiled else None, compiled.shapes if compiled else None,
-    )
+    try:
+        outputs = plan(
+            result.blocks, args.layer, shapes, args.proofs_root, args.reference_root,
+            compiled.documents if compiled else None, compiled.shapes if compiled else None,
+        )
+    except AuthoringError as error:
+        print(f"AUTHORING {readme_path}: {error}", file=sys.stderr)
+        return 1
 
     root = Path(args.root)
     proofs_root = Path(args.proofs_root) if args.proofs_root else None

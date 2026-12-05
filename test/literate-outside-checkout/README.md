@@ -16,7 +16,7 @@ The task exports the tree of the current commit with `git archive` to a temporar
 | links | a relative link is published under the project's link template | TD-275 |
 | version bump | `version:bump`'s tools write the catalog and the release register inside the project's root, with the project's address and licence, and leave the tree alone | TD-276 |
 | catalog check | `ontology_catalog.py check` passes on the project's root | TD-276 |
-| authoring errors | each of five broken READMEs exits non-zero with a message naming its line, and no traceback | TD-277 |
+| authoring errors | each of five broken READMEs exits non-zero with a message naming its line, and no traceback | |
 | LATTICE | every literate module in LATTICE's catalogue extracts from the tree with `--check`, so its output has not changed by a byte | |
 
 An assertion a later slice turns green is a strict expected failure naming its debt row, so a fix that makes it pass fails the run until the expectation is removed. The suite skips nothing.

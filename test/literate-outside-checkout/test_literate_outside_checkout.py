@@ -104,24 +104,17 @@ def test_the_catalog_check_passes_on_the_projects_root(tree: Path, project: Path
     ok(run([catalog, "--root", ".", "check"], project))
 
 
-# Authoring errors (TD-277) --------------------------------------------------------------------------------------------
-
-SCAN = pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "TD-277. main() in literate_extract.py calls scan() outside its try, so the error ends in a traceback"))
-PLAN = pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "TD-277. plan() raises outside main()'s try, and this error names no line"))
+# Authoring errors --------------------------------------------------------------------------------------------
 
 # Each case changes the project's README once: the text replaced, its replacement, and a piece of the line the message names.
 BROKEN = [
-    pytest.param('<!-- start: {"generated": "axiom-index"} -->\n', '<!-- start: {"generated": } -->\n', '{"generated": }',
-                 marks=SCAN, id="a marker that does not parse"),
+    pytest.param('<!-- start: {"generated": "axiom-index"} -->\n', '<!-- start: {"generated": } -->\n', '{"generated": }', id="a marker that does not parse"),
     pytest.param("| `wid:serial` | Datatype property | Domain `wid:Widget`. Range `xsd:string`. Functional. |\n\n<!-- end -->\n",
                  "| `wid:serial` | Datatype property | Domain `wid:Widget`. Range `xsd:string`. Functional. |\n\n",
-                 '"axiom-index"', marks=SCAN, id="a region never closed"),
-    pytest.param("## 13. Open Issues\n\nNone.\n", "## 13. Open Issues\n\n```turtle-example\nex:w a wid:Widget .\n", "```turtle-example",
-                 marks=SCAN, id="a fence never closed"),
+                 '"axiom-index"', id="a region never closed"),
+    pytest.param("## 13. Open Issues\n\nNone.\n", "## 13. Open Issues\n\n```turtle-example\nex:w a wid:Widget .\n", "```turtle-example", id="a fence never closed"),
     pytest.param("### 6.6 Other Axioms\n\nNone.\n", '### 6.6 Other Axioms\n\n```turtle-spec\n# @output-file "spec/other.ttl"\nwid:Other a owl:Class .\n```\n',
-                 "```turtle-spec", marks=PLAN, id="a block to a document section 2 does not name"),
+                 "```turtle-spec", id="a block to a document section 2 does not name"),
     pytest.param("## 13. Open Issues\n", "## 13. Open Issues\n\n## 14. Appendix\n", "## 14. Appendix", id="a section not in the layout"),
 ]
 

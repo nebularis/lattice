@@ -250,3 +250,4 @@ and the versioning check passes against `main`.
 - 2026-12-05: OD-RC4a built, the sketch and the briefs read by the maintainer, who asked for OD-RC4b. OD-RC4b picked up.
 - 2026-12-05: OD-RC4b authored, the fixture project under `test/literate-outside-checkout/project/`, the suite and the task `check:literate-outside-checkout`, with its [Validation Pack](../validation/OD-RC4b.md). Not yet run.
 - 2026-12-05: OD-RC4b built. The maintainer ran `mise run check:literate-outside-checkout` on `5477421e` and it passed. OD-RC4c picked up.
+- 2026-12-05: OD-RC4c authored, every author's mistake the extractor refuses is an `AuthoringError` that `main()` prints as one line with the README's path and the line of the block that caused it, and a section 2 version mismatch names its row, with its [Validation Pack](../validation/OD-RC4c.md). Not yet run.
