@@ -5,78 +5,166 @@
 **Unit:** [`multi-store-architecture`](../status/multi-store-architecture.md)
 **Plan:** [multi-store-architecture](../plans/multi-store-architecture.md), MSA-F18.
 **Placement:** T0, public. The persistence compiler's generated SPARQL, its probes and its conformance table, nothing domain-specific.
-**Status:** building 2026-12-04, blocked on the maintainer's answers to MSA-Q35 to MSA-Q37, MSA-Q39 and MSA-Q40.
+**Status:** built 2026-12-05. Forms A, B, C and D are in the generator. Form E is left, by the maintainer's answer to MSA-Q39.
 
 ## Invariant
 
-A generated guard that fails on one conformance engine fails on all four. The forms the generator writes are the ones rdflib, Oxigraph, Jena and dotNetRDF read alike, for the five causes the slice names, and the results on rdflib, Oxigraph and Jena do not change.
+A generated guard that fails on one conformance engine fails on all four. The forms the generator writes are the ones rdflib, Oxigraph, Jena and dotNetRDF read alike, for the causes the slice names, and the results on rdflib, Oxigraph and Jena do not change.
 
-## Where the slice stands
+## What was built
 
-No form is in the generator. Each of the five is shown on four engines by a probe and is recorded as a question with its figures, because each is stated in a record that changing it would change. The table says which.
+The maintainer answered MSA-Q35 to MSA-Q40 on 2026-12-05, and the [sketch](../sketches/multi-store-architecture.md) holds each answer.
 
-| Form | Finding | Probe | Old form on dotNetRDF | New form on four engines | Stated in | Question |
+| Form | Finding | Probe | Commit | What changed in the generated text | Recorded in | Rows freed on dotNetRDF |
 |---|---|---|---|---|---|---|
-| A, the tombstone test after the meta block | TSD-81 | MSC5-25 | a stale sequence writes | agree, only with form B as well | the persistence specification, its guard example and its diagram of what every operation writes | MSA-Q35 |
-| B, the guard group holds a `BIND` | TSD-81 | MSC5-26 | a failing pattern beside the group writes | agree | ADR-A123 decision 5 | MSA-Q36 |
-| C, the rows form's last branch binds an anchor | TSD-91 | MSC5-27 | one solution short | agree | ADR-A123, addendum of 2026-11-01, point 1 | MSA-Q37 |
-| D, the gap scan counts in a sub-select | TSD-88, TSD-83 | MSC5-28 | no row | agree | pattern PAT-13 of the patterns guide, held by `test_gap_scan_is_row_driven_with_low_water_mark` | MSA-Q40 |
-| E, reachability by `MINUS` | TSD-90 | MSC5-29 | no subject for `a/b/c?` and `a/b/c*` | agree for three paths of four, and `a?/b?/c?` still departs | ADR-A123's closed fragment of the IR, which holds no `MINUS` | MSA-Q39 |
+| A, the tombstone test after the meta block | TSD-81 | MSC5-25 | `e6ca24b4` | `FILTER NOT EXISTS { GRAPH meta { root pat:deleted true } }` stands after the block that holds the version row | ADR-A123, addendum of 2026-12-05 (Proposed), and the persistence specification's guard example and diagram | 42, with B |
+| B, the guard group holds a `BIND` | TSD-81 | MSC5-26 | `e6ca24b4` | the parameter guard's group opens with `BIND("1"^^xsd:integer AS ?guardAnchor)` | the same addendum | with A |
+| C, the rows form's last branch binds an anchor | TSD-91 | MSC5-27 | `fafff4c5` | the last branch of the rows replace's `UNION` is `{ BIND(1 AS ?rowsAnchor) }` | the same addendum, point 5, narrowing point 1 of the addendum of 2026-11-01 | 4 |
+| D, the gap scan counts in a sub-select | TSD-88, TSD-83 | MSC5-28 | `bd7ae333` | the receipts are counted in a sub-select and the count is tested outside it | pattern PAT-13 of the patterns guide | 3 |
+| E, reachability by `MINUS` | TSD-90 | MSC5-29 | not built | | MSA-Q39, left | 0 |
 
-**Forms A and B land together.** MSC5-25 runs the tombstone test inside the block and after it, under no guard group, the guard group of today and one that holds a `BIND`, with and without the `OPTIONAL` of the head, under four tails and five cases, as the `WHERE` of an insert. rdflib, Oxigraph and Jena write only for the live row at the right sequence in every cell. dotNetRDF's departures are below.
+**Forms A and B landed together**, since either alone still fails open on dotNetRDF (MSC5-25, the table below). The plan's classification gave 45 rows under TSD-81. 42 passed and were deleted. Every row that cites TSD-81 with a second finding (TSD-82 or TSD-90) still fails and is unchanged.
 
 | Tombstone test | Guard group | What dotNetRDF writes that it should not |
 |---|---|---|
 | inside the block | none, or with a `BIND` | a stale sequence, under every tail |
-| inside the block | of today | every failing case, and a stale sequence alone where a `BIND` follows the block |
-| after the block | of today | a stale sequence and a missing row, and nothing where a `BIND` follows the block |
+| inside the block | before this slice | every failing case, and a stale sequence alone where a `BIND` follows the block |
+| after the block | before this slice | a stale sequence and a missing row, and nothing where a `BIND` follows the block |
 | after the block | none, or with a `BIND` | nothing |
 
-**Form D was tried in the generator and set aside.** On dotNetRDF alone the three rows the plan names passed (one under TSD-83 and two under TSD-88). The compiled profile changed, since the column `n` of the gap scan became `dal:TermColumn` where it was `dal:CountColumn`, in all 14 expected profiles and in the caller library's fixtures, and 12 tests that hold the generated text or the compiled profile failed, as they would for any change of form until the builder's version is moved and the fixtures are regenerated. The trial is not committed.
+MSC5-25 runs the cases right, stale, deleted, deleted and stale, and no row. An absent meta graph is the no-row case, since a `GRAPH` block over a graph that does not exist matches nothing.
 
-| Gap scan, best of five, one log graph | Oxigraph 0.5.13, form of today | Oxigraph, sub-select | Jena 5.1.0, form of today | Jena, sub-select |
+**Form D keeps the column kind.** The gap scan's column `n` is now a variable bound outside the sub-select, and `contract_of` follows a count out of a sub-select, through a `BIND` of the column or of its `COALESCE` with constants, so `n` is `dal:CountColumn` in every profile as before. The regenerated profiles and fixtures differ from the ones before in `dal:templateVersion` alone, 30 lines of 3 to 4.
+
+**No proof or model pins the changed text.** No tracked file under `tools/proofs` or `tools/models` holds `FILTER NOT EXISTS` or imports the persistence package.
+
+**Every builder's version moved,** by one for forms A and B, the five rows builders by one more for C, and `gap-scan-audit` by one more for D. The goldens, the expected profiles, the execution records and the caller library's fixtures were regenerated by their tasks, the fixtures by the test module's own `emit` and `serialise`, which no task wraps.
+
+## Tests that changed form
+
+No assertion was loosened, skipped or removed without a stricter one in its place. Each change follows a maintainer's answer that changes the generated text.
+
+| Test | Was | Is |
+|---|---|---|
+| `test_builders.py::test_h2_2_t6`, `test_ir_render.py::test_h2_1_t15`, `test_select_fragment.py::test_h2_5_t8` | the guard group as three lines, by exact text | the group as four lines with the exact `BIND` line, and the `xsd` prefix it brings by exact list |
+| `test_rows_replace.py::test_h2_12_t2` | the text ends with an empty last branch, version 2 | the text ends with `UNION { BIND(1 AS ?rowsAnchor) }`, version 3 |
+| `test_template_alignment.py::test_gap_scan_is_row_driven_with_low_water_mark` | one `COALESCE` and the `HAVING` line | the sub-select's projection and grouping, the receipts' filter, both `BIND` lines and the outside `FILTER`, each by exact text, and no `HAVING` |
+| `test_key_claims_and_audits.py::test_h2_5_t43` | the gap scan reports a position duplicated under another integer type on rdflib and Jena, and no row on Oxigraph and dotNetRDF | the same, with dotNetRDF among the engines that report it. dotNetRDF counts the terms apart as rdflib and Jena do (T42, TSD-52), and gave no row before only because its gap scan gave none for any stream (TSD-88). This is a changed expectation on one engine and needs the maintainer's countersignature at the gate |
+| version assertions in `test_rows_replace.py`, `test_delta_replace.py`, `test_write_disciplines.py`, `test_membership.py` | the version before | the version after |
+| `engine_expectations.py` | 129 dotNetRDF rows | 80 rows. Only rows whose test passes were deleted, 42 under TSD-81, 4 under TSD-91, 2 under TSD-88 and 1 under TSD-83 |
+
+## Results
+
+macOS arm64, 8 logical cores, Python 3.14.7, rdflib 7.6.0, Oxigraph 0.5.13, Jena 5.1.0, dotNetRDF 3.5.2 on .NET 10.0.15.
+
+| Command | Baseline, `f6ebc548` | After A and B, `e6ca24b4` | After C, `fafff4c5` | After D |
+|---|---|---|---|---|
+| `mise run check:persistence` | | 4989 passed | 4989 passed | 4989 passed |
+| `mise run check:persistence-library` | | 136 passed | 136 passed | 136 passed |
+| `mise run check:persistence-vectors` | | 136 checks passed | 136 checks passed | 136 checks passed |
+| the persistence tests with `PERSISTENCE_ENGINES=dotnetrdf` alone | 4899 passed, 4 skipped, 129 xfailed | 4947 passed, 4 skipped, 87 xfailed | 4951 passed, 4 skipped, 83 xfailed | 4954 passed, 4 skipped, 80 xfailed |
+| `mise run check:persistence-conformance` | 6246 passed, 52 skipped, 120 xfailed | 6294 passed, 52 skipped, 78 xfailed | 6298 passed, 52 skipped, 74 xfailed | 6301 passed, 52 skipped, 71 xfailed |
+| `mise run check:sparql-probes-conformance` | 87 passed, 1789 subtests passed. 92 passed, 2897 subtests passed with the slice's probes, at `fb6d6ca7` | | | 92 passed, 2897 subtests passed |
+| `mise run check:persistence-replace-forms` | exit 0 in 3,854 s | exit 0 in 3,731 s | exit 0 in 3,740 s | not run, see below |
+| `mise run check:persistence-replace-forms-jvm` | exit 1 in 845 s | exit 1 in 819 s | exit 1 in 823 s | not run, see below |
+| `mise run check:persistence-store-probes` | exit 0 in 295 s | exit 0 in 440 s | exit 0 in 377 s | exit 0 in 393 s |
+
+Each step adds to the passed count what it takes from the expected failures, 42 and 4 and 3, and no test fails on rdflib, Oxigraph or Jena at any step.
+
+The JVM benchmark exits 1 in every run for one cause, the composite family on RDF4J's memory store (TSD-67, TSD-Q36), with the same rows wrong before and after. Java 25.0.2, Fuseki 5.1.0, RDF4J 6.1.0. The twelve "wrong" rows of the Python benchmark are its witness of the rows candidate on rdflib under each hash seed (TSD-01), the same in every run. Whether `main` exits 1 on the JVM benchmark as well was not checked.
+
+## What the forms cost
+
+Best of three replaces, milliseconds, one run of each benchmark at each commit.
+
+**The template replace, `R0`, which form A changes.**
+
+| Engine, family | Triples | Baseline | After A and B |
+|---|---|---|---|
+| Oxigraph 0.5.13, named graph | 1,000 | 504.9 | 492.5 |
+| Oxigraph 0.5.13, named graph | 3,000 | 6,218.3 | 6,230.8 |
+| Oxigraph 0.5.13, composite | 1,000 | 908.9 | 591.7 |
+| Oxigraph 0.5.13, composite | 3,000 | 8,588.5 | 7,432.0 |
+| Jena 5.1.0 in memory, named graph | 1,000 | 2,001.9 | 1,906.1 |
+| Jena 5.1.0 in memory, named graph | 3,000 | 24,821.0 | 24,636.3 |
+| Jena 5.1.0 TDB2, named graph | 3,000 | 16,448.8 | 15,875.5 |
+| Jena 5.1.0 in memory, composite | 3,000 | 24,550.8 | 24,149.2 |
+| Jena 5.1.0 TDB2, composite | 3,000 | 16,689.4 | 16,532.9 |
+| Fuseki 5.1.0 over HTTP, named graph | 3,000 | 16,526.1 | 16,427.9 |
+| Fuseki 5.1.0 over HTTP, composite | 3,000 | 16,140.1 | 17,084.2 |
+
+**The rows replace, `R2`, which forms A and C change.**
+
+| Engine, family | Triples | Baseline | After A and B | After C |
+|---|---|---|---|---|
+| Oxigraph 0.5.13, named graph | 100 | 2.3 | 2.4 | 2.4 |
+| Oxigraph 0.5.13, named graph | 1,000 | 23.7 | 23.8 | 24.0 |
+| Oxigraph 0.5.13, named graph | 3,000 | 73.1 | 73.6 | 73.8 |
+| Oxigraph 0.5.13, composite | 100 | 2.6 | 2.7 | 2.7 |
+| Oxigraph 0.5.13, composite | 1,000 | 25.8 | 26.4 | 27.0 |
+| Oxigraph 0.5.13, composite | 3,000 | 80.6 | 83.2 | 83.4 |
+| Jena 5.1.0 in memory, named graph | 100 | 18.7 | 17.0 | 24.5 |
+| Jena 5.1.0 in memory, named graph | 1,000 | 112.9 | 120.4 | 121.8 |
+| Jena 5.1.0 in memory, named graph | 3,000 | 265.7 | 304.3 | 308.5 |
+| Jena 5.1.0 in memory, composite | 100 | 22.0 | 28.0 | 22.2 |
+| Jena 5.1.0 in memory, composite | 1,000 | 124.3 | 130.5 | 113.2 |
+| Jena 5.1.0 in memory, composite | 3,000 | 347.0 | 309.5 | 311.2 |
+| Jena 5.1.0 TDB2, named graph | 3,000 | 382.9 | 361.3 | 369.2 |
+| Jena 5.1.0 TDB2, composite | 3,000 | 448.3 | 431.7 | 454.4 |
+| Fuseki 5.1.0 over HTTP, named graph | 3,000 | 369.5 | 376.8 | 357.5 |
+| Fuseki 5.1.0 over HTTP, composite | 3,000 | 457.9 | 469.8 | 450.9 |
+
+The delta replace, `R3`, stayed at 0.1 to 0.2 ms on Oxigraph and between 2.5 and 3.3 ms on Jena in memory at every size and commit.
+
+**Our reading, a hypothesis from one run a commit.** No form costs more on Jena, where the cells move both ways by up to a quarter between runs of the same text, for example the composite rows replace at 100 triples at 22.0, 28.0 and 22.2 ms. On Oxigraph the template replace did not slow, and the rows replace reads 0 to 5 per cent higher after the three forms than before, at most 2.8 ms at 3,000 triples. That is within the spread of other Oxigraph cells between runs (the composite template replace at 1,000 triples read 908.9 and 591.7 ms), and it is higher in seven of the eight cells measured, so a cost of a few per cent on Oxigraph's rows replace is not excluded. It is the maintainer's to weigh before a merge.
+
+**Form B is not in those benchmarks,** which render every operation without guards. It was timed apart on the benchmark's own named-graph replace text, with no guard group, the group before this slice and the group with the `BIND`, best of seven, the variants interleaved, a fresh store each run.
+
+| Replace, named graph | Engine | No guard group | Group before | Group with `BIND` |
+|---|---|---|---|---|
+| template, 100 triples | Oxigraph 0.5.13 | 5.50 ms | 5.55 ms | 5.54 ms |
+| template, 300 triples | Oxigraph 0.5.13 | 45.20 ms | 44.40 ms | 45.99 ms |
+| template, 1,000 triples | Oxigraph 0.5.13 | 476.76 ms | 474.89 ms | 481.91 ms |
+| delta, 3,000 triples | Oxigraph 0.5.13 | 0.16 ms | 0.18 ms | 0.19 ms |
+| template, 100 triples | Jena 5.1.0 | 55.04 ms | 55.05 ms | 55.31 ms |
+| template, 300 triples | Jena 5.1.0 | 447.38 ms | 447.14 ms | 448.35 ms |
+| template, 1,000 triples | Jena 5.1.0 | 5,342.68 ms | 5,417.51 ms | 5,380.13 ms |
+| delta, 3,000 triples | Jena 5.1.0 | 1.24 ms | 1.34 ms | 1.36 ms |
+
+Jena here is the test kit's process, called over its pipe, which is why its times differ from the JVM benchmark's. The script is not in the repository. The composite family was not timed for form B.
+
+**Form D is not in the replace-form benchmarks either,** which hold no gap scan, so they were not run again after it. It was timed apart before it was built, best of five over one log graph.
+
+| Gap scan | Oxigraph 0.5.13, before | Oxigraph, sub-select | Jena 5.1.0, before | Jena, sub-select |
 |---|---|---|---|---|
 | 200 targets of 10 receipts | 132.8 ms | 132.8 ms | 736.3 ms | 726.4 ms |
 | 1,000 targets of 10 receipts | 3,300.9 ms | 3,220.5 ms | 17,620.1 ms | 17,405.6 ms |
 
-Python 3.14.7, macOS arm64, `pyoxigraph` 0.5.13, Jena through `lattice_testing_jena`. The new form costs no more. Both grow about 25 times for 5 times the targets, which is TD-272.
+The new form costs no more. Both grow about 25 times for 5 times the targets, which is TD-272.
+
+**The store probes** measure fixed probe queries and no generated text, so their times do not bear on the forms. Their verdicts are the same in every run, and Oxigraph's and Jena's cells are within five milliseconds of the baseline. dotNetRDF's cells moved between runs, for example `bind-optional` over many graphs at 872.7, 1,854.7, 2,260.1 and 1,133.9 ms, which we did not trace.
 
 ## Before the first edit
 
 - `main` merged into the branch as `bad88d94`. The merge commit skipped the `writing` check of the commit hook (`LATTICE_HOOKS_SKIP=writing`). The check fails on thirteen lines of `ontology/surface/README.md` that cite a decision outside the Design decisions section, a file the merge brings from `main` unchanged. This slice does not own that file, so the lines are reported to the maintainer and left.
 - The merge left `test_the_worker_declares_each_queue_where_the_contract_binds_it` failing, since its expected list did not name the three run queues `main` added. Fixed in `bbf7195d`, and `workers/tests/test_config_studio_worker.py` then gave 76 passed.
-
-## Baseline
-
-Run 2026-12-04 on macOS arm64, 8 logical cores, Python 3.14.7, rdflib 7.6.0, Oxigraph 0.5.13, Jena 5.1.0, dotNetRDF 3.5.2 on .NET 10.0.15, at `f6ebc548`, before any change to the generator or the probes.
-
-| Command | Result | The brief expected |
-|---|---|---|
-| `mise run check:persistence-conformance` | 6246 passed, 52 skipped, 120 xfailed, no failure, no unexpected pass | 6206 passed, 40 skipped, 120 xfailed |
-| the same suite with `PERSISTENCE_ENGINES=dotnetrdf` alone | 4899 passed, 4 skipped, 129 xfailed | 4884 passed, 129 xfailed |
-| `mise run check:sparql-probes-conformance` | 87 passed, 1789 subtests passed | |
-| `mise run check:persistence-replace-forms` | exit 0 in 3,854 s. The twelve "wrong" rows are its witness of the rows candidate on rdflib under each hash seed (TSD-01) | |
-| `mise run check:persistence-replace-forms-jvm` | exit 1 in 845 s, Java 25.0.2, Jena 5.1.0, Fuseki 5.1.0, RDF4J 6.1.0. Every wrong result is the composite family on RDF4J's memory store, which TSD-67 and TSD-Q36 describe. The Jena, TDB2 and Fuseki rows printed timings. Whether `main` exits 1 there as well was not checked | |
-| `mise run check:persistence-store-probes` | exit 0 in 295 s | |
-
-The expected-failure count matches the brief on both runs. This branch holds more tests than `main`, which is our reading of the higher passed and skipped counts, and it was not traced test by test. The first run of the dotNetRDF-alone figure went through the task, which sets the engines itself, so it was run again with the variable set on the test command.
+- The baseline's expected-failure count matches the brief's on both runs (120 and 129). Its passed and skipped counts are higher than the brief's (6246 and 52 against 6206 and 40). This branch holds more tests than `main`, which is our reading, and it was not traced test by test.
 
 ## Commands
 
-| Command | When | Result |
-|---|---|---|
-| `mise run check:sparql-probes-conformance` | after the probes, at `fb6d6ca7` | 92 passed, 2897 subtests passed, no skip |
-| the persistence tests on dotNetRDF alone | with form D tried, not committed | 15 failed, 4887 passed, 4 skipped, 126 xfailed. Three of the failures are the rows that now pass, and twelve hold the text or the profile |
-| `mise run check:ontology-versioning -- --base-ref main` | at the handoff | fails, as it did before this slice. `ontology/persistence/spec/persistence.ttl` changed on this branch since `main` with its version IRI at 0.24.0, and six release member files changed with the release at 0.22.0. This slice changed no ontology file. Versions move at the merge into `main` |
+One command runs the slice's tests on every conformance engine, `mise run check:persistence-conformance`, and a pass is no failure and no unexpected pass, with 6301 passed, 52 skipped and 71 xfailed on this machine. `mise run check:sparql-probes-conformance` runs the probes. The benchmarks are `mise run check:persistence-replace-forms`, `mise run check:persistence-replace-forms-jvm` and `mise run check:persistence-store-probes`, each run from the root of the checkout, about an hour, a quarter of an hour and six minutes.
 
-Not run after the baseline, since no generated text changed: `check:persistence-conformance`, the two replace-form benchmarks and the store probes. They are run before and after each form when its question is answered.
+`mise run check:ontology-versioning -- --base-ref main` fails, as it did before this slice. `ontology/persistence/spec/persistence.ttl` changed on this branch since `main` with its version IRI at 0.24.0, and six release member files changed with the release at 0.22.0. Form A's change to the specification's guard example adds to the first. Versions move at the merge into `main`.
 
 ## How the forms bear on MSA-U4
 
-MSA-U4 plans a test that enumerates each command's operations against its guard. Forms A and B change where a guard's parts stand and never what they test. The tombstone test still names the meta graph and the root, and the parameter guard still holds one test a parameter. A test that reads the guard from the IR is not touched by either. One that reads the rendered text finds the tombstone test after the block and a `BIND` first in the guard group. MSC5-25 shows that a guard of two parts can fail open on one engine through how the parts stand, so that test is worth running on every conformance engine, with one failing case for each part of the guard.
+MSA-U4 plans a test that enumerates each command's operations against its guard. Forms A and B change where a guard's parts stand and never what they test. The tombstone test still names the meta graph and the root, and the parameter guard still holds one test a parameter. A test that reads the guard from the IR is not touched by either, since the guard group's `BIND` is added when the text is rendered. One that reads the rendered text finds the tombstone test after the block and a `BIND` first in the guard group. Form C adds a `Bind` to the IR of the five rows replaces, outside any guard. Form D changes an audit, which has no guard to enumerate. MSC5-25 shows that a guard of two parts can fail open on one engine through how the parts stand, so MSA-U4's test is worth running on every conformance engine, with one failing case for each part of the guard.
 
 ## Not covered
 
+- TSD-82, 77 rows. By the answer to MSA-Q38 the generator does not change for `ENCODE_FOR_URI`. An application that runs on dotNetRDF handles the function on its own side, and the question reopens if that proves unworkable.
+- TSD-90, form E, left by the answer to MSA-Q39. Its rows stay.
 - TSD-89, 2 rows, no agreed form.
-- TSD-82, 77 rows, the question MSA-Q38.
-- The count of rows each of forms A, B, C and E would free. Only form D was tried in the generator. The others' counts are the plan's, from the classification of the failures.
+- The rows that cite TSD-81 with a second finding still fail on the second.
+- The versions of the persistence module and of the release. They move once, at the merge into `main`.
+- An adversarial probe of the slice's tests, which waits for the maintainer's gate.
