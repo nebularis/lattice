@@ -19,7 +19,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | Slice | Deliverable | State | Blocked on |
 |---|---|---|---|
 | ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | built 2026-12-05, building 2026-12-05 |  |
-| ECC-1c | Foundation's law class, register and discharge record, with the layers' laws typed by them and the layers' own classes deprecated | planned | |
+| ECC-1c | Foundation's law class, register and discharge record, with the layers' laws typed by them and the layers' own classes deprecated | building 2026-12-05 |  |
 | ECC-1a | the decision record, and the layer terms for a reason, a resolution context and Vocabulary's laws | planned | ECC-1c |
 | ECC-1d | Eligibility's semantic laws for the meaning its README states only in prose, e1, e2 and e4 naming them, and the coverage check both ways | planned | ECC-1c |
 | ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | building 2026-12-05 |  |
@@ -44,3 +44,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-05: ECC-1b built. The manifest's terms are declared under `test/conformance/` and checked by a shape, the runner compares decisions and reasons apart, and no input holds a decision value. Case e3 names L9, L10 and L11. Its Validation Pack records the checks run.
 - 2026-12-05: the maintainer answered ECC-Q9 (b), the reasons replace MORK's diagnostics, and ECC-Q10 with a new option (d), a law class in Foundation with each layer's laws as individuals, which became ECC-1c. Asked that every case name its laws the same way, which raised ECC-Q11. The corpus moved into its own task, `check:conformance-corpus`, part of `check`, about seven seconds.
 - 2026-12-05: the maintainer answered ECC-Q11 (a). A case names the semantic laws its outcomes rest on, and only a refusal case names a static constraint. The laws the register lacks for e1, e2 and e4 are ECC-1d.
+- 2026-12-05: ECC-1c marked building.
