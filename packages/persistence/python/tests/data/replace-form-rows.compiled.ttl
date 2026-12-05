@@ -1638,7 +1638,7 @@
                 <https://example.org/lending/Memo/compiled/cas-replace#param-root>,
                 <https://example.org/lending/Memo/compiled/cas-replace#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Memo/compiled/cas-replace#payload> ;
-            dal:templateVersion 4 ;
+            dal:templateVersion 5 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph-patch-log" ] ],
         [ a dal:GeneratedOperation ;
@@ -1719,7 +1719,7 @@
                 <https://example.org/lending/Memo/compiled/tombstone-delete#param-requestDigest>,
                 <https://example.org/lending/Memo/compiled/tombstone-delete#param-root>,
                 <https://example.org/lending/Memo/compiled/tombstone-delete#param-txnId> ;
-            dal:templateVersion 4 ;
+            dal:templateVersion 5 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "tombstone-delete-named-graph-patch-log" ] ],
         [ a dal:GeneratedOperation ;
@@ -2252,7 +2252,7 @@
                 <https://example.org/lending/Note/compiled/cas-replace#param-root>,
                 <https://example.org/lending/Note/compiled/cas-replace#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Note/compiled/cas-replace#payload> ;
-            dal:templateVersion 3 ;
+            dal:templateVersion 4 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph-rows" ] ],
         [ a dal:GeneratedOperation ;
@@ -2332,7 +2332,7 @@
                 <https://example.org/lending/Note/compiled/tombstone-delete#param-requestDigest>,
                 <https://example.org/lending/Note/compiled/tombstone-delete#param-root>,
                 <https://example.org/lending/Note/compiled/tombstone-delete#param-txnId> ;
-            dal:templateVersion 4 ;
+            dal:templateVersion 5 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "tombstone-delete-named-graph" ] ],
         [ a dal:GeneratedOperation ;
@@ -2876,7 +2876,7 @@
                 <https://example.org/lending/Invoice/compiled/cas-replace#param-root>,
                 <https://example.org/lending/Invoice/compiled/cas-replace#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Invoice/compiled/cas-replace#payload> ;
-            dal:templateVersion 3 ;
+            dal:templateVersion 4 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph-rows-patch-log" ] ],
         [ a dal:GeneratedOperation ;
@@ -2957,7 +2957,7 @@
                 <https://example.org/lending/Invoice/compiled/tombstone-delete#param-requestDigest>,
                 <https://example.org/lending/Invoice/compiled/tombstone-delete#param-root>,
                 <https://example.org/lending/Invoice/compiled/tombstone-delete#param-txnId> ;
-            dal:templateVersion 4 ;
+            dal:templateVersion 5 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "tombstone-delete-named-graph-patch-log" ] ],
         [ a dal:GeneratedOperation ;

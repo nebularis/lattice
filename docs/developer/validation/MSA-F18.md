@@ -22,6 +22,7 @@ The maintainer answered MSA-Q35 to MSA-Q40 on 2026-12-05, and the [sketch](../sk
 | C, the rows form's last branch binds an anchor | TSD-91 | MSC5-27 | `fafff4c5` | the last branch of the rows replace's `UNION` is `{ BIND(1 AS ?rowsAnchor) }` | the same addendum, point 5, narrowing point 1 of the addendum of 2026-11-01 | 4 |
 | D, the gap scan counts in a sub-select | TSD-88, TSD-83 | MSC5-28 | `bd7ae333` | the receipts are counted in a sub-select and the count is tested outside it | pattern PAT-13 of the patterns guide | 3 |
 | E, reachability by `MINUS` | TSD-90 | MSC5-29 | not built | | MSA-Q39, left | 0 |
+| G, the version row's block and its two tests in a group of their own | TSD-93, with the rules of TSD-81 | MSC5-30 | the commit after `7899c3d7` | a replace and a tombstone hold `{ GRAPH meta { ... } FILTER NOT EXISTS { ... } FILTER NOT EXISTS { ... } }` before the claim's binds and the sweep | the same addendum, point 7, and the persistence specification's guard example | 0, a form for cost |
 
 **Forms A and B landed together**, since either alone still fails open on dotNetRDF (MSC5-25, the table below). The plan's classification gave 45 rows under TSD-81. 42 passed and were deleted. Every row that cites TSD-81 with a second finding (TSD-82 or TSD-90) still fails and is unchanged.
 
@@ -51,6 +52,8 @@ No assertion was loosened, skipped or removed without a stricter one in its plac
 | `test_template_alignment.py::test_gap_scan_is_row_driven_with_low_water_mark` | one `COALESCE` and the `HAVING` line | the sub-select's projection and grouping, the receipts' filter, both `BIND` lines and the outside `FILTER`, each by exact text, and no `HAVING` |
 | `test_key_claims_and_audits.py::test_h2_5_t43` | the gap scan reports a position duplicated under another integer type on rdflib and Jena, and no row on Oxigraph and dotNetRDF | the same, with dotNetRDF among the engines that report it. dotNetRDF counts the terms apart as rdflib and Jena do (T42, TSD-52), and gave no row before only because its gap scan gave none for any stream (TSD-88). This is a changed expectation on one engine and needs the maintainer's countersignature at the gate |
 | version assertions in `test_rows_replace.py`, `test_delta_replace.py`, `test_write_disciplines.py`, `test_membership.py` | the version before | the version after |
+| `test_rows_replace.py::test_h2_12_t2`, `test_delta_replace.py::test_dr1_t2`, with form G | versions 3 and 2 | versions 4 and 3 |
+| `test_named_graph_builders.py::test_h2_3_t29`, with form G | the two pinned replace texts with the tests at the top of the `WHERE` | the same two files rendered again, with the group |
 | `engine_expectations.py` | 129 dotNetRDF rows | 80 rows. Only rows whose test passes were deleted, 42 under TSD-81, 4 under TSD-91, 2 under TSD-88 and 1 under TSD-83 |
 
 ## Results
@@ -135,6 +138,40 @@ The delta replace, `R3`, stayed at 0.1 to 0.2 ms on Oxigraph and between 2.5 and
 
 **The rise is real, and it is form A's.** The text at the tip was slower than the text before in at least 37 of 40, 29 of 30 and 11 of 12 rounds, and the 95 per cent interval of every difference excludes zero. Without guards the text changes in two places. Form A moves the tombstone test out of the version row's `GRAPH` block, and that alone gives the rise. Form C's `BIND` in the last branch adds nothing that these runs separate from it. With the tombstone test taken out of the text at the tip, the time is that of the text before, within 0.4 per cent at 300 and 3,000 triples. With the version row's block and both `FILTER NOT EXISTS` tests in a group of their own before the union, a text made by hand, it is 2.7 to 3.5 per cent less than the text before. So the cost is a test at the top of the `WHERE` paid once for each solution of the union (TSD-93). By the brief a form that costs more on Oxigraph is not merged without the maintainer, and the choice is MSA-Q41. Jena was not measured again. The scripts are not in the repository.
 
+**Form G, built on 2026-12-05 by the answer to MSA-Q41 (b).** The same run with the generated text of form G in place of the text after A and B. Oxigraph 0.5.13, the median of the best of three in milliseconds and the median of the paired differences against the text before the slice.
+
+| Family | Triples | Before | Tip before G | With G | Tip before G less before | G less before | Second copy less before |
+|---|---|---|---|---|---|---|---|
+| named graph | 100 | 2.42 | 2.52 | 2.34 | +3.9% | -3.2% | 0.0% |
+| named graph | 300 | 6.95 | 7.22 | 6.72 | +3.9% | -3.2% | 0.0% |
+| named graph | 1,000 | 23.58 | 24.49 | 22.83 | +4.0% | -3.1% | 0.0% |
+| named graph | 3,000 | 73.77 | 76.33 | 71.61 | +3.6% | -3.0% | -0.6% |
+| named graph | 10,000 | 239.79 | 250.44 | 235.77 | +3.6% | -1.8% | +0.6% |
+| composite | 100 | 2.74 | 2.85 | 2.67 | +4.1% | -2.4% | +0.2% |
+| composite | 300 | 7.78 | 8.12 | 7.61 | +4.4% | -2.2% | -0.1% |
+| composite | 1,000 | 26.15 | 27.42 | 25.56 | +4.7% | -2.3% | -0.1% |
+| composite | 3,000 | 80.82 | 83.64 | 78.64 | +3.4% | -2.6% | -0.2% |
+| composite | 10,000 | 263.55 | 274.35 | 257.40 | +3.8% | -2.0% | 0.0% |
+
+Form G was faster than the text before the slice in at least 38 of 40, 29 of 30 and 9 of 12 rounds. The 95 per cent interval of its difference is below zero in nine cells and reaches +0.08 ms at 10,000 triples of the named-graph family.
+
+Jena 5.1.0 in memory through the test kit's process, one create and one rows replace a run with the sequence checked, the median in milliseconds over 15 rounds, 10 at 3,000.
+
+| Family | Triples | Before | Tip before G | With G | Tip before G less before | G less before | Second copy less before |
+|---|---|---|---|---|---|---|---|
+| named graph | 300 | 60.8 | 60.9 | 55.7 | +0.5% | -7.7% | -0.7% |
+| named graph | 1,000 | 208.2 | 208.0 | 189.6 | 0.0% | -8.9% | -0.4% |
+| named graph | 3,000 | 639.6 | 638.4 | 583.7 | +0.2% | -9.0% | +0.1% |
+| composite | 300 | 69.9 | 69.5 | 64.0 | -0.2% | -8.4% | -0.6% |
+| composite | 1,000 | 236.8 | 237.0 | 217.9 | 0.0% | -7.9% | +0.1% |
+| composite | 3,000 | 737.1 | 739.3 | 683.7 | +0.8% | -7.3% | -0.3% |
+
+So form A cost Jena nothing, and form G is 7 to 9 per cent faster than the text before the slice on Jena and 2 to 3 per cent faster on Oxigraph. No form of the slice now costs more on either engine than the text before it. The three benchmarks of the brief were not run again after form G when this was written, and the template and delta replaces, which also hold the group, were not timed with it.
+
+**What dotNetRDF needs** is stated as three rules in TSD-81 and held by probe MSC5-30, 432 cells an engine. The parameter guard's group binds a variable. A `FILTER NOT EXISTS` over a ground pattern never stands inside the block it guards. A group that holds the block and its tests needs no `BIND` of its own. Under those rules dotNetRDF reads the tests at the top of the `WHERE` and the group alike, and where the first is broken the group lets every failing case through, so the two forms depend on each other.
+
+**Holders of generated text the slice had missed.** The Configuration Studio's fixtures hold compiled operations and the frames a worker gives for them, and forms A to D left them stale, since the workers suite, the Java modules and the browser checks were not run after those forms. With form G they are written again by their own tests' switches and never by hand: `LATTICE_WRITE_COMPILED_FIXTURE`, `LATTICE_WRITE_CANVAS_EDITS`, `LATTICE_WRITE_FAN_OUT_FIXTURE`, `LATTICE_WRITE_SURFACE_STEP_FIXTURE`, `LATTICE_WRITE_JOURNEY_FIXTURE`, `UPDATE_JOURNEY` and `-Djourney.update=true`, repeated until none changed a file. After it `mise run check:workers` gives 416 passed, the four Configuration Studio Java modules build with no failure, and the browser check gives 842 passed.
+
 **Form B is not in those benchmarks,** which render every operation without guards. It was timed apart on the benchmark's own named-graph replace text, with no guard group, the group before this slice and the group with the `BIND`, best of seven, the variants interleaved, a fresh store each run.
 
 | Replace, named graph | Engine | No guard group | Group before | Group with `BIND` |
@@ -185,4 +222,4 @@ MSA-U4 plans a test that enumerates each command's operations against its guard.
 - The rows that cite TSD-81 with a second finding still fail on the second.
 - The versions of the persistence module and of the release. They move once, at the merge into `main`.
 - An adversarial probe of the slice's tests, which waits for the maintainer's gate.
-- The group of its own that MSA-Q41 proposes. It is not built, and not probed on rdflib, Jena or dotNetRDF.
+- The three benchmarks of the brief after form G, and the template and delta replaces timed with it.

@@ -1,6 +1,11 @@
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
 SELECT DISTINCT ?s
 WHERE {
-  { FILTER(ISIRI($root)) }
+  {
+    BIND("1"^^xsd:integer AS ?guardAnchor)
+    FILTER(ISIRI($root))
+  }
   GRAPH <urn:g:payload> {
     ?s ?p ?o .
     FILTER NOT EXISTS {

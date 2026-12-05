@@ -1,16 +1,22 @@
 PREFIX pat: <https://www.nebularis.org/neuro-semantic/lattice/persistence-store#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-SELECT ?target ?S ?L (COUNT(DISTINCT ?seq) AS ?n)
+SELECT ?target ?S ?L ?n
 WHERE {
-  GRAPH <urn:g:meta/6> { ?target a pat:VersionRow ; pat:seq ?S }
-  OPTIONAL { GRAPH <urn:g:retention> { ?target pat:retentionLowWaterMark ?lwm } }
-  BIND(COALESCE(?lwm, "1"^^xsd:long) AS ?L)
-  OPTIONAL {
-    VALUES ?log { <urn:g:txlog/pinned> {{{logGraphs}}} }
-    GRAPH ?log { ?r a pat:Revision ; pat:target ?target ; pat:seq ?seq }
-    FILTER(?seq >= ?L && ?seq <= ?S)
+  {
+    SELECT ?target ?S ?lwm (COUNT(DISTINCT ?seq) AS ?c)
+    WHERE {
+      GRAPH <urn:g:meta/6> { ?target a pat:VersionRow ; pat:seq ?S }
+      OPTIONAL { GRAPH <urn:g:retention> { ?target pat:retentionLowWaterMark ?lwm } }
+      OPTIONAL {
+        VALUES ?log { <urn:g:txlog/pinned> {{{logGraphs}}} }
+        GRAPH ?log { ?r a pat:Revision ; pat:target ?target ; pat:seq ?seq }
+        FILTER(?seq >= COALESCE(?lwm, "1"^^xsd:long) && ?seq <= ?S)
+      }
+    }
+    GROUP BY ?target ?S ?lwm
   }
+  BIND(COALESCE(?lwm, "1"^^xsd:long) AS ?L)
+  BIND(COALESCE(?c, 0) AS ?n)
+  FILTER(?n != ((?S - ?L) + 1))
 }
-GROUP BY ?target ?S ?L
-HAVING (COUNT(DISTINCT ?seq) != ((?S - ?L) + 1))

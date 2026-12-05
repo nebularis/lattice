@@ -399,20 +399,25 @@ def _not_deleted(meta, root) -> NotExists:
 def _row_where(b: Bindings, *, binds: tuple, dataset_guard: bool, sweep, receipt: str = "receipt") -> tuple:
     """The `WHERE` of replace and tombstone, which differ only in their templates. `binds` come first, then the
     optional dataset guard, the version row, the claim check, and last the `sweep` of what the aggregate holds. A delta replace sweeps
-    nothing (`sweep` is None), so its `WHERE` is the guard alone and yields one solution."""
+    nothing (`sweep` is None), so its `WHERE` is the guard alone and yields one solution. The version row's block, the tombstone test and
+    the claim test stand in a group of their own, which has one solution or none. At the top of the `WHERE` Oxigraph tests each
+    `FILTER NOT EXISTS` once for each solution of the sweep or of the rows beside it (TSD-93), and every conformance engine reads the group
+    as it reads the tests at the top (MSC5-30)."""
     root = ParamRef("root")
     epoch = Var("rowEpoch") if dataset_guard else ParamRef("epoch")
     meta = b.graph("metaGraphPrefix")
     return (
         *binds,
         *(_dataset_guard(b) if dataset_guard else ()),
-        GraphBlock(meta, (
-            Triple(root, _pat("epoch"), epoch),
-            Triple(root, _pat("seq"), ParamRef("expectedSeq")),
-            *((Optional_(Group((Triple(root, _pat("head"), Var("prevRev")),))),) if receipt != "none" else ()),
+        Group((
+            GraphBlock(meta, (
+                Triple(root, _pat("epoch"), epoch),
+                Triple(root, _pat("seq"), ParamRef("expectedSeq")),
+                *((Optional_(Group((Triple(root, _pat("head"), Var("prevRev")),))),) if receipt != "none" else ()),
+            )),
+            _not_deleted(meta, root),
+            NotExists(Group((GraphBlock(b.graph("txnGraph"), (Triple(ParamRef("txnId"), _pat("rev"), _ANY),)),))),
         )),
-        _not_deleted(meta, root),
-        NotExists(Group((GraphBlock(b.graph("txnGraph"), (Triple(ParamRef("txnId"), _pat("rev"), _ANY),)),))),
         *(_claim_binds() if receipt != "none" else ()),
         *(() if sweep is None else (sweep,)),
     )

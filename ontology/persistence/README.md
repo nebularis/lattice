@@ -2643,15 +2643,17 @@ flowchart TB
 Both the SPARQL and a caller in any language read the same contract. The names in it are the `$` names of the generated text, and the guard that the generated text opens with tests each parameter's type, so a mistyped parameter writes nothing. The part of the generated `WHERE` that decides whether the write applies is short.
 
 ```sparql
-GRAPH <urn:g:meta/38> {
-  $root pat:epoch $epoch ; pat:seq $expectedSeq .
-  OPTIONAL { $root pat:head ?prevRev }
+{
+  GRAPH <urn:g:meta/38> {
+    $root pat:epoch $epoch ; pat:seq $expectedSeq .
+    OPTIONAL { $root pat:head ?prevRev }
+  }
+  FILTER NOT EXISTS { GRAPH <urn:g:meta/38> { $root pat:deleted "true"^^xsd:boolean } }
+  FILTER NOT EXISTS { GRAPH <urn:g:txn> { $txnId pat:rev ?any } }
 }
-FILTER NOT EXISTS { GRAPH <urn:g:meta/38> { $root pat:deleted "true"^^xsd:boolean } }
-FILTER NOT EXISTS { GRAPH <urn:g:txn> { $txnId pat:rev ?any } }
 ```
 
-The row must be at the expected sequence, must carry no tombstone, and the transaction id must not be claimed yet. The compiled profile is held to the builders by `test_expected_profiles.py`. It compares what `compile` emits with `test/expected-profiles/composite-project-ownership.expected.ttl` by graph isomorphism (`test_h2_7_t1`) and checks that every declared parameter is a `$` name of the rendered query (`test_h2_7_t7`).
+The row must be at the expected sequence, must carry no tombstone, and the transaction id must not be claimed yet. A replace and a tombstone hold the three in a group of their own, which has one solution or none, so they are tested once however many triples the write sweeps or carries ([TSD-93]). The compiled profile is held to the builders by `test_expected_profiles.py`. It compares what `compile` emits with `test/expected-profiles/composite-project-ownership.expected.ttl` by graph isomorphism (`test_h2_7_t1`) and checks that every declared parameter is a `$` name of the rendered query (`test_h2_7_t7`).
 
 #### 5.13.4 Write
 
@@ -3339,6 +3341,7 @@ flowchart LR
 [TSD-21]: ../../docs/architecture/triple-store-discovery.md#tsd-21-an-empty-values-block-in-an-update
 [TSD-29]: ../../docs/architecture/triple-store-discovery.md#tsd-29-two-parses-of-one-document-never-give-equal-triple-sets
 [TSD-34]: ../../docs/architecture/triple-store-discovery.md#tsd-34-rdflib-evaluates-a-filter-not-exists-in-a-graph-block-against-the-wrong-graph-for-some-solutions
+[TSD-93]: ../../docs/architecture/triple-store-discovery.md#tsd-93-on-oxigraph-a-filter-not-exists-at-the-top-of-a-group-that-also-holds-a-large-union-adds-3-to-5-per-cent-to-an-update-and-none-in-a-group-of-its-own
 
 ### 5.15 Cross references
 

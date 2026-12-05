@@ -730,6 +730,6 @@ ADR-A123 rests on it.
 
 [The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-93-on-oxigraph-a-filter-not-exists-at-the-top-of-a-group-that-also-holds-a-large-union-adds-3-to-5-per-cent-to-an-update-and-none-in-a-group-of-its-own).
 
-**What it means for LATTICE.** The generated rows replace holds its tombstone test and its idempotency test at the top of the `WHERE`, beside the union that carries the payload. Moving the tombstone test there for dotNetRDF (TSD-81) made the rows replace 3 to 5 per cent slower on Oxigraph. Whether both tests and the version row's block go into a group of their own is MSA-Q41.
+**What it means for LATTICE.** The generated rows replace holds its tombstone test and its idempotency test at the top of the `WHERE`, beside the union that carries the payload. Moving the tombstone test there for dotNetRDF (TSD-81) made the rows replace 3 to 5 per cent slower on Oxigraph. A replace and a tombstone now hold both tests and the version row's block in a group of their own (ADR-A123's addendum of 2026-12-05, point 7), which is 2 to 3 per cent faster on Oxigraph and 7 to 9 per cent faster on Jena than the text before either change.
 
 ADR-A123 rests on it.

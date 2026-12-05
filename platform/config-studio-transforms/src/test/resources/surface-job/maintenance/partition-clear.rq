@@ -1,7 +1,12 @@
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
 DELETE {
   GRAPH $derived { ?s ?p ?o }
 }
 WHERE {
-  { FILTER(ISIRI($derived)) }
+  {
+    BIND("1"^^xsd:integer AS ?guardAnchor)
+    FILTER(ISIRI($derived))
+  }
   GRAPH $derived { ?s ?p ?o }
 }

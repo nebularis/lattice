@@ -1,4 +1,5 @@
 PREFIX pat: <https://www.nebularis.org/neuro-semantic/lattice/persistence-store#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 INSERT {
   GRAPH <urn:g:keys> {
@@ -6,7 +7,10 @@ INSERT {
   }
 }
 WHERE {
-  { FILTER(ISIRI($claim) && ISIRI($owner)) }
+  {
+    BIND("1"^^xsd:integer AS ?guardAnchor)
+    FILTER(ISIRI($claim) && ISIRI($owner))
+  }
   FILTER NOT EXISTS {
     GRAPH <urn:g:keys> {
       $claim pat:claimedBy ?other .

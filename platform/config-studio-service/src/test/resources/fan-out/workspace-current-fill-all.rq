@@ -1,10 +1,15 @@
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
 INSERT {
   GRAPH $derived {
     ?c <https://www.nebularis.org/neuro-semantic/lattice/config-studio/promotion#workspaceCurrent> ?v
   }
 }
 WHERE {
-  { FILTER(ISIRI($source) && ISIRI($derived)) }
+  {
+    BIND("1"^^xsd:integer AS ?guardAnchor)
+    FILTER(ISIRI($source) && ISIRI($derived))
+  }
   {
     SELECT ?k
     WHERE {

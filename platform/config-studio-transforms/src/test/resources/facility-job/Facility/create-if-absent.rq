@@ -14,6 +14,7 @@ INSERT {
 }
 WHERE {
   {
+    BIND("1"^^xsd:integer AS ?guardAnchor)
     FILTER(ISIRI($root) && DATATYPE($epoch) = DATATYPE("0"^^xsd:long) && ISIRI($newRev) && ISIRI($txnId) && DATATYPE($requestDigest) = xsd:string)
   }
   BIND(IRI(CONCAT(STR(<urn:g:txlog/>), SUBSTR(STR(NOW()), 1, 7))) AS ?logGraph)

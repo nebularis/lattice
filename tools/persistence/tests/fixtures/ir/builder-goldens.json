@@ -32,124 +32,124 @@
     "version": 3
   },
   "cas-replace-composite-property-delta-no-receipt": {
-    "sha256": "9af881923e4dbefb6f538781f8841171ccb9b49a94382fde06a920d75aea7f28",
-    "version": 2
+    "sha256": "0c252fdbb424b10f711e84440889278af6fede5e6abef0a2c425064f0e1fdce1",
+    "version": 3
   },
   "cas-replace-composite-property-delta-no-receipt-dataset-guard": {
-    "sha256": "64d76356d8b752ccf162a2c046ccd17dc4ae658d009fe151a887370aa907c287",
-    "version": 2
+    "sha256": "e69dc8ff48bfce40c31afc34e9adacdc5a73d8ba36d098bce254e05619910ea8",
+    "version": 3
   },
   "cas-replace-composite-property-delta-patch-log": {
-    "sha256": "411b9feda1b0b7009717c09c65747a8fcc90874e7080a7dcd93c0986e919cd59",
-    "version": 2
+    "sha256": "170779e3de1a073709a4981880e4bc83dabd4d434186093f3b3927bb13b1a877",
+    "version": 3
   },
   "cas-replace-composite-property-delta-patch-log-dataset-guard": {
-    "sha256": "6665a84d4593d66074b857bf7515c51ea3ec2cbb4327247e4a71490f07d4aed7",
-    "version": 2
+    "sha256": "7d01b6041c305d154aa79c879ce504dc5d48a0b578cd53e8a497ddf9b68eea77",
+    "version": 3
   },
   "cas-replace-composite-property-no-receipt": {
-    "sha256": "f643fbcc162e990e3e1f85119355a50aeb24b3310b9d7817314765f689a4a304",
-    "version": 4
+    "sha256": "a8d533a5079b3a753a412dc36b768b39f68dab9422152ad400dfe9bfb5bc3774",
+    "version": 5
   },
   "cas-replace-composite-property-no-receipt-dataset-guard": {
-    "sha256": "da107ab62b38199f7c2689209e44189874f42063eb1af1073c03fc0f3c7fa65a",
-    "version": 4
+    "sha256": "312e6b833410835fcc60a310757a4517c874c34004f70609c06568a2be7356ec",
+    "version": 5
   },
   "cas-replace-composite-property-patch-log": {
-    "sha256": "f7b0e72ae85874a87222f8643e27331a3bacfe638175575702c1a0613fbae607",
-    "version": 4
+    "sha256": "4643985d5ddb5140329bc504d1bb333983dcae21567e1143e4d02de972eb99dc",
+    "version": 5
   },
   "cas-replace-composite-property-patch-log-dataset-guard": {
-    "sha256": "9f68157abeb202d386377bac8647905f0f0c24d9391930411c1a9cb3f603eff9",
-    "version": 4
+    "sha256": "44e2fd10dfc17ed517e1c840e5b5a1d78d2558f873290d12297edeecac22b610",
+    "version": 5
   },
   "cas-replace-composite-property-rows-no-receipt": {
-    "sha256": "187ce374ac04fa4a67fd703d1132c30cf46f97049eb78daad2bfc4522ac250b9",
-    "version": 3
+    "sha256": "36311d9a3ccb511c33934fb98d373f635e687ba4c17652ee93749ac432fb89c4",
+    "version": 4
   },
   "cas-replace-composite-property-rows-no-receipt-dataset-guard": {
-    "sha256": "5434067d781a3535fe0cb91755a941e2fd6d791255670aee6e978d8f667a876b",
-    "version": 3
+    "sha256": "6a6e1df8af8816c526969cb49e128f848d10f072b70c9dfed4079efd4c1813d4",
+    "version": 4
   },
   "cas-replace-composite-property-rows-patch-log": {
-    "sha256": "5fd2e294d98d4c1ad1ed999245b2f8da001a766bdb2c2331daff6e245d39faed",
-    "version": 3
+    "sha256": "04d08a4b7e5e6d755a0f021b6b771a9369f348fd8d9d708794ec02e97efd3c14",
+    "version": 4
   },
   "cas-replace-composite-property-rows-patch-log-dataset-guard": {
-    "sha256": "c01e8351b02dae99c60acec795bea8bbe4fe1b3f620a7f13ff3732c7cc3fcbe6",
-    "version": 3
+    "sha256": "3e0560ced007cd6ebd1888d4197ca8be2d7ec5b6accbaf4975374f736a0f1682",
+    "version": 4
   },
   "cas-replace-named-graph": {
-    "sha256": "13373bf9dab68ca8cde27f194efc74405125a7373a5c4fd00f0438d4af165f99",
-    "version": 5
+    "sha256": "8b5e2109cf840c818cb3751491ef9c2549aaa01460951c4c0bf1618d1bccdee4",
+    "version": 6
   },
   "cas-replace-named-graph-dataset-guard": {
-    "sha256": "ea5ce10207eece8017f753b14bcaf8dbea34f7c4c8a6c57885b5d3366baa7a88",
-    "version": 5
+    "sha256": "532b96a2d3e2dc8458bb57dd1621a42199c1e08df9e8313e8d948924f3de09cf",
+    "version": 6
   },
   "cas-replace-named-graph-delta": {
-    "sha256": "bf3e266842d70e037897358fd7556ab0d897b02904ea102878df7c9afaa62d1a",
-    "version": 2
+    "sha256": "aa8d96c924aa372bb50a1b1197bf5df3cb9decd8f79dffc40e077ee5926073c1",
+    "version": 3
   },
   "cas-replace-named-graph-delta-dataset-guard": {
-    "sha256": "24a7029ef878692693ce18de4713646280f697b3a1c88e5d7150f2d134915970",
-    "version": 2
+    "sha256": "2672005ac42524b055b1ce1d8afd01f5b800001b3666b1025e5638e45e700775",
+    "version": 3
   },
   "cas-replace-named-graph-delta-no-receipt": {
-    "sha256": "19cd1af5034c677054c0449b7ed02201e0d9209114d520abad8c8779fab40bed",
-    "version": 2
+    "sha256": "30cb9d9a53d9969b50d1b20880ee9a572a4f3fba8898a7ead9fbfc5e24f1ecfb",
+    "version": 3
   },
   "cas-replace-named-graph-delta-no-receipt-dataset-guard": {
-    "sha256": "2fe27369772211f8fb5e30b1b294877669486308f12421d3e3281da3744cf9b9",
-    "version": 2
+    "sha256": "2520653fa73cabebabc507532d85bf3dc2be4f549c401d8e82a5556f3cfa1646",
+    "version": 3
   },
   "cas-replace-named-graph-delta-patch-log": {
-    "sha256": "6cf27734f01add40829ee87ffe080530076f9e08f4e53b75126e2077ef126dd4",
-    "version": 2
+    "sha256": "c1123a7ed9a8236be02956e561d82f5c3908fdcc79a1094b2fdb2c13b61b8150",
+    "version": 3
   },
   "cas-replace-named-graph-delta-patch-log-dataset-guard": {
-    "sha256": "28a2149ba2cbcd81aa1dc0f5d3b72ee27d39f688b751e066ceba7dab10279678",
-    "version": 2
+    "sha256": "e3f1565ac0b6059466806ababa3da7e01a4d05707096ed68ac298bcd86366ebc",
+    "version": 3
   },
   "cas-replace-named-graph-no-receipt": {
-    "sha256": "ea91a452fac68ecf079af4fbdcc2de5155029398e8a57a8662d8b954468d61d0",
-    "version": 4
+    "sha256": "cf8fce5572ab7bd62764ce3aa4d95e13aa50463cb3560972e40f3e0fede427c7",
+    "version": 5
   },
   "cas-replace-named-graph-no-receipt-dataset-guard": {
-    "sha256": "201114ea063336c4b8d10382ece28fe5dc3be57ae0bbfb75606d4b6302772314",
-    "version": 4
+    "sha256": "ae190a551f58a544bc702b86ad8d94514a89ce7ccc87d581eb025a7e8f6cd363",
+    "version": 5
   },
   "cas-replace-named-graph-patch-log": {
-    "sha256": "006b1f55459f1be9cd6917edbd9b3c7c46546fdb89c01450a5f6425a71685d3b",
-    "version": 4
+    "sha256": "3b29bd6ac81694bbf1e1f2b9fb2b1dcbc5bfdda09044ba5a5241cd8914214490",
+    "version": 5
   },
   "cas-replace-named-graph-patch-log-dataset-guard": {
-    "sha256": "c6f10f10ee1958d8c30832250ded3d671fcb4d2808afeeabf344741fa1095b27",
-    "version": 4
+    "sha256": "a48d6ee941ccf4fddf13560651e2d2f80dce8e1eb0608af41e005ef8765ab368",
+    "version": 5
   },
   "cas-replace-named-graph-rows": {
-    "sha256": "4ffab119c084e298892b7a6bf2bb1a463f7794511de67a5cb2177e6556eef781",
-    "version": 3
+    "sha256": "c31173ab5ba7455fb8ce6c2877f75bc9f78b40395117024e94bf3e3691dc25cb",
+    "version": 4
   },
   "cas-replace-named-graph-rows-dataset-guard": {
-    "sha256": "68496732ca45789ad7497271ff0c5cd2c801a8f0e40ea4950008213e9d55bb52",
-    "version": 3
+    "sha256": "349ff86d5bae4a48923bec39e02fee8f0d8d1ef8e7e62f0415c70c357d7ac99a",
+    "version": 4
   },
   "cas-replace-named-graph-rows-no-receipt": {
-    "sha256": "e75463879b319742d373001681742ba73829cd999e4d0880495cc3420e48882d",
-    "version": 3
+    "sha256": "711910f1cf8f35c6e450efc80d53a8fbb9f866bab5e4f86643998dd25adce5a2",
+    "version": 4
   },
   "cas-replace-named-graph-rows-no-receipt-dataset-guard": {
-    "sha256": "6fc217a80d5b81524539316e5b1b0aabf926a5d4e05aff495cb26b9ef790a5f6",
-    "version": 3
+    "sha256": "f39787a306ff82dcab917c2964145b83892ce4291372e70ad2e99b259a093bc6",
+    "version": 4
   },
   "cas-replace-named-graph-rows-patch-log": {
-    "sha256": "04fa5ff5d9e6f7023c50c154e9a8d05b3cc4bb1ef7945cc1cb76ba5e1a8333b4",
-    "version": 3
+    "sha256": "d4235e4f1620556166bdd92ca23d6cc409599d8661d6563dca1a052cfcb4329a",
+    "version": 4
   },
   "cas-replace-named-graph-rows-patch-log-dataset-guard": {
-    "sha256": "c47b27c688173baa287ea59b7008a6ec3b7383609794b08a841d0ed0ee40783e",
-    "version": 3
+    "sha256": "048cff013a47d0a3f62721bbdb4114d68fb2b7c10008ddfc14977ee95aecad3e",
+    "version": 4
   },
   "cas-replace-value-guard": {
     "sha256": "75a2c463ad594ea63412f0a05bb40e65194f7b558a829c78cd24307fef5797f8",
@@ -252,44 +252,44 @@
     "version": 3
   },
   "tombstone-delete-composite-no-receipt": {
-    "sha256": "f3181a0d209db4f6469f18277b844b7435a950df0abe9470888506d362e7c4a5",
-    "version": 4
+    "sha256": "700f53e76eb861db04af3878b4d75ddb573362368323aa962009802a7bb5a775",
+    "version": 5
   },
   "tombstone-delete-composite-no-receipt-dataset-guard": {
-    "sha256": "5ba3953449c0b04ec7579f7ea47f33eb28cf56dca6ac4dbfb8ed8cef86ce8142",
-    "version": 4
+    "sha256": "d2f1003fd67a50e4ee94da21ba931f6a95779f527a96e1464101f840cc66373b",
+    "version": 5
   },
   "tombstone-delete-composite-patch-log": {
-    "sha256": "08f4b2addf9ad6060bd5498c48ebfe73c4b8a5bcb6fe4709277a76e4d485e28f",
-    "version": 4
+    "sha256": "3f187d5027a58c7725c09ae214e7d9277dbe5352bf4ee7829944ec16e3c6c2c9",
+    "version": 5
   },
   "tombstone-delete-composite-patch-log-dataset-guard": {
-    "sha256": "205acbf26bea278daa152b5bf371793c7e6f6680a8d148776eb048e421bdaa56",
-    "version": 4
+    "sha256": "55b29dd61f2534692c796669042cb2b656f0e1142428e1d66faaadff0aff0032",
+    "version": 5
   },
   "tombstone-delete-named-graph": {
-    "sha256": "d9ffa10c3d1b04b4d79699cb7b6fc4044b77fc34e0032449b9615b399a68fde1",
-    "version": 4
+    "sha256": "302c6c11f3d986f611d1aa522f26af87e0a6d11708f30ac36b47b1896b4be1b5",
+    "version": 5
   },
   "tombstone-delete-named-graph-dataset-guard": {
-    "sha256": "ffd0837241e2d63c062dafa4a42c941413d2669431f3675c754136aa76f0eff5",
-    "version": 4
+    "sha256": "06b18c9e5a013a812163d40b609a293e7b6a86da2fb42c2f9365f630c079ecf4",
+    "version": 5
   },
   "tombstone-delete-named-graph-no-receipt": {
-    "sha256": "bdcbc13054488ea3c285daf135c19c6e537038d6d82240a100065e31e254a493",
-    "version": 4
+    "sha256": "49d0a6cd50809b4a518a8d10bd573dc12eb918664d79b69328bb356449ff57e8",
+    "version": 5
   },
   "tombstone-delete-named-graph-no-receipt-dataset-guard": {
-    "sha256": "433ebef5d2d3b0b6c25c9f89e8828b92e60ac8a5ad61386eafa3825ae19f222b",
-    "version": 4
+    "sha256": "b050a595b23fdfa0039882078b177bdf9e5169103a3990b25199429a5fa71038",
+    "version": 5
   },
   "tombstone-delete-named-graph-patch-log": {
-    "sha256": "a3e774b11d84c92626960d5b90df56043f04834499415c46ec4e72935b5f0e5d",
-    "version": 4
+    "sha256": "5b6696ea2e6644588eb077a66dd2e505331510264c2946b3a696d7a5c85d93ca",
+    "version": 5
   },
   "tombstone-delete-named-graph-patch-log-dataset-guard": {
-    "sha256": "965a978371aaece01564a1d48de43a136bb58c2fe0e574880503595f9adb6ee6",
-    "version": 4
+    "sha256": "7bedcd12c353e81689c3e65768f68a216556a92bd064e99e91e70ca32bdb132e",
+    "version": 5
   },
   "txn-multi-revision-audit": {
     "sha256": "c04ddbdde0f97151d6923ecd16267548826fadf6d3a62babc5bfe1fa545e0e35",

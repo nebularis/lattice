@@ -20,12 +20,14 @@ WHERE {
   }
   BIND(IRI(CONCAT("urn:g:orders/", ENCODE_FOR_URI(STR($root)), "")) AS ?g)
   BIND(IRI(CONCAT(STR(<urn:g:txlog/>), SUBSTR(STR(NOW()), 1, 7))) AS ?logGraph)
-  GRAPH <urn:g:meta> {
-    $root pat:epoch $epoch ; pat:seq $expectedSeq .
-    OPTIONAL { $root pat:head ?prevRev }
+  {
+    GRAPH <urn:g:meta> {
+      $root pat:epoch $epoch ; pat:seq $expectedSeq .
+      OPTIONAL { $root pat:head ?prevRev }
+    }
+    FILTER NOT EXISTS { GRAPH <urn:g:meta> { $root pat:deleted "true"^^xsd:boolean } }
+    FILTER NOT EXISTS { GRAPH <urn:g:txn> { $txnId pat:rev ?any } }
   }
-  FILTER NOT EXISTS { GRAPH <urn:g:meta> { $root pat:deleted "true"^^xsd:boolean } }
-  FILTER NOT EXISTS { GRAPH <urn:g:txn> { $txnId pat:rev ?any } }
   BIND(STR($txnId) AS ?txnKey)
   BIND(NOW() AS ?now)
   OPTIONAL { GRAPH ?g { ?s ?p ?o } }

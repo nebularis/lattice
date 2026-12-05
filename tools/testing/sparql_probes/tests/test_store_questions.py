@@ -273,7 +273,7 @@ class ParsingTests(unittest.TestCase):
 
 class DotNetRdfDepartureTests(unittest.TestCase):
     """Where dotNetRDF 3.5.2 departs from the specification and the other engines (ADR-A157, decision 5). Each probe records what every engine returns, so dotNetRDF's
-    result is an expectation with its finding and an engine that changes shows. Test IDs are MSC5-14 to MSC5-29."""
+    result is an expectation with its finding and an engine that changes shows. Test IDs are MSC5-14 to MSC5-30."""
 
     DATA = quads(("<urn:s>", "<urn:p>", '"1"', "<urn:g>"), ("<urn:s>", "<urn:q>", '"3"', "<urn:g>"), ("<urn:s>", "<urn:p>", '"2"'), ("<urn:s>", "<urn:q>", '"4"'))
 
@@ -570,6 +570,38 @@ class DotNetRdfDepartureTests(unittest.TestCase):
                     unfixed = engine == "dotnetrdf" and ((form == "old" and path != "(<urn:a>|<urn:b>|<urn:c>)*") or (form != "old" and path.startswith("<urn:a>?")))
                     with self.subTest(engine=engine, form=form, path=path):
                         self.assertEqual(sorted(run_quads(engine, self.PAY, text % path)), [] if unfixed else expected)
+
+    def test_the_version_row_and_its_tests_in_a_group_of_their_own_write_as_the_tests_at_the_top_do_and_dotnetrdf_needs_the_guard_group_to_bind(self) -> None:
+        # MSC5-30: TSD-81 with TSD-93. The version row's block, the tombstone test and the claim test at the top of the WHERE (form A), or in one group of their own before what follows (group). rdflib, Oxigraph and Jena write exactly for the
+        # right case in every cell. dotNetRDF agrees in every cell for both forms under no guard group and under the guard group that binds, and the group of its own needs no BIND of its own. Under the old guard group, a FILTER alone,
+        # dotNetRDF writes where what follows does not start with a BIND, for a stale row and no row with form A, and for every failing case with the group. A variable the group binds, ?prev, is seen after it on all four
+        claim = "FILTER NOT EXISTS { GRAPH <urn:txn> { %s <urn:rev> ?any } }"
+        rows = "{ GRAPH <urn:data> { ?s ?p ?o } } UNION { VALUES (?nS ?nP ?nO) { (<urn:n> <urn:p> 5) } } UNION { BIND(1 AS ?rowsAnchor) }"
+        tails = {"nothing": "", "bind": "BIND(1 AS ?x)", "sweep": "GRAPH <urn:data> { ?s ?p ?o }", "optional sweep": "OPTIONAL { GRAPH <urn:data> { ?s ?p ?o } }", "rows": rows, "bind+rows": "BIND(1 AS ?x) " + rows}
+        heads = {"no guard": "", "old guard": "{ FILTER(ISIRI(<urn:r>)) }", "new guard": "{ BIND(1 AS ?guardAnchor) FILTER(ISIRI(<urn:r>)) }"}
+        cases = {"right": ("<urn:r>", 3, "<urn:t9>"), "stale": ("<urn:r>", 9, "<urn:t9>"), "deleted": ("<urn:d>", 3, "<urn:t9>"), "deleted stale": ("<urn:d>", 9, "<urn:t9>"), "no row": ("<urn:zz>", 3, "<urn:t9>"), "claimed": ("<urn:r>", 3, "<urn:tx>")}
+
+        def where(form: str, head: str, optional: bool, tail: str, case: str) -> str:
+            root, seq, txn = cases[case]
+            tests = f'FILTER NOT EXISTS {{ GRAPH <urn:meta> {{ {root} <urn:deleted> "true"^^<{XSD}boolean> }} }} {claim % txn}'
+            block = f'GRAPH <urn:meta> {{ {root} <urn:epoch> "1"^^<{self.LONG}> ; <urn:seq> "{seq}"^^<{self.LONG}> . {f"OPTIONAL {{ {root} <urn:head> ?prev }}" if optional else ""} }}'
+            return f"{heads[head]} {f'{{ {block} {tests} }}' if form == 'group' else f'{block} {tests}'} {tails[tail]}"
+
+        def dotnetrdf_writes_wrongly(form: str, head: str, tail: str, case: str) -> bool:
+            return head == "old guard" and not tail.startswith("bind") and case != "right" and (form == "group" or case in ("stale", "no row"))
+
+        for engine in ENGINES:
+            for form in ("A", "group"):
+                for head in heads:
+                    for optional in (True, False):
+                        for tail in tails:
+                            for case in cases:
+                                expected = int(case == "right" or (engine == "dotnetrdf" and dotnetrdf_writes_wrongly(form, head, tail, case)))
+                                with self.subTest(engine=engine, form=form, head=head, optional=optional, tail=tail, case=case):
+                                    self.assertEqual(wrote(engine, self.META, where(form, head, optional, tail, case)), expected)
+            with self.subTest(engine=engine, select="a variable the group binds"):
+                text = f'SELECT ?prev ?nS WHERE {{ {where("group", "new guard", True, "rows", "right")} }}'
+                self.assertEqual(sorted(run_quads(engine, self.META, text), key=str), [("<urn:rev1>", "<urn:n>"), ("<urn:rev1>", None), ("<urn:rev1>", None)])
 
 
 if __name__ == "__main__":

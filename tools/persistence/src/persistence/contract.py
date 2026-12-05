@@ -197,6 +197,8 @@ BUILDER_VERSIONS = {stem: version + 1 for stem, version in BUILDER_VERSIONS.item
 BUILDER_VERSIONS.update({stem: BUILDER_VERSIONS[stem] + 1 for stem in _ROWS_STEMS})
 # The gap scan is one higher again since it counts the receipts in a sub-select and tests the count outside it (MSA-F18, TSD-83, TSD-88).
 BUILDER_VERSIONS["gap-scan-audit"] += 1
+# The replaces and tombstones are one higher again since the version row's block, the tombstone test and the claim test stand in a group of their own (MSA-F18, TSD-93).
+BUILDER_VERSIONS.update({stem: version + 1 for stem, version in BUILDER_VERSIONS.items() if stem.startswith(("cas-replace-named-graph", "cas-replace-composite-property", "tombstone-delete-"))})
 """The version of each builder, which any change to the text it renders must bump. A golden check
 (`tests/test_builder_versions.py`) holds the version to the text, and it is a number kept here, never computed, so that a
 change to a builder is a change a reviewer sees. A dataset-guard variant shares its base operation's version. `append-event` is at 2
