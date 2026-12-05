@@ -127,7 +127,7 @@ Whether a scope's maintainer keeps up with its writers under heavy concurrency d
 
 **PM-Q5. Where may a tier 2 materialisation live?** Answered 2026-10-31: in the graph only. No store outside the graph yet.
 
-**PM-Q6. How fine is a watermark?** (a) one sequence a source a scope, one triple each, two quads changed a source a pass. (b) one position in the commit event stream a scope, which is a position a partition, and needs every reply to carry its event's position. (c) a pass number a scope with the source sequences each pass covered, a row a pass that grows until pruned. (d) none, so a reader can only accept the lag or wait for the WebSocket. (a) lets a reader wait for its own write by the sequence its reply already carries. **Answered 2026-10-31, (a).** It is one triple a source a scope, so a scope reading 33 sources keeps 33.
+**PM-Q6. How fine is a watermark?** (a) one sequence a source a scope, one triple each, two quads changed a source a pass. (b) one position in the commit event stream a scope, which is a position a partition, and needs every reply to carry its event's position. (c) a pass number a scope with the source sequences each pass covered, a row a pass that grows until pruned. (d) none, so a reader can only accept the lag or wait for the WebSocket. (a) lets a reader wait for its own write by the sequence its reply already carries. **Answered 2026-10-31, (a), now MEC-119.** It is one triple a source a scope, so a scope reading 33 sources keeps 33.
 
 **PM-Q7. How is a contract change found to be additive?** The surface layer has three kinds of contract, and additive means for each that nothing it produced before is removed or altered:
 
