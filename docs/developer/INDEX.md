@@ -280,16 +280,17 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | DN-14 | Compose images, `studio:up`, the guides and the release note for the .NET components | dotnet-services | planned | DN-10c | docs/developer/status/dotnet-services.md#slices |
 | DN-15 | a platform library nothing runs today, ported when something first runs it | dotnet-services | planned | a first user | docs/developer/status/dotnet-services.md#slices |
 | ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | eligibility-conformance | building 2026-12-05 |  | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-1 | the case format and the runner, a decision record, and e1 to e4 in the new format with no decision in an input | eligibility-conformance | planned | ECC-0 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-3a | hand cases for admission profiles | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-3b | hand cases for evidence bindings and their steps | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-3c | hand cases for readings, negation and closures | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-3d | hand cases for intervals and set comparison | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-3e | hand cases for scheme bindings resolved by time and scope | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-3f | hand cases for refusals | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | eligibility-conformance | planned | ECC-0 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-5 | the corpus run through the compiled SPARQL by the .NET kit, with the Python runner's totals | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-1a | the decision record, and the layer terms for a reason and a resolution context | eligibility-conformance | planned | ECC-Q9, ECC-Q10 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | eligibility-conformance | planned | ECC-0 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3a | hand cases for admission profiles | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3b | hand cases for evidence bindings and their steps | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3c | hand cases for readings, negation and closures | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3d | hand cases for intervals and set comparison | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3e | hand cases for scheme bindings resolved by time and scope | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3f | hand cases for refusals | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | eligibility-conformance | planned | ECC-1a | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-5 | the corpus run through the compiled SPARQL by the .NET kit, with the Python runner's totals | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-6 | the index's records for the corpus and the laws it covers | eligibility-conformance | planned | ECC-3a | docs/developer/status/eligibility-conformance.md#slices |
 | ES-0 | examples first, as data the model must accept or refuse | ensemble | briefed 2026-10-21 | ADR-A130 accepted | docs/developer/status/ensemble.md#board |
 | ES-1 | the layer, its README, ens:Ensemble, ens:Relation and endpoints | ensemble | briefed 2026-10-21 | ES-0 | docs/developer/status/ensemble.md#board |

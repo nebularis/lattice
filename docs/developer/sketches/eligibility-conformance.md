@@ -113,7 +113,7 @@ Answered 2026-12-05, (c), since ADR-A85 is the rule that reads them, with the st
 
 Answered 2026-12-05, (c), with ECC-4 bringing the reference evaluator to level 2 so that two readings agree on a reason before a case states it.
 
-**ECC-Q5. Whether an input may hold a decision.** Answered 2026-12-05, no. An input never holds what the expected file states, and e1 and e2 lose their `elg:decisionValue` in ECC-1.
+**ECC-Q5. Whether an input may hold a decision.** Answered 2026-12-05, no. An input never holds what the expected file states, and e1 and e2 lose their `elg:decisionValue` in ECC-1b.
 
 **ECC-Q6. Where the corpus lives and how a consumer pins it.** Answered 2026-12-05, `test/conformance/` as now, with the manifest as its only index, read at a release tag. The corpus has no version of its own, since a tag names both the semantics and the cases that test them.
 
@@ -128,6 +128,25 @@ Answered 2026-12-05, (c), with ECC-4 bringing the reference evaluator to level 2
 | (c) leave it | every consumer copies `example.org` terms |
 
 Answered 2026-12-05, (a), decided in the same ADR as ECC-Q1 to ECC-Q4.
+
+**ECC-Q9. Whether MORK's diagnostics are related to the reasons or replaced by them.** Nine of the ten `exe:Diagnostic` individuals state meaning, and `exe:RefusedOperation` is about compiling, so it stays in MORK. Quantification already holds `qnt:NoBoundInUnit` as a `qnt:UnresolvedReason`, and MORK's `exe:NoBoundInUnit` cites it, so one reason has two records today. The studio's fixtures and the compiled SPARQL name the `exe:` individuals.
+
+| Option | What changes | Consequences |
+|---|---|---|
+| (a) related | Eligibility declares nine reasons, and MORK states one triple per diagnostic naming its reason | the compiled output and the studio are unchanged, and each reason has two records, which a check must keep in step |
+| (b) replaced | Eligibility declares the reasons, reusing `qnt:NoBoundInUnit` by typing it an `elg:UndeterminedReason` too. MORK states `elg:UndeterminedReason rdfs:subClassOf exe:Diagnostic` and deprecates its nine individuals | one record per reason, and `exe:Diagnostic` stays the closed set a compiled artefact gives. The compiled SPARQL emits `elg:` IRIs, and the studio's fixtures and the .NET kit's expectations change |
+
+**Leaning (b).** Two records of one reason diverge, and the change to the compiled output is a rename in one compiler and a few fixtures, made once before an outside implementation depends on the `exe:` names.
+
+**ECC-Q10. How a case names a rule that has no law individual.** ADR-A85's rules, for example the binding conflict and the cyclic scheme, are Vocabulary's, and `elg:Law` is Eligibility's, which Vocabulary cannot use. Surface has a law class of its own.
+
+| Option | Consequences |
+|---|---|
+| (a) Vocabulary gains a law class and individuals for its resolution rules | the rules become data like Eligibility's, a third law class in the substrate beside Eligibility's and Surface's |
+| (b) the corpus vocabulary holds one individual per such rule, citing its decision record | no layer change, and the rule is named only for testing |
+| (c) a case names the decision record's IRI | nothing to declare, and a decision holding several rules is named whole, so the case says less than which rule |
+
+**Leaning (b)** for now, since only the corpus reads these names today. A law class shared across layers is a design of its own, which (a) would start piecemeal.
 
 ## 4. The case format, proposed
 
