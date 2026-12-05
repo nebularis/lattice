@@ -23,7 +23,7 @@ LATTICE's literate and versioning tools, run from the exported tree of a commit 
 | RC4b-09 | a block to a document section 2 does not name / the same / names line 90, the block's fence | L5 | - (expected failure, TD-277, and the message names no line) |
 | RC4b-10 | a section not in the layout / the same / names line 130 | L5 | + |
 
-Each case of RC4b-06 to RC4b-10 was run by hand against the tools of this commit while the fixture was written, and each failed, or passed, as its row says. The suite itself has not been run.
+Each case of RC4b-06 to RC4b-10 was run by hand against the tools of this commit while the fixture was written, and each failed, or passed, as its row says. The maintainer ran the suite on `5477421e`, 2026-12-05, and it passed.
 
 ## One command
 
