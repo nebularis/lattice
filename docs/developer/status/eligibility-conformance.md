@@ -18,9 +18,9 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 
 | Slice | Deliverable | State | Blocked on |
 |---|---|---|---|
-| ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | building 2026-12-05 | |
+| ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | built 2026-12-05, building 2026-12-05 |  |
 | ECC-1a | the decision record, and the layer terms for a reason and a resolution context | planned | ECC-Q9, ECC-Q10 |
-| ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | planned | ECC-0 |
+| ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | building 2026-12-05 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -38,3 +38,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-05: the sketch is written. Its facts were read on `main` at `e1828ad9`. Two differ from the handover. Ten reasons for Undetermined already exist as `exe:Diagnostic` individuals, though no property relates a decision to one, and the laws are `elg:Law` individuals with a register that marks the ones with a run-time meaning. The corpus runs through `check:surface` on rdflib alone, and its vocabulary is in an example namespace, which raises ECC-Q8.
 - 2026-12-05: the maintainer answered ECC-Q1 to ECC-Q6 and ECC-Q8 with the leanings, except ECC-Q2, answered (d), a case names the law or rule broken and may add the `exe:Diagnostic` the refusal gives. The decision record of ECC-1a promotes the answers.
 - 2026-12-05: the first slice after the sketch split by the slice sizing rule, since it touched the substrate, MORK, the corpus and two runners. ECC-1a holds the decision record and the layer terms, ECC-1b the corpus format and the runner. Briefing ECC-1a raised ECC-Q9 and ECC-Q10.
+- 2026-12-05: ECC-0 built, its questions answered but ECC-Q9 and ECC-Q10. ECC-1b marked building.

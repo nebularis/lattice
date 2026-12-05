@@ -279,9 +279,9 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | DN-13 | an assessment of a generated kernel, the caller libraries first, for the evaluator plan | dotnet-services | planned | EV-2 or EV-3 | docs/developer/status/dotnet-services.md#slices |
 | DN-14 | Compose images, `studio:up`, the guides and the release note for the .NET components | dotnet-services | planned | DN-10c | docs/developer/status/dotnet-services.md#slices |
 | DN-15 | a platform library nothing runs today, ported when something first runs it | dotnet-services | planned | a first user | docs/developer/status/dotnet-services.md#slices |
-| ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | eligibility-conformance | building 2026-12-05 |  | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | eligibility-conformance | built 2026-12-05 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-1a | the decision record, and the layer terms for a reason and a resolution context | eligibility-conformance | planned | ECC-Q9, ECC-Q10 | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | eligibility-conformance | planned | ECC-0 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | eligibility-conformance | building 2026-12-05 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3a | hand cases for admission profiles | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3b | hand cases for evidence bindings and their steps | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
