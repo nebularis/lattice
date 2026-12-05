@@ -12,7 +12,7 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** the maintainer's answers to ECC-Q1 to ECC-Q6 and ECC-Q8 in the sketch's section 3. ECC-1 is briefed from them.
+**Next action:** brief ECC-1 from the answers in the sketch's section 3. Its decision record promotes them.
 
 ## Slices
 
@@ -35,3 +35,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 
 - 2026-12-05: unit opened at the maintainer's word, on its own branch from `main`, after a handover from a project that evaluates Eligibility in .NET. ECC-0 marked building. ECC-Q7, which unit owns the work, is answered by opening this one.
 - 2026-12-05: the sketch is written. Its facts were read on `main` at `e1828ad9`. Two differ from the handover. Ten reasons for Undetermined already exist as `exe:Diagnostic` individuals, though no property relates a decision to one, and the laws are `elg:Law` individuals with a register that marks the ones with a run-time meaning. The corpus runs through `check:surface` on rdflib alone, and its vocabulary is in an example namespace, which raises ECC-Q8.
+- 2026-12-05: the maintainer answered ECC-Q1 to ECC-Q6 and ECC-Q8 with the leanings, except ECC-Q2, answered (d), a case names the law or rule broken and may add the `exe:Diagnostic` the refusal gives. The decision record of ECC-1 promotes the answers.

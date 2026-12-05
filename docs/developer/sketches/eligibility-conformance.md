@@ -80,7 +80,7 @@ flowchart LR
 | (b) in MORK | `exe:undeterminedReason` from `elg:EligibilityDecision` to `exe:Diagnostic` | no change to Eligibility, the individuals exist. A consumer that interprets and never compiles depends on the compiler's vocabulary for meaning |
 | (c) in the corpus only | a test property on an expected decision | cheapest, and nothing in a running system can carry the reason as data |
 
-Space and time are the same for each, one triple on each Undetermined decision and none on the others. **Leaning (a).** The reasons are the laws' own words (L11, L14, L15, L17), and a reason that a decision carries belongs to the layer that defines the decision.
+Space and time are the same for each, one triple on each Undetermined decision and none on the others. Answered 2026-12-05, (a). The reasons are the laws' own words (L11, L14, L15, L17), and a reason that a decision carries belongs to the layer that defines the decision.
 
 **ECC-Q2. How an expected refusal is written.** Refusals are messages today, with no closed set. An interpreter with no compile step must know that refusing is the conforming answer, and refuses at another moment.
 
@@ -89,8 +89,9 @@ Space and time are the same for each, one triple on each Undetermined decision a
 | (a) a case expects a refusal and names the law or rule the input breaks, for example `elg:L13`, or a rule of ADR-A85 | uses individuals that exist for the Eligibility laws. The binding conflict and the cyclic scheme are rules of the Vocabulary layer, which has no law individuals, so it gains a few, or the case names the decision record |
 | (b) a closed scheme of refusal reasons, beside the reasons of ECC-Q1 | precise, and the compiler's messages move onto it, a change to `eligibility_ir.py` |
 | (c) refusals stay out of the corpus | an implementation can admit what LATTICE refuses and still pass |
+| (d) a case names the law or rule broken, as (a), and may add the `exe:Diagnostic` the refusal gives, where one exists | the law is compared always and the diagnostic only where the case states one, the two levels of ECC-Q4. What one backend cannot compile, such as a set comparison under ADR-A90, breaks no law and so never becomes an expected refusal. Two of the compiler's 47 refusals already name a diagnostic, and others gain one only where a case needs it |
 
-A refusal conforms whenever it happens before a decision is recorded, at compile, at load or at evaluation. **Leaning (a).** It names the reason by the rule broken, which a reader can look up, and adds terms only where a rule has none.
+A refusal conforms whenever it happens before a decision is recorded, at compile, at load or at evaluation. Answered 2026-12-05, (d). The leaning was (a), which names the reason by the rule broken and adds terms only where a rule has none. (d) keeps that and lets a case compare the finer reason where a diagnostic exists.
 
 **ECC-Q3. How a case states its resolution context.** The instant and the active scopes are arguments in Python today. The studio states them on a question as `cst:resolutionTime` and `cst:resolutionScope`, in the studio's namespace, and the index holds no layer term for them.
 
@@ -100,7 +101,7 @@ A refusal conforms whenever it happens before a decision is recorded, at compile
 | (b) two properties of the corpus vocabulary, on the question or on the case | the corpus is self-contained, and a running system states the context its own way |
 | (c) two properties of the Vocabulary layer, where ADR-A85 defines resolution | one term for every consumer, the studio included, which then moves onto them. A minor version of Vocabulary |
 
-**Leaning (c)**, since ADR-A85 is the rule that reads them, with the studio's move left to a later change. (b) is the cheaper fallback if the layer is not to grow now.
+Answered 2026-12-05, (c), since ADR-A85 is the rule that reads them, with the studio's move left to a later change. (b) is the cheaper fallback if the layer is not to grow now.
 
 **ECC-Q4. Whether a reason is compared.** Only the compiled SPARQL gives a reason today.
 
@@ -110,11 +111,11 @@ A refusal conforms whenever it happens before a decision is recorded, at compile
 | (b) where a case states one | a case without one passes on any reason, so coverage of reasons depends on the author |
 | (c) two levels, decisions at level 1 and reasons at level 2, each case stating both and an implementation declaring its level | an implementation can conform on decisions first. The runner reports the two levels apart |
 
-**Leaning (c)**, with ECC-4 bringing the reference evaluator to level 2 so that two readings agree on a reason before a case states it.
+Answered 2026-12-05, (c), with ECC-4 bringing the reference evaluator to level 2 so that two readings agree on a reason before a case states it.
 
-**ECC-Q5. Whether an input may hold a decision.** **Leaning no.** An input never holds what the expected file states, and e1 and e2 lose their `elg:decisionValue` in ECC-1.
+**ECC-Q5. Whether an input may hold a decision.** Answered 2026-12-05, no. An input never holds what the expected file states, and e1 and e2 lose their `elg:decisionValue` in ECC-1.
 
-**ECC-Q6. Where the corpus lives and how a consumer pins it.** **Leaning** `test/conformance/` as now, with the manifest as its only index, read at a release tag. The corpus has no version of its own, since a tag names both the semantics and the cases that test them.
+**ECC-Q6. Where the corpus lives and how a consumer pins it.** Answered 2026-12-05, `test/conformance/` as now, with the manifest as its only index, read at a release tag. The corpus has no version of its own, since a tag names both the semantics and the cases that test them.
 
 **ECC-Q7. Which unit owns the work.** Answered 2026-12-05 by the maintainer, this unit, on its own branch.
 
@@ -126,7 +127,7 @@ A refusal conforms whenever it happens before a decision is recorded, at compile
 | (b) an ontology module | released and documented like the layers, which needs an ADR for a new module and its own version |
 | (c) leave it | every consumer copies `example.org` terms |
 
-**Leaning (a)**, decided in the same ADR as ECC-Q1 to ECC-Q4.
+Answered 2026-12-05, (a), decided in the same ADR as ECC-Q1 to ECC-Q4.
 
 ## 4. The case format, proposed
 
