@@ -1781,7 +1781,7 @@
                 <https://example.org/lending/Snapshot/compiled/create-if-absent#param-root>,
                 <https://example.org/lending/Snapshot/compiled/create-if-absent#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Snapshot/compiled/create-if-absent#payload> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "create-if-absent-named-graph" ] ],
         [ a dal:GeneratedOperation ;
@@ -1862,7 +1862,7 @@
                 <https://example.org/lending/Snapshot/compiled/cas-replace#param-root>,
                 <https://example.org/lending/Snapshot/compiled/cas-replace#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Snapshot/compiled/cas-replace#payload> ;
-            dal:templateVersion 1 ;
+            dal:templateVersion 2 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph-rows" ] ],
         [ a dal:GeneratedOperation ;
@@ -1942,7 +1942,7 @@
                 <https://example.org/lending/Snapshot/compiled/tombstone-delete#param-requestDigest>,
                 <https://example.org/lending/Snapshot/compiled/tombstone-delete#param-root>,
                 <https://example.org/lending/Snapshot/compiled/tombstone-delete#param-txnId> ;
-            dal:templateVersion 3 ;
+            dal:templateVersion 4 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "tombstone-delete-named-graph" ] ],
         [ a dal:GeneratedOperation ;
@@ -2014,7 +2014,7 @@
                 <https://example.org/lending/Snapshot/compiled/gap-scan-audit#result-S>,
                 <https://example.org/lending/Snapshot/compiled/gap-scan-audit#result-n>,
                 <https://example.org/lending/Snapshot/compiled/gap-scan-audit#result-target> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "gap-scan-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -2080,7 +2080,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Snapshot/compiled/fork-detection-audit#result-n>,
                 <https://example.org/lending/Snapshot/compiled/fork-detection-audit#result-rev> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "fork-detection-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -2148,7 +2148,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Snapshot/compiled/revision-multi-txn-audit#result-n>,
                 <https://example.org/lending/Snapshot/compiled/revision-multi-txn-audit#result-rev> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "revision-multi-txn-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -2216,7 +2216,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Snapshot/compiled/txn-multi-revision-audit#result-n>,
                 <https://example.org/lending/Snapshot/compiled/txn-multi-revision-audit#result-t> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "txn-multi-revision-audit" ] ] ;
     dal:matchedScope <https://example.org/lending#SnapshotClass> ;
@@ -2395,7 +2395,7 @@
                 <https://example.org/lending/Ticket/compiled/create-if-absent#param-root>,
                 <https://example.org/lending/Ticket/compiled/create-if-absent#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Ticket/compiled/create-if-absent#payload> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "create-if-absent-named-graph-patch-log" ] ],
         [ a dal:GeneratedOperation ;
@@ -2478,7 +2478,7 @@
                 <https://example.org/lending/Ticket/compiled/cas-replace#param-root>,
                 <https://example.org/lending/Ticket/compiled/cas-replace#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Ticket/compiled/cas-replace#payload> ;
-            dal:templateVersion 1 ;
+            dal:templateVersion 2 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph-delta-patch-log" ] ],
         [ a dal:GeneratedOperation ;
@@ -2559,7 +2559,7 @@
                 <https://example.org/lending/Ticket/compiled/tombstone-delete#param-requestDigest>,
                 <https://example.org/lending/Ticket/compiled/tombstone-delete#param-root>,
                 <https://example.org/lending/Ticket/compiled/tombstone-delete#param-txnId> ;
-            dal:templateVersion 3 ;
+            dal:templateVersion 4 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "tombstone-delete-named-graph-patch-log" ] ],
         [ a dal:GeneratedOperation ;
@@ -2644,7 +2644,7 @@
                 <https://example.org/lending/Ticket/compiled/replace-whole#param-root>,
                 <https://example.org/lending/Ticket/compiled/replace-whole#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Ticket/compiled/replace-whole#payload> ;
-            dal:templateVersion 3 ;
+            dal:templateVersion 4 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph-patch-log" ] ],
         [ a dal:GeneratedOperation ;
@@ -2716,7 +2716,7 @@
                 <https://example.org/lending/Ticket/compiled/gap-scan-audit#result-S>,
                 <https://example.org/lending/Ticket/compiled/gap-scan-audit#result-n>,
                 <https://example.org/lending/Ticket/compiled/gap-scan-audit#result-target> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "gap-scan-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -2782,7 +2782,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Ticket/compiled/fork-detection-audit#result-n>,
                 <https://example.org/lending/Ticket/compiled/fork-detection-audit#result-rev> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "fork-detection-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -2850,7 +2850,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Ticket/compiled/revision-multi-txn-audit#result-n>,
                 <https://example.org/lending/Ticket/compiled/revision-multi-txn-audit#result-rev> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "revision-multi-txn-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -2918,7 +2918,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Ticket/compiled/txn-multi-revision-audit#result-n>,
                 <https://example.org/lending/Ticket/compiled/txn-multi-revision-audit#result-t> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "txn-multi-revision-audit" ] ] ;
     dal:matchedScope <https://example.org/lending#TicketClass> ;
@@ -3093,7 +3093,7 @@
                 <https://example.org/lending/Draft/compiled/create-if-absent#param-root>,
                 <https://example.org/lending/Draft/compiled/create-if-absent#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Draft/compiled/create-if-absent#payload> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "create-if-absent-named-graph" ] ],
         [ a dal:GeneratedOperation ;
@@ -3174,7 +3174,7 @@
                 <https://example.org/lending/Draft/compiled/cas-replace#param-root>,
                 <https://example.org/lending/Draft/compiled/cas-replace#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Draft/compiled/cas-replace#payload> ;
-            dal:templateVersion 1 ;
+            dal:templateVersion 2 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph-delta" ] ],
         [ a dal:GeneratedOperation ;
@@ -3254,7 +3254,7 @@
                 <https://example.org/lending/Draft/compiled/tombstone-delete#param-requestDigest>,
                 <https://example.org/lending/Draft/compiled/tombstone-delete#param-root>,
                 <https://example.org/lending/Draft/compiled/tombstone-delete#param-txnId> ;
-            dal:templateVersion 3 ;
+            dal:templateVersion 4 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "tombstone-delete-named-graph" ] ],
         [ a dal:GeneratedOperation ;
@@ -3335,7 +3335,7 @@
                 <https://example.org/lending/Draft/compiled/replace-whole#param-root>,
                 <https://example.org/lending/Draft/compiled/replace-whole#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Draft/compiled/replace-whole#payload> ;
-            dal:templateVersion 4 ;
+            dal:templateVersion 5 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph" ] ],
         [ a dal:GeneratedOperation ;
@@ -3407,7 +3407,7 @@
                 <https://example.org/lending/Draft/compiled/gap-scan-audit#result-S>,
                 <https://example.org/lending/Draft/compiled/gap-scan-audit#result-n>,
                 <https://example.org/lending/Draft/compiled/gap-scan-audit#result-target> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "gap-scan-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -3473,7 +3473,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Draft/compiled/fork-detection-audit#result-n>,
                 <https://example.org/lending/Draft/compiled/fork-detection-audit#result-rev> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "fork-detection-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -3541,7 +3541,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Draft/compiled/revision-multi-txn-audit#result-n>,
                 <https://example.org/lending/Draft/compiled/revision-multi-txn-audit#result-rev> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "revision-multi-txn-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -3609,7 +3609,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Draft/compiled/txn-multi-revision-audit#result-n>,
                 <https://example.org/lending/Draft/compiled/txn-multi-revision-audit#result-t> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "txn-multi-revision-audit" ] ] ;
     dal:matchedScope <https://example.org/lending#DraftClass> ;

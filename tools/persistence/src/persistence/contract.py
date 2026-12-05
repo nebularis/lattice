@@ -191,6 +191,8 @@ BUILDER_VERSIONS: dict[str, int] = {
 # The rows replaces were written after both increments above, so each starts at 1 (H2.12).
 BUILDER_VERSIONS.update({stem: 1 for stem in _ROWS_STEMS})
 BUILDER_VERSIONS.update({stem: 1 for stem in _DELTA_STEMS})
+# Every builder is one higher since the parameter guard's group binds a variable and the tombstone test stands after its block (MSA-F18, TSD-81).
+BUILDER_VERSIONS = {stem: version + 1 for stem, version in BUILDER_VERSIONS.items()}
 """The version of each builder, which any change to the text it renders must bump. A golden check
 (`tests/test_builder_versions.py`) holds the version to the text, and it is a number kept here, never computed, so that a
 change to a builder is a change a reviewer sees. A dataset-guard variant shares its base operation's version. `append-event` is at 2

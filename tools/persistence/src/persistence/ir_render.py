@@ -319,6 +319,8 @@ class _Checker:
     def _var(self, var: Var) -> None:
         if var.name in self.params:
             raise IrError("NameCollision", f"{self.op.id}: variable ?{var.name} has the name of a parameter")
+        if var.name == GUARD_ANCHOR:
+            raise IrError("NameCollision", f"{self.op.id}: variable ?{var.name} is the one the parameter guard's group binds")
 
     # ---- graph blocks and groups
 
@@ -1108,6 +1110,10 @@ def _guard_expr(op: Operation) -> Optional[Expr]:
     return expr
 
 
+GUARD_ANCHOR = "guardAnchor"
+"""The variable the parameter guard's group binds. No operation may declare a variable of this name."""
+
+
 def render(op: Operation) -> str:
     """The SPARQL text of ``op``, after :func:`check` has accepted it."""
     check(op)
@@ -1118,7 +1124,9 @@ def render(op: Operation) -> str:
         # A FILTER applies to the solutions of its whole group, after the group's patterns have matched. At the
         # top level a pattern such as `$root pat:seq $expectedSeq` would bind a missing $root from the data and
         # the guard would pass. In its own group the guard is tested before anything can bind the parameter.
-        where_elements.insert(0, Group((Filter(guard),)))
+        # The group binds one variable so that it holds a pattern. dotNetRDF joins a group that holds a filter alone
+        # as if the filter had passed (TSD-81), and the other conformance engines read both forms alike (MSC5-26).
+        where_elements.insert(0, Group((Bind(Const(Literal.encode("1", datatype=str(XSD.integer))), Var(GUARD_ANCHOR)), Filter(guard))))
     body: list[str] = []
     where_lines = out.statements(tuple(where_elements))
     if op.select is not None:

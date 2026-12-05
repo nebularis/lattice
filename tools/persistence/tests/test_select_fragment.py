@@ -132,10 +132,13 @@ def test_h2_5_t8_the_guard_group_is_first_in_the_outer_where_and_never_inside_a_
     )
     lines = render(operation).splitlines()
     where = lines.index("WHERE {")
-    assert lines[where + 1].strip().startswith("{ FILTER(ISIRI($who))")
+    assert lines[where + 1].strip() == "{"
+    assert lines[where + 2].strip() == 'BIND("1"^^xsd:integer AS ?guardAnchor)'
+    assert lines[where + 3].strip() == "FILTER(ISIRI($who))"
+    assert lines[where + 4].strip() == "}"
     assert sum("ISIRI($who)" in line for line in lines) == 1
-    assert lines[where + 2].strip() == "{"
-    assert lines[where + 3].strip() == "SELECT ?claim"
+    assert lines[where + 5].strip() == "{"
+    assert lines[where + 6].strip() == "SELECT ?claim"
 
 
 def test_h2_5_t9_a_query_operation_without_parameters_renders_no_guard():

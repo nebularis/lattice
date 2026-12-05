@@ -282,7 +282,7 @@
             dal:parameter <https://example.org/lending/Device/compiled/unconditional-write#param-payloadTriples>,
                 <https://example.org/lending/Device/compiled/unconditional-write#param-root> ;
             dal:payloadContract <https://example.org/lending/Device/compiled/unconditional-write#payload> ;
-            dal:templateVersion 1 ;
+            dal:templateVersion 2 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "unconditional-write" ] ],
         [ a dal:GeneratedOperation ;
@@ -350,7 +350,7 @@
             dal:operationKind dal:KeyClaimWrite ;
             dal:parameter <https://example.org/lending/Device/compiled/key-claim-write-device-serial-unique#param-claim>,
                 <https://example.org/lending/Device/compiled/key-claim-write-device-serial-unique#param-owner> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "key-claim-write" ] ],
         [ a dal:GeneratedOperation ;
@@ -420,7 +420,7 @@
             dal:parameter <https://example.org/lending/Device/compiled/key-claim-retire-device-serial-unique#param-claim>,
                 <https://example.org/lending/Device/compiled/key-claim-retire-device-serial-unique#param-now>,
                 <https://example.org/lending/Device/compiled/key-claim-retire-device-serial-unique#param-owner> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "key-claim-retire" ] ],
         [ a dal:GeneratedOperation ;
@@ -487,7 +487,7 @@
                     dal:paramType "Iri" ;
                     dal:paramValue "<urn:g:txn>" ] ;
             dal:operationKind dal:Quarantine ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "key-claim-quarantine" ] ],
         [ a dal:GeneratedOperation ;
@@ -559,7 +559,7 @@
                 <https://example.org/lending/Device/compiled/gap-scan-audit#result-S>,
                 <https://example.org/lending/Device/compiled/gap-scan-audit#result-n>,
                 <https://example.org/lending/Device/compiled/gap-scan-audit#result-target> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "gap-scan-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -625,7 +625,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Device/compiled/fork-detection-audit#result-n>,
                 <https://example.org/lending/Device/compiled/fork-detection-audit#result-rev> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "fork-detection-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -693,7 +693,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Device/compiled/revision-multi-txn-audit#result-n>,
                 <https://example.org/lending/Device/compiled/revision-multi-txn-audit#result-rev> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "revision-multi-txn-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -761,7 +761,7 @@
                 dal:NothingExamined ;
             dal:resultColumn <https://example.org/lending/Device/compiled/txn-multi-revision-audit#result-n>,
                 <https://example.org/lending/Device/compiled/txn-multi-revision-audit#result-t> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "txn-multi-revision-audit" ] ] ;
     dal:matchedScope <https://example.org/lending#DeviceClass> ;

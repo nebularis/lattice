@@ -2646,8 +2646,8 @@ Both the SPARQL and a caller in any language read the same contract. The names i
 GRAPH <urn:g:meta/38> {
   $root pat:epoch $epoch ; pat:seq $expectedSeq .
   OPTIONAL { $root pat:head ?prevRev }
-  FILTER NOT EXISTS { GRAPH <urn:g:meta/38> { $root pat:deleted "true"^^xsd:boolean } }
 }
+FILTER NOT EXISTS { GRAPH <urn:g:meta/38> { $root pat:deleted "true"^^xsd:boolean } }
 FILTER NOT EXISTS { GRAPH <urn:g:txn> { $txnId pat:rev ?any } }
 ```
 
@@ -2975,7 +2975,10 @@ INSERT {
   GRAPH <urn:g:order-status> { $root <https://example.org/lending#status> $newValue }
 }
 WHERE {
-  { FILTER(ISIRI($root) && (ISIRI($oldValue) || ISLITERAL($oldValue)) && (ISIRI($newValue) || ISLITERAL($newValue))) }
+  {
+    BIND("1"^^xsd:integer AS ?guardAnchor)
+    FILTER(ISIRI($root) && (ISIRI($oldValue) || ISLITERAL($oldValue)) && (ISIRI($newValue) || ISLITERAL($newValue)))
+  }
   GRAPH <urn:g:order-status> { $root <https://example.org/lending#status> $oldValue }
 }
 ```
@@ -3199,12 +3202,12 @@ sequenceDiagram
     end
 ```
 
-**`NOT EXISTS` and the graph.** On rdflib a `FILTER NOT EXISTS` with no `GRAPH` of its own, inside a `GRAPH` block that also holds a sub-select and a `UNION`, tests the default graph for some solutions, chosen by the hash seed ([TSD-34]). A tombstone test written that way finds nothing and lets a write through to a deleted row. Every generated `NOT EXISTS` names its graph, as in `FILTER NOT EXISTS { GRAPH <urn:g:meta/38> { $root pat:deleted "true"^^xsd:boolean } }`, and a check refuses a rendered operation that does not. Held by `test_tsd_34_builders.py` (`test_h2_6g_t1` and `test_h2_6g_t2`).
+**`NOT EXISTS` and the graph.** On rdflib a `FILTER NOT EXISTS` with no `GRAPH` of its own, inside a `GRAPH` block that also holds a sub-select and a `UNION`, tests the default graph for some solutions, chosen by the hash seed ([TSD-34]). A tombstone test written that way finds nothing and lets a write through to a deleted row. Every generated `NOT EXISTS` names its graph, as in `FILTER NOT EXISTS { GRAPH <urn:g:meta/38> { $root pat:deleted "true"^^xsd:boolean } }`, and a check refuses a rendered operation that does not. The tombstone test stands after the block that holds the version row, and the group the guard opens with binds one variable beside its filter, since those are the forms every conformance engine reads alike. Held by `test_tsd_34_builders.py` (`test_h2_6g_t1` and `test_h2_6g_t2`).
 
 ```mermaid
 flowchart TB
     subgraph SAFE["what every generated operation writes"]
-        A["GRAPH meta {<br/>FILTER NOT EXISTS {<br/>GRAPH meta { root deleted true } } }"]:::tool
+        A["GRAPH meta { the version row }<br/>FILTER NOT EXISTS {<br/>GRAPH meta { root deleted true } }"]:::tool
         A2["the test reads the meta graph<br/>on every engine"]:::data
         A --> A2
     end

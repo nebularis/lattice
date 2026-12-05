@@ -160,9 +160,9 @@ def test_h2_1_t15_the_guard_is_exactly_one_group_holding_one_filter_at_the_top_o
     with_guard = render(valid()).splitlines()
     without = render(replace(valid(), guard=GUARDS_OFF)).splitlines()
     top = with_guard.index("WHERE {") + 1
-    added = with_guard[top:top + 3]
-    assert added[0] == "  {" and added[1].startswith("    FILTER(ISIRI($root)") and added[2] == "  }"
-    assert with_guard[:top] + with_guard[top + 3:] == without
+    added = with_guard[top:top + 4]
+    assert added[0] == "  {" and added[1] == '    BIND("1"^^xsd:integer AS ?guardAnchor)' and added[2].startswith("    FILTER(ISIRI($root)") and added[3] == "  }"
+    assert with_guard[:top] + with_guard[top + 4:] == without
 
 
 # ---- the guard does what it says (TD-34) ------------------------------------------------------------

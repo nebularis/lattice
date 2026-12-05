@@ -390,6 +390,12 @@ def _sweep_delete(b: Bindings, named: _Named, *, dataset_guard: bool, receipt: s
     )
 
 
+def _not_deleted(meta, root) -> NotExists:
+    """The tombstone test of a guard. It stands after the block that holds the version row, never inside it, since dotNetRDF lets a
+    stale sequence through where it stands inside (TSD-81, MSC5-25), and it names its graph (TSD-34)."""
+    return NotExists(Group((GraphBlock(meta, (Triple(root, _pat("deleted"), _TRUE),)),)))
+
+
 def _row_where(b: Bindings, *, binds: tuple, dataset_guard: bool, sweep, receipt: str = "receipt") -> tuple:
     """The `WHERE` of replace and tombstone, which differ only in their templates. `binds` come first, then the
     optional dataset guard, the version row, the claim check, and last the `sweep` of what the aggregate holds. A delta replace sweeps
@@ -404,8 +410,8 @@ def _row_where(b: Bindings, *, binds: tuple, dataset_guard: bool, sweep, receipt
             Triple(root, _pat("epoch"), epoch),
             Triple(root, _pat("seq"), ParamRef("expectedSeq")),
             *((Optional_(Group((Triple(root, _pat("head"), Var("prevRev")),))),) if receipt != "none" else ()),
-            NotExists(Group((GraphBlock(meta, (Triple(root, _pat("deleted"), _TRUE),)),))),
         )),
+        _not_deleted(meta, root),
         NotExists(Group((GraphBlock(b.graph("txnGraph"), (Triple(ParamRef("txnId"), _pat("rev"), _ANY),)),))),
         *(_claim_binds() if receipt != "none" else ()),
         *(() if sweep is None else (sweep,)),
@@ -675,8 +681,8 @@ def _append_version(b: Bindings, *, guards: bool, dataset_guard: bool, delta: bo
             Triple(root, _pat("seq"), ParamRef("expectedSeq")),
             Optional_(Group((Triple(root, _pat("head"), Var("prevRev")),))),
             Optional_(Group((Triple(root, _pat("currentVersion"), Var("priorVersion")),))),
-            NotExists(Group((GraphBlock(meta, (Triple(root, _pat("deleted"), _TRUE),)),))),
         )),
+        _not_deleted(meta, root),
         NotExists(Group((GraphBlock(b.graph("txnGraph"), (Triple(ParamRef("txnId"), _pat("rev"), _ANY),)),))),
         *_claim_binds(),
     )
@@ -766,8 +772,8 @@ def _record_state_digest(b: Bindings, *, guards: bool) -> Operation:
         Group((
             GraphBlock(meta, (
                 Triple(root, _pat("seq"), ParamRef("nextSeq")),
-                NotExists(Group((GraphBlock(meta, (Triple(root, _pat("deleted"), _TRUE),)),))),
             )),
+            _not_deleted(meta, root),
             GraphBlock(b.graph("txnGraph"), (Triple(ParamRef("txnId"), _pat("rev"), ParamRef("newRev")),)),
             Optional_(Group((GraphBlock(meta, (Triple(root, _pat("stateDigest"), Var("old")),)),))),
         )),

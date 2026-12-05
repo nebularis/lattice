@@ -135,11 +135,16 @@ def test_h2_2_t6_the_guard_is_exactly_one_group_with_one_filter_of_type_tests_fi
     if not required:
         assert on == off  # nothing to require, so no guard group at all (plan 4.3, gate 1)
         return
-    start = on.index("WHERE {")
+    start = off.index("WHERE {")
     line = _expected_guard_line(required)
-    # one group, one FILTER, first in WHERE, on one line when short and on three otherwise
-    candidates = [["  { " + line + " }"], ["  {", "    " + line, "  }"]]
-    assert any(on == off[: start + 1] + group + off[start + 1:] for group in candidates)
+    # one group, first in WHERE, holding the anchor binding and then one FILTER, and the xsd prefix the binding uses declared once
+    group = ["  {", '    BIND("1"^^xsd:integer AS ?guardAnchor)', "    " + line, "  }"]
+    expected = off[: start + 1] + group + off[start + 1:]
+    xsd = "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>"
+    if xsd not in expected:
+        declared = expected.index("") if expected[0].startswith("PREFIX ") else 0
+        expected = sorted([*expected[:declared], xsd]) + ([""] if declared == 0 else []) + expected[declared:]
+    assert on == expected
 
 
 # ---- TD-34 and the guard's position, on rdflib -------------------------------------------------------------

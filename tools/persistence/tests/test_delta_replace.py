@@ -82,7 +82,7 @@ def test_dr1_t2_a_delta_builder_deletes_and_inserts_the_callers_two_slots_and_sw
     assert contract.kind is OperationKind.DELTA_REPLACE
     assert "payloadTriples" not in {p.name for p in contract.parameters}
     assert (contract.payload.parameter, contract.payload.encoding) == ("assertTriples", "GroundNTriples")
-    assert contract.version == 1
+    assert contract.version == 2
     assert contract.digest.parts() == (
         ("OperationKindPart", ()), ("TargetPart", ("root",)), ("ExpectedSeqPart", ("expectedSeq",)), ("AddPart", ("assertTriples",)),
         ("DelPart", ("retractTriples",)),

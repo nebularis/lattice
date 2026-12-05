@@ -78,7 +78,7 @@ def test_h2_12_t2_a_rows_builder_carries_its_payload_as_rows_and_keeps_the_templ
     contract = contract_of(op)
     template = contract_of(build(key.replace("-rows", ""), dict(CANONICAL_CONTEXT)))
     assert contract.payload.encoding == "TripleRows" and template.payload.encoding == "GroundNTriples"
-    assert contract.version == 1
+    assert contract.version == 2
     assert (contract.parameters, contract.digest, contract.kind) == (template.parameters, template.digest, template.kind)
     assert set(contract.accesses) == set(template.accesses), "the rows triple is recorded as the payload's access, as the slot is"
     assert any(a.subject == "{payload}" and a.mode == "Insert" for a in sets.writes)
