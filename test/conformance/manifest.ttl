@@ -3,55 +3,57 @@
 @prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
 @prefix bhv: <https://www.nebularis.org/neuro-semantic/lattice/behaviour#> .
 @prefix ex:  <https://example.org/lattice/test/conformance/> .
+@prefix ecc: <https://www.nebularis.org/neuro-semantic/lattice/test/conformance#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-ex:eligibility-e1-undetermined a ex:ConformanceCase ;
+ex:eligibility-e1-undetermined a ecc:ConformanceCase ;
     rdfs:label "Eligibility E1 undetermined" ;
-    ex:usesProfile elg:E1 ;
-    ex:caseFile "cases/eligibility-e1-undetermined.ttl" ;
-    ex:expectedFile "expected/eligibility-e1-undetermined.ttl" .
+    ecc:usesProfile elg:E1 ;
+    ecc:caseFile "cases/eligibility-e1-undetermined.ttl" ;
+    ecc:expectedFile "expected/eligibility-e1-undetermined.ttl" .
 
-ex:eligibility-e2-contained a ex:ConformanceCase ;
+ex:eligibility-e2-contained a ecc:ConformanceCase ;
     rdfs:label "Eligibility E2 contained" ;
-    ex:usesProfile elg:E2 ;
-    ex:caseFile "cases/eligibility-e2-contained.ttl" ;
-    ex:expectedFile "expected/eligibility-e2-contained.ttl" .
+    ecc:usesProfile elg:E2 ;
+    ecc:caseFile "cases/eligibility-e2-contained.ttl" ;
+    ecc:expectedFile "expected/eligibility-e2-contained.ttl" .
 
-ex:eligibility-e3-hierarchical-exclusion a ex:ConformanceCase ;
+ex:eligibility-e3-hierarchical-exclusion a ecc:ConformanceCase ;
     rdfs:label "Eligibility hierarchical match with an exclusion" ;
-    ex:usesProfile elg:E5 ;
-    ex:caseFile "cases/eligibility-e3-hierarchical-exclusion.ttl" ;
-    ex:expectedFile "expected/eligibility-e3-hierarchical-exclusion.ttl" .
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-e3-hierarchical-exclusion.ttl" ;
+    ecc:expectedFile "expected/eligibility-e3-hierarchical-exclusion.ttl" .
 
-ex:eligibility-e4-any-sufficient a ex:ConformanceCase ;
+ex:eligibility-e4-any-sufficient a ecc:ConformanceCase ;
     rdfs:label "Eligibility any-sufficient profile" ;
-    ex:usesProfile elg:E4 ;
-    ex:caseFile "cases/eligibility-e4-any-sufficient.ttl" ;
-    ex:expectedFile "expected/eligibility-e4-any-sufficient.ttl" .
+    ecc:usesProfile elg:E4 ;
+    ecc:caseFile "cases/eligibility-e4-any-sufficient.ttl" ;
+    ecc:expectedFile "expected/eligibility-e4-any-sufficient.ttl" .
 
-ex:behaviour-bp1-transition a ex:ConformanceCase ;
+ex:behaviour-bp1-transition a ecc:ConformanceCase ;
     rdfs:label "Behaviour B-P1 transition" ;
-    ex:usesProfile bhv:B-P1 ;
-    ex:caseFile "cases/behaviour-bp1-transition.ttl" ;
-    ex:expectedFile "expected/behaviour-bp1-transition.ttl" .
+    ecc:usesProfile bhv:B-P1 ;
+    ecc:caseFile "cases/behaviour-bp1-transition.ttl" ;
+    ecc:expectedFile "expected/behaviour-bp1-transition.ttl" .
 
-ex:behaviour-bp2-sequential-allowance a ex:ConformanceCase ;
+ex:behaviour-bp2-sequential-allowance a ecc:ConformanceCase ;
     rdfs:label "Behaviour B-P2 sequential allowance" ;
-    ex:usesProfile bhv:B-P2 ;
-    ex:caseFile "cases/behaviour-bp2-sequential-allowance.ttl" ;
-    ex:expectedFile "expected/behaviour-bp2-sequential-allowance.ttl" .
+    ecc:usesProfile bhv:B-P2 ;
+    ecc:caseFile "cases/behaviour-bp2-sequential-allowance.ttl" ;
+    ecc:expectedFile "expected/behaviour-bp2-sequential-allowance.ttl" .
 
-ex:surface-employment-job-family a ex:ConformanceCase ;
+ex:surface-employment-job-family a ecc:ConformanceCase ;
     rdfs:label "Surface employment job family parity" ;
-    ex:surfaceContractFile "ontology/surface/examples/employment-job-family.ttl" ;
-    ex:surfaceContractKey "job-family" .
+    ecc:surfaceContractFile "ontology/surface/examples/employment-job-family.ttl" ;
+    ecc:surfaceContractKey "job-family" .
 
-ex:surface-saas-subscription-currency a ex:ConformanceCase ;
+ex:surface-saas-subscription-currency a ecc:ConformanceCase ;
     rdfs:label "Surface subscription currency promotion parity" ;
-    ex:surfaceContractFile "ontology/surface/examples/saas-subscription-currency.ttl" ;
-    ex:surfaceContractKey "subscription-currency" .
+    ecc:surfaceContractFile "ontology/surface/examples/saas-subscription-currency.ttl" ;
+    ecc:surfaceContractKey "subscription-currency" .
 
-ex:surface-clinical-crosswalk a ex:ConformanceCase ;
+ex:surface-clinical-crosswalk a ecc:ConformanceCase ;
     rdfs:label "Surface clinical crosswalk parity" ;
-    ex:surfaceContractFile "ontology/surface/examples/clinical-trial-crosswalk.ttl" ;
-    ex:surfaceContractKey "harmonised-site-category" .
+    ecc:surfaceContractFile "ontology/surface/examples/clinical-trial-crosswalk.ttl" ;
+    ecc:surfaceContractKey "harmonised-site-category" .

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix ecc: <https://www.nebularis.org/neuro-semantic/lattice/test/conformance#> .
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+
+ecc:ConformanceCaseShape a sh:NodeShape ;
+    sh:targetClass ecc:ConformanceCase ;
+    sh:message "A case has exactly one of ecc:caseFile and ecc:surfaceContractFile." ;
+    sh:xone (
+        [ sh:path ecc:caseFile ; sh:minCount 1 ; sh:maxCount 1 ]
+        [ sh:path ecc:surfaceContractFile ; sh:minCount 1 ; sh:maxCount 1 ]
+    ) .
+
+ecc:ExpectationShape a sh:NodeShape ;
+    sh:targetClass ecc:ConformanceCase ;
+    sh:message "A case with ecc:caseFile and ecc:usesProfile has exactly one of ecc:expectedFile and ecc:expectsRefusal." ;
+    sh:or (
+        [ sh:not [ sh:path ecc:caseFile ; sh:minCount 1 ] ]
+        [ sh:not [ sh:path ecc:usesProfile ; sh:minCount 1 ] ]
+        [ sh:xone (
+            [ sh:path ecc:expectedFile ; sh:minCount 1 ; sh:maxCount 1 ]
+            [ sh:path ecc:expectsRefusal ; sh:minCount 1 ; sh:maxCount 1 ]
+        ) ]
+    ) .
+
+ecc:DiagnosticShape a sh:NodeShape ;
+    sh:targetClass ecc:ConformanceCase ;
+    sh:message "ecc:expectsDiagnostic is stated only where ecc:expectsRefusal is." ;
+    sh:or (
+        [ sh:path ecc:expectsDiagnostic ; sh:maxCount 0 ]
+        [ sh:path ecc:expectsRefusal ; sh:minCount 1 ]
+    ) .

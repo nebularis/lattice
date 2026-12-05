@@ -40,5 +40,4 @@ ex:decision-e2
     a elg:EligibilityDecision ;
     elg:forProfile ex:profile-e2 ;
     elg:hasQuestion ex:question-e2 ;
-    elg:decisionValue elg:Permitted ;
     elg:usesOperationalProfile elg:E2 .

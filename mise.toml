@@ -217,7 +217,7 @@ description = "Check local Markdown links under docs"
 run = "python tools/repository_topology_check.py --links"
 
 [tasks."check:python-root"]
-run = ["python -m unittest surface.test_surface surface.test_maintenance mork_compilers.test_mork_compilers -v", "python -m tools.phase8_conformance"]
+run = ["python -m unittest surface.test_surface surface.test_maintenance mork_compilers.test_mork_compilers -v", "python -m tools.phase8_conformance", "python -m pytest tools/test_phase8_conformance.py -q"]
 
 [tasks."check:workers"]
 depends = ["build:mtp"]

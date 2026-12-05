@@ -12,7 +12,7 @@ Projects built on LATTICE will decide Eligibility without Python. The first eval
 What it can run today is thin. Every fact below was read on `main` at `e1828ad9`.
 
 - `test/conformance/manifest.ttl` lists four Eligibility cases, e1 to e4, with eight decisions between them (1, 1, 3 and 3). Their profiles are `elg:E1`, `elg:E2`, `elg:E5` and `elg:E4`. One is hierarchical (e3), and it binds its scheme by `voc:boundScheme`, the fallback with no scope or period.
-- `tools/phase8_conformance.py` runs them through `mise run check:surface` (its last command). It compiles each profile with `tools/mork_compilers` and compares the decisions of the compiled SPARQL and of the SHACL shapes, both on rdflib. The reference evaluator does not run them.
+- `tools/phase8_conformance.py` runs them through `mise run check:python-root`. It compiles each profile with `tools/mork_compilers` and compares the decisions of the compiled SPARQL and of the SHACL shapes, both on rdflib. The reference evaluator does not run them.
 - `test/conformance/README.md` compares four things for a decision, the decision, profile, question and value. No reason for Undetermined is compared.
 - The inputs of e1 and e2 hold `elg:decisionValue`, the answer the expected file states.
 - No case states a resolution time or a scope.

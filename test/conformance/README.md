@@ -80,10 +80,17 @@ Ignore:
 
 Eligibility cases are evaluated by compiling each case's admission profiles with `tools/mork_compilers` and running the profile's SPARQL query and SHACL shapes. Both must produce the expected decision for every record.
 
-Surface cases are declared in [manifest.ttl](manifest.ttl) with
-`ex:surfaceContractFile` and `ex:surfaceContractKey`. They use the Surface
-source graph as the oracle and compare generated assertions through the R2
-parity harness.
+## Format
+
+The manifest's terms are declared in [vocabulary.ttl](vocabulary.ttl) under the `ecc:` namespace, and [shapes.ttl](shapes.ttl) checks the manifest before any case runs. A case has exactly one of `ecc:caseFile` and `ecc:surfaceContractFile`. A case IRI stays in the example namespace.
+
+An input holds the declarations, the questions and the decision nodes with their profile and question. It never holds `elg:decisionValue`, which only the expected file states. A case may state `ecc:tests`, the laws or rules it covers.
+
+The runner compares at two levels and reports them apart. Level 1 is the decision value per decision node, read through the compiled SPARQL and the compiled SHACL. Level 2 applies where an expected decision states `elg:undeterminedReason`, and compares it with the reason the reading gives. A reading that gives none is reported as not compared, never as a pass.
+
+A case with `ecc:caseFile` and `ecc:usesProfile` has exactly one of `ecc:expectedFile` and `ecc:expectsRefusal`. A refusal case has no expected file, names the law or rule its input breaks, and may name the diagnostic with `ecc:expectsDiagnostic`. It passes when the compiler refuses the input with `IRCompileError`. The law and the diagnostic are not yet compared, since the compiler's refusals do not name them.
+
+Surface cases are declared in [manifest.ttl](manifest.ttl) with `ecc:surfaceContractFile` and `ecc:surfaceContractKey`. They use the Surface source graph as the oracle and compare generated assertions through the R2 parity harness.
 
 ## Expected outputs
 
@@ -99,7 +106,7 @@ parity harness.
 Gate 5 is satisfied when every accepted evaluator profile for a case produces a semantic-output projection identical to the expected output for that case, modulo the excluded non-semantic metadata listed above. The current automated Surface gate is:
 
 ```bash
-python3 -m tools.phase8_conformance
+mise run check:python-root
 ```
 
 This corpus fixes the comparison contract so later automation does not invent it implicitly.

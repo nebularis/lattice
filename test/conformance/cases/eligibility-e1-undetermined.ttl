@@ -27,5 +27,4 @@ ex:decision-e1
     a elg:EligibilityDecision ;
     elg:forProfile ex:profile-e1 ;
     elg:hasQuestion ex:question-e1 ;
-    elg:decisionValue elg:Undetermined ;
     elg:usesOperationalProfile elg:E1 .

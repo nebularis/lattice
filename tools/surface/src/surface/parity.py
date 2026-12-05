@@ -57,7 +57,7 @@ from .compile import (
 from .namespaces import RDF, SRF
 from .naming import Minter
 
-CONFORMANCE = Namespace("https://example.org/lattice/test/conformance/")
+CONFORMANCE = Namespace("https://www.nebularis.org/neuro-semantic/lattice/test/conformance#")
 
 
 @dataclass

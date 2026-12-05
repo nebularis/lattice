@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix ecc:  <https://www.nebularis.org/neuro-semantic/lattice/test/conformance#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+ecc:ConformanceCase a rdfs:Class ;
+    rdfs:label "Conformance case" ;
+    rdfs:comment "One entry of the conformance corpus manifest. It names an input and either an expected output or an expected refusal, or a Surface contract to compare." .
+
+ecc:usesProfile a rdf:Property ;
+    rdfs:label "uses profile" ;
+    rdfs:comment "The profile the case exercises. Its namespace says which runner reads the case." ;
+    rdfs:domain ecc:ConformanceCase .
+
+ecc:caseFile a rdf:Property ;
+    rdfs:label "case file" ;
+    rdfs:comment "The path of the case's input graph, relative to the manifest. The input holds no decision value." ;
+    rdfs:domain ecc:ConformanceCase .
+
+ecc:expectedFile a rdf:Property ;
+    rdfs:label "expected file" ;
+    rdfs:comment "The path of the graph stating the expected decisions, relative to the manifest." ;
+    rdfs:domain ecc:ConformanceCase .
+
+ecc:surfaceContractFile a rdf:Property ;
+    rdfs:label "Surface contract file" ;
+    rdfs:comment "The path of a Surface contract graph, relative to the repository root, whose parity the case checks." ;
+    rdfs:domain ecc:ConformanceCase .
+
+ecc:surfaceContractKey a rdf:Property ;
+    rdfs:label "Surface contract key" ;
+    rdfs:comment "The key of the contract within its file that the case checks." ;
+    rdfs:domain ecc:ConformanceCase .
+
+ecc:tests a rdf:Property ;
+    rdfs:label "tests" ;
+    rdfs:comment "A law or rule the case covers." ;
+    rdfs:domain ecc:ConformanceCase .
+
+ecc:expectsRefusal a rdf:Property ;
+    rdfs:label "expects refusal" ;
+    rdfs:comment "The law or rule the case's input breaks. A case that states it expects the input to be refused and has no expected file." ;
+    rdfs:domain ecc:ConformanceCase .
+
+ecc:expectsDiagnostic a rdf:Property ;
+    rdfs:label "expects diagnostic" ;
+    rdfs:comment "The diagnostic the expected refusal gives. Optional, and stated only with ecc:expectsRefusal." ;
+    rdfs:domain ecc:ConformanceCase .
