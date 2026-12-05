@@ -13,7 +13,7 @@ uv = "0.13"
 _.python.venv = { path = ".venv", create = true }
 MAVEN_OPTS = "-Dstyle.color=always"
 # Вивід, vyd, the knowledge index and work board tooling (ADR-A152). Moved deliberately, like any pinned tool.
-VYVID_VERSION = "0.2.37"
+VYVID_VERSION = "0.2.41"
 PYTHONUNBUFFERED = "1"
 
 [tasks.bootstrap]
@@ -359,6 +359,10 @@ description = "Run the persistence tests on every engine we have (rdflib, Oxigra
 tools = { dotnet = "10.0" }
 run = "python -m pytest tools/testing/oxigraph/tests tools/persistence/tests -q -n auto --dist loadgroup"
 env = { PERSISTENCE_ENGINES = "rdflib,oxigraph,jena,dotnetrdf", PERSISTENCE_ENGINES_REQUIRED = "1", DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1" }
+
+[tasks."check:compilers-outside-checkout"]
+description = "Install the design-time compilers (persistence, vocabulary, surface, the MORK compilers, mork_rdf) from the exported tree of the current commit into clean virtual environments, run each in a folder with no LATTICE checkout above it over a small configuration, and assert the output is byte-equal to the same compile inside the checkout (slice DN-0p). A compiler that fails outside a checkout is a strict expected failure naming the assumption it meets. Creates environments and installs packages from the package index, so it runs on demand and is no part of check. Needs git, and a base temporary folder outside the repository"
+run = "python -m pytest test/compilers-outside-checkout -q -m compilers_outside_checkout --durations=0"
 
 [tasks."check:persistence-expected-profiles"]
 description = "Check that the expected compiled profiles under ontology/persistence/test/expected-profiles are what the builders and compile give now (formal-methods H2.6). Fails with the names of the stale files. Part of check:persistence"

@@ -173,7 +173,7 @@ The negative cases, each on both runs where it applies:
 
 **PM-Q19. What credential does a browser give the broker?** (a) A token the service signs for the broker, with a key of its own. (b) A token from the deployment's identity provider by token exchange. (c) The app's own credential, which the broker's HTTP backend asks the service to check. (a) adds a signing key to rotate, and (b) works only where the provider supports token exchange. (c) adds no key and no token, and costs a check at the service for each connection. Under (d) the broker holds no permission, so a token's scopes have nothing to carry. Leaning (c), which PM-3b builds meanwhile.
 
-**PM-Q20. How does the broker enforce who reads which topic?** (a) Token scopes. (b) The HTTP backend at each subscription. (c) A queue for each principal. (d) Identity only, with a relay of the service deciding at delivery. §4 compares them. **Answered 2026-11-02, (d).**
+**PM-Q20. How does the broker enforce who reads which topic?** (a) Token scopes. (b) The HTTP backend at each subscription. (c) A queue for each principal. (d) Identity only, with a relay of the service deciding at delivery. §4 compares them. **Answered 2026-11-02, (d), now MEC-116.**
 
 **PM-Q21. Is an identity checked at CONNECT enough?** (a) Yes, as PM-3 checked it at the first frame, since every event is still checked against the graph at delivery. (b) The relay also refuses a subscribe frame whose headers no longer authenticate, which (d) does anyway since each frame carries them. (c) The service also closes a principal's connections when its provider disables it. (c) is the management call that §4.1 found fails open, here only for a disabled account. Leaning (a) with (b), which PM-3b builds meanwhile.
 

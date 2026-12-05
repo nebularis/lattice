@@ -33,6 +33,8 @@ mise run vyd -- check identifiers --all   # anything else, such as the variants 
 
 ## Registers
 
+A register is no unit and has no board. The change that adds or edits a row, or answers a question, runs `mise run check:knowledge` and fixes what it reports, since no git hook runs that check.
+
 A register is a Markdown table whose column headers map to properties of Вивід's vocabulary, and a column's meaning is that property's `rdfs:comment`, written nowhere else. A row's claim is its bolded lead sentence of at most 200 characters. A header that is neither mapped nor on the unmapped list, and a value outside a controlled column's set, are reported rather than stored or dropped. Which family each register defines is declared in `vyvid.toml`.
 
 **Signposts.** Three columns carry what sits at an entry's edge ([ADR-A134](../../docs/architecture/decisions/ADR-A134-knowledge-index-and-design-shape-vocabulary.md) decision 28), filled forward, as an entry is written or a reader is found to have confused it. They stand last in their tables, and a row may leave them out, so only a row that carries one changes. A claim over 200 characters is reported, since it is cut where a boundary is usually written. A claim whose rule has a neighbour it could be read against names its boundary in its first sentence (STD-281).

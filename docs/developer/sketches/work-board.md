@@ -414,7 +414,7 @@ Needed now: the state set, the standard board, the slice grammar and the crosswa
 
 ## 15. Leaning and questions
 
-- **WB-Q1. Where does the mark live?** Answered 2026-11-02, option A, the home unit's status record. It is already the authoritative live state, a pick-up is one cell, and the only conflict it causes is the one worth having.
+- **WB-Q1. Where does the mark live?** Answered 2026-11-02, option A, the home unit's status record, now ADR-A151. It is already the authoritative live state, a pick-up is one cell, and the only conflict it causes is the one worth having.
 - **WB-Q2. Is INDEX.md replaced or added to?** Answered 2026-11-02, replace, (i), the prose archived under `notes/`.
 - **WB-Q3. The state set.** Answered 2026-11-02, the seven-step ladder with `blocked` and `dropped` aside, joined by furthest-then-latest.
 - **WB-Q4. Slice identifiers.** Answered 2026-11-02, standardise, with a mechanical crosswalk from the historic ids. The grammar and the sweep are §9a, and the prefixes are WB-Q7.
