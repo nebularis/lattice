@@ -1115,7 +1115,7 @@ flowchart LR
 
 <!-- BEGIN GENERATED work-board-decisions. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Read from the registers in this tree: 35 Proposed decisions, 21 pending design decisions, 130 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
+Read from the registers in this tree: 35 Proposed decisions, 22 pending design decisions, 130 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
 
 ### 9.1 Proposed decisions
 
@@ -1184,6 +1184,7 @@ Every row of [pending-design-decisions.md](pending-design-decisions.md), which l
 | PDD-20 | Where the documentation site keeps images, such as the Configuration Studio guide's screenshots. |
 | PDD-21 | Whether the Configuration Studio guide's worked sample, a loan feed in JSON and XML mapped into the lending baseline, joins the studio's samples. |
 | PDD-25 | Whether the studio harness should leave Erlang's port mapper daemon, `epmd`, running after a suite. |
+| PDD-26 | Whether an exact share kept as two integers serves payments. |
 
 <!-- END GENERATED work-board-decisions -->
 
