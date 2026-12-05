@@ -3,7 +3,7 @@
 # Improved Ontology Documentation: Status
 
 **Unit ID:** `improved-ontology-documentation` (absorbs `repository-catalogue`)
-**Status:** built 2026-10-20. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
+**Status:** building 2026-12-05. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
 **Last updated:** 2026-10-16
 **Plan:** [improved-ontology-documentation.md](../plans/improved-ontology-documentation.md)
 **Sketches:** [improved-ontology-documentation.md](../sketches/improved-ontology-documentation.md),
@@ -48,6 +48,12 @@ and the versioning check passes against `main`.
 | OD-DOC3 | tutorial and Field Guide review | planned | OD-DOC2, `lattice-tutorial` merged |
 | OD-DOC4 | the layer interactions record, with its register entries and STD-326 | planned |  |
 | OD-RC4 | downstream extension | planned | OD-RC3 |
+| OD-RC4a | the sketch and plan for the literate and versioning tools in a project that is not LATTICE, with the maintainer's decisions | building 2026-12-05 |  |
+| OD-RC4b | a fixture project with its own catalogue, and a test that runs the tools over it from an exported tree | planned | OD-RC4a |
+| OD-RC4c | every authoring error the extractor finds reported as a message with the README's line, never a traceback (TD-277) | planned | OD-RC4b |
+| OD-RC4d | the licence and the link base read from the root's catalogue conventions (TD-275) | planned | OD-RC4b, an addendum to ADR-A121 |
+| OD-RC4e | the root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | planned | OD-RC4b |
+| OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | planned | OD-RC4c, OD-RC4d, OD-RC4e |
 | OD-RC5 | package promotion | planned | OD-RC4 |
 | OD-RC6 | XML catalogue folded in | planned | OD-RC5, a new ADR on ADR-A88 |
 | OD-ELC1 | composition operation | verified 2026-10-19, committed locally, [Validation Pack](../validation/OD-ELC1.md) |  |
@@ -240,3 +246,4 @@ and the versioning check passes against `main`.
 - 2026-10-20: `docs/GOVERNANCE.md` and `docs/validation-and-test-plan.md` retired at the maintainer's decision. The
   order of authority moves to the ontology architecture's §2, and every link is repointed. The branch is ready for
   the maintainer's squash merge into `main`, after which the maintainer creates the release tags.
+- 2026-12-05: OD-RC4a picked up on `claude/literate-tools-for-projects`. The maintainer placed the work closing TD-275 to TD-277 in this unit, as slices OD-RC4a to OD-RC4f beside OD-RC4, whose qualified names and `extends` chain they leave alone.
