@@ -906,7 +906,7 @@ class SurfaceCompiler:
         """Record that a runtime-conformance law held for this surface."""
         node = self.minter.law_discharge(str(law))
         graph.add((node, RDF.type, SRF.LawDischarge))
-        graph.add((node, SRF.dischargesLaw, law))
+        graph.add((node, FND.dischargesLaw, law))
         graph.add((node, SRF.dischargedForSurface, self.minter.surface_record()))
         graph.add((node, SRF.dischargedAt, Literal(self.produced_at, datatype=XSD.dateTime)))
         graph.add((node, SRF.executedRun, Literal(run)))

@@ -560,21 +560,21 @@ Quantification establishes that `ex:periodic-window-bin-2026-09`'s key is stable
 ```turtle-example
 ex:q8-discharge
     a qnt:SemanticLawDischarge ;
-    qnt:dischargesLaw ex:zero-bounded-closure-law ;
+    fnd:dischargesLaw ex:zero-bounded-closure-law ;
     qnt:dischargedForImplementationProfile ex:direct-sparql-profile ;
     qnt:formalArgumentReference ex:q8-proof-document ;
     fnd:hasEvidence ex:q8-proof-document .
 
 ex:q7-discharge
     a qnt:StaticConstraintDischarge ;
-    qnt:dischargesLaw ex:operation-admissibility-law ;
+    fnd:dischargesLaw ex:operation-admissibility-law ;
     qnt:dischargedForImplementationProfile ex:shacl-validation-profile ;
     qnt:staticAnalysisMethod ex:shacl-shapes-package-v1 ;
     fnd:hasEvidence ex:q7-shacl-conformance-record .
 
 ex:q9-discharge
     a qnt:RuntimeConformanceDischarge ;
-    qnt:dischargesLaw ex:recurrence-determinism-law ;
+    fnd:dischargesLaw ex:recurrence-determinism-law ;
     qnt:dischargedForImplementationProfile ex:direct-sparql-profile ;
     qnt:executedTestRun ex:q9-independent-recomputation-run ;
     fnd:hasEvidence ex:q9-independent-recomputation-run .

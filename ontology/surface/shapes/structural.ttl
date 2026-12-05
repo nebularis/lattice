@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
 @prefix srf:  <https://www.nebularis.org/neuro-semantic/lattice/surface#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
@@ -80,7 +81,7 @@ srf:SymbolCountShape a sh:NodeShape ;
 
 srf:LawDischargeShape a sh:NodeShape ;
 	sh:targetClass srf:LawDischarge ;
-	sh:property [ sh:path srf:dischargesLaw ; sh:minCount 1 ; sh:maxCount 1 ] ;
+	sh:property [ sh:path fnd:dischargesLaw ; sh:minCount 1 ; sh:maxCount 1 ] ;
 	sh:property [ sh:path srf:dischargedForSurface ; sh:minCount 1 ; sh:maxCount 1 ] ;
 	sh:property [ sh:path srf:dischargedAt ; sh:minCount 1 ; sh:maxCount 1 ] .
 

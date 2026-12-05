@@ -30,7 +30,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | documentation-link-repair | unit |  | planned |  | [plan](plans/documentation-link-repair.md), [status](status/documentation-link-repair.md) |
 | dotnet-services | multi-slice unit in phases | DN | built 2026-12-04 | DN-0 | [plan](plans/dotnet-services.md), [status](status/dotnet-services.md), 2 Validation Packs |
 | eligibility-compiler | unit |  | built 2026-09-25 |  | [plan](plans/eligibility-compiler.md), [status](status/eligibility-compiler.md) |
-| eligibility-conformance | multi-slice unit | ECC | building 2026-12-05 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 1 Validation Packs |
+| eligibility-conformance | multi-slice unit | ECC | building 2026-12-05 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 2 Validation Packs |
 | ensemble | unit | ES | briefed | ES-0 | [plan](plans/ensemble.md), [status](status/ensemble.md), 2 Validation Packs |
 | formal-methods-track-b | phase | FMB | building 2026-10-09 | FMB-1 | [plan](plans/formal-methods-track-b.md), [status](status/formal-methods-track-b.md) |
 | formal-methods-track-c | phase | FMC | built 2026-10-27 | FMC-1 | [plan](plans/formal-methods-track-c.md), [status](status/formal-methods-track-c.md), 1 Validation Packs |

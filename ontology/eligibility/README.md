@@ -321,7 +321,7 @@ sequenceDiagram
 
 ### 5.4 The mechanism types
 
-Seven classes carry no properties of their own, and each is a closed set of named individuals (6.4), never an open class a reader could extend without a new decision. `elg:MatchStrategy`, `elg:WildcardSemantics` and `elg:CompositionOperation` are the three mechanisms of §5.1. `elg:OperationalProfile` is versioned (`fnd:Versioned`), since a deployment's profiles are subject to change control. The five reference profiles E1 to E5 are published terms, versioned by the layer's release (Foundation section 4). Each names one reference conformance profile that the differential test harness (`tools/reference/eligibility/`) checks a compiler backend against, one per mechanism combination worth testing in isolation. `elg:Law` and `elg:LawRegister` classify the laws by how each is discharged (§5.8).
+Five classes carry no properties of their own, and each is a closed set of named individuals (6.4), never an open class a reader could extend without a new decision. `elg:MatchStrategy`, `elg:WildcardSemantics` and `elg:CompositionOperation` are the three mechanisms of §5.1. `elg:OperationalProfile` is versioned (`fnd:Versioned`), since a deployment's profiles are subject to change control. The five reference profiles E1 to E5 are published terms, versioned by the layer's release (Foundation section 4). Each names one reference conformance profile that the differential test harness (`tools/reference/eligibility/`) checks a compiler backend against, one per mechanism combination worth testing in isolation.
 
 `elg:WildcardSemantics`'s three individuals govern a `WildcardCondition`. `NoWildcard` rules it out,
 `SingleDimensionWildcard` lets the condition stand in for one dimension of a multi-dimension match, and
@@ -478,12 +478,11 @@ flowchart LR
 
 ### 5.8 Laws
 
-Each law of 6.4 and 6.6 is either a semantic law, discharged by the formal argument of section 10, or a
-static constraint, discharged by one of the shapes of section 7.
+Each law of 6.4 and 6.6 is a `fnd:Law` (Foundation) and is either a semantic law, discharged by the formal argument of section 10, or a static constraint, discharged by one of the shapes of section 7.
 
 ```mermaid
 flowchart TB
-    subgraph Static["elg:StaticConstraint, a shape (§7)"]
+    subgraph Static["fnd:StaticConstraint, a shape (§7)"]
         L1["L1 one match strategy"]
         L2["L2 one composition operation, on a profile"]
         L3["L3 one wildcard policy"]
@@ -494,7 +493,7 @@ flowchart TB
         L8["L8 one operational profile"]
         L13["L13 reachable exclusions"]
     end
-    subgraph Semantic["elg:SemanticLaw, an argument (§10)"]
+    subgraph Semantic["fnd:SemanticLaw, an argument (§10)"]
         L9["L9 hierarchical closure"]
         L10["L10 exclusion precedence"]
         L11["L11 exclusion granularity"]
@@ -661,11 +660,11 @@ An empty tested set is read as L15 reads it. Under a closure every value over no
 
 #### `elg:Law`
 
-**Definition.** A logical law of the Eligibility layer, a property its declarations or decisions must satisfy, not a law in the legal sense. A law may name how it is discharged (`elg:lawRegister`).
+**Definition.** Deprecated 2026-12-05, replaced by fnd:Law.
 
 #### `elg:LawRegister`
 
-**Definition.** How a logical law of the Eligibility layer is discharged, by formal argument or by a static check of declarations.
+**Definition.** Deprecated 2026-12-05, replaced by fnd:LawRegister.
 
 #### `elg:EvidenceBinding`
 
@@ -900,7 +899,7 @@ An empty tested set is read as L15 reads it. Under a closure every value over no
 
 #### `elg:lawRegister`
 
-**Definition.** How a logical law of the Eligibility layer is discharged.
+**Definition.** Deprecated 2026-12-05, replaced by fnd:lawRegister.
 
 **Domain.** `elg:Law`
 
@@ -1116,12 +1115,12 @@ The mechanisms, value readings, comparisons, decisions, step directions, referen
 
 | Individual | Type | Definition |
 |---|---|---|
-| `elg:SemanticLaw` | `elg:LawRegister` | Discharged by formal argument. |
-| `elg:StaticConstraint` | `elg:LawRegister` | Discharged by SHACL, SPARQL, or other static analysis of declarations. |
+| `elg:SemanticLaw` | `elg:LawRegister` | Deprecated 2026-12-05, replaced by fnd:SemanticLaw. |
+| `elg:StaticConstraint` | `elg:LawRegister` | Deprecated 2026-12-05, replaced by fnd:StaticConstraint. |
 
 ### 6.5 Disjointness and Keys
 
-**All disjoint.** `elg:Condition`, `elg:Question`, `elg:EligibilityDecision`, `elg:MatchStrategy`, `elg:CompositionOperation`, `elg:WildcardSemantics`, `elg:Decision`, `elg:OperationalProfile`, `elg:Law`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:StepDirection`, `elg:ValueReading`, `elg:Closure`, `elg:Comparison`
+**All disjoint.** `elg:Condition`, `elg:Question`, `elg:EligibilityDecision`, `elg:MatchStrategy`, `elg:CompositionOperation`, `elg:WildcardSemantics`, `elg:Decision`, `elg:OperationalProfile`, `fnd:Law`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:StepDirection`, `elg:ValueReading`, `elg:Closure`, `elg:Comparison`
 
 ### 6.6 Other Axioms
 
@@ -1132,63 +1131,75 @@ since an entry would give a term of RDF a definition of ours.
 rdf:Property a owl:Class .
 ```
 
-Every law names its register (`elg:lawRegister`), which the individuals table of 6.4 cannot state, so the laws
-are written whole (§5.8).
+The layer's own law terms are deprecated, and its laws are typed by Foundation's (§5.8).
+
+```turtle-spec
+elg:Law owl:deprecated true .
+elg:LawRegister owl:deprecated true .
+elg:lawRegister owl:deprecated true .
+```
+
+Every law names its register (`fnd:lawRegister`), which the individuals table of 6.4 cannot state, so the laws are written whole (§5.8). The two register individuals of the layer are deprecated.
 
 ```turtle-vocab
-elg:L1 a elg:Law ;
-	elg:lawRegister elg:StaticConstraint ;
+elg:SemanticLaw owl:deprecated true .
+elg:StaticConstraint owl:deprecated true .
+```
+
+```turtle-vocab
+elg:L1 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
 	rdfs:comment "Each condition that is not an admission profile declares exactly one match strategy, and an admission profile declares none." .
-elg:L2 a elg:Law ;
-	elg:lawRegister elg:StaticConstraint ;
+elg:L2 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
 	rdfs:comment "Each admission profile declares exactly one composition operation, and no other condition declares one." .
-elg:L3 a elg:Law ;
-	elg:lawRegister elg:StaticConstraint ;
+elg:L3 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
 	rdfs:comment "Each condition that is not an admission profile declares exactly one wildcard policy, and an admission profile declares none." .
-elg:L4 a elg:Law ;
-	elg:lawRegister elg:StaticConstraint ;
+elg:L4 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
 	rdfs:comment "IntervalContainment requires declared requiredRangeSet." .
-elg:L5 a elg:Law ;
-	elg:lawRegister elg:StaticConstraint ;
+elg:L5 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
 	rdfs:comment "IntervalOverlap is excluded from admissibility decisions." .
-elg:L6 a elg:Law ;
-	elg:lawRegister elg:StaticConstraint ;
+elg:L6 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
 	rdfs:comment "EligibilityDecision has exactly one decision value." .
-elg:L7 a elg:Law ;
-	elg:lawRegister elg:StaticConstraint ;
+elg:L7 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
 	rdfs:comment "EligibilityDecision references at least one question." .
-elg:L8 a elg:Law ;
-	elg:lawRegister elg:StaticConstraint ;
+elg:L8 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
 	rdfs:comment "EligibilityDecision names one operational profile." .
-elg:L9 a elg:Law ;
-	elg:lawRegister elg:SemanticLaw ;
+elg:L9 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Hierarchical match closure. A candidate value satisfies a condition under hierarchical match exactly when it stands in the reflexive-transitive closure of the condition's hierarchy relation, restricted to the bound scheme's members, below the asserted value. The relation is the condition's hierarchy relation, skos:broader when it names none, and it is acyclic over the bound scheme. A scheme carrying a cycle in that relation is not evaluable under hierarchical match. A condition under hierarchical match with no resolved scheme at all has no closure to test a candidate against, and is undetermined for every candidate, the same reasoning L14 applies once a scheme resolves but states nothing about the candidate's position within it." .
-elg:L10 a elg:Law ;
-	elg:lawRegister elg:SemanticLaw ;
+elg:L10 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Exclusion precedence. A candidate that matches an excluded concept of a condition, under the condition's match strategy, does not satisfy the condition, whether or not it also matches a required concept." .
-elg:L11 a elg:Law ;
-	elg:lawRegister elg:SemanticLaw ;
+elg:L11 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Exclusion granularity. Under hierarchical match, a candidate that stands strictly above an excluded concept in the condition's hierarchy relation, and is otherwise admitted, leaves the condition undetermined for that candidate. Its true value may or may not fall under the exclusion." .
-elg:L12 a elg:Law ;
-	elg:lawRegister elg:SemanticLaw ;
+elg:L12 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Default inclusion. A condition that declares excluded concepts and no required concept requires every member of its bound scheme, so it admits any member not excluded. When its contract has scheme bindings and none of them applies at the resolution time it has no members to admit, and no answer other than undetermined holds under every scheme that could have resolved, so it is undetermined for every candidate, an excluded one included, as L9 states for hierarchical match." .
-elg:L13 a elg:Law ;
-	elg:lawRegister elg:StaticConstraint ;
+elg:L13 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
 	rdfs:comment "Reachable exclusions. Where a condition declares required concepts, each of its excluded concepts matches at least one of them under the condition's match strategy. An exclusion outside every inclusion excludes nothing." .
-elg:L14 a elg:Law ;
-	elg:lawRegister elg:SemanticLaw ;
+elg:L14 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Hierarchy precondition. Under hierarchical match, when no member of the resolved scheme has a link of the condition's hierarchy relation to another member of it, a candidate that is a member and is neither a required nor an excluded concept leaves the condition undetermined. The scheme cannot say, by that relation, whether the candidate falls under a required or an excluded concept. This takes precedence over default inclusion (L12)." .
-elg:L15 a elg:Law ;
-	elg:lawRegister elg:SemanticLaw ;
+elg:L15 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Set readings. A bound condition whose binding reads some or every value decides each value it reaches as a single candidate would be decided, then combines the outcomes by strong Kleene logic. Under some value it is Permitted if any value is Permitted. Under every value it is Denied if any value is Denied. An outcome that needs the values reached to be all there are, Denied under some value and Permitted under every value, follows only under a closure in force that the binding names (L17): then some value is Denied when every value is Denied, and every value Permitted when every value is Permitted, the empty case included. Otherwise the condition is Undetermined." .
-elg:L16 a elg:Law ;
-	elg:lawRegister elg:SemanticLaw ;
+elg:L16 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Negation. A negated condition is evaluated as it stands, including its value reading, and its outcome is then swapped: Permitted becomes Denied and Denied becomes Permitted. Undetermined stays Undetermined, with its reason." .
-elg:L17 a elg:Law ;
-	elg:lawRegister elg:SemanticLaw ;
+elg:L17 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Closures. A closure is in force from its source's effective time. In force, it licenses that the values a binding naming it reaches, as recorded up to the deciding record's recording time, are all there are. A closure covers only the bindings that name it." .
-elg:L18 a elg:Law ;
-	elg:lawRegister elg:SemanticLaw ;
+elg:L18 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Set comparison. A set comparison relates the values its tested binding reads from a subject to the values its reference binding reads from the same subject. Each tested value is decided as a single candidate would be. It is Permitted when it matches a reference value under the comparison's match strategy, equal to it under exact match and at or below it by the condition's hierarchy relation under hierarchical match. It is Denied when it matches none and the reference binding names a closure in force, and undetermined otherwise. Under subset the outcomes are read as every value, under intersects as some value, and under disjoint as some value and then negated (L16), the tested binding's closure licensing the reading (L15, L17). Under hierarchical match the comparison needs its contract's scheme as any hierarchical condition does, and is undetermined for every subject when no binding of the contract applies (L9). A tested value outside the scheme is undetermined, as a single candidate would be (L9), and a reference value outside the scheme matches nothing. Over a scheme in which no member has a link of the condition's hierarchy relation to another, a tested value that is not equal to a reference value is undetermined whatever the reference binding's closure, as L14 leaves a single candidate that no required concept names." .
 
 # The three decision values are distinct, so a reasoner never merges Permitted and Denied on one decision.
@@ -1209,27 +1220,27 @@ elg:E5 rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/eligibility-vo
 | Term | Kind | Summary |
 |---|---|---|
 | `elg:AdmissionProfile` | Class | Subclass of `elg:Condition`, `fnd:Versioned`. Restrictions `elg:compositionOperation` exactly 1 (SHACL only), `elg:hasCondition` min 1, `elg:matchStrategy` max 0 (SHACL only), `elg:wildcardSemantics` max 0 (SHACL only). |
-| `elg:Closure` | Class | Disjoint with `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. Restrictions `elg:licensedBy` exactly 1. |
-| `elg:Comparison` | Class | Disjoint with `elg:Closure`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. |
-| `elg:CompositionOperation` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. |
-| `elg:Condition` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. Restrictions `elg:hierarchyRelation` max 1 (SHACL only), `elg:negated` max 1 (SHACL only), `elg:negated` only `xsd:boolean` (SHACL only). |
-| `elg:Decision` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. |
-| `elg:EligibilityDecision` | Class | Subclass of `fnd:Evidenced`. Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. Restrictions `elg:closureReliedOn` only `elg:Closure` (SHACL only), `elg:decisionValue` exactly 1, `elg:forProfile` exactly 1, `elg:hasQuestion` min 1, `elg:usesOperationalProfile` exactly 1 (SHACL only). |
-| `elg:EvidenceBinding` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. Restrictions `elg:bindsCondition` exactly 1 (SHACL only), `elg:closedUnder` max 1 (SHACL only), `elg:closedUnder` only `elg:Closure` (SHACL only), `elg:evidenceStep` min 1 (SHACL only), `elg:singleValued` max 1 (SHACL only), `elg:singleValued` only `xsd:boolean` (SHACL only), `elg:subjectClass` exactly 1 (SHACL only), `elg:valueReading` max 1 (SHACL only), `elg:valueReading` only {`elg:SingleValue`, `elg:SomeValue`, `elg:EveryValue`} (SHACL only). |
-| `elg:EvidenceStep` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. Restrictions `elg:stepDirection` exactly 1 (SHACL only), `elg:stepDirection` only {`elg:Forward`, `elg:Inverse`} (SHACL only), `elg:stepIndex` exactly 1 (SHACL only), `elg:stepProperty` exactly 1 (SHACL only). |
+| `elg:Closure` | Class | Disjoint with `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. Restrictions `elg:licensedBy` exactly 1. |
+| `elg:Comparison` | Class | Disjoint with `elg:Closure`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. |
+| `elg:CompositionOperation` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. |
+| `elg:Condition` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. Restrictions `elg:hierarchyRelation` max 1 (SHACL only), `elg:negated` max 1 (SHACL only), `elg:negated` only `xsd:boolean` (SHACL only). |
+| `elg:Decision` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. |
+| `elg:EligibilityDecision` | Class | Subclass of `fnd:Evidenced`. Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. Restrictions `elg:closureReliedOn` only `elg:Closure` (SHACL only), `elg:decisionValue` exactly 1, `elg:forProfile` exactly 1, `elg:hasQuestion` min 1, `elg:usesOperationalProfile` exactly 1 (SHACL only). |
+| `elg:EvidenceBinding` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. Restrictions `elg:bindsCondition` exactly 1 (SHACL only), `elg:closedUnder` max 1 (SHACL only), `elg:closedUnder` only `elg:Closure` (SHACL only), `elg:evidenceStep` min 1 (SHACL only), `elg:singleValued` max 1 (SHACL only), `elg:singleValued` only `xsd:boolean` (SHACL only), `elg:subjectClass` exactly 1 (SHACL only), `elg:valueReading` max 1 (SHACL only), `elg:valueReading` only {`elg:SingleValue`, `elg:SomeValue`, `elg:EveryValue`} (SHACL only). |
+| `elg:EvidenceStep` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. Restrictions `elg:stepDirection` exactly 1 (SHACL only), `elg:stepDirection` only {`elg:Forward`, `elg:Inverse`} (SHACL only), `elg:stepIndex` exactly 1 (SHACL only), `elg:stepProperty` exactly 1 (SHACL only). |
 | `elg:ExactCondition` | Class | Subclass of `elg:Condition`. |
 | `elg:IntervalCondition` | Class | Subclass of `elg:Condition`. |
-| `elg:Law` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. |
+| `elg:Law` | Class |  |
 | `elg:LawRegister` | Class |  |
-| `elg:MatchStrategy` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. |
-| `elg:OperationalProfile` | Class | Subclass of `fnd:Versioned`. Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. |
-| `elg:Question` | Class | Subclass of `fnd:Evidenced`. Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`. Restrictions `elg:forCondition` exactly 1 (OWL only). |
+| `elg:MatchStrategy` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. |
+| `elg:OperationalProfile` | Class | Subclass of `fnd:Versioned`. Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. |
+| `elg:Question` | Class | Subclass of `fnd:Evidenced`. Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:StepDirection`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. Restrictions `elg:forCondition` exactly 1 (OWL only). |
 | `elg:SetComparison` | Class | Subclass of `elg:Condition`. Restrictions `elg:comparison` exactly 1 (SHACL only), `elg:comparison` only {`elg:Subset`, `elg:Intersects`, `elg:Disjoint`} (SHACL only), `elg:excludedConcept` max 0 (SHACL only), `elg:matchStrategy` only {`elg:ExactMatch`, `elg:HierarchicalMatch`} (SHACL only), `elg:referenceBinding` exactly 1 (SHACL only), `elg:requiredConcept` max 0 (SHACL only), `elg:testedBinding` exactly 1 (SHACL only). |
 | `elg:SetMembershipCondition` | Class | Subclass of `elg:Condition`. |
-| `elg:StepDirection` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:ValueReading`, `elg:WildcardSemantics`. |
-| `elg:ValueReading` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:WildcardSemantics`. |
+| `elg:StepDirection` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:ValueReading`, `elg:WildcardSemantics`, `fnd:Law`. |
+| `elg:ValueReading` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:WildcardSemantics`, `fnd:Law`. |
 | `elg:WildcardCondition` | Class | Subclass of `elg:Condition`. |
-| `elg:WildcardSemantics` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:Law`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`. |
+| `elg:WildcardSemantics` | Class | Disjoint with `elg:Closure`, `elg:Comparison`, `elg:CompositionOperation`, `elg:Condition`, `elg:Decision`, `elg:EligibilityDecision`, `elg:EvidenceBinding`, `elg:EvidenceStep`, `elg:MatchStrategy`, `elg:OperationalProfile`, `elg:Question`, `elg:StepDirection`, `elg:ValueReading`, `fnd:Law`. |
 | `elg:bindsCondition` | Object property | Domain `elg:EvidenceBinding`. Range `elg:Condition`. Functional. |
 | `elg:candidateConcept` | Object property | Domain `elg:Question`. Range `skos:Concept`. |
 | `elg:candidateRangeSet` | Object property | Domain `elg:Question`. Range `qnt:RangeSet`. |

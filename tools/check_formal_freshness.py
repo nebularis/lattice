@@ -31,9 +31,9 @@ Two checks, run per layer:
    read the same way.
 
 2. **Law coverage** (every ``tools/reference/<layer>/`` directory). Every
-   law code the README's law register declares with ``elg:lawRegister
-   elg:SemanticLaw`` (or the same pattern for another layer's own law
-   prefix — a ``StaticConstraint`` is SHACL's business, never a reference
+   law code the README's law register declares as a ``fnd:Law`` with
+   ``fnd:lawRegister fnd:SemanticLaw`` (the layer's own law prefix, such as
+   ``elg:`` — a ``StaticConstraint`` is SHACL's business, never a reference
    semantics', and is excluded here) must be named somewhere in the
    reference package's own Python or its own ``README.md`` — covered, or
    explicitly disclaimed as out of scope, either is acceptable, silence is
@@ -68,13 +68,13 @@ def _readme(layer: str) -> Path:
     module = CATALOGUE.modules.get(layer)
     return ROOT / (module.path if module else Path("ontology") / layer) / "README.md"
 
-LAW_START_RE = re.compile(r"(?P<prefix>[a-z]+):L(?P<number>\d+)\s+a\s+(?P=prefix):Law\b")
+LAW_START_RE = re.compile(r"(?P<prefix>[a-z]+):L(?P<number>\d+)\s+a\s+fnd:Law\b")
+SEMANTIC_REGISTER_RE = re.compile(r"fnd:lawRegister\s+fnd:SemanticLaw\b")
 
 
 def _semantic_laws(readme_text: str) -> List[str]:
-    """Every law code declared ``elg:lawRegister elg:SemanticLaw`` (or the
-    same pattern for another layer's own law prefix) in the README's
-    vocabulary. Only these need a reference semantics at all — a
+    """Every law code declared ``a fnd:Law ; fnd:lawRegister fnd:SemanticLaw``
+    under the layer's own law prefix in the README's vocabulary. Only these need a reference semantics at all — a
     ``StaticConstraint`` (or a law with no declared register, today's
     convention for a handful of structural laws) is discharged by SHACL
     directly and is never this check's business."""
@@ -83,7 +83,7 @@ def _semantic_laws(readme_text: str) -> List[str]:
     for index, match in enumerate(starts):
         end = starts[index + 1].start() if index + 1 < len(starts) else len(readme_text)
         body = readme_text[match.start():end]
-        if "SemanticLaw" in body:
+        if SEMANTIC_REGISTER_RE.search(body):
             laws.append(f"{match.group('prefix')}:L{match.group('number')}")
     return laws
 

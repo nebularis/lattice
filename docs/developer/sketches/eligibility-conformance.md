@@ -80,7 +80,7 @@ flowchart LR
 | (b) in MORK | `exe:undeterminedReason` from `elg:EligibilityDecision` to `exe:Diagnostic` | no change to Eligibility, the individuals exist. A consumer that interprets and never compiles depends on the compiler's vocabulary for meaning |
 | (c) in the corpus only | a test property on an expected decision | cheapest, and nothing in a running system can carry the reason as data |
 
-Space and time are the same for each, one triple on each Undetermined decision and none on the others. Answered 2026-12-05, (a). The reasons are the laws' own words (L11, L14, L15, L17), and a reason that a decision carries belongs to the layer that defines the decision.
+Space and time are the same for each, one triple on each Undetermined decision and none on the others. Answered 2026-12-05, (a), now ADR-A158. The reasons are the laws' own words (L11, L14, L15, L17), and a reason that a decision carries belongs to the layer that defines the decision.
 
 **ECC-Q2. How an expected refusal is written.** Refusals are messages today, with no closed set. An interpreter with no compile step must know that refusing is the conforming answer, and refuses at another moment.
 
@@ -91,7 +91,7 @@ Space and time are the same for each, one triple on each Undetermined decision a
 | (c) refusals stay out of the corpus | an implementation can admit what LATTICE refuses and still pass |
 | (d) a case names the law or rule broken, as (a), and may add the `exe:Diagnostic` the refusal gives, where one exists | the law is compared always and the diagnostic only where the case states one, the two levels of ECC-Q4. What one backend cannot compile, such as a set comparison under ADR-A90, breaks no law and so never becomes an expected refusal. Two of the compiler's 47 refusals already name a diagnostic, and others gain one only where a case needs it |
 
-A refusal conforms whenever it happens before a decision is recorded, at compile, at load or at evaluation. Answered 2026-12-05, (d). The leaning was (a), which names the reason by the rule broken and adds terms only where a rule has none. (d) keeps that and lets a case compare the finer reason where a diagnostic exists.
+A refusal conforms whenever it happens before a decision is recorded, at compile, at load or at evaluation. Answered 2026-12-05, (d), now ADR-A158. The leaning was (a), which names the reason by the rule broken and adds terms only where a rule has none. (d) keeps that and lets a case compare the finer reason where a diagnostic exists.
 
 **ECC-Q3. How a case states its resolution context.** The instant and the active scopes are arguments in Python today. The studio states them on a question as `cst:resolutionTime` and `cst:resolutionScope`, in the studio's namespace, and the index holds no layer term for them.
 
@@ -101,7 +101,7 @@ A refusal conforms whenever it happens before a decision is recorded, at compile
 | (b) two properties of the corpus vocabulary, on the question or on the case | the corpus is self-contained, and a running system states the context its own way |
 | (c) two properties of the Vocabulary layer, where ADR-A85 defines resolution | one term for every consumer, the studio included, which then moves onto them. A minor version of Vocabulary |
 
-Answered 2026-12-05, (c), since ADR-A85 is the rule that reads them, with the studio's move left to a later change. (b) is the cheaper fallback if the layer is not to grow now.
+Answered 2026-12-05, (c), now ADR-A158, since ADR-A85 is the rule that reads them, with the studio's move left to a later change. (b) is the cheaper fallback if the layer is not to grow now.
 
 **ECC-Q4. Whether a reason is compared.** Only the compiled SPARQL gives a reason today.
 
@@ -111,11 +111,11 @@ Answered 2026-12-05, (c), since ADR-A85 is the rule that reads them, with the st
 | (b) where a case states one | a case without one passes on any reason, so coverage of reasons depends on the author |
 | (c) two levels, decisions at level 1 and reasons at level 2, each case stating both and an implementation declaring its level | an implementation can conform on decisions first. The runner reports the two levels apart |
 
-Answered 2026-12-05, (c), with ECC-4 bringing the reference evaluator to level 2 so that two readings agree on a reason before a case states it.
+Answered 2026-12-05, (c), now ADR-A158, with ECC-4 bringing the reference evaluator to level 2 so that two readings agree on a reason before a case states it.
 
 **ECC-Q5. Whether an input may hold a decision.** Answered 2026-12-05, no. An input never holds what the expected file states, and e1 and e2 lose their `elg:decisionValue` in ECC-1b.
 
-**ECC-Q6. Where the corpus lives and how a consumer pins it.** Answered 2026-12-05, `test/conformance/` as now, with the manifest as its only index, read at a release tag. The corpus has no version of its own, since a tag names both the semantics and the cases that test them.
+**ECC-Q6. Where the corpus lives and how a consumer pins it.** Answered 2026-12-05, now ADR-A158, `test/conformance/` as now, with the manifest as its only index, read at a release tag. The corpus has no version of its own, since a tag names both the semantics and the cases that test them.
 
 **ECC-Q7. Which unit owns the work.** Answered 2026-12-05 by the maintainer, this unit, on its own branch.
 
@@ -127,7 +127,7 @@ Answered 2026-12-05, (c), with ECC-4 bringing the reference evaluator to level 2
 | (b) an ontology module | released and documented like the layers, which needs an ADR for a new module and its own version |
 | (c) leave it | every consumer copies `example.org` terms |
 
-Answered 2026-12-05, (a), decided in the same ADR as ECC-Q1 to ECC-Q4.
+Answered 2026-12-05, (a), now ADR-A158, decided in the same ADR as ECC-Q1 to ECC-Q4.
 
 **ECC-Q9. Whether MORK's diagnostics are related to the reasons or replaced by them.** Nine of the ten `exe:Diagnostic` individuals state meaning, and `exe:RefusedOperation` is about compiling, so it stays in MORK. Quantification already holds `qnt:NoBoundInUnit` as a `qnt:UnresolvedReason`, and MORK's `exe:NoBoundInUnit` cites it, so one reason has two records today. The studio's fixtures and the compiled SPARQL name the `exe:` individuals.
 
@@ -136,7 +136,7 @@ Answered 2026-12-05, (a), decided in the same ADR as ECC-Q1 to ECC-Q4.
 | (a) related | Eligibility declares nine reasons, and MORK states one triple per diagnostic naming its reason | the compiled output and the studio are unchanged, and each reason has two records, which a check must keep in step |
 | (b) replaced | Eligibility declares the reasons, reusing `qnt:NoBoundInUnit` by typing it an `elg:UndeterminedReason` too. MORK states `elg:UndeterminedReason rdfs:subClassOf exe:Diagnostic` and deprecates its nine individuals | one record per reason, and `exe:Diagnostic` stays the closed set a compiled artefact gives. The compiled SPARQL emits `elg:` IRIs, and the studio's fixtures and the .NET kit's expectations change |
 
-Answered 2026-12-05, (b). Two records of one reason diverge, and the change to the compiled output is a rename in one compiler and a few fixtures, made once before an outside implementation depends on the `exe:` names.
+Answered 2026-12-05, (b), now ADR-A158. Two records of one reason diverge, and the change to the compiled output is a rename in one compiler and a few fixtures, made once before an outside implementation depends on the `exe:` names.
 
 **ECC-Q10. How a case names a rule that has no law individual.** ADR-A85's rules, for example the binding conflict and the cyclic scheme, are Vocabulary's, and `elg:Law` is Eligibility's, which Vocabulary cannot use. Surface has a law class of its own.
 
@@ -148,7 +148,7 @@ Answered 2026-12-05, (b). Two records of one reason diverge, and the change to t
 
 | (d) Foundation declares the law class, and each layer adds its own individuals | one law class for the substrate and the modules above it |
 
-The leaning was (b). Answered 2026-12-05, (d), at the maintainer's word, since (b) would keep the decision records and the vocabularies in step by hand. Quantification, Eligibility and Surface each declare a law class, a register class, `lawRegister` and the register individuals today, and Quantification and Surface a discharge record as well, so (d) also replaces three copies with one. The laws keep their IRIs, `elg:L9` among them, and are typed by Foundation's class. The layers' own classes are deprecated, `tools/check_formal_freshness.py`, which matches `prefix:Ln a prefix:Law`, reads Foundation's class, and Surface's version moves with Foundation's. This is ECC-1c, and Vocabulary's rules become its first laws in ECC-1a.
+The leaning was (b). Answered 2026-12-05, (d), now ADR-A158, at the maintainer's word, since (b) would keep the decision records and the vocabularies in step by hand. Quantification, Eligibility and Surface each declare a law class, a register class, `lawRegister` and the register individuals today, and Quantification and Surface a discharge record as well, so (d) also replaces three copies with one. The laws keep their IRIs, `elg:L9` among them, and are typed by Foundation's class. The layers' own classes are deprecated, `tools/check_formal_freshness.py`, which matches `prefix:Ln a prefix:Law`, reads Foundation's class, and Surface's version moves with Foundation's. This is ECC-1c, and Vocabulary's rules become its first laws in ECC-1a.
 
 **ECC-Q11. Which laws a case names, the same way for every case.** e3 names L9, L10 and L11. e1, e2 and e4 test meaning that no law states. An exact match given no candidate is Undetermined (e1), a value inside the required range set is Permitted (e2), and `AnySufficient` combines its conditions by strong Kleene disjunction (e4). The layer's README states this meaning in prose, and its law register does not. The only laws e1, e2 and e4 touch are static constraints their inputs satisfy, L1, L2, L3, L4, L6, L7 and L8, as every valid input does.
 
@@ -158,7 +158,7 @@ The leaning was (b). Answered 2026-12-05, (d), at the maintainer's word, since (
 | (b) a case names every law its input satisfies, static constraints included | e1, e2 and e4 name static constraints that every valid input satisfies, so naming them says nothing about the case |
 | (c) a case names the operational profile it uses, E1 to E5 | already in the manifest as `ecc:usesProfile`, and a profile names a family of strategies, not a rule a reader can check |
 
-Answered 2026-12-05, (a). It names each case by the meaning it tests, and the check that every case names a law finds the gaps in the register as cases are written. The unit's decision record states it as a rule for every later case.
+Answered 2026-12-05, (a), now ADR-A158. It names each case by the meaning it tests, and the check that every case names a law finds the gaps in the register as cases are written. The unit's decision record states it as a rule for every later case.
 
 
 ## 4. The case format, proposed

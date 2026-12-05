@@ -14,6 +14,13 @@ A Ledger **account** states an amount that is consumed and restored. Here is a 2
 <!-- source: ontology/ledger/examples/revolving-facility.ttl -->
 ```turtle
 ex:q-commitment a qnt:Quantity ; qnt:onSpace ex:money ; qnt:numericValue "20000000"^^xsd:decimal ; qnt:inUnit ex:GBP .
+# …
+ex:refused-when-exceeded a ldg:MergePolicy ;
+    fnd:hasIdentity ex:refused-when-exceeded-identity ;
+    ldg:mergeRule ldg:Refuse .
+
+ex:refused-when-exceeded-identity a fnd:PersistentIdentity ;
+    rdfs:comment "The merge policy these terms state." .
 
 ex:facility a ldg:AccountDefinition ;
     ldg:statedAmount ex:q-commitment ;
@@ -22,13 +29,6 @@ ex:facility a ldg:AccountDefinition ;
     ldg:mergePolicy ex:refused-when-exceeded ;
     ldg:conversionMethod ex:fx-2027-06-01 ;
     rdfs:comment "A 20,000,000 sterling revolving commitment, drawn in euros." .
-
-ex:refused-when-exceeded a ldg:MergePolicy ;
-    fnd:hasIdentity ex:refused-when-exceeded-identity ;
-    ldg:mergeRule ldg:Refuse .
-
-ex:refused-when-exceeded-identity a fnd:PersistentIdentity ;
-    rdfs:comment "The merge policy these terms state." .
 ```
 
 - **`ldg:statedAmount`** is the commitment. It never changes when money is drawn or repaid.

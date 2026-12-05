@@ -361,7 +361,7 @@ Nothing in the derived-record tier is asserted by hand — a `srf:GeneratedSurfa
 - Every generation run records what it **read**, not just what it produced: one `srf:ReadSetEntry` per input, each carrying the hash of that input's canonical content at read time. A surface is stale exactly when any entry's current hash no longer matches the recorded one. That single comparison decides staleness, and nothing needs to be classified first.
 - Once staleness is known, *how much* to recompute is a smaller question, and the answer depends on what moved. A change to bound scheme membership recomputes that contract's symbol inventory (plus closure, if declared). A change to the carrier instance graph recomputes materialised memberships for the changed instances only, and nothing at all under `DefinitionOnly`. A change to the scheme contract's binding or required governance state, or to the profile identity, forces regeneration of the whole contract or the whole profile's estate respectively. Keeping definitions and materialised assertions in separate emitted modules is precisely what lets an instance-graph change skip the definitional module entirely.
 - `srf:semanticContentHash` (the canonical, meaning-bearing inputs) and `srf:artefactHash` (the emitted bytes) serve different jobs. Matching semantic content hash plus matching profile identity is what licenses reusing an existing surface instead of regenerating it, and an artefact hash that changes while both of those hold steady is a generator defect, not a source change.
-- Laws don't all get discharged the same way, and knowing which register a law sits in (`srf:lawRegister`) tells you what evidence to expect. A `SemanticLaw` (conservativity, index faithfulness, closure soundness, promotion fidelity, promotion signature discipline) is argued formally and tested as a property, never discharged by inspecting one run. A `StaticConstraint` is checked by the SHACL shapes in §10 over the contract or record graph. A `RuntimeConformance` law (determinism, ontology/surface/source parity, invalidation minimality, materialisation idempotence, closure well-foundedness) is discharged only by an actually executed run, recorded as a `srf:LawDischarge` — never by argument alone.
+- Laws don't all get discharged the same way, and knowing which register a law sits in (`fnd:lawRegister`) tells you what evidence to expect. A `fnd:SemanticLaw` (conservativity, index faithfulness, closure soundness, promotion fidelity, promotion signature discipline) is argued formally and tested as a property, never discharged by inspecting one run. A `fnd:StaticConstraint` is checked by the SHACL shapes in §10 over the contract or record graph. A `fnd:RuntimeConformance` law (determinism, ontology/surface/source parity, invalidation minimality, materialisation idempotence, closure well-foundedness) is discharged only by an actually executed run, recorded as a `srf:LawDischarge` — never by argument alone.
 
 #### A practical checklist for authoring a contract
 
@@ -716,12 +716,10 @@ srf:SymbolCount a owl:Class ;
 	fnd:utility "Use for inventory parity between runs without materialising a diff of every symbol." .
 
 srf:LawDischarge a owl:Class ;
-	rdfs:subClassOf fnd:Evidenced ,
-		[ a owl:Restriction ; owl:onProperty srf:dischargesLaw ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
+	rdfs:subClassOf fnd:LawDischarge ,
 		[ a owl:Restriction ; owl:onProperty srf:dischargedForSurface ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
 		[ a owl:Restriction ; owl:onProperty srf:dischargedAt ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
-	rdfs:comment "Recorded evidence that one runtime-conformance law held for one generated surface." ;
-	fnd:utility "Required for every law in the runtime-conformance register that the contract's declared forms bring into play. A formal argument never discharges one of these; only an executed run does." .
+	rdfs:comment "A discharge of a Surface law for one generated surface." .
 ```
 
 ### 6.8 Mechanism kind classes
@@ -740,8 +738,11 @@ srf:ReadSourceKind a owl:Class .
 srf:SignatureScope a owl:Class .
 srf:DerivationAuthority a owl:Class .
 srf:Law a owl:Class ;
-	rdfs:subClassOf [ a owl:Restriction ; owl:onProperty srf:lawRegister ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
-srf:LawRegister a owl:Class .
+	owl:deprecated true ;
+	rdfs:comment "Deprecated 2026-12-05, replaced by fnd:Law." .
+srf:LawRegister a owl:Class ;
+	owl:deprecated true ;
+	rdfs:comment "Deprecated 2026-12-05, replaced by fnd:LawRegister." .
 ```
 
 ### 6.9 Properties
@@ -924,17 +925,18 @@ srf:countForm a owl:ObjectProperty, owl:FunctionalProperty ;
 	rdfs:comment "The index form a symbol count is taken over." .
 
 srf:dischargesLaw a owl:ObjectProperty, owl:FunctionalProperty ;
+	owl:deprecated true ;
 	rdfs:domain srf:LawDischarge ; rdfs:range srf:Law ;
-	rdfs:comment "The law a discharge record evidences." .
+	rdfs:comment "Deprecated 2026-12-05, replaced by fnd:dischargesLaw." .
 
 srf:dischargedForSurface a owl:ObjectProperty, owl:FunctionalProperty ;
 	rdfs:domain srf:LawDischarge ; rdfs:range srf:GeneratedSurface ;
 	rdfs:comment "The generated surface a law was discharged for." .
 
 srf:lawRegister a owl:ObjectProperty, owl:FunctionalProperty ;
+	owl:deprecated true ;
 	rdfs:domain srf:Law ; rdfs:range srf:LawRegister ;
-	rdfs:comment "Which evidence register a law belongs to." ;
-	fnd:utility "Check this before asking how a law is discharged: a semantic law needs a formal argument, a static constraint needs static analysis, a runtime-conformance claim needs an executed run." .
+	rdfs:comment "Deprecated 2026-12-05, replaced by fnd:lawRegister." .
 
 srf:contractKey a owl:DatatypeProperty, owl:FunctionalProperty ;
 	rdfs:domain srf:SurfaceContract ; rdfs:range xsd:string ;
@@ -1033,7 +1035,7 @@ srf:executedRun a owl:DatatypeProperty, owl:FunctionalProperty ;
 				  srf:IndexForm srf:RealisationMode srf:NamingPolicy srf:NamingNormalisation
 				  srf:SourceFidelity srf:ExtentKind srf:StepDirection srf:EntailmentRegime
 				  srf:SymbolMode srf:ReadSourceKind srf:SignatureScope srf:DerivationAuthority
-				  srf:Law srf:LawRegister srf:ProjectionRoleBinding srf:ProjectionBackendPolicy
+				  fnd:Law fnd:LawRegister srf:ProjectionRoleBinding srf:ProjectionBackendPolicy
 				  srf:ProjectionKind srf:ProjectionRole srf:CompilerBackend srf:LLMCompletionPolicy ) .
 
 srf:PromotionContract owl:disjointWith srf:IndexContract .
@@ -1495,6 +1497,7 @@ Injectivity is not assumed. `LocalNameFromValue` is injective only while value l
 
 ```turtle-vocab
 @prefix srf:  <https://www.nebularis.org/neuro-semantic/lattice/surface#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @base <https://www.nebularis.org/neuro-semantic/surface-vocab> .
@@ -1590,65 +1593,65 @@ srf:NativeIrBackend a srf:CompilerBackend ; rdfs:comment "Native execution inter
 srf:NoLLMCompletion a srf:LLMCompletionPolicy ; rdfs:comment "No LLM participation in lowering." .
 srf:BoundedLLMCompletion a srf:LLMCompletionPolicy ; rdfs:comment "An LLM may complete only declared gaps using an approved template, and every completion requires governance state before production use." .
 
-srf:SemanticLaw a srf:LawRegister ; rdfs:comment "Discharged by formal argument and property tests." .
-srf:StaticConstraint a srf:LawRegister ; rdfs:comment "Discharged by SPARQL, SHACL, reasoner, or compiled static analysis." .
-srf:RuntimeConformance a srf:LawRegister ; rdfs:comment "Discharged only by an executed run." .
+srf:SemanticLaw a srf:LawRegister ; owl:deprecated true ; rdfs:comment "Deprecated 2026-12-05, replaced by fnd:SemanticLaw." .
+srf:StaticConstraint a srf:LawRegister ; owl:deprecated true ; rdfs:comment "Deprecated 2026-12-05, replaced by fnd:StaticConstraint." .
+srf:RuntimeConformance a srf:LawRegister ; owl:deprecated true ; rdfs:comment "Deprecated 2026-12-05, replaced by fnd:RuntimeConformance." .
 
-srf:X1 a srf:Law ; srf:lawRegister srf:SemanticLaw ; rdfs:comment "Conservativity. For a source graph G and a local-signature surface S generated from it, G union S entails a statement over the source signature exactly when G does. Composition: a stacked surface's signature scope is source-signature if any surface in its read set is source-signature, and conservativity composes accordingly." .
-srf:X2 a srf:Law ; srf:lawRegister srf:SemanticLaw ; rdfs:comment "Index faithfulness. A carrier instance belongs to the generated class for a value exactly when the read path relates it to that value under the profile's declared entailment regime." .
-srf:X3 a srf:Law ; srf:lawRegister srf:SemanticLaw ; rdfs:comment "Closure soundness and completeness. A generated closure relation holds between a carrier instance and a value exactly when the read path relates that instance to some value standing in the reflexive-transitive closure of the declared basis, restricted to the declared scope." .
-srf:X4 a srf:Law ; srf:lawRegister srf:SemanticLaw ; rdfs:comment "Wildcard non-collapse. A wildcard member of a population mints a symbol on the same terms as any other member and carries no admits-everything semantics." .
-srf:X5 a srf:Law ; srf:lawRegister srf:SemanticLaw ; rdfs:comment "Promotion fidelity. A promotion declaring exact or crosswalk-exact fidelity preserves the meaning of the value it restates; a promotion declaring derived or crosswalk-inexact fidelity does not, and caps its surface at advisory authority." .
+srf:X1 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Conservativity. For a source graph G and a local-signature surface S generated from it, G union S entails a statement over the source signature exactly when G does. Composition: a stacked surface's signature scope is source-signature if any surface in its read set is source-signature, and conservativity composes accordingly." .
+srf:X2 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Index faithfulness. A carrier instance belongs to the generated class for a value exactly when the read path relates it to that value under the profile's declared entailment regime." .
+srf:X3 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Closure soundness and completeness. A generated closure relation holds between a carrier instance and a value exactly when the read path relates that instance to some value standing in the reflexive-transitive closure of the declared basis, restricted to the declared scope." .
+srf:X4 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Wildcard non-collapse. A wildcard member of a population mints a symbol on the same terms as any other member and carries no admits-everything semantics." .
+srf:X5 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Promotion fidelity. A promotion declaring exact or crosswalk-exact fidelity preserves the meaning of the value it restates; a promotion declaring derived or crosswalk-inexact fidelity does not, and caps its surface at advisory authority." .
 
-srf:X6 a srf:Law ; srf:lawRegister srf:SemanticLaw ; rdfs:comment "Promotion signature discipline. A promotion onto a property outside the contract's target namespace reaches the authored signature: it declares exact or crosswalk-exact fidelity, and it is materialised rather than definitional." .
+srf:X6 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Promotion signature discipline. A promotion onto a property outside the contract's target namespace reaches the authored signature: it declares exact or crosswalk-exact fidelity, and it is materialised rather than definitional." .
 
-srf:S1 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Every surface contract declares a carrier, a contract key, a target namespace, a realisation mode, a profile, and exactly one read-path form." .
-srf:S2 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A contract-bound population names a scheme contract with a bound scheme holding a required governance state." .
-srf:S3 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A closure basis is declared exactly when a closure-relation index form is declared." .
-srf:S4 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "An index form minting one symbol per value declares an enumerable population." .
-srf:S5 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Every population member has exactly one symbol per declared index form." .
-srf:S6 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "No two population members mint the same identifier." .
-srf:S7 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Every minted term has a symbol record naming its value, contract, and profile." .
-srf:S8 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Generated content occupies projection and execution graph roles only." .
-srf:S9 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "No generated surface declares an authority above cached-reproducible." .
-srf:S10 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A generated surface's stack depth does not exceed its profile's permitted stack depth." .
+srf:S1 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Every surface contract declares a carrier, a contract key, a target namespace, a realisation mode, a profile, and exactly one read-path form." .
+srf:S2 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A contract-bound population names a scheme contract with a bound scheme holding a required governance state." .
+srf:S3 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A closure basis is declared exactly when a closure-relation index form is declared." .
+srf:S4 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "An index form minting one symbol per value declares an enumerable population." .
+srf:S5 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Every population member has exactly one symbol per declared index form." .
+srf:S6 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "No two population members mint the same identifier." .
+srf:S7 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Every minted term has a symbol record naming its value, contract, and profile." .
+srf:S8 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Generated content occupies projection and execution graph roles only." .
+srf:S9 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "No generated surface declares an authority above cached-reproducible." .
+srf:S10 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A generated surface's stack depth does not exceed its profile's permitted stack depth." .
 
-srf:R1 a srf:Law ; srf:lawRegister srf:RuntimeConformance ; rdfs:comment "Regeneration determinism. The same read set under the same profile yields an identical symbol inventory and an identical artefact hash. Composition: every surface in a stack shares one profile identity, checked statically; a mixed-profile stack is not a conformant regeneration. For a contract-bound population that could resolve a caller-scoped voc:SchemeBinding (ADR-A85), the resolution instant is part of that read set as a required, explicit input, not an incidental reuse of the production timestamp: the law holds relative to a fixed resolution instant, and the compiler refuses to supply one implicitly for such a population." .
-srf:R2 a srf:Law ; srf:lawRegister srf:RuntimeConformance ; rdfs:comment "Surface and source parity. Every question in the shared conformance corpus is answered identically against the surface and against the source under a direct evaluation profile." .
-srf:R3 a srf:Law ; srf:lawRegister srf:RuntimeConformance ; rdfs:comment "Invalidation minimality. A scoped change regenerates only the computed impact set and leaves every other surface byte-identical." .
-srf:R4 a srf:Law ; srf:lawRegister srf:RuntimeConformance ; rdfs:comment "Materialisation idempotence. Re-running a materialisation over an unchanged read set adds no triples." .
-srf:R5 a srf:Law ; srf:lawRegister srf:RuntimeConformance ; rdfs:comment "Closure well-foundedness. The declared closure basis is acyclic over the declared scope, established by traversing it." .
+srf:R1 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Regeneration determinism. The same read set under the same profile yields an identical symbol inventory and an identical artefact hash. Composition: every surface in a stack shares one profile identity, checked statically; a mixed-profile stack is not a conformant regeneration. For a contract-bound population that could resolve a caller-scoped voc:SchemeBinding, the resolution instant is part of that read set as a required, explicit input, not an incidental reuse of the production timestamp: the law holds relative to a fixed resolution instant, and the compiler refuses to supply one implicitly for such a population." .
+srf:R2 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Surface and source parity. Every question in the shared conformance corpus is answered identically against the surface and against the source under a direct evaluation profile." .
+srf:R3 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Invalidation minimality. A scoped change regenerates only the computed impact set and leaves every other surface byte-identical." .
+srf:R4 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Materialisation idempotence. Re-running a materialisation over an unchanged read set adds no triples." .
+srf:R5 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Closure well-foundedness. The declared closure basis is acyclic over the declared scope, established by traversing it." .
 
-srf:P1 a srf:Law ; srf:lawRegister srf:SemanticLaw ; rdfs:comment "Projection conservativity. A local-signature projection is conservative on the same terms as an index; a source-signature projection composes under the same rule as X1 and X6. A graph construction reads its scope from the class of its constructed node: a class minted in the contract's own target namespace is local-signature, and a class an authored vocabulary declares reaches the authored signature, so the nodes it writes and the values on them are indistinguishable from authored facts once emitted and the projection is source-signature. A join writes only the link its result-target role binding binds, and reads its scope from that property in the same way. An expansion writes only the statements its result-target role binding binds, one for each member, and reads its scope from that property in the same way. An expansion that also constructs a node for each member reads its scope from the class of that node, as a graph construction does." .
-srf:P2 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Every projection contract declares exactly one projection kind and at least an evaluation-subject and a result-target role binding; a join or derivation kind additionally declares at least one candidate-evidence or required-evidence role binding." .
-srf:P3 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A projection contract declares at most one evaluation-subject, result-target, and closure-basis role binding; candidate-evidence, required-evidence, and transform-dependency role bindings may repeat." .
-srf:P4 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A backend policy names no compiler backend in both allowedBackend and deniedBackend." .
-srf:P5 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A backend policy declaring deterministicOnly true declares no llmCompletionPolicy other than NoLLMCompletion." .
+srf:P1 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Projection conservativity. A local-signature projection is conservative on the same terms as an index; a source-signature projection composes under the same rule as X1 and X6. A graph construction reads its scope from the class of its constructed node: a class minted in the contract's own target namespace is local-signature, and a class an authored vocabulary declares reaches the authored signature, so the nodes it writes and the values on them are indistinguishable from authored facts once emitted and the projection is source-signature. A join writes only the link its result-target role binding binds, and reads its scope from that property in the same way. An expansion writes only the statements its result-target role binding binds, one for each member, and reads its scope from that property in the same way. An expansion that also constructs a node for each member reads its scope from the class of that node, as a graph construction does." .
+srf:P2 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Every projection contract declares exactly one projection kind and at least an evaluation-subject and a result-target role binding; a join or derivation kind additionally declares at least one candidate-evidence or required-evidence role binding." .
+srf:P3 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A projection contract declares at most one evaluation-subject, result-target, and closure-basis role binding; candidate-evidence, required-evidence, and transform-dependency role bindings may repeat." .
+srf:P4 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A backend policy names no compiler backend in both allowedBackend and deniedBackend." .
+srf:P5 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A backend policy declaring deterministicOnly true declares no llmCompletionPolicy other than NoLLMCompletion." .
 
-srf:P6 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A derivation projection states exactly one expression, with derivedAs on its result-target role binding, and that binding binds the property the value is written on. No other projection kind states an expression. Every expression node is reached from such a statement through its operands." .
-srf:P7 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Each operand of a projection expression is a projection expression, or a candidate-evidence or required-evidence role binding of the same contract that binds a property." .
-srf:P8 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Each projection expression states a result datatype, and each evidence role binding an expression reads and the result-target role binding state a binding datatype. The operands of an arithmetic expression, a rounding expression and an ordering comparison are numeric. A node's result datatype is the wider of its operands' under numeric promotion (a quotient is at least decimal), the datatype of its operand under rounding, and the datatype of both branches of a choice. The result-target role binding's datatype is the expression's." .
-srf:P9 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A projection expression is acyclic. No expression is an operand of itself, directly or through other expressions." .
+srf:P6 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A derivation projection states exactly one expression, with derivedAs on its result-target role binding, and that binding binds the property the value is written on. No other projection kind states an expression. Every expression node is reached from such a statement through its operands." .
+srf:P7 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Each operand of a projection expression is a projection expression, or a candidate-evidence or required-evidence role binding of the same contract that binds a property." .
+srf:P8 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Each projection expression states a result datatype, and each evidence role binding an expression reads and the result-target role binding state a binding datatype. The operands of an arithmetic expression, a rounding expression and an ordering comparison are numeric. A node's result datatype is the wider of its operands' under numeric promotion (a quotient is at least decimal), the datatype of its operand under rounding, and the datatype of both branches of a choice. The result-target role binding's datatype is the expression's." .
+srf:P9 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A projection expression is acyclic. No expression is an operand of itself, directly or through other expressions." .
 
-srf:P10 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A graph construction projection states exactly one constructed node, with constructedAs on its result-target role binding, and that binding binds the property that links each instance to the node. No other projection kind states a construction, except an expansion, which states one beside its expansion statement on the same binding (srf:P22). Every constructed node is reached from such a statement." .
-srf:P11 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A constructed node states exactly one class and exactly one identity, a node for each instance or a node for each value of a key. It writes at least one value and writes each property at most once. It names key bindings exactly when its identity is by key, or states a key member (srf:P24)." .
-srf:P12 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Each value a constructed node writes states exactly one property and names exactly one candidate-evidence or required-evidence role binding of the same contract that binds a property, or states the member in its place (srf:P25)." .
-srf:P13 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A key binding of a constructed node is a required-evidence role binding of the same contract that binds a property, so an instance without a value for any part of the key contributes nothing." .
+srf:P10 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A graph construction projection states exactly one constructed node, with constructedAs on its result-target role binding, and that binding binds the property that links each instance to the node. No other projection kind states a construction, except an expansion, which states one beside its expansion statement on the same binding (srf:P22). Every constructed node is reached from such a statement." .
+srf:P11 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A constructed node states exactly one class and exactly one identity, a node for each instance or a node for each value of a key. It writes at least one value and writes each property at most once. It names key bindings exactly when its identity is by key, or states a key member (srf:P24)." .
+srf:P12 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Each value a constructed node writes states exactly one property and names exactly one candidate-evidence or required-evidence role binding of the same contract that binds a property, or states the member in its place (srf:P25)." .
+srf:P13 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A key binding of a constructed node is a required-evidence role binding of the same contract that binds a property, so an instance without a value for any part of the key contributes nothing." .
 
-srf:P14 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A join projection states exactly one join statement, with joinedAs on its result-target role binding, and that binding binds the property that links each instance to the instance it names. No other projection kind states a join. Every join statement is reached from such a statement." .
-srf:P15 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A join statement states at least one pair, at most one match count and at most one link count, each AtMostOne or AnyNumber, and means AtMostOne and AnyNumber where it states none. Each pair names exactly one left and exactly one right role binding." .
-srf:P16 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "The left binding of a join pair is a candidate-evidence or required-evidence role binding of the same contract that binds a property and names no carrier but the contract's own. The right binding is one that binds a property and names a carrier other than the contract's own, and every right binding of one statement names the same carrier." .
-srf:P17 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "The two bindings of a join pair, and the bindings of every pair of one statement, are of one evidence role kind, so a join is on required evidence or on candidate evidence and never on a mix. Each pair states its own datatype, the right binding's, to which the left value is cast. A left binding that states a datatype has a right binding that states one, and the pairs of one statement need not agree." .
+srf:P14 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A join projection states exactly one join statement, with joinedAs on its result-target role binding, and that binding binds the property that links each instance to the instance it names. No other projection kind states a join. Every join statement is reached from such a statement." .
+srf:P15 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A join statement states at least one pair, at most one match count and at most one link count, each AtMostOne or AnyNumber, and means AtMostOne and AnyNumber where it states none. Each pair names exactly one left and exactly one right role binding." .
+srf:P16 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "The left binding of a join pair is a candidate-evidence or required-evidence role binding of the same contract that binds a property and names no carrier but the contract's own. The right binding is one that binds a property and names a carrier other than the contract's own, and every right binding of one statement names the same carrier." .
+srf:P17 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "The two bindings of a join pair, and the bindings of every pair of one statement, are of one evidence role kind, so a join is on required evidence or on candidate evidence and never on a mix. Each pair states its own datatype, the right binding's, to which the left value is cast. A left binding that states a datatype has a right binding that states one, and the pairs of one statement need not agree." .
 
-srf:P18 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "An expansion projection states exactly one expansion statement, with expandedAs on its result-target role binding, and that binding binds the property each member is written as. No other projection kind states an expansion. A construction may be stated on the same binding (srf:P22). Every expansion statement is reached from such a statement." .
-srf:P19 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "An expansion statement names exactly one binding to expand from, a candidate-evidence or required-evidence role binding of the same contract that binds a property and names no carrier but the contract's own." .
-srf:P20 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "An expansion statement states its members as exactly one of a named source, ListMembers or TransitiveClosure, and a members path. A members path is a SHACL property path of the forms a sh:path takes, a property, a sequence, an alternative, an inverse, zero or more or one or more and not zero or one, and it reads the property of the binding the statement expands from." .
-srf:P21 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "An expansion statement's members never read the property its own result-target role binding binds, whether a members path or a named source gives them, so an expansion cannot feed on its own output." .
+srf:P18 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "An expansion projection states exactly one expansion statement, with expandedAs on its result-target role binding, and that binding binds the property each member is written as. No other projection kind states an expansion. A construction may be stated on the same binding (srf:P22). Every expansion statement is reached from such a statement." .
+srf:P19 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "An expansion statement names exactly one binding to expand from, a candidate-evidence or required-evidence role binding of the same contract that binds a property and names no carrier but the contract's own." .
+srf:P20 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "An expansion statement states its members as exactly one of a named source, ListMembers or TransitiveClosure, and a members path. A members path is a SHACL property path of the forms a sh:path takes, a property, a sequence, an alternative, an inverse, zero or more or one or more and not zero or one, and it reads the property of the binding the statement expands from." .
+srf:P21 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "An expansion statement's members never read the property its own result-target role binding binds, whether a members path or a named source gives them, so an expansion cannot feed on its own output." .
 
-srf:P22 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "An expansion projection may state a constructed node with constructedAs on its result-target role binding, beside its expansion statement on that one binding, and the node is then made for each member the expansion reaches. No other projection kind but a graph construction states a constructed node, and no graph construction states an expansion." .
-srf:P23 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Only a constructed node that an expansion states, with its expansion statement on the same binding, states keyMember, memberName or MemberNode as its identity, or writes a value fromMember." .
-srf:P24 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "A constructed node by key names at least one part of the key in all, its key bindings and keyMember true, and the member is at most one part. A node for each instance names no key binding and no keyMember. A node that is the member itself, MemberNode, names no key binding, no keyMember and no memberName, since it spells nothing." .
-srf:P25 a srf:Law ; srf:lawRegister srf:StaticConstraint ; rdfs:comment "Each value a constructed node writes states exactly one of fromBinding and fromMember, and fromMember is true." .
+srf:P22 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "An expansion projection may state a constructed node with constructedAs on its result-target role binding, beside its expansion statement on that one binding, and the node is then made for each member the expansion reaches. No other projection kind but a graph construction states a constructed node, and no graph construction states an expansion." .
+srf:P23 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Only a constructed node that an expansion states, with its expansion statement on the same binding, states keyMember, memberName or MemberNode as its identity, or writes a value fromMember." .
+srf:P24 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "A constructed node by key names at least one part of the key in all, its key bindings and keyMember true, and the member is at most one part. A node for each instance names no key binding and no keyMember. A node that is the member itself, MemberNode, names no key binding, no keyMember and no memberName, since it spells nothing." .
+srf:P25 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Each value a constructed node writes states exactly one of fromBinding and fromMember, and fromMember is true." .
 ```
 
 ## 10. Shapes
@@ -1657,6 +1660,7 @@ Contract-local and record-local checks are shipped here. Checks that need a sour
 
 ```turtle-shapes
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
 @prefix srf:  <https://www.nebularis.org/neuro-semantic/lattice/surface#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
@@ -1736,7 +1740,7 @@ srf:SymbolCountShape a sh:NodeShape ;
 
 srf:LawDischargeShape a sh:NodeShape ;
 	sh:targetClass srf:LawDischarge ;
-	sh:property [ sh:path srf:dischargesLaw ; sh:minCount 1 ; sh:maxCount 1 ] ;
+	sh:property [ sh:path fnd:dischargesLaw ; sh:minCount 1 ; sh:maxCount 1 ] ;
 	sh:property [ sh:path srf:dischargedForSurface ; sh:minCount 1 ; sh:maxCount 1 ] ;
 	sh:property [ sh:path srf:dischargedAt ; sh:minCount 1 ; sh:maxCount 1 ] .
 
@@ -2167,13 +2171,14 @@ srf:ClosureWellFoundednessDischargedShape a sh:NodeShape ;
 	sh:sparql [
 		sh:message "A surface generated for a closure-relation form has no recorded discharge of srf:R5." ;
 		sh:select """
+			PREFIX fnd: <https://www.nebularis.org/neuro-semantic/lattice/foundation#>
 			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
 			SELECT $this WHERE {
 				$this srf:coversContract ?contract .
 				?contract srf:indexForm srf:ClosureRelation .
 				FILTER NOT EXISTS {
 					?discharge srf:dischargedForSurface $this ;
-							   srf:dischargesLaw srf:R5 .
+							   fnd:dischargesLaw srf:R5 .
 				}
 			}
 		"""

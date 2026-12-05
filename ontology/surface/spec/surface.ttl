@@ -171,12 +171,10 @@ srf:SymbolCount a owl:Class ;
 	fnd:utility "Use for inventory parity between runs without materialising a diff of every symbol." .
 
 srf:LawDischarge a owl:Class ;
-	rdfs:subClassOf fnd:Evidenced ,
-		[ a owl:Restriction ; owl:onProperty srf:dischargesLaw ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
+	rdfs:subClassOf fnd:LawDischarge ,
 		[ a owl:Restriction ; owl:onProperty srf:dischargedForSurface ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
 		[ a owl:Restriction ; owl:onProperty srf:dischargedAt ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
-	rdfs:comment "Recorded evidence that one runtime-conformance law held for one generated surface." ;
-	fnd:utility "Required for every law in the runtime-conformance register that the contract's declared forms bring into play. A formal argument never discharges one of these; only an executed run does." .
+	rdfs:comment "A discharge of a Surface law for one generated surface." .
 
 srf:IndexForm a owl:Class .
 srf:RealisationMode a owl:Class .
@@ -191,8 +189,11 @@ srf:ReadSourceKind a owl:Class .
 srf:SignatureScope a owl:Class .
 srf:DerivationAuthority a owl:Class .
 srf:Law a owl:Class ;
-	rdfs:subClassOf [ a owl:Restriction ; owl:onProperty srf:lawRegister ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
-srf:LawRegister a owl:Class .
+	owl:deprecated true ;
+	rdfs:comment "Deprecated 2026-12-05, replaced by fnd:Law." .
+srf:LawRegister a owl:Class ;
+	owl:deprecated true ;
+	rdfs:comment "Deprecated 2026-12-05, replaced by fnd:LawRegister." .
 
 srf:carrier a owl:ObjectProperty, owl:FunctionalProperty ;
 	rdfs:domain srf:SurfaceContract ; rdfs:range rdfs:Class ;
@@ -371,17 +372,18 @@ srf:countForm a owl:ObjectProperty, owl:FunctionalProperty ;
 	rdfs:comment "The index form a symbol count is taken over." .
 
 srf:dischargesLaw a owl:ObjectProperty, owl:FunctionalProperty ;
+	owl:deprecated true ;
 	rdfs:domain srf:LawDischarge ; rdfs:range srf:Law ;
-	rdfs:comment "The law a discharge record evidences." .
+	rdfs:comment "Deprecated 2026-12-05, replaced by fnd:dischargesLaw." .
 
 srf:dischargedForSurface a owl:ObjectProperty, owl:FunctionalProperty ;
 	rdfs:domain srf:LawDischarge ; rdfs:range srf:GeneratedSurface ;
 	rdfs:comment "The generated surface a law was discharged for." .
 
 srf:lawRegister a owl:ObjectProperty, owl:FunctionalProperty ;
+	owl:deprecated true ;
 	rdfs:domain srf:Law ; rdfs:range srf:LawRegister ;
-	rdfs:comment "Which evidence register a law belongs to." ;
-	fnd:utility "Check this before asking how a law is discharged: a semantic law needs a formal argument, a static constraint needs static analysis, a runtime-conformance claim needs an executed run." .
+	rdfs:comment "Deprecated 2026-12-05, replaced by fnd:lawRegister." .
 
 srf:contractKey a owl:DatatypeProperty, owl:FunctionalProperty ;
 	rdfs:domain srf:SurfaceContract ; rdfs:range xsd:string ;
@@ -476,7 +478,7 @@ srf:executedRun a owl:DatatypeProperty, owl:FunctionalProperty ;
 				  srf:IndexForm srf:RealisationMode srf:NamingPolicy srf:NamingNormalisation
 				  srf:SourceFidelity srf:ExtentKind srf:StepDirection srf:EntailmentRegime
 				  srf:SymbolMode srf:ReadSourceKind srf:SignatureScope srf:DerivationAuthority
-				  srf:Law srf:LawRegister srf:ProjectionRoleBinding srf:ProjectionBackendPolicy
+				  fnd:Law fnd:LawRegister srf:ProjectionRoleBinding srf:ProjectionBackendPolicy
 				  srf:ProjectionKind srf:ProjectionRole srf:CompilerBackend srf:LLMCompletionPolicy ) .
 
 srf:PromotionContract owl:disjointWith srf:IndexContract .

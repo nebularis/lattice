@@ -13,8 +13,8 @@ a mistake in ``_expand`` shared by every backend. See this package's
 ``README.md`` for the full account.
 
 **L13 is deliberately not implemented here** (confirmed, B2.1): the law register
-(``ontology/eligibility/README.md`` §6) marks L13 ``elg:StaticConstraint``, not
-``elg:SemanticLaw`` -- a declaration-time well-formedness rule ("each excluded
+(``ontology/eligibility/README.md`` §6) marks L13 ``fnd:StaticConstraint``, not
+``fnd:SemanticLaw`` -- a declaration-time well-formedness rule ("each excluded
 concept matches at least one required concept"), discharged by SHACL/SPARQL
 static analysis of a condition's own declarations, never by this decision
 function. L15 and L16 are, by contrast, deliberately implemented one layer up,

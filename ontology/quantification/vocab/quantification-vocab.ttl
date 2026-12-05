@@ -160,16 +160,20 @@ qnt:PlaceLast a qnt:UnresolvedOrderPolicy .
 qnt:Reject a qnt:UnresolvedOrderPolicy .
 
 qnt:LawRegister a owl:Class ;
-    rdfs:comment "A mechanism-intrinsic classification of what kind of evidence discharges a Law." .
+    owl:deprecated true ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:LawRegister." .
 
 qnt:SemanticLaw a qnt:LawRegister ;
-    rdfs:comment "Discharged by formal argument and property tests." .
+    owl:deprecated true ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:SemanticLaw." .
 
 qnt:StaticConstraint a qnt:LawRegister ;
-    rdfs:comment "Discharged by SPARQL, SHACL, reasoner, or compiled static analysis." .
+    owl:deprecated true ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:StaticConstraint." .
 
 qnt:RuntimeConformance a qnt:LawRegister ;
-    rdfs:comment "Discharged only by an executed test run — no formal argument alone suffices." .
+    owl:deprecated true ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:RuntimeConformance." .
 
 @prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
 @prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .

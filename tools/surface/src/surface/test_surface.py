@@ -59,7 +59,7 @@ from .invalidation import (
     read_set_from_manifest,
 )
 from .parity import run_shared_surface_parity
-from .namespaces import MORK, OWL, RDF, RDFS, SH, SRF, VOC, XSD
+from .namespaces import FND, MORK, OWL, RDF, RDFS, SH, SRF, VOC, XSD
 from .naming import (
     DIGEST_LOCAL_NAME,
     LOCAL_NAME_FROM_VALUE,
@@ -1752,7 +1752,7 @@ class ConstructionShapeTests(unittest.TestCase):
     def test_the_laws_the_shapes_discharge_are_in_the_vocabulary(self) -> None:
         vocabulary = parse_files([str(ROOT / "ontology" / "surface" / "vocab" / "surface-vocab.ttl")])
         for law in ("P10", "P11", "P12", "P13"):
-            self.assertIn((SRF[law], RDF.type, SRF.Law), vocabulary)
+            self.assertIn((SRF[law], RDF.type, FND.Law), vocabulary)
         for choice in ("PerInstance", "ByKey"):
             self.assertIn((SRF[choice], RDF.type, SRF.IdentityChoice), vocabulary)
 
@@ -2331,7 +2331,7 @@ class JoinShapeTests(unittest.TestCase):
     def test_the_laws_the_shapes_discharge_are_in_the_vocabulary(self) -> None:
         vocabulary = parse_files([str(ROOT / "ontology" / "surface" / "vocab" / "surface-vocab.ttl")])
         for law in ("P14", "P15", "P16", "P17"):
-            self.assertIn((SRF[law], RDF.type, SRF.Law), vocabulary)
+            self.assertIn((SRF[law], RDF.type, FND.Law), vocabulary)
         for count in ("AtMostOne", "AnyNumber"):
             self.assertIn((SRF[count], RDF.type, SRF.JoinCardinality), vocabulary)
 
@@ -2987,7 +2987,7 @@ class ExpansionShapeTests(unittest.TestCase):
     def test_the_laws_the_shapes_discharge_are_in_the_vocabulary(self) -> None:
         vocabulary = parse_files([str(ROOT / "ontology" / "surface" / "vocab" / "surface-vocab.ttl")])
         for law in ("P18", "P19", "P20", "P21"):
-            self.assertIn((SRF[law], RDF.type, SRF.Law), vocabulary)
+            self.assertIn((SRF[law], RDF.type, FND.Law), vocabulary)
         for source in ("ListMembers", "TransitiveClosure"):
             self.assertIn((SRF[source], RDF.type, SRF.ExpansionSource), vocabulary)
 
@@ -3453,7 +3453,7 @@ class MemberShapeTests(unittest.TestCase):
     def test_the_laws_the_shapes_discharge_and_the_identity_are_in_the_vocabulary(self) -> None:
         vocabulary = parse_files([str(ROOT / "ontology" / "surface" / "vocab" / "surface-vocab.ttl")])
         for law in ("P22", "P23", "P24", "P25"):
-            self.assertIn((SRF[law], RDF.type, SRF.Law), vocabulary)
+            self.assertIn((SRF[law], RDF.type, FND.Law), vocabulary)
         self.assertIn((SRF.MemberNode, RDF.type, SRF.IdentityChoice), vocabulary)
 
 

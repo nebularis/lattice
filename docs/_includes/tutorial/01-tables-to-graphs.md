@@ -36,11 +36,11 @@ Here is a real schema statement, the header of LATTICE's applied classification 
 ```turtle
 <https://www.nebularis.org/neuro-semantic/lattice/applied/classification>
     rdf:type owl:Ontology ;
-    owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/applied/classification/0.6.0> ;
+    owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/applied/classification/0.7.0> ;
     rdfs:label "Cross-domain classification properties"@en ;
     rdfs:comment "Territory, asset class and industry: classifications more than one applied domain needs (ADR-A98 decision 1, epic D8). Domain-neutral: no domain vocabulary anywhere in this document. A domain declares its own sub-properties to specialise these once it needs to (for example a lending module's collateralTerritory rdfs:subPropertyOf cls:territory)." ;
-    owl:imports <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.21.0> ,
-                <https://www.nebularis.org/neuro-semantic/lattice/vocabulary/0.21.0> .
+    owl:imports <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0> ,
+                <https://www.nebularis.org/neuro-semantic/lattice/vocabulary/0.22.0> .
 ```
 
 The `owl:imports` lines pin exact versions, much as a schema migration targets a known baseline. [Source on GitHub](https://github.com/nebularis/lattice/blob/main/ontology/applied/classification/spec/classification.ttl).

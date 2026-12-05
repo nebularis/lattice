@@ -12,7 +12,7 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** ECC-1c, which ECC-1a and ECC-1d build on.
+**Next action:** the maintainer's verification of ECC-1c, then ECC-1a and ECC-1d.
 
 ## Slices
 
@@ -45,3 +45,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-05: the maintainer answered ECC-Q9 (b), the reasons replace MORK's diagnostics, and ECC-Q10 with a new option (d), a law class in Foundation with each layer's laws as individuals, which became ECC-1c. Asked that every case name its laws the same way, which raised ECC-Q11. The corpus moved into its own task, `check:conformance-corpus`, part of `check`, about seven seconds.
 - 2026-12-05: the maintainer answered ECC-Q11 (a). A case names the semantic laws its outcomes rest on, and only a refusal case names a static constraint. The laws the register lacks for e1, e2 and e4 are ECC-1d.
 - 2026-12-05: ECC-1c marked building.
+- 2026-12-05: ADR-A158 drafted, Proposed, with the unit's eight decisions. ECC-1c built. Quantification's, Eligibility's and Surface's laws are typed `fnd:Law`, the layers' copies are deprecated, and Quantification's discharge subclasses and `srf:LawDischarge` stay as subclasses of `fnd:LawDischarge`. `check:ontology-catalog`'s one failure, `test_rc3_t16`, was on `main` since `e2083c86`, and the test now counts the 14 exceptions.

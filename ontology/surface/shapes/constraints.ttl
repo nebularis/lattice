@@ -317,13 +317,14 @@ srf:ClosureWellFoundednessDischargedShape a sh:NodeShape ;
 	sh:sparql [
 		sh:message "A surface generated for a closure-relation form has no recorded discharge of srf:R5." ;
 		sh:select """
+			PREFIX fnd: <https://www.nebularis.org/neuro-semantic/lattice/foundation#>
 			PREFIX srf: <https://www.nebularis.org/neuro-semantic/lattice/surface#>
 			SELECT $this WHERE {
 				$this srf:coversContract ?contract .
 				?contract srf:indexForm srf:ClosureRelation .
 				FILTER NOT EXISTS {
 					?discharge srf:dischargedForSurface $this ;
-							   srf:dischargesLaw srf:R5 .
+							   fnd:dischargesLaw srf:R5 .
 				}
 			}
 		"""

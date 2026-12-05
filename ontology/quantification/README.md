@@ -692,7 +692,7 @@ Quantification states laws, and each is discharged by the evidence its register 
 
 ```mermaid
 flowchart LR
-    L["qnt:Law"]
+    L["fnd:Law"]
     L --> S["SemanticLaw<br/>formal argument<br/>and property tests"]
     L --> T["StaticConstraint<br/>SPARQL, SHACL,<br/>reasoner, analysis"]
     L --> R["RuntimeConformance<br/>an executed test run"]
@@ -1157,40 +1157,39 @@ qnt:OperationRequest a owl:Class ;
         [ a owl:Restriction ; owl:onProperty qnt:requestedOnSpace ; owl:minCardinality "1"^^xsd:nonNegativeInteger ] .
 ```
 
-### `qnt:Law`, `qnt:LawDischarge`, and its three registers
+### The three discharge records of `fnd:Law`
 
-**Definition.** `Law` is a stated semantic obligation over Quantification mechanism, belonging to one of three registers. `LawDischarge` is evidence discharging one law for one implementation profile; its three subclasses carry the distinct evidence each register requires.
+**Definition.** A law of Quantification is a `fnd:Law` in one of Foundation's three registers. `fnd:LawDischarge` is evidence discharging one law, and Quantification's three subclasses of it carry the distinct evidence each register requires for one implementation profile.
 
-**Utility.** Consult `lawRegister` before asking how a law can be discharged, since the three registers genuinely need different kinds of evidence. A `SemanticLawDischarge` names a formal argument. A `StaticConstraintDischarge` names the static analysis method that checked it. A `RuntimeConformanceDischarge` names an actually executed test run — no formal argument alone discharges a runtime-conformance law, because the claim is about what an implementation does when run, not about what's provable from the declaration. Adding a new deployment `ValueSpace` never requires a new discharge; adding a new order kind, conversion kind, range semantics, or operation kind does.
+**Utility.** Consult `fnd:lawRegister` before asking how a law can be discharged, since the three registers genuinely need different kinds of evidence. A `SemanticLawDischarge` names a formal argument. A `StaticConstraintDischarge` names the static analysis method that checked it. A `RuntimeConformanceDischarge` names an actually executed test run — no formal argument alone discharges a runtime-conformance law, because the claim is about what an implementation does when run, not about what's provable from the declaration. Adding a new deployment `ValueSpace` never requires a new discharge. Adding a new order kind, conversion kind, range semantics, or operation kind does.
 
 ```turtle-spec
 qnt:Law a owl:Class ;
-    rdfs:comment "A stated semantic obligation over Quantification mechanism, belonging to one of three registers." ;
-    fnd:utility "Check lawRegister before determining how this law is discharged — semantic laws need a formal argument, static constraints need static analysis, runtime conformance needs an executed test run. See §10 for the full register." ;
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty qnt:lawRegister ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+    owl:deprecated true ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:Law." .
 
 qnt:LawDischarge a owl:Class ;
+    owl:deprecated true ;
     rdfs:subClassOf fnd:Evidenced ;
-    rdfs:comment "Recorded evidence discharging one Law for one implementation profile." ;
-    fnd:utility "A discharge names the law, the evidence supporting it via fnd:hasEvidence, and the implementation profile it was proved or tested against. An assertion without evidence does not discharge a law — use one of the three subclasses below rather than this class directly." ;
-    rdfs:subClassOf
-        [ a owl:Restriction ; owl:onProperty qnt:dischargesLaw ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
-        [ a owl:Restriction ; owl:onProperty qnt:dischargedForImplementationProfile ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:LawDischarge." .
 
 qnt:SemanticLawDischarge a owl:Class ;
-    rdfs:subClassOf qnt:LawDischarge ;
+    rdfs:subClassOf fnd:LawDischarge ,
+        [ a owl:Restriction ; owl:onProperty qnt:dischargedForImplementationProfile ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:comment "A LawDischarge for a semantic law, evidenced by formal argument and property tests." ;
     fnd:utility "Use for order coherence, bound coherence, containment, overlap, conversion, or closure laws — cite the formal argument as evidence and record any property tests run against it." ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty qnt:formalArgumentReference ; owl:minCardinality "1"^^xsd:nonNegativeInteger ] .
 
 qnt:StaticConstraintDischarge a owl:Class ;
-    rdfs:subClassOf qnt:LawDischarge ;
+    rdfs:subClassOf fnd:LawDischarge ,
+        [ a owl:Restriction ; owl:onProperty qnt:dischargedForImplementationProfile ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:comment "A LawDischarge for a static declaration constraint, evidenced by SPARQL, SHACL, reasoner, or compiled analysis." ;
     fnd:utility "Use for a constraint checkable from the declaration alone, without running anything — record which analysis method checked it." ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty qnt:staticAnalysisMethod ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
 
 qnt:RuntimeConformanceDischarge a owl:Class ;
-    rdfs:subClassOf qnt:LawDischarge ;
+    rdfs:subClassOf fnd:LawDischarge ,
+        [ a owl:Restriction ; owl:onProperty qnt:dischargedForImplementationProfile ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:comment "A LawDischarge for a runtime conformance claim, evidenced only by an executed test run." ;
     fnd:utility "Use for a claim about implementation behaviour — recurrence determinism, unresolved non-coercion, ordering determinism. Record the executed test run; a formal argument alone never satisfies this discharge type." ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty qnt:executedTestRun ; owl:minCardinality "1"^^xsd:nonNegativeInteger ] .
@@ -1205,7 +1204,7 @@ qnt:RuntimeConformanceDischarge a owl:Class ;
         qnt:UnitContract qnt:Unit qnt:UnitFamily qnt:Conversion qnt:ConversionFunction
         qnt:ConversionContext qnt:OperationCapability qnt:OperationOperand
         qnt:Recurrence qnt:OrderingBasis qnt:OrderingComponent qnt:Comparison
-        qnt:OperationalProfile qnt:OperationRequest qnt:Law qnt:LawDischarge
+        qnt:OperationalProfile qnt:OperationRequest fnd:Law fnd:LawDischarge
     ) .
 
 qnt:Quantity owl:disjointWith qnt:OrdinalValue, qnt:UnresolvedValue, qnt:ContextValue .
@@ -1544,15 +1543,17 @@ qnt:requestedOnSpace a owl:ObjectProperty ;
     rdfs:comment "A ValueSpace supplying an operand to a requested operation." .
 
 qnt:lawRegister a owl:ObjectProperty, owl:FunctionalProperty ;
+    owl:deprecated true ;
     rdfs:domain qnt:Law ; rdfs:range qnt:LawRegister ;
-    rdfs:comment "Which of the three evidence registers a Law belongs to." .
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:lawRegister." .
 
 qnt:dischargesLaw a owl:ObjectProperty, owl:FunctionalProperty ;
+    owl:deprecated true ;
     rdfs:domain qnt:LawDischarge ; rdfs:range qnt:Law ;
-    rdfs:comment "The Law a LawDischarge discharges." .
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:dischargesLaw." .
 
 qnt:dischargedForImplementationProfile a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain qnt:LawDischarge ; rdfs:range qnt:OperationalProfile ;
+    rdfs:domain fnd:LawDischarge ; rdfs:range qnt:OperationalProfile ;
     rdfs:comment "The implementation profile a LawDischarge was proved or tested against." .
 
 qnt:formalArgumentReference a owl:ObjectProperty ;
@@ -1750,16 +1751,20 @@ qnt:PlaceLast a qnt:UnresolvedOrderPolicy .
 qnt:Reject a qnt:UnresolvedOrderPolicy .
 
 qnt:LawRegister a owl:Class ;
-    rdfs:comment "A mechanism-intrinsic classification of what kind of evidence discharges a Law." .
+    owl:deprecated true ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:LawRegister." .
 
 qnt:SemanticLaw a qnt:LawRegister ;
-    rdfs:comment "Discharged by formal argument and property tests." .
+    owl:deprecated true ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:SemanticLaw." .
 
 qnt:StaticConstraint a qnt:LawRegister ;
-    rdfs:comment "Discharged by SPARQL, SHACL, reasoner, or compiled static analysis." .
+    owl:deprecated true ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:StaticConstraint." .
 
 qnt:RuntimeConformance a qnt:LawRegister ;
-    rdfs:comment "Discharged only by an executed test run — no formal argument alone suffices." .
+    owl:deprecated true ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:RuntimeConformance." .
 ```
 
 The substrate ships these mechanism values only. It ships no unit, unit family, currency, calendar, date convention, grade, priority, recurring period, or conversion observation.
@@ -1890,27 +1895,27 @@ flowchart TB
 
 Restructured into three registers, per §4's design decision — a discharge's evidence shape depends on which register its law belongs to.
 
-Every law below is an individual in `spec/quantification.ttl`, `qnt:Q1` to `qnt:Q14`, each with its `qnt:lawRegister`, so a `qnt:LawDischarge` names the law it discharges rather than inventing one. The semantic laws Q1 to Q8 have no discharge recorded yet (TD-116). Q13 is checked for proportion spaces by `qnt:ProportionNamesBaseRoleShape`, and Q8's depletion operation is `qnt:TruncatedDifference`.
+Every law below is an individual in `spec/quantification.ttl`, `qnt:Q1` to `qnt:Q14`, each a `fnd:Law` with its `fnd:lawRegister`, so a `fnd:LawDischarge` names the law it discharges rather than inventing one. The semantic laws Q1 to Q8 have no discharge recorded yet. Q13 is checked for proportion spaces by `qnt:ProportionNamesBaseRoleShape`, and Q8's depletion operation is `qnt:TruncatedDifference`.
 
 ```turtle-spec
-qnt:Q1 a qnt:Law ; qnt:lawRegister qnt:SemanticLaw ; rdfs:comment "Order coherence: every declared order kind has defined comparison semantics, with any indeterminate cases explicit." .
-qnt:Q2 a qnt:Law ; qnt:lawRegister qnt:SemanticLaw ; rdfs:comment "Bound coherence: open and closed endpoints behave consistently under containment and intersection, including for cyclic ranges." .
-qnt:Q3 a qnt:Law ; qnt:lawRegister qnt:RuntimeConformance ; rdfs:comment "Range-set canonical form: regenerating a range set's normal form from the same input twice produces the same result." .
-qnt:Q4a a qnt:Law ; qnt:lawRegister qnt:SemanticLaw ; rdfs:comment "Containment meet soundness: a value contained by the meet of two ranges is contained by both." .
-qnt:Q4b a qnt:Law ; qnt:lawRegister qnt:SemanticLaw ; rdfs:comment "Containment meet completeness: a value contained by both ranges is contained by their meet." .
-qnt:Q5 a qnt:Law ; qnt:lawRegister qnt:SemanticLaw ; rdfs:comment "Overlap is screening-only: a semantics satisfying only Q4a is ScreeningRangeSemantics and never participates in meet-based enumeration." .
-qnt:Q6 a qnt:Law ; qnt:lawRegister qnt:SemanticLaw ; rdfs:comment "Conversion coherence: exact and defined conversions preserve comparison semantics, contextual conversions only within the recorded context." .
-qnt:Q7 a qnt:Law ; qnt:lawRegister qnt:StaticConstraint ; rdfs:comment "Operation admissibility: an operation is evaluated only where a matching capability signature exists." .
-qnt:Q8 a qnt:Law ; qnt:lawRegister qnt:SemanticLaw ; rdfs:comment "Zero-bounded closure: a space declaring a zero lower bound and truncated subtraction remains non-negative under permitted depletion operations." .
-qnt:Q9 a qnt:Law ; qnt:lawRegister qnt:RuntimeConformance ; rdfs:comment "Recurrence determinism: independent recomputation of the same declaration and inputs produces identical bin keys." .
-qnt:Q10 a qnt:Law ; qnt:lawRegister qnt:RuntimeConformance ; rdfs:comment "Unresolved non-coercion: every indeterminate path produces the declared reason, never a definite value." .
-qnt:Q11 a qnt:Law ; qnt:lawRegister qnt:RuntimeConformance ; rdfs:comment "Ordering determinism: an OrderingBasis with a total component sequence orders the same input set the same way, independently of storage or evaluation order." .
-qnt:Q12 a qnt:Law ; qnt:lawRegister qnt:StaticConstraint ; rdfs:comment "Additive sums: a Sum capability whose operands and result are all on one space is declared only where that space is Extensive." .
-qnt:Q13 a qnt:Law ; qnt:lawRegister qnt:RuntimeConformance ; rdfs:comment "Sums of like values: a sum is evaluated only over values in one unit, after permitted conversion, and of one base where the space names a baseRole." .
-qnt:Q14 a qnt:Law ; qnt:lawRegister qnt:RuntimeConformance ; rdfs:comment "Month arithmetic: adding a month-denominated extent to a temporal position clamps the day to the last day of the target month." .
+qnt:Q1 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Order coherence: every declared order kind has defined comparison semantics, with any indeterminate cases explicit." .
+qnt:Q2 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Bound coherence: open and closed endpoints behave consistently under containment and intersection, including for cyclic ranges." .
+qnt:Q3 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Range-set canonical form: regenerating a range set's normal form from the same input twice produces the same result." .
+qnt:Q4a a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Containment meet soundness: a value contained by the meet of two ranges is contained by both." .
+qnt:Q4b a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Containment meet completeness: a value contained by both ranges is contained by their meet." .
+qnt:Q5 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Overlap is screening-only: a semantics satisfying only Q4a is ScreeningRangeSemantics and never participates in meet-based enumeration." .
+qnt:Q6 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Conversion coherence: exact and defined conversions preserve comparison semantics, contextual conversions only within the recorded context." .
+qnt:Q7 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Operation admissibility: an operation is evaluated only where a matching capability signature exists." .
+qnt:Q8 a fnd:Law ; fnd:lawRegister fnd:SemanticLaw ; rdfs:comment "Zero-bounded closure: a space declaring a zero lower bound and truncated subtraction remains non-negative under permitted depletion operations." .
+qnt:Q9 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Recurrence determinism: independent recomputation of the same declaration and inputs produces identical bin keys." .
+qnt:Q10 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Unresolved non-coercion: every indeterminate path produces the declared reason, never a definite value." .
+qnt:Q11 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Ordering determinism: an OrderingBasis with a total component sequence orders the same input set the same way, independently of storage or evaluation order." .
+qnt:Q12 a fnd:Law ; fnd:lawRegister fnd:StaticConstraint ; rdfs:comment "Additive sums: a Sum capability whose operands and result are all on one space is declared only where that space is Extensive." .
+qnt:Q13 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Sums of like values: a sum is evaluated only over values in one unit, after permitted conversion, and of one base where the space names a baseRole." .
+qnt:Q14 a fnd:Law ; fnd:lawRegister fnd:RuntimeConformance ; rdfs:comment "Month arithmetic: adding a month-denominated extent to a temporal position clamps the day to the last day of the target month." .
 ```
 
-### Semantic laws (`qnt:SemanticLaw`) — formal argument plus property tests
+### Semantic laws (`fnd:SemanticLaw`) — formal argument plus property tests
 
 | ID | Law | Consequence if violated |
 |---|---|---|
@@ -1922,7 +1927,7 @@ qnt:Q14 a qnt:Law ; qnt:lawRegister qnt:RuntimeConformance ; rdfs:comment "Month
 | **Q6** | Conversion coherence — exact and defined conversions preserve comparison semantics; contextual conversions preserve them only within the recorded context. Not a Gate-6 prerequisite — needed for the layer's own correctness, not to unblock an upper-layer construct. | Cross-unit comparisons become silently wrong. |
 | **Q8** | Zero-bounded closure — a space declaring a zero lower bound and truncated subtraction remains non-negative under permitted depletion operations. | Capacity and balance models can become negative. |
 
-### Static declaration constraints (`qnt:StaticConstraint`) — SPARQL, SHACL, reasoner, or compiled analysis
+### Static declaration constraints (`fnd:StaticConstraint`) — SPARQL, SHACL, reasoner, or compiled analysis
 
 | ID | Constraint |
 |---|---|
@@ -1931,7 +1936,7 @@ qnt:Q14 a qnt:Law ; qnt:lawRegister qnt:RuntimeConformance ; rdfs:comment "Month
 | — | Period-space compatibility — a Recurrence's period is on an extent space compatible with its anchor's position space (§6). |
 | **Q12** | Additive sums — a `Sum` capability whose operands and result are all on one space is declared only where that space is `Extensive`. A `Sum` across spaces, and `Count`, are unaffected (§5.1.3). |
 
-### Runtime conformance (`qnt:RuntimeConformance`) — executed test runs against a named implementation profile
+### Runtime conformance (`fnd:RuntimeConformance`) — executed test runs against a named implementation profile
 
 | ID | Claim |
 |---|---|

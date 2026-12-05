@@ -38,7 +38,7 @@ Built from the status records on 32 branches, the units' own state from this tre
 | [documentation-link-repair](plans/documentation-link-repair.md) | unit | planned |  | no board |  |
 | [dotnet-services](plans/dotnet-services.md) | multi-slice unit in phases | built 2026-12-04 | DN-0 | 33 planned, 2 built |  |
 | [eligibility-compiler](plans/eligibility-compiler.md) | unit | built 2026-09-25 |  | no board |  |
-| [eligibility-conformance](plans/eligibility-conformance.md) | multi-slice unit | building 2026-12-05 | ECC-0 | 11 planned, 1 built, 1 building | eligibility/conformance-corpus |
+| [eligibility-conformance](plans/eligibility-conformance.md) | multi-slice unit | building 2026-12-05 | ECC-0 | 12 planned, 2 building, 1 built | eligibility/conformance-corpus |
 | [ensemble](plans/ensemble.md) | unit | briefed | ES-0 | 8 planned, 2 briefed |  |
 | [formal-methods-track-b](plans/formal-methods-track-b.md) | phase | building 2026-10-09 · built 2026-10-09 on realign/config-authoring-studio | FMB-1 | 5 built, 1 planned, 1 building |  |
 | [formal-methods-track-c](plans/formal-methods-track-c.md) | phase | built 2026-10-27 | FMC-1 | 4 built, 3 planned |  |
@@ -733,6 +733,7 @@ gantt
     section eligibility-conformance
     ECC-0 the sketch :ecc0, 2026-12-05, 2026-12-06
     ECC-1b the corpus vocabulary and its :active, ecc1b, 2026-12-05, 2026-12-06
+    ECC-1c Foundation law class :active, ecc1c, 2026-12-05, 2026-12-06
     section ensemble
     ES-0 examples first :es0, 2026-10-21, 2026-10-22
     ES-1 the layer its README :es1, 2026-10-21, 2026-10-22
@@ -1051,7 +1052,7 @@ Branches with a commit `main` lacks, from the same reading.
 | `claude/extractor-debt-and-upstream-backlog` | 2026-12-05 | 2 | pushed | no mark |
 | `claude/modest-ramanujan-cgvs0p` | 2026-12-02 | 224 | pushed | no mark |
 | `docs/placement-vehicles-structure` | 2026-12-03 | 155 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-36, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, SVA-X3, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8, VR-10, VR-11, VR-12, VR-8, VR-9 |
-| `eligibility/conformance-corpus` | 2026-12-05 | 3 | pushed | ECC-0, ECC-1a, ECC-1b, ECC-2, ECC-3a, ECC-3b, ECC-3c, ECC-3d, ECC-3e, ECC-3f, ECC-4, ECC-5, ECC-6 |
+| `eligibility/conformance-corpus` | 2026-12-05 | 8 | pushed | ECC-0, ECC-1a, ECC-1b, ECC-1c, ECC-1d, ECC-2, ECC-3a, ECC-3b, ECC-3c, ECC-3d, ECC-3e, ECC-3f, ECC-4, ECC-5, ECC-6 |
 | `fm/ledger-proofs-on-the-target-kernel` | 2026-11-16 | 11 | pushed | no mark |
 | `fml/isabelle-layers` | 2026-11-04 | 33 | pushed | no mark |
 | `getting-started-vyd` | 2026-11-09 | 3 | pushed | no mark |
@@ -1120,7 +1121,7 @@ flowchart LR
 
 <!-- BEGIN GENERATED work-board-decisions. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Read from the registers in this tree: 35 Proposed decisions, 22 pending design decisions, 130 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
+Read from the registers in this tree: 36 Proposed decisions, 22 pending design decisions, 130 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
 
 ### 9.1 Proposed decisions
 
@@ -1161,6 +1162,7 @@ Read from the registers in this tree: 35 Proposed decisions, 22 pending design d
 | [A-150](../architecture/decisions/ADR-A150-performance-integration-and-load-testing.md) | Benchmark reports kept in git, components measured alone, topologies started isolated from | Proposed, 2026-10-31 |
 | [A-153](../architecture/decisions/ADR-A153-verification-rig-module.md) | A standalone module for the verification rig's intermediate representation: located and di | Proposed, 2026-11-08 |
 | [A-156](../architecture/decisions/ADR-A156-mork-template-libraries.md) | A template library in MORK: a class for a library of templates and a property by which a s | Proposed, 2026-12-01 |
+| [A-158](../architecture/decisions/ADR-A158-eligibility-conformance-corpus.md) | An Eligibility conformance corpus run as data: one law class in Foundation for every layer | Proposed, 2026-12-05 |
 
 ### 9.2 Pending design decisions
 

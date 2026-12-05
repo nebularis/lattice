@@ -61,10 +61,10 @@ elg:IntervalCondition a owl:Class ;
     rdfs:subClassOf elg:Condition .
 
 elg:Law a owl:Class ;
-    rdfs:comment "A logical law of the Eligibility layer, a property its declarations or decisions must satisfy, not a law in the legal sense. A law may name how it is discharged (elg:lawRegister)." .
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:Law." .
 
 elg:LawRegister a owl:Class ;
-    rdfs:comment "How a logical law of the Eligibility layer is discharged, by formal argument or by a static check of declarations." .
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:LawRegister." .
 
 elg:MatchStrategy a owl:Class ;
     rdfs:comment "How a condition matches its candidate, one of a closed set of named strategies." .
@@ -191,7 +191,7 @@ elg:hierarchyRelation a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:range rdf:Property .
 
 elg:lawRegister a owl:FunctionalProperty, owl:ObjectProperty ;
-    rdfs:comment "How a logical law of the Eligibility layer is discharged." ;
+    rdfs:comment "Deprecated 2026-12-05, replaced by fnd:lawRegister." ;
     rdfs:domain elg:Law ;
     rdfs:range elg:LawRegister .
 
@@ -278,6 +278,10 @@ elg:wildcardSemantics a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:domain elg:Condition ;
     rdfs:range elg:WildcardSemantics .
 
-[ a owl:AllDisjointClasses ; owl:members ( elg:Condition elg:Question elg:EligibilityDecision elg:MatchStrategy elg:CompositionOperation elg:WildcardSemantics elg:Decision elg:OperationalProfile elg:Law elg:EvidenceBinding elg:EvidenceStep elg:StepDirection elg:ValueReading elg:Closure elg:Comparison ) ] .
+[ a owl:AllDisjointClasses ; owl:members ( elg:Condition elg:Question elg:EligibilityDecision elg:MatchStrategy elg:CompositionOperation elg:WildcardSemantics elg:Decision elg:OperationalProfile fnd:Law elg:EvidenceBinding elg:EvidenceStep elg:StepDirection elg:ValueReading elg:Closure elg:Comparison ) ] .
+
+elg:Law owl:deprecated true .
+elg:LawRegister owl:deprecated true .
+elg:lawRegister owl:deprecated true .
 
 rdf:Property a owl:Class .

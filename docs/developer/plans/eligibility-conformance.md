@@ -30,7 +30,7 @@ The decision record ECC-1c begins gains the answers to ECC-Q1 to ECC-Q4, ECC-Q8,
 
 ### ECC-1c, the law class in Foundation
 
-Foundation declares the law class, its register class, `lawRegister`, the registers `SemanticLaw`, `StaticConstraint` and `RuntimeConformance`, and the discharge record, as ECC-Q10 answers. Quantification's, Eligibility's and Surface's laws keep their IRIs and are typed by them, and the layers' own classes are deprecated. `tools/check_formal_freshness.py` reads Foundation's class. Surface's version moves with Foundation's at the merge into `main`. The slice drafts the unit's decision record, Proposed, with this as its first decision.
+Foundation declares the law class, its register class, `lawRegister`, the registers `SemanticLaw`, `StaticConstraint` and `RuntimeConformance`, and the discharge record, as ECC-Q10 answers. Quantification's, Eligibility's and Surface's laws keep their IRIs and are typed by them, and the layers' own copies are deprecated, while a discharge class a layer specialises, Quantification's three and Surface's `srf:LawDischarge`, stays as a subclass. `tools/check_formal_freshness.py` reads Foundation's class. Surface's version moves with Foundation's at the merge into `main`. The slice drafts the unit's decision record, Proposed, with this as its first decision.
 
 ### ECC-1d, the laws the cases rest on
 

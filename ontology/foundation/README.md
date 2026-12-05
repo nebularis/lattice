@@ -299,6 +299,45 @@ fnd:DerivationKind a owl:Class ;
     fnd:utility "One of the derivation kinds ADR-A12 names: inferred, validated, materialised, projected, indexed, generated, compiled, or a decision or execution record." .
 ```
 
+#### `fnd:Law`
+
+**Definition.** A property a layer's declarations, results or generated artefacts must satisfy, not a law in the legal sense. A law names the register that says how it is discharged, with `fnd:lawRegister`.
+
+**Utility.** Type each law of a layer with this class and give it exactly one `fnd:lawRegister`. A law keeps the IRI its layer gives it, so a layer that gains laws declares individuals and no class. Check the register before asking how a law can be discharged.
+
+```turtle-spec
+fnd:Law a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty fnd:lawRegister ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:comment "A property a layer's declarations, results or generated artefacts must satisfy, not a law in the legal sense. A law names the register that says how it is discharged, with fnd:lawRegister." ;
+    fnd:utility "Type each law of a layer with this class and give it exactly one fnd:lawRegister. A law keeps the IRI its layer gives it, so a layer that gains laws declares individuals and no class. Check the register before asking how a law can be discharged." .
+```
+
+#### `fnd:LawRegister`
+
+**Definition.** How a law is discharged, one of a closed set of three registers.
+
+**Utility.** The individuals are `fnd:SemanticLaw`, discharged by a formal argument, `fnd:StaticConstraint`, discharged by a static check of declarations such as SHACL, SPARQL or another analysis, and `fnd:RuntimeConformance`, discharged only by an executed run. They are declared in `vocab/foundation-vocab.ttl`. A layer never declares a register of its own.
+
+```turtle-spec
+fnd:LawRegister a owl:Class ;
+    rdfs:comment "How a law is discharged, one of a closed set of three registers." ;
+    fnd:utility "The individuals are fnd:SemanticLaw, discharged by a formal argument, fnd:StaticConstraint, discharged by a static check of declarations such as SHACL, SPARQL or another analysis, and fnd:RuntimeConformance, discharged only by an executed run. A layer never declares a register of its own." .
+```
+
+#### `fnd:LawDischarge`
+
+**Definition.** Recorded evidence that one law held.
+
+**Utility.** A discharge names the law it discharges with `fnd:dischargesLaw`, and the evidence supporting it with `fnd:hasEvidence`. An assertion without evidence does not discharge a law. A layer subclasses this class for the evidence its registers need, and keeps its own properties for what a discharge was made for, such as the generated surface or the implementation profile.
+
+```turtle-spec
+fnd:LawDischarge a owl:Class ;
+    rdfs:subClassOf fnd:Evidenced ,
+        [ a owl:Restriction ; owl:onProperty fnd:dischargesLaw ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:comment "Recorded evidence that one law held." ;
+    fnd:utility "A discharge names the law it discharges with fnd:dischargesLaw, and the evidence supporting it with fnd:hasEvidence. An assertion without evidence does not discharge a law. A layer subclasses this class for the evidence its registers need, and keeps its own properties for what a discharge was made for, such as the generated surface or the implementation profile." .
+```
+
 ### Disjointness
 
 ```turtle-spec
@@ -459,6 +498,30 @@ fnd:derivationKind a owl:ObjectProperty ;
     rdfs:range fnd:DerivationKind ;
     rdfs:comment "The kind of derivation that produced a derived artefact." ;
     fnd:utility "Points a derived artefact at the kind of derivation that produced it." .
+```
+
+#### `fnd:lawRegister`
+
+**Definition.** The register that says how a law is discharged.
+
+```turtle-spec
+fnd:lawRegister a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain fnd:Law ;
+    rdfs:range fnd:LawRegister ;
+    rdfs:comment "The register that says how a law is discharged." ;
+    fnd:utility "Names one of the three registers, so a reader knows whether to expect a formal argument, a static check or an executed run." .
+```
+
+#### `fnd:dischargesLaw`
+
+**Definition.** The law a discharge record evidences.
+
+```turtle-spec
+fnd:dischargesLaw a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain fnd:LawDischarge ;
+    rdfs:range fnd:Law ;
+    rdfs:comment "The law a discharge record evidences." ;
+    fnd:utility "Points a discharge at the one law it discharges." .
 ```
 
 ## 8. Keys
@@ -990,6 +1053,11 @@ ex:ob1
 | `fnd:validFrom` | Data property | Functional, required |
 | `fnd:validTo` | Data property | Functional, optional |
 | `fnd:hasGovernanceState` | Object property | Functional |
+| `fnd:Law` | Class | `lawRegister` cardinality 1 |
+| `fnd:LawRegister` | Class | closed set of three individuals in `vocab/foundation-vocab.ttl` |
+| `fnd:LawDischarge` | Class | subClassOf `Evidenced`, `dischargesLaw` cardinality 1 |
+| `fnd:lawRegister` | Object property | Functional, domain `Law`, range `LawRegister` |
+| `fnd:dischargesLaw` | Object property | Functional, domain `LawDischarge`, range `Law` |
 
 | `fnd:Key` | Class | `keyValue` cardinality 1, `keyScheme` cardinality 1 |
 | `fnd:KeyScheme` | Class | individuals declared by adopters, never by Foundation |
