@@ -354,6 +354,10 @@ env = { PERSISTENCE_ENGINES = "rdflib,oxigraph,jena,dotnetrdf", PERSISTENCE_ENGI
 description = "Install the design-time compilers (persistence, vocabulary, surface, the MORK compilers, mork_rdf) from the exported tree of the current commit into clean virtual environments, run each in a folder with no LATTICE checkout above it over a small configuration, and assert the output is byte-equal to the same compile inside the checkout (slice DN-0p). A compiler that fails outside a checkout is a strict expected failure naming the assumption it meets. Creates environments and installs packages from the package index, so it runs on demand and is no part of check. Needs git, and a base temporary folder outside the repository"
 run = "python -m pytest test/compilers-outside-checkout -q -m compilers_outside_checkout --durations=0"
 
+[tasks."check:literate-outside-checkout"]
+description = "Run the literate and versioning tools of the exported tree of the current commit over an invented project that is not LATTICE, in a folder with no LATTICE checkout above it, and check every literate module of LATTICE extracts unchanged from that tree (slice OD-RC4b). An assertion a later slice turns green is a strict expected failure naming its debt row (TD-275, TD-276, TD-277). Runs on demand and is no part of check. Needs git, and a base temporary folder outside the repository"
+run = "python -m pytest test/literate-outside-checkout -q -m literate_outside_checkout --durations=0"
+
 [tasks."check:persistence-expected-profiles"]
 description = "Check that the expected compiled profiles under ontology/persistence/test/expected-profiles are what the builders and compile give now (formal-methods H2.6). Fails with the names of the stale files. Part of check:persistence"
 run = "python tools/persistence/tests/expected_profiles.py --check"

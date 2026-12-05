@@ -248,3 +248,4 @@ and the versioning check passes against `main`.
   the maintainer's squash merge into `main`, after which the maintainer creates the release tags.
 - 2026-12-05: OD-RC4a picked up on `claude/literate-tools-for-projects`. The maintainer placed the work closing TD-275 to TD-277 in this unit, as slices OD-RC4a to OD-RC4f beside OD-RC4, whose qualified names and `extends` chain they leave alone.
 - 2026-12-05: OD-RC4a built, the sketch and the briefs read by the maintainer, who asked for OD-RC4b. OD-RC4b picked up.
+- 2026-12-05: OD-RC4b authored, the fixture project under `test/literate-outside-checkout/project/`, the suite and the task `check:literate-outside-checkout`, with its [Validation Pack](../validation/OD-RC4b.md). Not yet run.
