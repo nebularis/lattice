@@ -106,7 +106,7 @@ Surface cases are declared in [manifest.ttl](manifest.ttl) with `ecc:surfaceCont
 Gate 5 is satisfied when every accepted evaluator profile for a case produces a semantic-output projection identical to the expected output for that case, modulo the excluded non-semantic metadata listed above. The current automated Surface gate is:
 
 ```bash
-mise run check:python-root
+mise run check:conformance-corpus
 ```
 
 This corpus fixes the comparison contract so later automation does not invent it implicitly.

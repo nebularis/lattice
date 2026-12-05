@@ -26,7 +26,15 @@ The slice board of the status record lists them. The first slice after the sketc
 
 ### ECC-1a, the decision record and the layer terms
 
-A decision record, drafted Proposed, holds the answers to ECC-Q1 to ECC-Q4, ECC-Q8, ECC-Q9 and ECC-Q10. The substrate gains `elg:UndeterminedReason`, a closed scheme, with `elg:undeterminedReason` on `elg:EligibilityDecision`, and `voc:resolutionTime` and `voc:resolutionScope` with no domain in Vocabulary, since Eligibility, which defines the question, imports Vocabulary, and an Eligibility shape that types them on a question. No shape requires a reason, since the SHACL reading gives none until ECC-4. MORK relates its diagnostics to the reasons as ECC-Q9 answers. The substrate's version moves at the merge into `main`, as every substrate change does. Blocked on ECC-Q9 and ECC-Q10.
+The decision record ECC-1c begins gains the answers to ECC-Q1 to ECC-Q4, ECC-Q8, ECC-Q9 and ECC-Q11. The substrate gains `elg:UndeterminedReason`, a closed scheme, with `elg:undeterminedReason` on `elg:EligibilityDecision`, and `voc:resolutionTime` and `voc:resolutionScope` with no domain in Vocabulary, since Eligibility, which defines the question, imports Vocabulary, and an Eligibility shape that types them on a question. No shape requires a reason, since the SHACL reading gives none until ECC-4. The substrate's version moves at the merge into `main`, as every substrate change does. MORK's nine meaning diagnostics are replaced by the reasons, as ECC-Q9 answers, with `elg:UndeterminedReason rdfs:subClassOf exe:Diagnostic` stated in MORK and the compiled SPARQL emitting the `elg:` IRIs. Vocabulary's resolution rules become its first laws, typed by Foundation's class. Blocked on ECC-1c.
+
+### ECC-1c, the law class in Foundation
+
+Foundation declares the law class, its register class, `lawRegister`, the registers `SemanticLaw`, `StaticConstraint` and `RuntimeConformance`, and the discharge record, as ECC-Q10 answers. Quantification's, Eligibility's and Surface's laws keep their IRIs and are typed by them, and the layers' own classes are deprecated. `tools/check_formal_freshness.py` reads Foundation's class. Surface's version moves with Foundation's at the merge into `main`. The slice drafts the unit's decision record, Proposed, with this as its first decision.
+
+### ECC-1d, the laws the cases rest on
+
+Eligibility gains semantic laws for the meaning its README states only in prose, at least match by equality, interval containment, composition by `AllRequired` and `AnySufficient`, and an absent candidate, as ECC-Q11 answers. Each states meaning the layer already has, and no law changes. e1, e2 and e4 name them with `ecc:tests`. The corpus check fails where a semantic law has no case or an Eligibility case that expects decisions names no semantic law, and a refusal case names the static constraint it breaks. Blocked on ECC-1c.
 
 ### ECC-1b, the corpus format and the runner
 

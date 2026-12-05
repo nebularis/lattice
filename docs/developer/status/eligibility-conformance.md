@@ -12,14 +12,16 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** the maintainer's answers to ECC-Q9 and ECC-Q10, which unblock ECC-1a. ECC-1b needs neither and is built first.
+**Next action:** ECC-1c, which ECC-1a and ECC-1d build on.
 
 ## Slices
 
 | Slice | Deliverable | State | Blocked on |
 |---|---|---|---|
 | ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | built 2026-12-05, building 2026-12-05 |  |
-| ECC-1a | the decision record, and the layer terms for a reason and a resolution context | planned | ECC-Q9, ECC-Q10 |
+| ECC-1c | Foundation's law class, register and discharge record, with the layers' laws typed by them and the layers' own classes deprecated | planned | |
+| ECC-1a | the decision record, and the layer terms for a reason, a resolution context and Vocabulary's laws | planned | ECC-1c |
+| ECC-1d | Eligibility's semantic laws for the meaning its README states only in prose, e1, e2 and e4 naming them, and the coverage check both ways | planned | ECC-1c |
 | ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | building 2026-12-05 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
@@ -40,3 +42,5 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-05: the first slice after the sketch split by the slice sizing rule, since it touched the substrate, MORK, the corpus and two runners. ECC-1a holds the decision record and the layer terms, ECC-1b the corpus format and the runner. Briefing ECC-1a raised ECC-Q9 and ECC-Q10.
 - 2026-12-05: ECC-0 built, its questions answered but ECC-Q9 and ECC-Q10. ECC-1b marked building.
 - 2026-12-05: ECC-1b built. The manifest's terms are declared under `test/conformance/` and checked by a shape, the runner compares decisions and reasons apart, and no input holds a decision value. Case e3 names L9, L10 and L11. Its Validation Pack records the checks run.
+- 2026-12-05: the maintainer answered ECC-Q9 (b), the reasons replace MORK's diagnostics, and ECC-Q10 with a new option (d), a law class in Foundation with each layer's laws as individuals, which became ECC-1c. Asked that every case name its laws the same way, which raised ECC-Q11. The corpus moved into its own task, `check:conformance-corpus`, part of `check`, about seven seconds.
+- 2026-12-05: the maintainer answered ECC-Q11 (a). A case names the semantic laws its outcomes rest on, and only a refusal case names a static constraint. The laws the register lacks for e1, e2 and e4 are ECC-1d.

@@ -12,7 +12,7 @@ Projects built on LATTICE will decide Eligibility without Python. The first eval
 What it can run today is thin. Every fact below was read on `main` at `e1828ad9`.
 
 - `test/conformance/manifest.ttl` lists four Eligibility cases, e1 to e4, with eight decisions between them (1, 1, 3 and 3). Their profiles are `elg:E1`, `elg:E2`, `elg:E5` and `elg:E4`. One is hierarchical (e3), and it binds its scheme by `voc:boundScheme`, the fallback with no scope or period.
-- `tools/phase8_conformance.py` runs them through `mise run check:python-root`. It compiles each profile with `tools/mork_compilers` and compares the decisions of the compiled SPARQL and of the SHACL shapes, both on rdflib. The reference evaluator does not run them.
+- `tools/phase8_conformance.py` runs them through `mise run check:python-root`, and from ECC-1b through `mise run check:conformance-corpus`. It compiles each profile with `tools/mork_compilers` and compares the decisions of the compiled SPARQL and of the SHACL shapes, both on rdflib. The reference evaluator does not run them.
 - `test/conformance/README.md` compares four things for a decision, the decision, profile, question and value. No reason for Undetermined is compared.
 - The inputs of e1 and e2 hold `elg:decisionValue`, the answer the expected file states.
 - No case states a resolution time or a scope.
@@ -136,7 +136,7 @@ Answered 2026-12-05, (a), decided in the same ADR as ECC-Q1 to ECC-Q4.
 | (a) related | Eligibility declares nine reasons, and MORK states one triple per diagnostic naming its reason | the compiled output and the studio are unchanged, and each reason has two records, which a check must keep in step |
 | (b) replaced | Eligibility declares the reasons, reusing `qnt:NoBoundInUnit` by typing it an `elg:UndeterminedReason` too. MORK states `elg:UndeterminedReason rdfs:subClassOf exe:Diagnostic` and deprecates its nine individuals | one record per reason, and `exe:Diagnostic` stays the closed set a compiled artefact gives. The compiled SPARQL emits `elg:` IRIs, and the studio's fixtures and the .NET kit's expectations change |
 
-**Leaning (b).** Two records of one reason diverge, and the change to the compiled output is a rename in one compiler and a few fixtures, made once before an outside implementation depends on the `exe:` names.
+Answered 2026-12-05, (b). Two records of one reason diverge, and the change to the compiled output is a rename in one compiler and a few fixtures, made once before an outside implementation depends on the `exe:` names.
 
 **ECC-Q10. How a case names a rule that has no law individual.** ADR-A85's rules, for example the binding conflict and the cyclic scheme, are Vocabulary's, and `elg:Law` is Eligibility's, which Vocabulary cannot use. Surface has a law class of its own.
 
@@ -146,7 +146,20 @@ Answered 2026-12-05, (a), decided in the same ADR as ECC-Q1 to ECC-Q4.
 | (b) the corpus vocabulary holds one individual per such rule, citing its decision record | no layer change, and the rule is named only for testing |
 | (c) a case names the decision record's IRI | nothing to declare, and a decision holding several rules is named whole, so the case says less than which rule |
 
-**Leaning (b)** for now, since only the corpus reads these names today. A law class shared across layers is a design of its own, which (a) would start piecemeal.
+| (d) Foundation declares the law class, and each layer adds its own individuals | one law class for the substrate and the modules above it |
+
+The leaning was (b). Answered 2026-12-05, (d), at the maintainer's word, since (b) would keep the decision records and the vocabularies in step by hand. Quantification, Eligibility and Surface each declare a law class, a register class, `lawRegister` and the register individuals today, and Quantification and Surface a discharge record as well, so (d) also replaces three copies with one. The laws keep their IRIs, `elg:L9` among them, and are typed by Foundation's class. The layers' own classes are deprecated, `tools/check_formal_freshness.py`, which matches `prefix:Ln a prefix:Law`, reads Foundation's class, and Surface's version moves with Foundation's. This is ECC-1c, and Vocabulary's rules become its first laws in ECC-1a.
+
+**ECC-Q11. Which laws a case names, the same way for every case.** e3 names L9, L10 and L11. e1, e2 and e4 test meaning that no law states. An exact match given no candidate is Undetermined (e1), a value inside the required range set is Permitted (e2), and `AnySufficient` combines its conditions by strong Kleene disjunction (e4). The layer's README states this meaning in prose, and its law register does not. The only laws e1, e2 and e4 touch are static constraints their inputs satisfy, L1, L2, L3, L4, L6, L7 and L8, as every valid input does.
+
+| Option | Consequences |
+|---|---|
+| (a) a case names the semantic laws its expected outcomes rest on, and only a refusal case names a static constraint, the one its input breaks. The layer gains semantic laws for the meaning stated only in prose, match by equality, interval containment, composition and an absent candidate | the coverage check runs both ways, every semantic law has a case and every case names a law, and a case that names none shows a law the register lacks. A few laws join the register, stating meaning the layer already has, so no law changes |
+| (b) a case names every law its input satisfies, static constraints included | e1, e2 and e4 name static constraints that every valid input satisfies, so naming them says nothing about the case |
+| (c) a case names the operational profile it uses, E1 to E5 | already in the manifest as `ecc:usesProfile`, and a profile names a family of strategies, not a rule a reader can check |
+
+Answered 2026-12-05, (a). It names each case by the meaning it tests, and the check that every case names a law finds the gaps in the register as cases are written. The unit's decision record states it as a rule for every later case.
+
 
 ## 4. The case format, proposed
 

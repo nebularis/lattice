@@ -27,7 +27,7 @@ The corpus manifest uses declared terms and is itself checked. An input never ho
 Run from the repository root. It runs the Surface and MORK compiler unit tests, the runner and the runner's tests.
 
 ```bash
-mise run check:python-root
+mise run check:conformance-corpus
 ```
 
 A pass prints `Phase 8 conformance passed: 3 Surface parity cases, 4 Eligibility cases`, then the totals for level 1 and level 2. ECC1B-01 to ECC1B-05 run in `tools/test_phase8_conformance.py`, ECC1B-06 by `git grep elg:decisionValue test/conformance/cases` printing nothing, and ECC1B-07 in `surface.test_surface` and the runner.

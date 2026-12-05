@@ -198,7 +198,7 @@ run = "python -m mem_check.guard -- mise run check"
 
 [tasks.check]
 description = "Run all repository validation tasks"
-depends = ["check:python-root", "check:workers", "check:java", "check:frontend", "check:spc", "check:persistence", "check:vocabulary", "check:reference-eligibility", "check:mork-compilers", "check:mork-rdf", "check:mork-transforms", "check:wording-assembler", "check:mork", "check:ontology-versioning", "check:ontology-catalog", "check:import-guard", "check:owl-profile", "check:reasoning-isolation", "check:minting", "check:persistence-library", "check:formal-freshness", "check:catalogue", "check:licences", "check:identifiers", "check:knowledge", "check:agent-guidance", "check:tutorial-snippets", "build:mtp", "check:mtp", "check:published-decisions", "check:site-sections", "check:hooks", "check:vyvid-binding", "check:skills", "check:testing-requires", "check:portability"]
+depends = ["check:python-root", "check:conformance-corpus", "check:workers", "check:java", "check:frontend", "check:spc", "check:persistence", "check:vocabulary", "check:reference-eligibility", "check:mork-compilers", "check:mork-rdf", "check:mork-transforms", "check:wording-assembler", "check:mork", "check:ontology-versioning", "check:ontology-catalog", "check:import-guard", "check:owl-profile", "check:reasoning-isolation", "check:minting", "check:persistence-library", "check:formal-freshness", "check:catalogue", "check:licences", "check:identifiers", "check:knowledge", "check:agent-guidance", "check:tutorial-snippets", "build:mtp", "check:mtp", "check:published-decisions", "check:site-sections", "check:hooks", "check:vyvid-binding", "check:skills", "check:testing-requires", "check:portability"]
 
 [tasks.test]
 description = "Run the repository test suites"
@@ -217,7 +217,11 @@ description = "Check local Markdown links under docs"
 run = "python tools/repository_topology_check.py --links"
 
 [tasks."check:python-root"]
-run = ["python -m unittest surface.test_surface surface.test_maintenance mork_compilers.test_mork_compilers -v", "python -m tools.phase8_conformance", "python -m pytest tools/test_phase8_conformance.py -q"]
+run = "python -m unittest surface.test_surface surface.test_maintenance mork_compilers.test_mork_compilers -v"
+
+[tasks."check:conformance-corpus"]
+description = "Run the shared conformance corpus under test/conformance/: check its manifest against the corpus shapes, run the Surface parity cases and the Eligibility cases through the compiled SPARQL and SHACL, report decisions and reasons apart, then run the runner's own tests. About seven seconds"
+run = ["python -m tools.phase8_conformance", "python -m pytest tools/test_phase8_conformance.py -q"]
 
 [tasks."check:workers"]
 depends = ["build:mtp"]
