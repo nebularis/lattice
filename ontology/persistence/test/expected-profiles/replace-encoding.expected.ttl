@@ -2023,7 +2023,7 @@
                 <https://example.org/lending/Snapshot/compiled/gap-scan-audit#result-S>,
                 <https://example.org/lending/Snapshot/compiled/gap-scan-audit#result-n>,
                 <https://example.org/lending/Snapshot/compiled/gap-scan-audit#result-target> ;
-            dal:templateVersion 3 ;
+            dal:templateVersion 4 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "gap-scan-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -2725,7 +2725,7 @@
                 <https://example.org/lending/Ticket/compiled/gap-scan-audit#result-S>,
                 <https://example.org/lending/Ticket/compiled/gap-scan-audit#result-n>,
                 <https://example.org/lending/Ticket/compiled/gap-scan-audit#result-target> ;
-            dal:templateVersion 3 ;
+            dal:templateVersion 4 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "gap-scan-audit" ] ],
         [ a dal:GeneratedOperation ;
@@ -3416,7 +3416,7 @@
                 <https://example.org/lending/Draft/compiled/gap-scan-audit#result-S>,
                 <https://example.org/lending/Draft/compiled/gap-scan-audit#result-n>,
                 <https://example.org/lending/Draft/compiled/gap-scan-audit#result-target> ;
-            dal:templateVersion 3 ;
+            dal:templateVersion 4 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "gap-scan-audit" ] ],
         [ a dal:GeneratedOperation ;

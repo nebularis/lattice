@@ -200,8 +200,8 @@
     "version": 3
   },
   "gap-scan-audit": {
-    "sha256": "0d47d0b938529ecf8419e18f27ec899ed22f27dd0a436ad35cb5fbf107c06b65",
-    "version": 3
+    "sha256": "3edf2121644a3487e110aca0011b1683a1c25509d855623d23aa83a551131cc3",
+    "version": 4
   },
   "key-claim-duplicate-audit": {
     "sha256": "ae26b1d38c091c18dbd840f9d70c05935679066483ff7cfc3963101a2d91cf53",

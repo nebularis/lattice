@@ -1149,25 +1149,33 @@ Always carry the full composite position `(epoch, seq, opSeq)`, where the epoch 
 The check is driven from the version rows, not from the receipts, so that a stream whose receipts are missing entirely is still examined. For each target with row sequence `S` and retention low-water mark `L` (the lowest `seq` the retention policy guarantees is still retained, [§24.2](#242-retention-and-pruning), and `1` when the target has never been pruned), the receipts with `seq` in `[L, S]` must number exactly `S − L + 1`:
 
 ```sparql
-SELECT ?target ?S ?L (COUNT(DISTINCT ?seq) AS ?n)
+SELECT ?target ?S ?L ?n
 WHERE {
-  VALUES ?meta { <urn:g:meta/0> <urn:g:meta/17> <urn:g:meta/63> }   # every shard (dal:metaShards); abbreviated
-  GRAPH ?meta { ?target a pat:VersionRow ; pat:seq ?S }
-  OPTIONAL { GRAPH <urn:g:retention> { ?target pat:retentionLowWaterMark ?lwm } }
-  BIND(COALESCE(?lwm, "1"^^xsd:long) AS ?L)
-  OPTIONAL {
-    VALUES ?log { <urn:g:txlog/2026-08> <urn:g:txlog/2026-09> <urn:g:txlog/pinned> }
+  {
+    SELECT ?target ?S ?lwm (COUNT(DISTINCT ?seq) AS ?c)
+    WHERE {
+      VALUES ?meta { <urn:g:meta/0> <urn:g:meta/17> <urn:g:meta/63> }   # every shard (dal:metaShards); abbreviated
+      GRAPH ?meta { ?target a pat:VersionRow ; pat:seq ?S }
+      OPTIONAL { GRAPH <urn:g:retention> { ?target pat:retentionLowWaterMark ?lwm } }
+      OPTIONAL {
+        VALUES ?log { <urn:g:txlog/2026-08> <urn:g:txlog/2026-09> <urn:g:txlog/pinned> }
                                                # every bucket this family's dal:registryGraph lists, plus the
                                                # pinned-head graph. Never an unbound GRAPH filtered by
                                                # STRSTARTS: that scans every graph in the dataset (F6) and
                                                # matches any graph that shares the prefix
-    GRAPH ?log { ?r a pat:Revision ; pat:target ?target ; pat:seq ?seq }
-    FILTER (?seq >= ?L && ?seq <= ?S)
+        GRAPH ?log { ?r a pat:Revision ; pat:target ?target ; pat:seq ?seq }
+        FILTER (?seq >= COALESCE(?lwm, "1"^^xsd:long) && ?seq <= ?S)
+      }
+    }
+    GROUP BY ?target ?S ?lwm
   }
+  BIND(COALESCE(?lwm, "1"^^xsd:long) AS ?L)
+  BIND(COALESCE(?c, 0) AS ?n)
+  FILTER (?n != ?S - ?L + 1)
 }
-GROUP BY ?target ?S ?L
-HAVING (COUNT(DISTINCT ?seq) != ?S - ?L + 1)
 ```
+
+The receipts are counted in a sub-select and the count is tested outside it. The receipts' filter names the low-water mark by its `COALESCE`, never by a variable a `BIND` introduced, and the count is read through `COALESCE(?c, 0)`. One grouped query with a `HAVING` gives the same rows on rdflib, Oxigraph and Jena, and none on dotNetRDF 3.5.2, which never passes an `OPTIONAL`'s filter that names such a variable ([TSD-88](triple-store-discovery.md)) and leaves a `COUNT(DISTINCT)` over no rows unbound ([TSD-83](triple-store-discovery.md)). This form gives the same rows on all four.
 
 Ship this as a metric and alert on any row. It is the strongest argument for dense over sparse: with an HLC or a store LSN the query is impossible, and you can never *prove* a consumer has not lost an event.
 

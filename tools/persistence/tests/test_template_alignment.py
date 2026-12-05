@@ -188,8 +188,11 @@ def test_gap_scan_is_row_driven_with_low_water_mark():
     text = _raw("gap-scan-audit")
     assert "?target a pat:VersionRow ; pat:seq ?S" in text
     assert "pat:retentionLowWaterMark" in text
-    assert 'COALESCE(?lwm, "1"^^xsd:long)' in text
-    assert "HAVING (COUNT(DISTINCT ?seq) != ((?S - ?L) + 1))" in text
+    assert 'BIND(COALESCE(?lwm, "1"^^xsd:long) AS ?L)' in text
+    assert "SELECT ?target ?S ?lwm (COUNT(DISTINCT ?seq) AS ?c)" in text and "GROUP BY ?target ?S ?lwm" in text
+    assert 'FILTER(?seq >= COALESCE(?lwm, "1"^^xsd:long) && ?seq <= ?S)' in text, "the receipts' filter names no variable a BIND introduced (TSD-88)"
+    assert "BIND(COALESCE(?c, 0) AS ?n)" in text, "a count over no rows reads as zero (TSD-83)"
+    assert "FILTER(?n != ((?S - ?L) + 1))" in text and "HAVING" not in text
     assert "$epoch" not in text
 
 

@@ -1023,30 +1023,40 @@ def _gap_scan_audit(b: Bindings, *, guards: bool) -> Operation:
     """For each version row with sequence S and retention low-water mark L, the receipts with seq in the closed range L to S
     must number exactly S - L + 1. Positions are compared as terms in guards and as values in audits (plan 4.3, step 12), so
     `?seq`, `?S` and `?L` declare `Compare.VALUE`: the stored positions are `xsd:long`, and a receipt written by hand with another
-    integer type would otherwise be missed."""
+    integer type would otherwise be missed.
+
+    The receipts are counted in a sub-select and the count is tested outside it, and the receipts' filter names the low-water mark by its
+    `COALESCE` and never by a variable a `BIND` introduced. dotNetRDF 3.5.2 never passes an `OPTIONAL`'s filter that names a `BIND` over an
+    unbound variable (TSD-88) and leaves `COUNT(DISTINCT)` over no rows unbound (TSD-83), so the form with one grouped query and a `HAVING`
+    reported no gap there. This form gives the same rows on every conformance engine (probe MSC5-28)."""
     target = Var("target", kind=Kind.IRI)
     seq, last, low, lwm = (Var(n, Kind.POSITION, Compare.VALUE) for n in ("seq", "S", "L", "lwm"))
+    counted, n = Var("c", Kind.LONG, Compare.VALUE), Var("n", Kind.LONG, Compare.VALUE)
+    floor = Func("COALESCE", (lwm, _long("1")))
     return Operation.build(
         "gap-scan-audit",
         (_LOG_GRAPHS,),
         Group((
-            GraphBlock(b.graph("metaGraphPrefix"), (Triple(target, A, _pat("VersionRow")), Triple(target, _pat("seq"), last))),
-            Optional_(Group((GraphBlock(b.graph("retentionGraph"), (Triple(target, _pat("retentionLowWaterMark"), lwm),)),))),
-            Bind(Func("COALESCE", (lwm, _long("1"))), low),
-            Optional_(Group((
-                _log_values(b),
-                GraphBlock(graph_var("log"), (
-                    Triple(Var("r"), A, _pat("Revision")), Triple(Var("r"), _pat("target"), target), Triple(Var("r"), _pat("seq"), seq),
+            SubSelect(
+                Select((target, last, lwm, Projected(Func("COUNT", (seq,), distinct=True), counted)), group_by=(target, last, lwm)),
+                Group((
+                    GraphBlock(b.graph("metaGraphPrefix"), (Triple(target, A, _pat("VersionRow")), Triple(target, _pat("seq"), last))),
+                    Optional_(Group((GraphBlock(b.graph("retentionGraph"), (Triple(target, _pat("retentionLowWaterMark"), lwm),)),))),
+                    Optional_(Group((
+                        _log_values(b),
+                        GraphBlock(graph_var("log"), (
+                            Triple(Var("r"), A, _pat("Revision")), Triple(Var("r"), _pat("target"), target), Triple(Var("r"), _pat("seq"), seq),
+                        )),
+                        Filter(Op("&&", ValueGuard(">=", seq, floor), ValueGuard("<=", seq, last))),
+                    ))),
                 )),
-                Filter(Op("&&", ValueGuard(">=", seq, low), ValueGuard("<=", seq, last))),
-            ))),
+            ),
+            Bind(floor, low),
+            Bind(Func("COALESCE", (counted, _int(0))), n),
+            Filter(ValueGuard("!=", n, Op("+", Op("-", last, low), _int(1)))),
         )),
         guards=guards,
-        select=Select(
-            (target, last, low, _count("COUNT", seq, "n", distinct=True)),
-            group_by=(target, last, low),
-            having=(ValueGuard("!=", Func("COUNT", (seq,), distinct=True), Op("+", Op("-", last, low), _int(1))),),
-        ),
+        select=Select((target, last, low, n)),
     )
 
 

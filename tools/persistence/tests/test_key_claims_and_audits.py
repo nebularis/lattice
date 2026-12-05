@@ -496,7 +496,8 @@ def test_h2_5_t43_a_duplicate_seq_written_with_another_integer_type_is_reported_
     _row(ds, STREAM, 1)
     _receipt(ds, BUCKETS[0], "a", target=STREAM, seq=LONG(1))
     _receipt(ds, BUCKETS[0], "b", target=STREAM, seq=RdfLiteral(1))  # the same position as an xsd:integer
-    assert rows("gap-scan-audit", ds) == ([(STREAM, "1", "1", "2")] if engines.CURRENT in ("rdflib", "jena") else [])
+    # dotNetRDF counts the terms apart as rdflib and Jena do (T42, TSD-52). It gave no row while its gap scan gave none for any stream (TSD-88).
+    assert rows("gap-scan-audit", ds) == ([(STREAM, "1", "1", "2")] if engines.CURRENT in ("rdflib", "jena", "dotnetrdf") else [])
 
 
 @pytest.mark.conformance
