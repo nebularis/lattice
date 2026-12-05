@@ -142,7 +142,7 @@ class Payload:
 
     def rows(self) -> str:
         """The text that fills a slot whose encoding is ``TripleRows``: one row per triple, sorted, with no duplicate. An empty payload is an
-        empty block, which gives its branch no solution and is why the rows replace keeps an empty branch beside it."""
+        empty block, which gives its branch no solution and is why the rows replace keeps a branch that binds one variable beside it."""
         return "\n".join(sorted({t.row() for t in self.triples}))
 
     def subjects(self) -> frozenset:

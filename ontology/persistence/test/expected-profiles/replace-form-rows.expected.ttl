@@ -2261,7 +2261,7 @@
                 <https://example.org/lending/Note/compiled/cas-replace#param-root>,
                 <https://example.org/lending/Note/compiled/cas-replace#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Note/compiled/cas-replace#payload> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph-rows" ] ],
         [ a dal:GeneratedOperation ;
@@ -2885,7 +2885,7 @@
                 <https://example.org/lending/Invoice/compiled/cas-replace#param-root>,
                 <https://example.org/lending/Invoice/compiled/cas-replace#param-txnId> ;
             dal:payloadContract <https://example.org/lending/Invoice/compiled/cas-replace#payload> ;
-            dal:templateVersion 2 ;
+            dal:templateVersion 3 ;
             dal:usesTemplate [ a dal:Template ;
                     dal:templateId "cas-replace-named-graph-rows-patch-log" ] ],
         [ a dal:GeneratedOperation ;

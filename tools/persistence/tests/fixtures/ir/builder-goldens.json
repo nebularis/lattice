@@ -64,20 +64,20 @@
     "version": 4
   },
   "cas-replace-composite-property-rows-no-receipt": {
-    "sha256": "48ccf0a5dd5cdea27a81a3e4448fb90f69247196ee67ba5234883ac961f4b51a",
-    "version": 2
+    "sha256": "187ce374ac04fa4a67fd703d1132c30cf46f97049eb78daad2bfc4522ac250b9",
+    "version": 3
   },
   "cas-replace-composite-property-rows-no-receipt-dataset-guard": {
-    "sha256": "41de21ef34b716a27fa03868074c78ca0dc8be5b23f545ef1598df938d683a8b",
-    "version": 2
+    "sha256": "5434067d781a3535fe0cb91755a941e2fd6d791255670aee6e978d8f667a876b",
+    "version": 3
   },
   "cas-replace-composite-property-rows-patch-log": {
-    "sha256": "9e208246ce5e1bfa337b84b5827db9379bb3001af7dd054232b98d49f8026456",
-    "version": 2
+    "sha256": "5fd2e294d98d4c1ad1ed999245b2f8da001a766bdb2c2331daff6e245d39faed",
+    "version": 3
   },
   "cas-replace-composite-property-rows-patch-log-dataset-guard": {
-    "sha256": "d40e08b23a0def4f42a7659a497a42859a7496cbd221a53c83c980a5dc6f1ea6",
-    "version": 2
+    "sha256": "c01e8351b02dae99c60acec795bea8bbe4fe1b3f620a7f13ff3732c7cc3fcbe6",
+    "version": 3
   },
   "cas-replace-named-graph": {
     "sha256": "13373bf9dab68ca8cde27f194efc74405125a7373a5c4fd00f0438d4af165f99",
@@ -128,28 +128,28 @@
     "version": 4
   },
   "cas-replace-named-graph-rows": {
-    "sha256": "31de348c7c14b88b787b913bee02935d3c93baa1670fb60d84042f41b8d41ed1",
-    "version": 2
+    "sha256": "4ffab119c084e298892b7a6bf2bb1a463f7794511de67a5cb2177e6556eef781",
+    "version": 3
   },
   "cas-replace-named-graph-rows-dataset-guard": {
-    "sha256": "46bd602ad79ea55289312b0d3115d6ba21cee273df8342d13498dfcf0d749d47",
-    "version": 2
+    "sha256": "68496732ca45789ad7497271ff0c5cd2c801a8f0e40ea4950008213e9d55bb52",
+    "version": 3
   },
   "cas-replace-named-graph-rows-no-receipt": {
-    "sha256": "68e73ea42119e3b4054fcff9a86e1de2580753b07ab594976f7a61a92c17a503",
-    "version": 2
+    "sha256": "e75463879b319742d373001681742ba73829cd999e4d0880495cc3420e48882d",
+    "version": 3
   },
   "cas-replace-named-graph-rows-no-receipt-dataset-guard": {
-    "sha256": "ecacf3e430d438a1ddd660a31f127e5f1c92f9eac40a45d844bd3b8d69226e17",
-    "version": 2
+    "sha256": "6fc217a80d5b81524539316e5b1b0aabf926a5d4e05aff495cb26b9ef790a5f6",
+    "version": 3
   },
   "cas-replace-named-graph-rows-patch-log": {
-    "sha256": "c8d557d0dd3c7bcfdf9213552eca65a58e2a361cd729666474d03b8cc9336081",
-    "version": 2
+    "sha256": "04fa5ff5d9e6f7023c50c154e9a8d05b3cc4bb1ef7945cc1cb76ba5e1a8333b4",
+    "version": 3
   },
   "cas-replace-named-graph-rows-patch-log-dataset-guard": {
-    "sha256": "f266c7b20f3b127e15701732bc16dce238b102ca544de3a8fbc9742120677be8",
-    "version": 2
+    "sha256": "c47b27c688173baa287ea59b7008a6ec3b7383609794b08a841d0ed0ee40783e",
+    "version": 3
   },
   "cas-replace-value-guard": {
     "sha256": "75a2c463ad594ea63412f0a05bb40e65194f7b558a829c78cd24307fef5797f8",

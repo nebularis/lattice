@@ -430,13 +430,14 @@ def _rows_triple(slot: str) -> Triple:
 
 def _rows_sweep(sweep: GraphBlock, *, patch: bool) -> Union_:
     """The `WHERE` tail of the rows replace: the sweep as the first branch of a `UNION`, the payload as rows in the second, under a patch
-    log the asserted and the retracted triples as rows in two more, and an empty group last, one solution, so that a replace of an empty
-    aggregate by an empty payload still moves the row. Each branch binds its own variables, so the template is filled once per stored triple
+    log the asserted and the retracted triples as rows in two more, and a group that binds one variable last, one solution, so that a replace of an empty
+    aggregate by an empty payload still moves the row. The last group binds a variable since dotNetRDF gives an empty group in a `UNION` no solution
+    (TSD-91), and the other conformance engines read both forms alike (MSC5-27). Each branch binds its own variables, so the template is filled once per stored triple
     for the sweep and once per payload triple for the payload, never once per stored triple for the payload (TSD-65). The form needs a store
     that applies every deletion before any insertion, which is the specification's order and which the capability spec declares."""
     slots = ("payloadTriples", *(("assertTriples", "retractTriples") if patch else ()))
     branches = tuple(Group((PayloadRows(tuple(Var(n) for n in ROWS[slot]), slot),)) for slot in slots)
-    return Union_((Group((sweep,)), *branches, Group(())))
+    return Union_((Group((sweep,)), *branches, Group((Bind(_int(1), Var("rowsAnchor")),))))
 
 
 def _named_where(b: Bindings, named: _Named, *, dataset_guard: bool, receipt: str = "receipt", deltas: tuple = (), rows: bool = False) -> tuple:

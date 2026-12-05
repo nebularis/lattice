@@ -121,14 +121,10 @@ TABLE: dict[str, dict[str, Expected]] = {
         'test_rows_replace.py::test_h2_12_t4_the_rows_replace_leaves_what_the_template_replace_leaves_under_each_receipt_model[no-guards-row-guard-named-graph-no-receipt]': Expected(('TSD-82',), 'AssertionError'),
         'test_rows_replace.py::test_h2_12_t4_the_rows_replace_leaves_what_the_template_replace_leaves_under_each_receipt_model[no-guards-row-guard-named-graph-patch-log]': Expected(('TSD-82',), 'AssertionError'),
         'test_rows_replace.py::test_h2_12_t4_the_rows_replace_leaves_what_the_template_replace_leaves_under_each_receipt_model[no-guards-row-guard-named-graph-receipt]': Expected(('TSD-82',), 'AssertionError'),
-        'test_rows_replace.py::test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves[guards-composite-E3]': Expected(('TSD-91',), 'AssertionError'),
         'test_rows_replace.py::test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves[guards-named-graph-E1]': Expected(('TSD-82',), 'AssertionError'),
         'test_rows_replace.py::test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves[guards-named-graph-E2]': Expected(('TSD-82',), 'AssertionError'),
-        'test_rows_replace.py::test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves[guards-named-graph-E3]': Expected(('TSD-91',), 'AssertionError'),
-        'test_rows_replace.py::test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves[no-guards-composite-E3]': Expected(('TSD-91',), 'AssertionError'),
         'test_rows_replace.py::test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves[no-guards-named-graph-E1]': Expected(('TSD-82',), 'AssertionError'),
         'test_rows_replace.py::test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves[no-guards-named-graph-E2]': Expected(('TSD-82',), 'AssertionError'),
-        'test_rows_replace.py::test_h2_12_t6_the_four_empty_cases_leave_what_the_template_form_leaves[no-guards-named-graph-E3]': Expected(('TSD-91',), 'AssertionError'),
     },
 }
 """Rows by engine name, then by :func:`key_of`."""

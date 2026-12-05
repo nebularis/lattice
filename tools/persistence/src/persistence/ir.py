@@ -371,7 +371,7 @@ class PayloadRows:
     """``VALUES (?s ?p ?o) { rows }`` with one row per triple of a ``Payload`` parameter, supplied by the caller as rows
     (``dal:TripleRows``). It carries the payload in the solutions instead of the template, so a write fills its template
     once per payload triple and never once per sweep solution (TSD-65, formal-methods H2.12). An empty slot gives no
-    solution from its branch, which is why the rows replace keeps an empty branch beside it. The parameter keeps kind
+    solution from its branch, which is why the rows replace keeps a branch that binds one variable beside it. The parameter keeps kind
     ``Payload``, so the caller check and the request digest do not change with the form."""
 
     vars: tuple
