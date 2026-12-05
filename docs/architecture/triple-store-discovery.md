@@ -730,6 +730,86 @@ ADR-A123 rests on it.
 
 [The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-93-on-oxigraph-a-filter-not-exists-at-the-top-of-a-group-that-also-holds-a-large-union-adds-3-to-5-per-cent-to-an-update-and-none-in-a-group-of-its-own).
 
-**What it means for LATTICE.** The generated rows replace holds its tombstone test and its idempotency test at the top of the `WHERE`, beside the union that carries the payload. Moving the tombstone test there for dotNetRDF (TSD-81) made the rows replace 3 to 5 per cent slower on Oxigraph. A replace and a tombstone now hold both tests and the version row's block in a group of their own (ADR-A123's addendum of 2026-12-05, point 7), which is 2 to 3 per cent faster on Oxigraph and 7 to 9 per cent faster on Jena than the text before either change.
+**What it means for LATTICE.** The generated rows replace holds its tombstone test and its idempotency test at the top of the `WHERE`, beside the union that carries the payload. Moving the tombstone test there for dotNetRDF (TSD-81) made the rows replace 3 to 5 per cent slower on Oxigraph. A replace and a tombstone now hold both tests and the version row's block in a group of their own (ADR-A123's addendum of 2026-12-05, point 7), which is 7 to 9 per cent faster on Jena than the text before either change, and on Oxigraph 2 to 3 per cent faster in nine cells of ten and no slower at 10,000 triples of the named-graph family.
 
 ADR-A123 rests on it.
+
+### TSD-94. dotNetRDF leaves the optional part unbound when the filter of an OPTIONAL is an EXISTS over a pattern that names a variable the optional part does not bind
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-94-dotnetrdf-leaves-the-optional-part-unbound-when-the-filter-of-an-optional-is-an-exists-over-a-pattern-that-names-a-variable-the-optional-part-does-not-bind).
+
+**What it means for LATTICE.** No generated operation holds an `EXISTS` or a `NOT EXISTS` in an optional part, so none meets it. No type rule refuses the form. A builder that adds such a test names in its pattern only variables the optional part binds, where the operation runs on dotNetRDF.
+
+Nothing in the registers rests on it.
+
+### TSD-95. dotNetRDF evaluates a FILTER inside EXISTS without the variables bound outside the EXISTS
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-95-dotnetrdf-evaluates-a-filter-inside-exists-without-the-variables-bound-outside-the-exists).
+
+**What it means for LATTICE.** A generated `NOT EXISTS` names a variable of the patterns outside it only in a triple pattern of its body. The one filter inside a generated `NOT EXISTS`, the key claim's test for another owner, compares a variable its own pattern binds with a parameter, and the key-claim tests pass on dotNetRDF 3.5.2. A builder that adds a filter to a `NOT EXISTS` keeps to that.
+
+Nothing in the registers rests on it.
+
+### TSD-96. dotNetRDF orders strings by the current culture in MIN and MAX and by code point in ORDER BY
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-96-dotnetrdf-orders-strings-by-the-current-culture-in-min-and-max-and-by-code-point-in-order-by).
+
+**What it means for LATTICE.** The key-claim merge rewrite takes the canonical owner of a duplicated claim as `MIN` over the owners' IRI text (TSD-16). On dotNetRDF that owner is chosen by the machine's culture, so two owners whose IRIs differ in the case of a letter can give another canonical owner than rdflib, Oxigraph and Jena give. No test shows it, since the suite's owner IRIs order alike both ways, and it is TD-274. `ORDER BY` and `LIMIT` are outside the IR's fragment, so the remedy is a design question.
+
+TD-274 rests on it.
+
+### TSD-97. dotNetRDF evaluates a BIND that is not the first after a pattern without the variables bound before it, when query optimisation is off in the parser
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-97-dotnetrdf-evaluates-a-bind-that-is-not-the-first-after-a-pattern-without-the-variables-bound-before-it-when-query-optimisation-is-off-in-the-parser).
+
+**What it means for LATTICE.** The conformance kit parses with the engine's default, so the persistence suite does not meet it. A generated write holds several `BIND`s in one group, such as the graph name and the log graph of a replace, and an application that turns the parser's optimisation off on dotNetRDF probes those operations first.
+
+Nothing in the registers rests on it.
+
+### TSD-98. dotNetRDF reads GROUP BY, HAVING and ORDER BY from the query and not from the algebra, and builds the pattern of an EXISTS with no optimiser applied
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-98-dotnetrdf-reads-group-by-having-and-order-by-from-the-query-and-not-from-the-algebra-and-builds-the-pattern-of-an-exists-with-no-optimiser-applied).
+
+**What it means for LATTICE.** LATTICE corrects no engine fault by an algebra optimiser. By the answer to MSA-Q38 an application that runs on dotNetRDF handles `ENCODE_FOR_URI` (TSD-82) on its own side, and this finding bounds how. The generated gap scan and the audits hold `GROUP BY` and `HAVING`, where such a correction does not reach.
+
+Nothing in the registers rests on it.
+
+### TSD-99. dotNetRDF applies a different list of algebra optimisers to a query, to the WHERE of an update, to a sub-query and to a command run alone, and discards what an optimiser throws
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-99-dotnetrdf-applies-a-different-list-of-algebra-optimisers-to-a-query-to-the-where-of-an-update-to-a-sub-query-and-to-a-command-run-alone-and-discards-what-an-optimiser-throws).
+
+**What it means for LATTICE.** As for TSD-98. A generated update that holds a sub-select, such as the key-claim merge rewrite, is corrected only where the application sets its optimiser in the processor's list too. LATTICE's conformance kit sets none.
+
+Nothing in the registers rests on it.
+
+### TSD-100. dotNetRDF shows an algebra optimiser a BIND and a FILTER as patterns in a BGP or as Extend and Filter nodes, by the optimiser's place in the list
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-100-dotnetrdf-shows-an-algebra-optimiser-a-bind-and-a-filter-as-patterns-in-a-bgp-or-as-extend-and-filter-nodes-by-the-optimisers-place-in-the-list).
+
+**What it means for LATTICE.** As for TSD-98. It bears on an application's rewrite and on nothing LATTICE generates.
+
+Nothing in the registers rests on it.
+
+### TSD-101. dotNetRDF evaluates a call of an unclaimed function to unbound with no error, a setting that refuses it does not reach every place, and a custom function must report its variables
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-101-dotnetrdf-evaluates-a-call-of-an-unclaimed-function-to-unbound-with-no-error-a-setting-that-refuses-it-does-not-reach-every-place-and-a-custom-function-must-report-its-variables).
+
+**What it means for LATTICE.** A generated operation calls only the functions the renderer's `FUNCTIONS` and `AGGREGATES` name, each a SPARQL 1.1 built-in, and the renderer refuses any other (`UnknownFunction`), so no generated text calls an unclaimed function. An application that replaces `ENCODE_FOR_URI` in generated text (MSA-Q38) checks the parsed operation as the finding says, since generated writes are updates and the engine's setting does not reach them.
+
+Nothing in the registers rests on it.
+
+### TSD-102. dotNetRDF cannot have a built-in function replaced by a registered factory, and reaches a per-parser factory in a query but not in an update or a bracketed EXISTS
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-102-dotnetrdf-cannot-have-a-built-in-function-replaced-by-a-registered-factory-and-reaches-a-per-parser-factory-in-a-query-but-not-in-an-update-or-a-bracketed-exists).
+
+**What it means for LATTICE.** The renderer writes an absence test as `FILTER NOT EXISTS { ... }` with no brackets, and the IR has no `EXISTS` expression, so no generated operation holds a bracketed `EXISTS` inside another, the form dotNetRDF's parser refuses. The SHACL-SPARQL constraints of the persistence shapes do hold bracketed tests, none nested, and they run on a SHACL engine and never on dotNetRDF. An application that replaces `ENCODE_FOR_URI` registers its function globally, since every generated write is an update.
+
+Nothing in the registers rests on it.
+
+### TSD-103. dotNetRDF formats some queries so that they do not read back the same, and its tokeniser gives the exact span of each token
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-103-dotnetrdf-formats-some-queries-so-that-they-do-not-read-back-the-same-and-its-tokeniser-gives-the-exact-span-of-each-token).
+
+**What it means for LATTICE.** LATTICE never prints a generated operation through dotNetRDF's formatter. The text the renderer writes is the text an engine reads. An application that changes a call in generated text cuts the text at the tokeniser's spans. The gap scan's `COUNT(DISTINCT ...)` is one of the forms a formatted copy could change.
+
+Nothing in the registers rests on it.

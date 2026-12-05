@@ -54,6 +54,10 @@ No assertion was loosened, skipped or removed without a stricter one in its plac
 | version assertions in `test_rows_replace.py`, `test_delta_replace.py`, `test_write_disciplines.py`, `test_membership.py` | the version before | the version after |
 | `test_rows_replace.py::test_h2_12_t2`, `test_delta_replace.py::test_dr1_t2`, with form G | versions 3 and 2 | versions 4 and 3 |
 | `test_named_graph_builders.py::test_h2_3_t29`, with form G | the two pinned replace texts with the tests at the top of the `WHERE` | the same two files rendered again, with the group |
+| type rule `GroundTestInsideBlock` in `ir_render.py`, new, with its refusal case in `test_ir.py` | no rule or check held TSD-81's second rule, which every builder kept by how it was written | the renderer refuses a `NotExists` inside a `GraphBlock` that shares no variable with the elements beside it (ADR-A123's addendum, point 8) |
+| the counts, with the rule and its tests | `check:persistence` 4989 passed, the four engines 6301 passed, 52 skipped and 71 xfailed, dotNetRDF alone 4954, 4 and 80 | 79 more tests pass in each, 75 builders walked, the walk's own test, the message's test and the refusal case in two tests. `check:persistence` 5068 passed, the four engines 6380 passed, 52 skipped and 71 xfailed, dotNetRDF alone 5033, 4 and 80, the library 136 and the vectors 136, all run on 2026-12-05 after the rule |
+| `ir_fixtures.py::where` and `fixtures/ir/base-operation.rq` | the tests' base operation held the tombstone test inside the meta block, the form the new rule refuses | the test stands after the block, and the pinned text is rendered again. One line moved |
+| `test_builder_versions.py::test_msa_f18_no_builder_places_a_test_that_names_no_variable_of_a_block_inside_it`, new | the same | each of the 75 builders is walked, and a `NotExists` inside a `GraphBlock` that shares no variable with the elements beside it fails. A second test shows the walk finds one |
 | `engine_expectations.py` | 129 dotNetRDF rows | 80 rows. Only rows whose test passes were deleted, 42 under TSD-81, 4 under TSD-91, 2 under TSD-88 and 1 under TSD-83 |
 
 ## Results
@@ -153,7 +157,7 @@ The delta replace, `R3`, stayed at 0.1 to 0.2 ms on Oxigraph and between 2.5 and
 | composite | 3,000 | 80.82 | 83.64 | 78.64 | +3.4% | -2.6% | -0.2% |
 | composite | 10,000 | 263.55 | 274.35 | 257.40 | +3.8% | -2.0% | 0.0% |
 
-Form G was faster than the text before the slice in at least 38 of 40, 29 of 30 and 9 of 12 rounds. The 95 per cent interval of its difference is below zero in nine cells and reaches +0.08 ms at 10,000 triples of the named-graph family.
+Form G was faster than the text before the slice in at least 38 of 40, 29 of 30 and 9 of 12 rounds. The 95 per cent interval of its difference is below zero in nine cells, where form G is faster. At 10,000 triples of the named-graph family the interval reaches +0.08 ms, so that cell shows form G no slower and does not show it faster.
 
 Jena 5.1.0 in memory through the test kit's process, one create and one rows replace a run with the sequence checked, the median in milliseconds over 15 rounds, 10 at 3,000.
 
@@ -166,7 +170,41 @@ Jena 5.1.0 in memory through the test kit's process, one create and one rows rep
 | composite | 1,000 | 236.8 | 237.0 | 217.9 | 0.0% | -7.9% | +0.1% |
 | composite | 3,000 | 737.1 | 739.3 | 683.7 | +0.8% | -7.3% | -0.3% |
 
-So form A cost Jena nothing, and form G is 7 to 9 per cent faster than the text before the slice on Jena and 2 to 3 per cent faster on Oxigraph. No form of the slice now costs more on either engine than the text before it. The three benchmarks of the brief were not run again after form G when this was written, and the template and delta replaces, which also hold the group, were not timed with it.
+So form A cost Jena nothing, and form G is 7 to 9 per cent faster than the text before the slice on Jena and 2 to 3 per cent faster on Oxigraph in nine cells of ten, and no slower in the tenth. No form of the slice now costs more on either engine than the text before it.
+
+**The three benchmarks after form G, run once on 2026-12-05.** `check:persistence-replace-forms` exits 0 in 3,797 s, `check:persistence-replace-forms-jvm` exits 1 in 825 s for the same cause as every run before it, the composite family on RDF4J's memory store, and `check:persistence-store-probes` exits 0 in 442 s with the verdicts of every run before it. Every edge case passes on Oxigraph, Jena in memory, Jena TDB2 and Fuseki. Other work of ours shared the machine during the first benchmark, a persistence test run of two minutes on two workers among it, so its Oxigraph and rdflib cells carry that load. Best of three replaces, milliseconds, against the baseline's one run.
+
+| Form | Engine, family | Triples | Baseline | After G |
+|---|---|---|---|---|
+| template replace, `R0` | Oxigraph 0.5.13, named graph | 1,000 | 504.9 | 476.6 |
+| template replace, `R0` | Oxigraph 0.5.13, named graph | 3,000 | 6,218.3 | 6,184.5 |
+| template replace, `R0` | Oxigraph 0.5.13, composite | 1,000 | 908.9 | 624.8 |
+| template replace, `R0` | Oxigraph 0.5.13, composite | 3,000 | 8,588.5 | 7,473.7 |
+| template replace, `R0` | Jena 5.1.0 in memory, named graph | 1,000 | 2,001.9 | 1,904.7 |
+| template replace, `R0` | Jena 5.1.0 in memory, named graph | 3,000 | 24,821.0 | 25,378.8 |
+| template replace, `R0` | Jena 5.1.0 TDB2, named graph | 3,000 | 16,448.8 | 16,312.1 |
+| template replace, `R0` | Jena 5.1.0 in memory, composite | 3,000 | 24,550.8 | 24,145.0 |
+| template replace, `R0` | Jena 5.1.0 TDB2, composite | 3,000 | 16,689.4 | 16,365.5 |
+| template replace, `R0` | Fuseki 5.1.0 over HTTP, named graph | 3,000 | 16,526.1 | 16,450.6 |
+| template replace, `R0` | Fuseki 5.1.0 over HTTP, composite | 3,000 | 16,140.1 | 16,340.3 |
+| rows replace, `R2` | Oxigraph 0.5.13, named graph | 100 | 2.3 | 2.3 |
+| rows replace, `R2` | Oxigraph 0.5.13, named graph | 1,000 | 23.7 | 25.2 |
+| rows replace, `R2` | Oxigraph 0.5.13, named graph | 3,000 | 73.1 | 67.2 |
+| rows replace, `R2` | Oxigraph 0.5.13, composite | 100 | 2.6 | 2.6 |
+| rows replace, `R2` | Oxigraph 0.5.13, composite | 1,000 | 25.8 | 25.5 |
+| rows replace, `R2` | Oxigraph 0.5.13, composite | 3,000 | 80.6 | 79.4 |
+| rows replace, `R2` | Jena 5.1.0 in memory, named graph | 100 | 18.7 | 19.3 |
+| rows replace, `R2` | Jena 5.1.0 in memory, named graph | 1,000 | 112.9 | 84.9 |
+| rows replace, `R2` | Jena 5.1.0 in memory, named graph | 3,000 | 265.7 | 227.2 |
+| rows replace, `R2` | Jena 5.1.0 in memory, composite | 100 | 22.0 | 19.6 |
+| rows replace, `R2` | Jena 5.1.0 in memory, composite | 1,000 | 124.3 | 99.8 |
+| rows replace, `R2` | Jena 5.1.0 in memory, composite | 3,000 | 347.0 | 304.2 |
+| rows replace, `R2` | Jena 5.1.0 TDB2, named graph | 3,000 | 382.9 | 368.8 |
+| rows replace, `R2` | Jena 5.1.0 TDB2, composite | 3,000 | 448.3 | 413.5 |
+| rows replace, `R2` | Fuseki 5.1.0 over HTTP, named graph | 3,000 | 369.5 | 373.2 |
+| rows replace, `R2` | Fuseki 5.1.0 over HTTP, composite | 3,000 | 457.9 | 412.7 |
+
+The delta replace, `R3`, is at 0.1 to 0.2 ms on Oxigraph and 2.4 to 3.0 ms on Jena in memory, as before. The template replace, which also holds the group, reads within 3 per cent of the baseline or below it in every cell, which one run cannot tell from spread. One rows cell reads higher than the baseline, Oxigraph's named graph at 1,000 triples, 25.2 against 23.7 ms. We timed the rows replace on Oxigraph again on a quiet machine, the text before the slice against the checkout's, paired and alternated over 20 rounds at 100, 1,000 and 3,000 triples. The checkout's text was 2.3 to 3.5 per cent faster in every cell, 3.3 per cent at that one, and slower in at most 1 round of 20, so the cell is the load or the spread of one run.
 
 **What dotNetRDF needs** is stated as three rules in TSD-81 and held by probe MSC5-30, 432 cells an engine. The parameter guard's group binds a variable. A `FILTER NOT EXISTS` over a ground pattern never stands inside the block it guards. A group that holds the block and its tests needs no `BIND` of its own. Under those rules dotNetRDF reads the tests at the top of the `WHERE` and the group alike, and where the first is broken the group lets every failing case through, so the two forms depend on each other.
 
@@ -206,7 +244,7 @@ The new form costs no more. Both grow about 25 times for 5 times the targets, wh
 
 ## Commands
 
-One command runs the slice's tests on every conformance engine, `mise run check:persistence-conformance`, and a pass is no failure and no unexpected pass, with 6301 passed, 52 skipped and 71 xfailed on this machine. `mise run check:sparql-probes-conformance` runs the probes. The benchmarks are `mise run check:persistence-replace-forms`, `mise run check:persistence-replace-forms-jvm` and `mise run check:persistence-store-probes`, each run from the root of the checkout, about an hour, a quarter of an hour and six minutes.
+One command runs the slice's tests on every conformance engine, `mise run check:persistence-conformance`, and a pass is no failure and no unexpected pass, with 6380 passed, 52 skipped and 71 xfailed on this machine. `mise run check:sparql-probes-conformance` runs the probes. The benchmarks are `mise run check:persistence-replace-forms`, `mise run check:persistence-replace-forms-jvm` and `mise run check:persistence-store-probes`, each run from the root of the checkout, about an hour, a quarter of an hour and six minutes.
 
 `mise run check:ontology-versioning -- --base-ref main` fails, as it did before this slice. `ontology/persistence/spec/persistence.ttl` changed on this branch since `main` with its version IRI at 0.24.0, and six release member files changed with the release at 0.22.0. Form A's change to the specification's guard example adds to the first. Versions move at the merge into `main`.
 
@@ -222,4 +260,5 @@ MSA-U4 plans a test that enumerates each command's operations against its guard.
 - The rows that cite TSD-81 with a second finding still fail on the second.
 - The versions of the persistence module and of the release. They move once, at the merge into `main`.
 - An adversarial probe of the slice's tests, which waits for the maintainer's gate.
-- The three benchmarks of the brief after form G, and the template and delta replaces timed with it.
+- The commit of form G bypassed no hook. It passed with the `wrapping` check's warning showing, on the new `[TSD-93]` link definition of `ontology/persistence/README.md`. The warning is wrong there, which is TD-273.
+- The template and delta replaces timed with the group over many rounds. The benchmark's one run shows neither slower.

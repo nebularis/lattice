@@ -61,6 +61,7 @@ RULES: tuple[str, ...] = (
     "DefaultGraphPattern",
     "NestedGraph",
     "NotExistsWithoutGraph",
+    "GroundTestInsideBlock",
     "PathOutsideWhere",
     "UnsupportedInTemplate",
     "UntaggedTemplateVariable",
@@ -347,6 +348,17 @@ class _Checker:
         for el in elements:
             names = self._element(el, scope, graph, seen)
             seen |= names
+        if graph is not None:
+            for el in elements:
+                if isinstance(el, NotExists) and not _var_names(el) & _var_names(tuple(e for e in elements if e is not el)):
+                    # dotNetRDF lets a write through where a test that names no variable of a GRAPH block stands inside it (TSD-81, probe
+                    # MSC5-25). After the block the other conformance engines read the test alike, so the form is refused for all.
+                    raise IrError(
+                        "GroundTestInsideBlock",
+                        f"{self.op.id}: a NOT EXISTS inside a GRAPH block names no variable of the patterns beside it. The form is legal SPARQL, and dotNetRDF "
+                        "lets a write through it (finding TSD-81 of the triple-store discovery record). Place the test after the block, where every "
+                        "conformance engine reads it alike",
+                    )
 
     def _element(self, el, scope: _Scope, graph: Optional[GraphBlock], seen: set) -> set:
         """Check one element of a pattern group. Returns the variable names it mentions."""

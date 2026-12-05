@@ -57,3 +57,54 @@ def test_h2_9_t1_a_builders_recorded_text_belongs_to_its_operation_and_no_fixtur
     monkeypatch.setattr(witness, "compile_fixtures", no_fixtures)
     monkeypatch.setattr(witness, "_load_fixture", no_fixtures)
     assert goldens.current() == goldens.recorded()
+
+
+def _tests_alone_in_a_block(node, inside=False):
+    """Each `NotExists` inside a `GraphBlock`, at any depth, that shares no variable with the elements beside it."""
+    from persistence.ir import GraphBlock, NotExists
+    from persistence.ir_render import _var_names
+
+    if isinstance(node, NotExists):
+        return
+    if dataclasses.is_dataclass(node) and not isinstance(node, type):
+        inside = inside or isinstance(node, GraphBlock)
+        for field in dataclasses.fields(node):
+            yield from _tests_alone_in_a_block(getattr(node, field.name), inside)
+    elif isinstance(node, (tuple, list)):
+        for item in node:
+            if inside and isinstance(item, NotExists) and not _var_names(item) & _var_names(tuple(i for i in node if i is not item)):
+                yield item
+            yield from _tests_alone_in_a_block(item, inside)
+
+
+@pytest.mark.parametrize("key", sorted(BUILDERS))
+def test_msa_f18_no_builder_places_a_test_that_names_no_variable_of_a_block_inside_it(key):
+    """dotNetRDF lets a write through where a `FILTER NOT EXISTS` over a ground pattern stands inside the `GRAPH` block it guards
+    (TSD-81, probe MSC5-25). Every builder keeps such a test after the block, at the top of the `WHERE` or in a group with the block."""
+    assert not list(_tests_alone_in_a_block(goldens.build(key, dict(goldens.CANONICAL_CONTEXT))))
+
+
+def test_msa_f18_the_walk_finds_a_ground_test_inside_a_block():
+    from persistence.ir import Const, GraphBlock, Group, NotExists, Triple
+    from persistence.terms import Iri
+
+    c = Const(Iri.encode("urn:x"))
+    test = NotExists(Group((GraphBlock(None, (Triple(c, c, c),)),)))
+    assert list(_tests_alone_in_a_block(Group((GraphBlock(None, (Triple(c, c, c), test)),)))) == [test]
+    assert not list(_tests_alone_in_a_block(Group((GraphBlock(None, (Triple(c, c, c),)), test))))
+
+
+def test_msa_f18_the_refusal_of_a_ground_test_inside_a_block_names_the_finding_it_protects_against():
+    """The rule forbids a legal SPARQL form for one engine's sake, so its error says which engine and which finding (ADR-A123's addendum of 2026-12-05, point 8)."""
+    from persistence.ir import Const, Graph, GraphBlock, GraphRole, Group, IrError, NotExists, Operation, Triple
+    from persistence.ir_render import check
+    from persistence.terms import Iri
+
+    c = Const(Iri.encode("urn:x"))
+    meta = Graph(GraphRole.META, c)
+    test = NotExists(Group((GraphBlock(meta, (Triple(c, c, c),)),)))
+    operation = Operation.build("ground", (), Group((GraphBlock(meta, (Triple(c, c, c), test)),)), insert=(GraphBlock(meta, (Triple(c, c, c),)),))
+    with pytest.raises(IrError) as caught:
+        check(operation)
+    assert caught.value.rule == "GroundTestInsideBlock"
+    assert all(word in str(caught.value) for word in ("TSD-81", "dotNetRDF", "legal SPARQL", "after the block"))
