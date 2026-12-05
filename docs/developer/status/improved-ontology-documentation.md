@@ -7,7 +7,7 @@
 **Last updated:** 2026-10-16
 **Plan:** [improved-ontology-documentation.md](../plans/improved-ontology-documentation.md)
 **Sketches:** [improved-ontology-documentation.md](../sketches/improved-ontology-documentation.md),
-[repository-catalogue.md](../sketches/repository-catalogue.md)
+[repository-catalogue.md](../sketches/repository-catalogue.md), [literate-tools-in-other-projects.md](../sketches/literate-tools-in-other-projects.md)
 
 ## Current position
 

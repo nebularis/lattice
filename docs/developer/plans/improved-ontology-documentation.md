@@ -209,6 +209,12 @@ Estimates are in tokens.
 | OD-DOC3 | Tutorial and Field Guide review, after `lattice-tutorial` merges: overlap mapped chapter by chapter, and options put to the maintainer, including the Field Guide as an operations guide | `docs/` | L0 | 40k |
 | OD-DOC4 | The layer interactions record: one maintained architecture document on how the layers work together at design time and at runtime, with register entries that point into it and a standard that keeps it current (STD-326). Brief below. Planned 2026-11-12 | `docs/architecture/`, `docs/developer/` registers | L0, L1 | 150k |
 | OD-RC4 | Downstream extension (RC-Q7): qualified names and an `extends` chain, tried against Open CBAA's layout. Then the extractor reads the catalogue for every extraction and fails when the files a README generates differ from its entry (RC2-C2 option b, deferred to here) | `tools/` | L1, L4 | 60k |
+| OD-RC4a | The sketch of the literate and versioning tools in a project that is not LATTICE, its answers and these briefs | `docs/developer/` | L0 | 40k |
+| OD-RC4b | A fixture project and a test that runs the tools over it from an exported tree, and a byte check of LATTICE's own extraction | `test/` | L1, L4 | 60k |
+| OD-RC4c | Authoring errors as messages with the README's line (TD-277) | `tools/` | L1 | 30k |
+| OD-RC4d | The licences and the link template from the catalogue, with an addendum to ADR-A121 (TD-275) | `tools/`, `repository-catalogue.md` | L1, L4 | 80k |
+| OD-RC4e | The root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | `tools/` | L1, L4 | 50k |
+| OD-RC4f | The debt rows closed, the guides, and an index entry | `docs/developer/` | L0 | 20k |
 | OD-RC5 | Promotion to the `lattice-repo-catalogue` package, installable into each worktree's `.venv` and pinnable by version per branch downstream | `packages/`, `tools/` | L0, L4 | 50k |
 | OD-RC6 | The XML catalogue (ADR-A88) folded into the repository catalogue, under a new ADR, with release and version management read from the same place | `tools/`, `ontology/` | L3, L4 | 80k |
 | ELC | The composition operation (OD-D44, OD-D45). Built 2026-10-19, [Validation Pack](../validation/OD-ELC1.md). Brief below | `ontology/eligibility`, `ontology/instrument`, other modules' examples, `tools/mork_compilers`, `test/` | L3, L4 | 70k |
@@ -475,6 +481,40 @@ extension (OD-RC4).
 **Not covered.** A rewrite of any layer's README. The stale paragraph in Instrument's README. A description of the platform's services, which the solution design specification holds.
 
 **Checks.** `mise run check:published-decisions`, the site sections check and the links check for the document, `mise run build:knowledge` read in full for a note on any new entry, and the three `find` questions above. A Validation Pack in the lifecycle skill's form.
+
+## Briefs for OD-RC4a to OD-RC4f (2026-12-05)
+
+The literate and versioning tools, run from a fetched LATTICE release over a project that is not LATTICE, closing TD-275, TD-276 and TD-277. The [sketch](../sketches/literate-tools-in-other-projects.md) holds the need, the survey and the answers to RC4-Q1 to RC4-Q6. These slices leave OD-RC4's qualified names and `extends` chain alone.
+
+**Constraints for every slice.** LATTICE's own output does not change by a byte, shown by a check and not by inspection. The tools gain no third-party package. The fixture is invented and domain-neutral, with `example.org` IRIs. Each slice is marked on the unit's board before its first edit.
+
+### OD-RC4a, the sketch and this plan
+
+The sketch, the answers to RC4-Q1 to RC4-Q6, and these briefs. Done when the maintainer has read them.
+
+### OD-RC4b, a fixture project and a test outside a checkout
+
+A small invented project under `test/literate-outside-checkout/`, beside `test/compilers-outside-checkout/` and built the same way. It holds a `repository-catalogue.md` of its own with one module in ADR-A126's layout, under its own licences and link template, written as RC4-Q1 to RC4-Q3 decided. The test exports this checkout's tree with `git archive` into a temporary directory, copies the fixture into another, and runs from the export the extractor, `version:bump`'s tools and `ontology_catalog.py check` over the fixture's root. It asserts the licence headers, the published links, that the catalog and the release register are written inside the fixture's root and nowhere else, and that each authoring error in a set of broken READMEs exits non-zero with a message naming its line and no traceback. A second test runs the extractor with `--check` over every literate module in LATTICE's catalogue, so a later slice that changes a byte of LATTICE's output fails it. The task `check:literate-outside-checkout`, marked as DN-0p's is.
+
+The assertions that later slices turn green are `xfail`, each naming its debt row. **Validation.** `mise run check:literate-outside-checkout` passes, with the LATTICE test passing and every fixture assertion an expected failure.
+
+### OD-RC4c, authoring errors as messages (TD-277)
+
+`main()` in `tools/literate_extract.py` catches what `scan()` and `plan()` raise for an author's mistake, prints it as it prints a grammar error, with the README's path and line, and exits 1. An error whose message carries no line, the two of `plan()`, gains one, the line of the block or the section 2 row that caused it. A fault in the tool still raises. **Validation.** `mise run check:literate-outside-checkout`, whose error assertions now pass, and `mise run check:ontology-catalog`, which runs the extractor's own tests.
+
+### OD-RC4d, the licence and the link template from the catalogue (TD-275)
+
+An addendum to ADR-A121, Proposed, adding `[conventions.licences]`, one identifier for extracted and generated data and one for generated documents (RC4-Q2), and `[conventions.links]`, a `blob` template with `{tag}` and `{path}` and the `tag-prefixes` (RC4-Q3). The catalogue reader parses and checks them at load. LATTICE's catalogue states today's values. `literate_extract.py`, `literate_grammar.py`, `ontology_catalog.py` and `ontology_releases.py` read them in place of their constants, and the tag rule is written once. A relative link with no template is refused with its line. TD-275 is narrowed to say `ontology/` stays a convention (RC4-Q4). **Validation.** `mise run check:literate-outside-checkout`, whose licence and link assertions now pass and whose LATTICE test still passes, `mise run check:catalogue`, and `mise run check:ontology-catalog`.
+
+### OD-RC4e, the root passed through (TD-276)
+
+`extract_bumped.py` passes the root it found to `ontology_catalog.py write` and `ontology_releases.py write`, and passes `--proofs-root` and `--reference-root` only where the root's catalogue names those directories. Both tools take their default root from the catalogue reader and never from `__file__`. The release register's path and address come from the root's catalogue. The two MORK example files that import `Mork#` are fixed and `KNOWN_DEFECTS` is deleted, where the fix needs no MORK release, otherwise the list moves to a file of the root being checked (RC4-Q5). **Validation.** `mise run check:literate-outside-checkout`, whose root assertions now pass, `mise run check:ontology-catalog`, and `mise run check:ontology-versioning -- --base-ref main`, which names nothing.
+
+### OD-RC4f, the records
+
+TD-275, TD-276 and TD-277 closed with the slice that closed each. The developer guide and the getting-started guide say how a project that is not LATTICE states its licences and link template and runs the tools from a release. A capability or standard entry, so the index answers "how does another project use the literate extractor", and the sketch's answers promoted with `now <ID>`. **Validation.** `mise run check:knowledge`, `mise run check:identifiers`, and `mise run check:catalogue`.
+
+A release that holds OD-RC4b, OD-RC4c and OD-RC4e is enough for a project to start, since it can choose LATTICE's licences and write no relative link until OD-RC4d is in.
 
 ## Validation
 
