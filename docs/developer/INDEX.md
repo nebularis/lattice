@@ -30,6 +30,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | documentation-link-repair | unit |  | planned |  | [plan](plans/documentation-link-repair.md), [status](status/documentation-link-repair.md) |
 | dotnet-services | multi-slice unit in phases | DN | built 2026-12-04 | DN-0 | [plan](plans/dotnet-services.md), [status](status/dotnet-services.md), 2 Validation Packs |
 | eligibility-compiler | unit |  | built 2026-09-25 |  | [plan](plans/eligibility-compiler.md), [status](status/eligibility-compiler.md) |
+| eligibility-conformance | multi-slice unit | ECC | building 2026-12-05 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md) |
 | ensemble | unit | ES | briefed | ES-0 | [plan](plans/ensemble.md), [status](status/ensemble.md), 2 Validation Packs |
 | formal-methods-track-b | phase | FMB | building 2026-10-09 | FMB-1 | [plan](plans/formal-methods-track-b.md), [status](status/formal-methods-track-b.md) |
 | formal-methods-track-c | phase | FMC | built 2026-10-27 | FMC-1 | [plan](plans/formal-methods-track-c.md), [status](status/formal-methods-track-c.md), 1 Validation Packs |
@@ -278,6 +279,18 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | DN-13 | an assessment of a generated kernel, the caller libraries first, for the evaluator plan | dotnet-services | planned | EV-2 or EV-3 | docs/developer/status/dotnet-services.md#slices |
 | DN-14 | Compose images, `studio:up`, the guides and the release note for the .NET components | dotnet-services | planned | DN-10c | docs/developer/status/dotnet-services.md#slices |
 | DN-15 | a platform library nothing runs today, ported when something first runs it | dotnet-services | planned | a first user | docs/developer/status/dotnet-services.md#slices |
+| ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | eligibility-conformance | building 2026-12-05 |  | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-1 | the case format and the runner, a decision record, and e1 to e4 in the new format with no decision in an input | eligibility-conformance | planned | ECC-0 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3a | hand cases for admission profiles | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3b | hand cases for evidence bindings and their steps | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3c | hand cases for readings, negation and closures | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3d | hand cases for intervals and set comparison | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3e | hand cases for scheme bindings resolved by time and scope | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3f | hand cases for refusals | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | eligibility-conformance | planned | ECC-0 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-5 | the corpus run through the compiled SPARQL by the .NET kit, with the Python runner's totals | eligibility-conformance | planned | ECC-1 | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-6 | the index's records for the corpus and the laws it covers | eligibility-conformance | planned | ECC-3a | docs/developer/status/eligibility-conformance.md#slices |
 | ES-0 | examples first, as data the model must accept or refuse | ensemble | briefed 2026-10-21 | ADR-A130 accepted | docs/developer/status/ensemble.md#board |
 | ES-1 | the layer, its README, ens:Ensemble, ens:Relation and endpoints | ensemble | briefed 2026-10-21 | ES-0 | docs/developer/status/ensemble.md#board |
 | ES-2 | the Instrument hook, a measured value or evidence as a recorded fact | ensemble | planned | ES-1 | docs/developer/status/ensemble.md#board |
