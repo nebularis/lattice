@@ -260,5 +260,5 @@ MSA-U4 plans a test that enumerates each command's operations against its guard.
 - The rows that cite TSD-81 with a second finding still fail on the second.
 - The versions of the persistence module and of the release. They move once, at the merge into `main`.
 - An adversarial probe of the slice's tests, which waits for the maintainer's gate.
-- The commit of form G bypassed no hook. It passed with the `wrapping` check's warning showing, on the new `[TSD-93]` link definition of `ontology/persistence/README.md`. The warning is wrong there, which is TD-273.
+- The commit of form G bypassed no hook. It passed with the `wrapping` check's warning showing, on the new `[TSD-93]` link definition of `ontology/persistence/README.md`. The warning is wrong there, which is TD-278.
 - The template and delta replaces timed with the group over many rounds. The benchmark's one run shows neither slower.

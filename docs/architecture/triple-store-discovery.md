@@ -754,9 +754,9 @@ Nothing in the registers rests on it.
 
 [The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-96-dotnetrdf-orders-strings-by-the-current-culture-in-min-and-max-and-by-code-point-in-order-by).
 
-**What it means for LATTICE.** The key-claim merge rewrite takes the canonical owner of a duplicated claim as `MIN` over the owners' IRI text (TSD-16). On dotNetRDF that owner is chosen by the machine's culture, so two owners whose IRIs differ in the case of a letter can give another canonical owner than rdflib, Oxigraph and Jena give. No test shows it, since the suite's owner IRIs order alike both ways, and it is TD-274. `ORDER BY` and `LIMIT` are outside the IR's fragment, so the remedy is a design question.
+**What it means for LATTICE.** The key-claim merge rewrite takes the canonical owner of a duplicated claim as `MIN` over the owners' IRI text (TSD-16). On dotNetRDF that owner is chosen by the machine's culture, so two owners whose IRIs differ in the case of a letter can give another canonical owner than rdflib, Oxigraph and Jena give. No test shows it, since the suite's owner IRIs order alike both ways, and it is TD-279. `ORDER BY` and `LIMIT` are outside the IR's fragment, so the remedy is a design question.
 
-TD-274 rests on it.
+TD-279 rests on it.
 
 ### TSD-97. dotNetRDF evaluates a BIND that is not the first after a pattern without the variables bound before it, when query optimisation is off in the parser
 
