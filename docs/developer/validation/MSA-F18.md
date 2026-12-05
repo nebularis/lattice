@@ -116,7 +116,24 @@ Best of three replaces, milliseconds, one run of each benchmark at each commit.
 
 The delta replace, `R3`, stayed at 0.1 to 0.2 ms on Oxigraph and between 2.5 and 3.3 ms on Jena in memory at every size and commit.
 
-**Our reading, a hypothesis from one run a commit.** No form costs more on Jena, where the cells move both ways by up to a quarter between runs of the same text, for example the composite rows replace at 100 triples at 22.0, 28.0 and 22.2 ms. On Oxigraph the template replace did not slow, and the rows replace reads 0 to 5 per cent higher after the three forms than before, at most 2.8 ms at 3,000 triples. That is within the spread of other Oxigraph cells between runs (the composite template replace at 1,000 triples read 908.9 and 591.7 ms), and it is higher in seven of the eight cells measured, so a cost of a few per cent on Oxigraph's rows replace is not excluded. It is the maintainer's to weigh before a merge.
+**Our reading of those runs.** No form costs more on Jena, where the cells move both ways by up to a quarter between runs of the same text, for example the composite rows replace at 100 triples at 22.0, 28.0 and 22.2 ms. On Oxigraph the template replace did not slow, and the rows replace reads 0 to 5 per cent higher after the three forms than before, which one run a commit cannot tell from spread.
+
+**The rows replace on Oxigraph, measured again on 2026-12-05.** The benchmark's own run of the rows replace, a fresh store, one create and three checked replaces, for the text before the slice, a second copy of it, the text after forms A and B (`e6ca24b4`) and the text at the tip. The median of the best of three in milliseconds, the texts in rotated order, 40 rounds to 1,000 triples, 30 at 3,000 and 12 at 10,000, and the median of the paired differences against the text before.
+
+| Family | Triples | Before | After A and B | At the tip | A and B less before | Tip less before | Second copy less before |
+|---|---|---|---|---|---|---|---|
+| named graph | 100 | 2.36 | 2.45 | 2.45 | +3.9% | +4.2% | +0.1% |
+| named graph | 300 | 6.81 | 7.05 | 7.07 | +3.5% | +3.9% | 0.0% |
+| named graph | 1,000 | 23.34 | 24.19 | 24.19 | +3.7% | +3.8% | +0.1% |
+| named graph | 3,000 | 70.01 | 72.72 | 72.27 | +4.6% | +4.1% | +1.1% |
+| named graph | 10,000 | 233.80 | 242.55 | 244.39 | +3.7% | +5.2% | +0.1% |
+| composite | 100 | 2.68 | 2.79 | 2.80 | +4.1% | +4.3% | 0.0% |
+| composite | 300 | 7.65 | 7.94 | 7.96 | +3.9% | +4.0% | 0.0% |
+| composite | 1,000 | 25.92 | 26.88 | 26.97 | +3.6% | +4.1% | +0.1% |
+| composite | 3,000 | 79.43 | 82.17 | 81.90 | +3.0% | +2.9% | -0.2% |
+| composite | 10,000 | 269.35 | 276.27 | 276.18 | +3.3% | +2.8% | -1.2% |
+
+**The rise is real, and it is form A's.** The text at the tip was slower than the text before in at least 37 of 40, 29 of 30 and 11 of 12 rounds, and the 95 per cent interval of every difference excludes zero. Without guards the text changes in two places. Form A moves the tombstone test out of the version row's `GRAPH` block, and that alone gives the rise. Form C's `BIND` in the last branch adds nothing that these runs separate from it. With the tombstone test taken out of the text at the tip, the time is that of the text before, within 0.4 per cent at 300 and 3,000 triples. With the version row's block and both `FILTER NOT EXISTS` tests in a group of their own before the union, a text made by hand, it is 2.7 to 3.5 per cent less than the text before. So the cost is a test at the top of the `WHERE` paid once for each solution of the union (TSD-93). By the brief a form that costs more on Oxigraph is not merged without the maintainer, and the choice is MSA-Q41. Jena was not measured again. The scripts are not in the repository.
 
 **Form B is not in those benchmarks,** which render every operation without guards. It was timed apart on the benchmark's own named-graph replace text, with no guard group, the group before this slice and the group with the `BIND`, best of seven, the variants interleaved, a fresh store each run.
 
@@ -168,3 +185,4 @@ MSA-U4 plans a test that enumerates each command's operations against its guard.
 - The rows that cite TSD-81 with a second finding still fail on the second.
 - The versions of the persistence module and of the release. They move once, at the merge into `main`.
 - An adversarial probe of the slice's tests, which waits for the maintainer's gate.
+- The group of its own that MSA-Q41 proposes. It is not built, and not probed on rdflib, Jena or dotNetRDF.

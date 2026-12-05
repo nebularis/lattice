@@ -717,3 +717,19 @@ Nothing in the registers rests on it.
 **What it means for LATTICE.** A generated union does not rely on an empty branch for the case where nothing matched, on dotNetRDF. It states that case as a branch with a `BIND` or a `VALUES` row. The persistence suite lists the tests it fails under this number in `tools/persistence/tests/engine_expectations.py`.
 
 Nothing in the registers rests on it.
+
+### TSD-92. A group of constant tests in the `WHERE` of an update adds no measurable time on Oxigraph and Jena
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-92-a-group-of-constant-tests-in-the-where-of-an-update-adds-no-measurable-time-on-oxigraph-and-jena).
+
+**What it means for LATTICE.** The parameter guard's group of a generated operation, with the `BIND` that ADR-A123's addendum of 2026-12-05 gives it, costs nothing measurable on Oxigraph or Jena. The replace-form benchmarks render without guards and so do not show it.
+
+ADR-A123 rests on it.
+
+### TSD-93. On Oxigraph a `FILTER NOT EXISTS` at the top of a group that also holds a large `UNION` adds 3 to 5 per cent to an update, and none in a group of its own
+
+[The finding](https://github.com/nebularis/vyvid-triple-stores/blob/main/findings.md#tsd-93-on-oxigraph-a-filter-not-exists-at-the-top-of-a-group-that-also-holds-a-large-union-adds-3-to-5-per-cent-to-an-update-and-none-in-a-group-of-its-own).
+
+**What it means for LATTICE.** The generated rows replace holds its tombstone test and its idempotency test at the top of the `WHERE`, beside the union that carries the payload. Moving the tombstone test there for dotNetRDF (TSD-81) made the rows replace 3 to 5 per cent slower on Oxigraph. Whether both tests and the version row's block go into a group of their own is MSA-Q41.
+
+ADR-A123 rests on it.
