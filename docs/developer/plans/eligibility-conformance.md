@@ -6,7 +6,7 @@
 **Prefix:** ECC
 **Unit type:** multi-slice unit, validation gate per slice
 **Status:** proposed 2026-12-05. ECC-0, the sketch, is building, and no other slice is briefed until ECC-Q1 to ECC-Q6 are answered.
-**Sketch:** to be written in ECC-0, `docs/developer/sketches/eligibility-conformance.md`
+**Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
 **Status record:** [eligibility-conformance.md](../status/eligibility-conformance.md)
 **Builds on:** [ADR-A15](../../architecture/decisions/ADR-A15-realisation-strategy-neutrality.md), that Eligibility's semantics hold whatever realises them, and [ADR-A85](../../architecture/decisions/ADR-A85-vocabulary-scoped-temporal-binding-resolution.md) for how a scheme is resolved.
 **Serves:** the [.NET services](dotnet-services.md) plan and BL-28, which ask for .NET versions held to the same cases.

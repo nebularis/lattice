@@ -1,0 +1,185 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
+# Sketch: an Eligibility conformance corpus another implementation runs as data
+
+**Status:** sketch, 2026-12-05, slice ECC-0 of the [eligibility-conformance plan](../plans/eligibility-conformance.md). ECC-Q1 to ECC-Q6 and ECC-Q8 wait on the maintainer.
+**Status record:** [eligibility-conformance.md](../status/eligibility-conformance.md)
+
+## 1. The need
+
+Projects built on LATTICE will decide Eligibility without Python. The first evaluates it in .NET, where criteria are authored while the application runs, so nothing is compiled at design time and an evaluator reads the Eligibility individuals from the graph. Later LATTICE may generate such run-time components itself, for several platforms (BL-28). [ADR-A15](../../architecture/decisions/ADR-A15-realisation-strategy-neutrality.md) holds that Eligibility's meaning does not depend on how it is realised, and every such realisation needs cases it can run as data to show it agrees.
+
+What it can run today is thin. Every fact below was read on `main` at `e1828ad9`.
+
+- `test/conformance/manifest.ttl` lists four Eligibility cases, e1 to e4, with eight decisions between them (1, 1, 3 and 3). Their profiles are `elg:E1`, `elg:E2`, `elg:E5` and `elg:E4`. One is hierarchical (e3), and it binds its scheme by `voc:boundScheme`, the fallback with no scope or period.
+- `tools/phase8_conformance.py` runs them through `mise run check:surface` (its last command). It compiles each profile with `tools/mork_compilers` and compares the decisions of the compiled SPARQL and of the SHACL shapes, both on rdflib. The reference evaluator does not run them.
+- `test/conformance/README.md` compares four things for a decision, the decision, profile, question and value. No reason for Undetermined is compared.
+- The inputs of e1 and e2 hold `elg:decisionValue`, the answer the expected file states.
+- No case states a resolution time or a scope.
+- The vocabulary of the manifest is `https://example.org/lattice/test/conformance/`, an example namespace, so a consumer that reads the manifest depends on terms no ontology declares.
+
+The breadth is in Python. 195 test functions in the 16 files `tools/mork_compilers/src/mork_compilers/test_*.py`, 15 of which touch Eligibility, 81 in `tools/reference/eligibility/tests/`, and 17 in `tools/vocabulary/tests/` for the resolution of scheme bindings. Their inputs are mostly Turtle written inline, with questions and records added in code, and their expectations are Python values. Three sweeps in `tools/reference/eligibility/tests/test_differential.py` generate their inputs as Turtle and have the reference evaluator, the compiled SPARQL and SHACL agree on every decision: concept matching (its generator at about line 296), the hierarchy relation (about line 384) and set comparison (its test at about line 483).
+
+### What already exists as data
+
+Two things the corpus needs are already individuals, which narrows several questions.
+
+- **The laws.** `elg:L1` to `elg:L18` are `elg:Law` individuals in the Eligibility vocabulary, each with `elg:lawRegister`. `elg:SemanticLaw` marks the ones with a run-time meaning, L9 to L12 and L14 to L18. `elg:StaticConstraint` marks the ones a static check discharges, L1 to L8 and L13. A check that every semantic law has a case can read the register and needs no list of its own.
+- **The reasons.** MORK's executable vocabulary declares ten `exe:Diagnostic` individuals, "the reason a compiled artefact gives for an Undetermined outcome": `AboveExclusion`, `MissingCandidate`, `NoApplicableBinding`, `NoBoundInUnit`, `NoClosureLicence`, `NoHierarchy`, `OutsideScheme`, `RefusedOperation`, `SeveralCandidates` and `ValueSpaceMismatch`. No property relates a decision to one. The compiled query returns the reason as a column of its rows, and the reference evaluator returns a decision and the closures it relied on, with no reason.
+
+Refusals are not data. `tools/mork_compilers/src/mork_compilers/eligibility_ir.py` raises `IRCompileError` with a message, for example a condition bound by several evidence bindings, a contract with neither a binding nor a bound scheme, or a closure that is not an `elg:Closure`. A cyclic scheme and a conflict between bindings are refused in the same way.
+
+## 2. Coverage today
+
+A first count by test name, to be verified case by case in ECC-3a to ECC-3f. "Corpus" is the four cases, "sweep" the three generated sweeps, "inline" a Python test with its input in code.
+
+| Law or rule | What it decides | Corpus | Sweep | Inline tests by name |
+|---|---|---|---|---|
+| ExactMatch | the candidate is one of the required concepts | e1 | concept matching | 3 |
+| SetMembership | the candidate is in a required set | | concept matching | 2 |
+| L9, hierarchical match | at or below a required concept, within the scheme | e3 | concept matching, relation | 16 |
+| L10, exclusion precedence | an excluded match denies | e3 | concept matching | 26 by "exclu" |
+| L11, above an exclusion | Undetermined, `AboveExclusion` | | concept matching | in the 26 |
+| L12, default inclusion | exclusions alone admit every other member | | | in the 26 |
+| L14, no hierarchy | Undetermined, `NoHierarchy` | | relation | 5 |
+| `elg:hierarchyRelation` with a sub-property | the relation is the condition's | | relation | 19 by "relation" |
+| no candidate, several candidates, outside the scheme | Undetermined with each reason | e1 | concept matching | 1, 2, 7 |
+| L15, set readings Single, Some, Every | strong Kleene over the values | | | 43 by reading |
+| L16, negation | the outcome swapped, Undetermined kept | | | 13 |
+| L17, closures | completeness licensed in force | | set comparison columns | 24 |
+| L18, set comparison | tested values against reference values | | set comparison | 10 |
+| IntervalContainment | a value within the required ranges | e2 | | 9 |
+| evidence bindings, forward and inverse steps | the value reached from the subject | | | 5 |
+| AllRequired, AnySufficient | profiles over several conditions | e4, e3 | | 16 by "profile" |
+| ADR-A85, binding by scope and period | the most specific binding in force | | | 7 in the resolver's tests, none in Eligibility's |
+| refusals: binding conflict, cyclic scheme, no contract | compile time | | | 2, 3, and some |
+
+So the corpus touches seven rows and covers none of them fully, the sweeps cover the concept rows well, and readings, negation, closures, evidence paths, scoped bindings and refusals exist only inline.
+
+```mermaid
+flowchart LR
+  subgraph today[Today]
+    py[Python tests, inline Turtle] --> rdflib[rdflib only]
+    sw[three sweeps] --> agree[reference, SPARQL and SHACL agree]
+    c4[four cases, eight decisions] --> p8[phase8_conformance on rdflib]
+  end
+  subgraph target[Target]
+    corpus[corpus of input, context, expected decision, reason or refusal] --> run[LATTICE runner: reference, SPARQL, SHACL]
+    corpus --> net[.NET kit through the compiled SPARQL]
+    corpus --> other[an implementation with no Python]
+  end
+```
+
+## 3. Questions for the maintainer
+
+**ECC-Q1. How a reason for Undetermined is written as data.** L16 already speaks of an Undetermined outcome "with its reason", so the reason is part of the meaning, and a consumer that shows a decision wants it. The layer order constrains the answer. MORK's executable vocabulary imports Eligibility, so Eligibility cannot name an `exe:` term.
+
+| Option | What it adds | Consequences |
+|---|---|---|
+| (a) in Eligibility | `elg:UndeterminedReason`, a closed scheme of the reasons that are meaning, and `elg:undeterminedReason` on `elg:EligibilityDecision`. `exe:Diagnostic`'s individuals are related to them, or replaced | every consumer of the layer can read the reason, and the layer's shapes can require one on an Undetermined decision. A minor version of Eligibility and of MORK, and `RefusedOperation` stays in MORK since it is about compiling |
+| (b) in MORK | `exe:undeterminedReason` from `elg:EligibilityDecision` to `exe:Diagnostic` | no change to Eligibility, the individuals exist. A consumer that interprets and never compiles depends on the compiler's vocabulary for meaning |
+| (c) in the corpus only | a test property on an expected decision | cheapest, and nothing in a running system can carry the reason as data |
+
+Space and time are the same for each, one triple on each Undetermined decision and none on the others. **Leaning (a).** The reasons are the laws' own words (L11, L14, L15, L17), and a reason that a decision carries belongs to the layer that defines the decision.
+
+**ECC-Q2. How an expected refusal is written.** Refusals are messages today, with no closed set. An interpreter with no compile step must know that refusing is the conforming answer, and refuses at another moment.
+
+| Option | Consequences |
+|---|---|
+| (a) a case expects a refusal and names the law or rule the input breaks, for example `elg:L13`, or a rule of ADR-A85 | uses individuals that exist for the Eligibility laws. The binding conflict and the cyclic scheme are rules of the Vocabulary layer, which has no law individuals, so it gains a few, or the case names the decision record |
+| (b) a closed scheme of refusal reasons, beside the reasons of ECC-Q1 | precise, and the compiler's messages move onto it, a change to `eligibility_ir.py` |
+| (c) refusals stay out of the corpus | an implementation can admit what LATTICE refuses and still pass |
+
+A refusal conforms whenever it happens before a decision is recorded, at compile, at load or at evaluation. **Leaning (a).** It names the reason by the rule broken, which a reader can look up, and adds terms only where a rule has none.
+
+**ECC-Q3. How a case states its resolution context.** The instant and the active scopes are arguments in Python today. The studio states them on a question as `cst:resolutionTime` and `cst:resolutionScope`, in the studio's namespace, and the index holds no layer term for them.
+
+| Option | Consequences |
+|---|---|
+| (a) the studio's two terms | exist and are used, and tie a substrate corpus to an application's namespace |
+| (b) two properties of the corpus vocabulary, on the question or on the case | the corpus is self-contained, and a running system states the context its own way |
+| (c) two properties of the Vocabulary layer, where ADR-A85 defines resolution | one term for every consumer, the studio included, which then moves onto them. A minor version of Vocabulary |
+
+**Leaning (c)**, since ADR-A85 is the rule that reads them, with the studio's move left to a later change. (b) is the cheaper fallback if the layer is not to grow now.
+
+**ECC-Q4. Whether a reason is compared.** Only the compiled SPARQL gives a reason today.
+
+| Option | Consequences |
+|---|---|
+| (a) always | every implementation must give reasons from the first case, and LATTICE's reference and SHACL readings fail until they do |
+| (b) where a case states one | a case without one passes on any reason, so coverage of reasons depends on the author |
+| (c) two levels, decisions at level 1 and reasons at level 2, each case stating both and an implementation declaring its level | an implementation can conform on decisions first. The runner reports the two levels apart |
+
+**Leaning (c)**, with ECC-4 bringing the reference evaluator to level 2 so that two readings agree on a reason before a case states it.
+
+**ECC-Q5. Whether an input may hold a decision.** **Leaning no.** An input never holds what the expected file states, and e1 and e2 lose their `elg:decisionValue` in ECC-1.
+
+**ECC-Q6. Where the corpus lives and how a consumer pins it.** **Leaning** `test/conformance/` as now, with the manifest as its only index, read at a release tag. The corpus has no version of its own, since a tag names both the semantics and the cases that test them.
+
+**ECC-Q7. Which unit owns the work.** Answered 2026-12-05 by the maintainer, this unit, on its own branch.
+
+**ECC-Q8. Whether the corpus vocabulary gets a declared namespace.** The manifest's terms are under `example.org` and declared nowhere. If a consumer reads them, they are a contract.
+
+| Option | Consequences |
+|---|---|
+| (a) a small vocabulary under `test/conformance/`, with a namespace of LATTICE's and a shape that checks the manifest | the contract is written down and checked, and no ontology module is added |
+| (b) an ontology module | released and documented like the layers, which needs an ADR for a new module and its own version |
+| (c) leave it | every consumer copies `example.org` terms |
+
+**Leaning (a)**, decided in the same ADR as ECC-Q1 to ECC-Q4.
+
+## 4. The case format, proposed
+
+One worked case under the leanings, a hierarchical condition whose scheme is bound by period, asked at a time where the narrower binding is in force. The input holds the declarations, the scheme, the bindings and the question, and no decision.
+
+```turtle
+# cases/eligibility-h1-binding-in-force.ttl
+ex:sectors-2025 a voc:ConceptScheme .
+ex:sectors-2026 a voc:ConceptScheme .
+ex:energy a skos:Concept ; skos:inScheme ex:sectors-2025, ex:sectors-2026 .
+ex:wind a skos:Concept ; skos:inScheme ex:sectors-2026 ; skos:broader ex:energy .
+
+ex:sector-contract a voc:SchemeContract .
+ex:b2025 a voc:SchemeBinding ; voc:forContract ex:sector-contract ; voc:bindsScheme ex:sectors-2025 ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ; fnd:validFrom "2025-01-01T00:00:00Z"^^xsd:dateTime ; fnd:validTo "2026-01-01T00:00:00Z"^^xsd:dateTime ] .
+ex:b2026 a voc:SchemeBinding ; voc:forContract ex:sector-contract ; voc:bindsScheme ex:sectors-2026 ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ; fnd:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ] .
+
+ex:energy-condition a elg:Condition ; elg:matchStrategy elg:HierarchicalMatch ; elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:sector-contract ; elg:requiredConcept ex:energy .
+
+ex:q1 a elg:Question ; elg:forCondition ex:energy-condition ; elg:candidateConcept ex:wind ; voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+ex:q2 a elg:Question ; elg:forCondition ex:energy-condition ; elg:candidateConcept ex:wind ; voc:resolutionTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+```
+
+```turtle
+# expected/eligibility-h1-binding-in-force.ttl
+ex:d1 elg:hasQuestion ex:q1 ; elg:decisionValue elg:Permitted .
+ex:d2 elg:hasQuestion ex:q2 ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .
+```
+
+```turtle
+# manifest.ttl, the entry
+ecc:eligibility-h1 a ecc:Case ; ecc:tests elg:L9, adr:A85 ; ecc:caseFile "cases/eligibility-h1-binding-in-force.ttl" ; ecc:expectedFile "expected/eligibility-h1-binding-in-force.ttl" .
+```
+
+A refusal case states its expectation in the manifest and has no expected file.
+
+```turtle
+ecc:eligibility-r1 a ecc:Case ; ecc:tests elg:L13 ; ecc:caseFile "cases/eligibility-r1-unreachable-exclusion.ttl" ; ecc:expectsRefusal elg:L13 .
+```
+
+The terms of Foundation, Vocabulary and Eligibility in the example are the layers' own, as `ontology/vocabulary/examples/temporal-handover.ttl` and case e3 use them. `voc:resolutionTime`, `elg:undeterminedReason`, `elg:OutsideScheme` and the `ecc:` terms are placeholders for the answers to ECC-Q1, ECC-Q3 and ECC-Q8, and `adr:A85` for however a case names a rule that has no law individual (ECC-Q2). The four inputs of today also hold the decision nodes, with their profile and question and no value, which the format moves to the expected file with the value.
+
+## 5. Two routes to cases
+
+| Route | Gives | Does not give | Cost |
+|---|---|---|---|
+| generation from the three sweeps | about 100 cases, by the handover's count of 28, 27 and 48, to be counted in ECC-2, with decisions three readings agree on | reasons from more than one reading, profiles, evidence paths, readings, intervals, bindings, refusals | one task and a check that regenerates the files unchanged |
+| cases written by hand from the inline tests | every row the sweeps miss | breadth | 60 to 90 cases, one slice a family (ECC-3a to ECC-3f) |
+
+Every case is invented and domain-neutral with `example.org` IRIs, and never states one engine's behaviour. Where engines differ, that is a finding of the triple-stores domain and not an expected value. The .NET kit runs the compiled SPARQL on dotNetRDF, where the domain's findings TSD-81 to TSD-122 bear on what it can read.
+
+## 6. Out of scope
+
+Behaviour and Surface cases, the persistence suites, any change to a law, and any implementation outside LATTICE. A project that implements Eligibility does not wait for the corpus and takes it at the release that carries it.

@@ -6,13 +6,13 @@
 **Status:** building 2026-12-05
 **Last updated:** 2026-12-05
 **Plan:** [eligibility-conformance.md](../plans/eligibility-conformance.md)
-**Sketch:** to be written in ECC-0, `docs/developer/sketches/eligibility-conformance.md`
+**Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
 
 ## Current position
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** write the sketch, with the coverage verified against the code and the design questions ECC-Q1 to ECC-Q7, and wait for the maintainer's answers.
+**Next action:** the maintainer's answers to ECC-Q1 to ECC-Q6 and ECC-Q8 in the sketch's section 3. ECC-1 is briefed from them.
 
 ## Slices
 
@@ -34,3 +34,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 ## History
 
 - 2026-12-05: unit opened at the maintainer's word, on its own branch from `main`, after a handover from a project that evaluates Eligibility in .NET. ECC-0 marked building. ECC-Q7, which unit owns the work, is answered by opening this one.
+- 2026-12-05: the sketch is written. Its facts were read on `main` at `e1828ad9`. Two differ from the handover. Ten reasons for Undetermined already exist as `exe:Diagnostic` individuals, though no property relates a decision to one, and the laws are `elg:Law` individuals with a register that marks the ones with a run-time meaning. The corpus runs through `check:surface` on rdflib alone, and its vocabulary is in an example namespace, which raises ECC-Q8.
