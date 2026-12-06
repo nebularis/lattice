@@ -203,7 +203,7 @@ Estimates are in tokens.
 | OD-5 | Generated regions: the Axiom Index and the Overview's class diagram (ORM verbalisation, no composition arrows), written in place and checked | `tools/` | L1, L4 | 50k |
 | OD-6 | Pilot: Eligibility migrated to the layout and grammar, with the migration check and the grammar's enumeration. Brief below | `ontology/eligibility`, `tools/` | L3, L4, L5 | 110k |
 | OD-7 | Vocabulary migrated, with its TD-16 reconciliation listed and approved, and release notes rebuilt from git history, plans and status records Built 2026-10-19, [Validation Pack](../validation/OD-7.md) | `ontology/vocabulary` | L4, L5 | 80k |
-| OD-8 onward | One slice per layer in the order of OD-D23. A layer with no release notes gets them rebuilt from history in its slice (Party, SPC, Surface). Instrument is split into two or three slices | one module each | L4, L5 | 50k to 150k each |
+| OD-8 to OD-15 | One slice per layer in the order of OD-D61, OD-8 Foundation, OD-9 Party, OD-10 Quantification, OD-11 Wording, OD-12 Behaviour, OD-13a and OD-13b Instrument, OD-14 Surface, OD-15 SPC. Brief below. A layer with no release notes gets them rebuilt from history in its slice (Party, SPC, Surface). Instrument is split into two or three slices | one module each | L4, L5 | 50k to 150k each |
 | OD-DOC1 | Published decisions (A127): the Published status, the generated list, the sources check, unpublished ADRs hidden from the site, and the ADRs Eligibility cites published. Brief below Built 2026-10-19, [Validation Pack](../validation/OD-DOC1.md) | `docs/`, `tools/` | L1, L3 | 80k |
 | OD-DOC2 | Site sections (OD-D29 to OD-D31): the `site` block in the root catalogue, the copy task and its check, `_config.yml` exclusions and `defaults`, `published: false` on Proposed ADRs, the tutorial spine's authoring note repointed from its plan to the conventions document, and the stray working notes in `docs/` moved or retired with the maintainer's say on each | `docs/`, `tools/` | L1, L3 | 70k |
 | OD-DOC3 | Tutorial and Field Guide review, after `lattice-tutorial` merges: overlap mapped chapter by chapter, and options put to the maintainer, including the Field Guide as an operations guide | `docs/` | L0 | 40k |
@@ -246,7 +246,7 @@ flowchart TB
     VER1 --> REL["OD-REL1 release 0.18.0"]
     OD-DOC1 --> OD-DOC2
     OD-DOC2 --> REL
-    OD-7 --> MIG["OD-8 onward, per layer"]
+    OD-7 --> MIG["OD-8 to OD-15, per layer"]
     OD-0 --> OD-DOC1["OD-DOC1 published decisions"]
     OD-DOC1 --> OD-DOC2["OD-DOC2 site sections"]
     OD-DOC2 --> OD-DOC3["OD-DOC3 tutorial and Field Guide review"]
@@ -538,6 +538,51 @@ OD-RC6 has one row and no brief, and it needs a decision that supersedes parts o
 **RC6-Q2. Where does a project's XML catalog send an ontology of a catalogue it extends?** (a) To the file in the extended tree, by the path under `[catalogue.extends]`. It works offline and fails where the tree is absent, and a committed catalog holds a path that is true of one machine where the tree is a link. (b) To the file's address at its release tag, from the extended project's release register and its `[conventions.register]` template. The committed catalog is the same on every machine and needs no tree, and an editor needs the network. (c) A `nextCatalog` entry to the extended tree's own XML catalog, as ADR-A88 decision 4 describes. It is the smallest file and needs the tree. **Answered 2026-12-06, (b), with (c) where a project asks for it.**
 
 **RC6-Q3. Is the cascade across projects in this slice?** When an extended catalogue moves to a new release, a project's pins of its version IRIs move too. (a) OD-RC6 stops at resolution, and the cascade is a later slice. (b) OD-RC6 also gives `version:bump` a step that lists and moves a project's pins of an extended catalogue. `tools/bump_version.py` and `tools/ontology_release.py` each still name LATTICE's release register and its tag in code, which either answer takes on. **Answered 2026-12-06, (a), with those two paths fixed in OD-RC6.**
+
+## Brief for OD-8 to OD-15, the remaining migrations (2026-12-06)
+
+**What a migration is.** A layer's README is rewritten into the 13-section layout of ADR-A126, so that section 6 states each term once in the grammar and every generated file comes from it. Eligibility (OD-6) and Vocabulary (OD-7) are the worked examples, and Ledger, MORK, Persistence, the verification rig and Asset class were written in the layout from the start. Read OD-6's and OD-7's Validation Packs and Vocabulary's README before the first edit.
+
+**The layers, measured 2026-12-06 on this branch.** Every one extracts today with `--check`, in the conventions from before ADR-A126.
+
+| Slice | Layer | README lines | `turtle-spec` blocks | Files generated today | Decisions cited that are not published |
+|---|---|---|---|---|---|
+| OD-8 | Foundation | 1030 | 27 | 3 of its 4 | ADR-A12, ADR-A86, ADR-A92, ADR-A113, and ADR-A51, which is superseded |
+| OD-9 | Party | 410 | 16 | 1 of its 3 | none |
+| OD-10 | Quantification | 2326 | 28 | 3 | ADR-A92 to ADR-A95, ADR-A115 |
+| OD-11 | Wording | 1680 | 15 | 4 | ADR-A-C2, ADR-A104, ADR-A112, ADR-A113, ADR-A115 |
+| OD-12 | Behaviour | 1568 | 9 | 4 | ADR-A01, ADR-A09 to ADR-A11, ADR-A104, ADR-A106, ADR-A113, ADR-A115, ADR-A120 |
+| OD-13a, OD-13b | Instrument, one slice per spec document | 5529 | 21 | 6 | twelve, of which ADR-A82 is Proposed and ADR-A07 and ADR-A51 are superseded |
+| OD-14 | Surface | 3161 | 26 | 4 | ADR-A17 to ADR-A19, ADR-A41 |
+| OD-15 | SPC | 1412 | 16 | 1 | ADR-A62, which is Proposed |
+
+The order is OD-D61's. The three applied insurance modules are TD-145 and are not in this brief.
+
+**Scope of each slice.**
+
+1. **The README in the layout.** Sections 1 to 13 by title, the header, prefix and contributor tables in section 2, the extraction contract and the catalogue entry in section 3, each class and property as a section 6 entry with its definition and utility, and the Axiom Index and class diagram as generated regions. Every piece of the README's prose is kept, moved to the section that owns it.
+2. **Every file from the README.** Structural shapes come from the section 6 tables where they fit. What does not fit, a constraint shape, a rule or a projection, is a hidden block in section 7 that names its file. The catalogue entry's `extract` lists every file, which the extractor now holds the README to (OD-RC4).
+3. **The graphs unchanged.** `mise run check:literate-migration -- <module> <the commit before the slice>` passes, with each accepted difference listed in a reconciliations file beside the Validation Pack. A file the README did not generate before is compared the same way, so it joins the README with its graph as it is.
+4. **Definitions.** A term with no definition gets one written, and the Validation Pack lists each definition written or changed for the maintainer's reading, as OD-6 listed 32.
+5. **Decisions cited.** A migrated README may cite only a published decision, in its Design decisions section or a release note (ADR-A127, STD-337). Each cited decision that is Accepted takes the publication pass of OD-DOC1 in the slice. A citation in running text or a shape comment becomes the constraint it stands for, which also takes that layer's share of TD-163.
+6. **Release notes** kept as they are, and rebuilt from git history where a layer has none in the policy's form.
+7. **The records.** The layer's part of TD-16 closed where it has one, `--check` for the layer in the per-layer extraction test, the site's layer page, and the Validation Pack with one command.
+
+**Not in a slice.** A change to what a layer means. Where the README and a file disagree, the slice lists the difference and stops for the maintainer, as OD-D60 settled Vocabulary's. TD-20 and TD-76 are taken only where the migration rewrites the sentence anyway.
+
+**What blocks.** OD-13a needs ADR-A82 accepted or its citation removed, and OD-15 the same for ADR-A62, since the published-decisions merge gate refuses a Proposed decision cited by a migrated README (PDD-16). Nothing blocks OD-8 to OD-12 once the questions below are answered.
+
+**Estimate.** 60k for Party, 110k each for Foundation and Wording, 130k each for Quantification, Behaviour and SPC, 150k for Surface and 250k for Instrument's two slices, about 1,100k in all. OD-6 took 110k for a README of 1,900 lines with the tools still changing.
+
+### Questions for the maintainer
+
+**MIG-Q1. Does each migration move the release number?** A migration changes no class or property, but OD-7 changed its document's `dct:description` and `dct:creator`, and a regenerated file is a changed file to the versioning check. (a) Each layer's branch merges with a patch release of the substrate. Every merge is small to review, and each of six merges cascades to every importing module, the vocabulary documents, the catalogs and the test pins. (b) The substrate's layers migrate on one branch, a slice a layer, and merge once with one patch release. One cascade, and one long-lived branch that every ontology change on `main` conflicts with. (c) Two branches, Foundation with Party and then the other four, with a patch release each. Leaning (c), since Foundation and Party close TD-16 and are small, and the cascade runs twice.
+
+**MIG-Q2. Where a README and its file disagree, which is right?** Party's vocabulary and projection files and Foundation's structural shapes have no source in their READMEs today, and TD-16 recorded Party's spec file as edited beside its README. (a) The file, as OD-D60 decided for Vocabulary. No consumer sees a change, and a statement the README made and the file never held is dropped, listed for reading. (b) Each difference is put to the maintainer before the slice goes on. Nothing is dropped unseen, and a slice waits on an answer. Leaning (a) with the list in the Validation Pack, and (b) only for a difference that changes what a term means.
+
+**MIG-Q3. What happens to a citation of a superseded decision?** Foundation cites ADR-A51 and ADR-A86, and Instrument ADR-A07 and ADR-A51. (a) The citation moves to the decision that superseded it, where that decision is published or takes the pass. (b) The superseded decision is published too, marked superseded, and stays cited in the release note that named it. Leaning (a) in the Design decisions section and (b) only where a release note of a past release names it, since a release note is a record of its time.
+
+**MIG-Q4. Are the migrations built autonomously?** OD-D62 answered yes for OD-7 and its neighbours, with local commits and the choices listed for review. (a) The same for OD-8 onward, stopping for MIG-Q2's (b) cases. (b) Default mode, each slice handed off before it is run. Leaning (a).
 
 ## Validation
 

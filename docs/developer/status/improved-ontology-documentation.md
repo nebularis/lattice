@@ -42,7 +42,15 @@ and the versioning check passes against `main`.
 | OD-5 | generated regions | built 2026-10-18 autonomously 2026-10-18, committed locally, [Validation Pack](../validation/OD-5.md) | the maintainer's review of six decisions taken alone |
 | OD-6 | Eligibility pilot | built 2026-10-20 autonomously 2026-10-18, committed locally, [Validation Pack](../validation/OD-6.md) | the maintainer's review of seven decisions, 32 definitions and two changed tests |
 | OD-7 | Vocabulary | verified 2026-10-20, committed locally, [Validation Pack](../validation/OD-7.md) |  |
-| OD-8 | onward, one per layer | planned | OD-7, and for Foundation and Party their part of TD-16 |
+| OD-8 | Foundation migrated | briefed 2026-12-06 | MIG-Q1 to MIG-Q4 |
+| OD-9 | Party migrated, closing TD-16 | briefed 2026-12-06 | OD-8 |
+| OD-10 | Quantification migrated | briefed 2026-12-06 | OD-9 |
+| OD-11 | Wording migrated | briefed 2026-12-06 | OD-10 |
+| OD-12 | Behaviour migrated | briefed 2026-12-06 | OD-11 |
+| OD-13a | Instrument's first spec document migrated | briefed 2026-12-06 | OD-12, ADR-A82 accepted or no longer cited |
+| OD-13b | Instrument's second spec document migrated | briefed 2026-12-06 | OD-13a |
+| OD-14 | Surface migrated | briefed 2026-12-06 | OD-13b |
+| OD-15 | SPC migrated | briefed 2026-12-06 | OD-14, ADR-A62 accepted or no longer cited |
 | OD-DOC1 | published decisions | verified 2026-10-19, committed locally, [Validation Pack](../validation/OD-DOC1.md) |  |
 | OD-DOC2 | site sections | merged 2026-10-20, [Validation Pack](../validation/OD-DOC2.md) |  |
 | OD-DOC3 | tutorial and Field Guide review | planned | OD-DOC2, `lattice-tutorial` merged |
@@ -273,3 +281,4 @@ and the versioning check passes against `main`.
 - 2026-12-06: OD-RC6 built and run. The XML catalog's generator takes the listed modules, the outside ontologies (`[conventions.external-ontologies]`) and the extended catalogues from the repository catalogue, sends an extended catalogue's ontologies to their release tags, or chains to its tree with `next-catalog`, and fails on an ontology document in no listed module. LATTICE's catalog did not change. `bump_version.py` and `ontology_release.py` no longer name LATTICE's register path or a tool path under the root. ADR-A159 is Proposed, and its decision 2 and four other choices are in the [Validation Pack](../validation/OD-RC6.md).
 - 2026-12-06: the maintainer accepted ADR-A159 and the second 2026-12-06 addendum to ADR-A121, with the choices taken alone in OD-RC4, OD-RC5 and OD-RC6. The maintainer's run of each Validation Pack is still due.
 - 2026-12-06: the checks due before the branch's merge were run. `mise run hooks:merge` passed its 13 checks. `mise run check` passed every task but `check:tutorial-snippets` and `check:portability`, which fail the same way on `main` at `e1828ad9` and are recorded as TD-280 and TD-281. With the Jena, dotNetRDF and transform kits built, `check:testing-jena` (14 passed), `check:testing-dotnetrdf` (15 passed), `check:mork-transforms` (8 passed), `check:literate-outside-checkout` (13 passed) and every task of `check:conformance` passed, `check:persistence-conformance` with 6206 passed, 40 skipped and 120 expected failures on the four engines.
+- 2026-12-06: OD-8 to OD-15, the remaining migrations, briefed in the plan with the layers measured and four questions, MIG-Q1 to MIG-Q4. The row that read OD-8 onward is now one row a slice.

@@ -398,7 +398,15 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-5 | generated regions | improved-ontology-documentation | built 2026-10-18 | the maintainer's review of six decisions taken alone | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-6 | Eligibility pilot | improved-ontology-documentation | built 2026-10-20 | the maintainer's review of seven decisions, 32 definitions and two changed tests | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-7 | Vocabulary | improved-ontology-documentation | verified 2026-10-20 |  | docs/developer/status/improved-ontology-documentation.md#slices |
-| OD-8 | onward, one per layer | improved-ontology-documentation | planned | OD-7, and for Foundation and Party their part of TD-16 | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-8 | Foundation migrated | improved-ontology-documentation | briefed 2026-12-06 | MIG-Q1 to MIG-Q4 | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-9 | Party migrated, closing TD-16 | improved-ontology-documentation | briefed 2026-12-06 | OD-8 | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-10 | Quantification migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-9 | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-11 | Wording migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-10 | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-12 | Behaviour migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-11 | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-13a | Instrument's first spec document migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-12, ADR-A82 accepted or no longer cited | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-13b | Instrument's second spec document migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-13a | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-14 | Surface migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-13b | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-15 | SPC migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-14, ADR-A62 accepted or no longer cited | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-DOC1 | published decisions | improved-ontology-documentation | verified 2026-10-19 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-DOC2 | site sections | improved-ontology-documentation | merged 2026-10-20 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-DOC3 | tutorial and Field Guide review | improved-ontology-documentation | planned | OD-DOC2, `lattice-tutorial` merged | docs/developer/status/improved-ontology-documentation.md#slices |
