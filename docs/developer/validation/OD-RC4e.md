@@ -40,7 +40,11 @@ The first runs on a tree where this change is committed, since the suite tests t
 
 ## Deliberately not covered
 
-The proofs and reference roots. `extract_bumped.py` still passes `--proofs-root tools/proofs --reference-root tools/reference` to a README with an `isabelle-spec` block, since the catalogue names neither directory. The register's header, which is LATTICE's (TD-278). The catalogue `ontology_version_check.py` loads at import, from the working directory, for the versioned and artefact directories.
+The register's header, which is LATTICE's (TD-278). The catalogue `ontology_version_check.py` loaded at import is OD-RC4g's.
+
+## The proofs and reference roots (added 2026-12-06)
+
+The maintainer answered the open question with a table. `[conventions.formal]` states `proofs` and `reference`, the extractor takes each from the catalogue above the README when its flag is not given, and `extract_bumped.py`, the literate hook and `check_formal_freshness.py` no longer write either path. `check_formal_freshness.py` left the bypass list, which holds 12. `test_rc4e_04` and `test_rc4e_05` in `tools/test_lattice_repo_catalogue.py` hold the table, and the suite outside a checkout extracts Eligibility and Ledger with no flag. By hand, both extracted with `--check` and no flag, and the freshness check reported 3 artefacts consistent.
 
 ## Artefacts
 

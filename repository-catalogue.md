@@ -85,6 +85,10 @@ tag-prefixes = [["neuro-semantic", "lattice"], ["neuro-semantic"], ["ontologies"
 **The release register.** `ontology_releases.py` writes the register of released versions to `path`, from the root, and links each file of a release as `raw` filled with the release's tag and the file's path from the root.
 
 ```toml repository-catalogue
+[conventions.formal]
+proofs = "tools/proofs"
+reference = "tools/reference"
+
 [conventions.register]
 path = "docs/architecture/ontology-releases.md"
 raw = "https://raw.githubusercontent.com/nebularis/lattice/refs/tags/{tag}/{path}"

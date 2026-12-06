@@ -183,12 +183,16 @@ tag-prefixes = [["ontologies"]]
 path = "ontology-releases.md"
 raw = "https://example.org/widgets/raw/{tag}/{path}"
 
+[conventions.formal]
+proofs = "proofs"
+reference = "reference"
+
 [catalogue]
 schema = 1
 modules = ["widget"]
 ```
 
-`[conventions.licences]` gives the licence written into what the tools extract and generate, `[conventions.links]` the template of a link into the project, and `[conventions.register]` the release register's path and the address of a file at a tag. A tool that needs a licence or the register's table and finds none stops with one `CATALOGUE` line naming it. A module lives under `ontology/`, with its README in the layout of ADR-A126. That place is a convention the project follows, since the tools look for a module there.
+`[conventions.licences]` gives the licence written into what the tools extract and generate, `[conventions.links]` the template of a link into the project, `[conventions.register]` the release register's path and the address of a file at a tag, and `[conventions.formal]` where an `isabelle-spec` block's theory and generated Python are written, needed only by a README that has such a block. A tool that needs a licence or the register's table and finds none stops with one `CATALOGUE` line naming it. A module lives under `ontology/`, with its README in the layout of ADR-A126. That place is a convention the project follows, since the tools look for a module there.
 
 Run each tool from the project's root, a git repository with its extracted files committed before a bump, on Python 3.11 or later, with the interpreter that would run it in a checkout:
 
@@ -205,7 +209,7 @@ python <fetched>/tools/ontology_catalog.py --root . check
 
 `literate_extract.py`, `literate_grammar.py`, `lattice_repo_catalogue.py`, `extract_bumped.py`, `bump_version.py`, `ontology_release.py`, `ontology_releases.py` and `ontology_version_check.py` import only the standard library, and the catalogue reader needs `tomllib`, so 3.11. `ontology_catalog.py` also imports rdflib, and `extract_bumped.py` runs it as the step after extraction, so a bump needs rdflib installed. An authoring error, for example two spec documents of one module at different versions or a section outside the layout, ends in one line naming the README's path and line, with no traceback.
 
-Three things are not done. The release register's header is LATTICE's (TD-278), so a project's register carries LATTICE's site front matter and prose. A README with an `isabelle-spec` block is given LATTICE's `tools/proofs` and `tools/reference` paths, since the catalogue names neither. The catalogue's `[conventions.licences]`, `[conventions.links]` and `[conventions.register]` keys are Proposed until the 2026-12-06 addendum of [ADR-A121](../architecture/decisions/ADR-A121-repository-catalogue.md) is accepted.
+One thing is not done. The release register's header is LATTICE's (TD-278), so a project's register carries LATTICE's site front matter and prose. The catalogue's keys are those of the 2026-12-06 addendum of [ADR-A121](../architecture/decisions/ADR-A121-repository-catalogue.md).
 
 **Not every layer passes `--check` today.** Vocabulary, Party and Eligibility's own `spec`/`vocab`/
 `shapes` predate the extractor and currently

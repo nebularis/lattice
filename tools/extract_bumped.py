@@ -24,10 +24,7 @@ TOOLS = Path(__file__).resolve().parent
 
 def extract_args(root: Path, readme: str, module: str) -> list[str]:
     """The extractor's arguments for one README, as the literate hook check passes them."""
-    args = [str(TOOLS / "literate_extract.py"), readme, "--layer", module, "--root", "."]
-    if "isabelle-spec" in (root / readme).read_text(encoding="utf-8"):
-        args += ["--proofs-root", "tools/proofs", "--reference-root", "tools/reference"]
-    return args
+    return [str(TOOLS / "literate_extract.py"), readme, "--layer", module, "--root", "."]
 
 
 def write_args(root: Path) -> list[list[str]]:

@@ -58,15 +58,18 @@ import lattice_repo_catalogue  # noqa: E402
 
 CATALOGUE = lattice_repo_catalogue.load()
 ROOT = CATALOGUE.root
-PROOFS_ROOT = ROOT / "tools" / "proofs"
-REFERENCE_ROOT = ROOT / "tools" / "reference"
+# Where the theories and the reference packages are is the catalogue's to say, under [conventions.formal]. A root that
+# states neither has nothing here to check, and a path that is no directory matches nothing.
+NOWHERE = ROOT / ".no-formal-root-stated"
+PROOFS_ROOT = CATALOGUE.formal("proofs") or NOWHERE
+REFERENCE_ROOT = CATALOGUE.formal("reference") or NOWHERE
 
 
 def _readme(layer: str) -> Path:
     """The README of the module a proof or reference directory is named after, from the
     repository catalogue (ADR-A121). A directory named after no module has none."""
     module = CATALOGUE.modules.get(layer)
-    return ROOT / (module.path if module else Path("ontology") / layer) / "README.md"
+    return ROOT / (module.path if module else CATALOGUE.area("ontology") / layer) / "README.md"
 
 LAW_START_RE = re.compile(r"(?P<prefix>[a-z]+):L(?P<number>\d+)\s+a\s+(?P=prefix):Law\b")
 
@@ -119,7 +122,7 @@ def check_kernel_freshness(layer: str) -> List[str]:
     actual = kernel_path.read_text(encoding="utf-8") if kernel_path.exists() else None
     drift = []
     if actual != expected:
-        drift.append(f"{kernel_path}: drifted from {readme_path}'s isabelle-spec block(s) — regenerate with literate_extract.py --proofs-root tools/proofs")
+        drift.append(f"{kernel_path}: drifted from {readme_path}'s isabelle-spec block(s) — regenerate with literate_extract.py")
 
     # FM-D17: a fun block's generated Python rendering, when one exists, is checked the same way.
     python_key = f"@reference-root@/{layer}/src/reference_{layer}/_kernel_defs.py"
@@ -128,7 +131,7 @@ def check_kernel_freshness(layer: str) -> List[str]:
         expected_python = outputs[python_key]
         actual_python = python_path.read_text(encoding="utf-8") if python_path.exists() else None
         if actual_python != expected_python:
-            drift.append(f"{python_path}: drifted from {readme_path}'s isabelle-spec fun clauses (FM-D17) — regenerate with literate_extract.py --proofs-root tools/proofs --reference-root tools/reference")
+            drift.append(f"{python_path}: drifted from {readme_path}'s isabelle-spec fun clauses (FM-D17) — regenerate with literate_extract.py")
     return drift
 
 
@@ -179,8 +182,8 @@ def main() -> int:
         return 1
 
     checked = (
-        sum(1 for p in PROOFS_ROOT.iterdir() if PROOFS_ROOT.is_dir() and p.is_dir() and (p / "Kernel.thy").is_file())
-        + sum(1 for p in REFERENCE_ROOT.iterdir() if REFERENCE_ROOT.is_dir() and p.is_dir() and (p / "pyproject.toml").is_file())
+        sum(1 for p in (PROOFS_ROOT.iterdir() if PROOFS_ROOT.is_dir() else ()) if p.is_dir() and (p / "Kernel.thy").is_file())
+        + sum(1 for p in (REFERENCE_ROOT.iterdir() if REFERENCE_ROOT.is_dir() else ()) if p.is_dir() and (p / "pyproject.toml").is_file())
     )
     print(f"{checked} formal-methods artefact(s) consistent with their literate READMEs")
     return 0

@@ -645,8 +645,8 @@ def plan(
     if isabelle_bodies and not proofs_root:
         raise AuthoringError(_lined(
             isabelle_blocks[0].start_line,
-            "isabelle-spec block(s) found but --proofs-root was not given; "
-            "pass --proofs-root tools/proofs to extract them, or remove the "
+            "isabelle-spec block(s) found and nowhere to write their theory. State proofs under "
+            "[conventions.formal] in the repository catalogue, or pass --proofs-root, or remove the "
             "block(s) if this layer has no formalised theory yet"
         ))
     fun_clauses = parse_fun_clauses("\n".join(table_bodies))
@@ -659,8 +659,8 @@ def plan(
     if truth_tables and not reference_root:
         raise AuthoringError(_lined(
             table_line,
-            "an isabelle-spec block marked (* @reference-table *) holds fun clause(s) but --reference-root was not given; "
-            "pass --reference-root tools/reference to render them as Python, or drop the marker if none is wanted"
+            "an isabelle-spec block marked (* @reference-table *) holds fun clause(s) and nowhere to write their Python. State "
+            "reference under [conventions.formal] in the repository catalogue, or pass --reference-root, or drop the marker if none is wanted"
         ))
 
     outputs: Dict[str, str] = {}
@@ -815,20 +815,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--proofs-root",
         default=None,
         help=(
-            "where isabelle-spec output goes, e.g. tools/proofs (resolved against the "
-            "current working directory, independently of --root, since tools/proofs/ "
-            "sits outside ontology/ entirely, ADR-A-FM2). Required if the README has "
-            "any isabelle-spec blocks"
+            "where isabelle-spec output goes, resolved against the current working directory, "
+            "independently of --root (ADR-A-FM2). Default: proofs under [conventions.formal] "
+            "in the repository catalogue above the README"
         ),
     )
     parser.add_argument(
         "--reference-root",
         default=None,
         help=(
-            "where an isabelle-spec block's fun clauses' generated Python rendering "
-            "goes, e.g. tools/reference (resolved against the current working "
-            "directory, independently of --root, FM-D17). Required if the README's "
-            "isabelle-spec block(s) contain any fun clauses"
+            "where an isabelle-spec block's fun clauses' generated Python rendering goes, "
+            "resolved against the current working directory, independently of --root (FM-D17). "
+            "Default: reference under [conventions.formal] in the repository catalogue above the README"
         ),
     )
     parser.add_argument(
@@ -856,6 +854,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         catalogue = lattice_repo_catalogue.load(lattice_repo_catalogue.root_above(readme_path))
         licence = catalogue.licence("data")
         shapes = contract_shapes(result.blocks, args.layer, readme_path, catalogue)
+        proofs_root = Path(args.proofs_root) if args.proofs_root else catalogue.formal("proofs")
+        reference_root = Path(args.reference_root) if args.reference_root else catalogue.formal("reference")
     except lattice_repo_catalogue.CatalogueError as error:
         print(f"CATALOGUE {error}", file=sys.stderr)
         return 1
@@ -866,7 +866,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     try:
         outputs = plan(
-            result.blocks, args.layer, shapes, args.proofs_root, args.reference_root,
+            result.blocks, args.layer, shapes, str(proofs_root or ""), str(reference_root or ""),
             compiled.documents if compiled else None, compiled.shapes if compiled else None, licence,
         )
     except AuthoringError as error:
@@ -874,8 +874,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     root = Path(args.root)
-    proofs_root = Path(args.proofs_root) if args.proofs_root else None
-    reference_root = Path(args.reference_root) if args.reference_root else None
     drifted: List[str] = []
     for relative, content in sorted(outputs.items()):
         if relative.startswith("@proofs-root@/"):

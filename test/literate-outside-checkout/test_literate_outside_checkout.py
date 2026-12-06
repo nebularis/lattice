@@ -41,8 +41,7 @@ def test_every_literate_module_of_lattice_extracts_unchanged_from_the_tree(tree:
         if not module.extract:
             continue
         readme = (module.path / "README.md").as_posix()
-        extra = ["--proofs-root", "tools/proofs", "--reference-root", "tools/reference"] if "isabelle-spec" in (tree / readme).read_text(encoding="utf-8") else []
-        done = run([str(tree / "tools" / "literate_extract.py"), readme, "--layer", name, "--root", ".", *extra, "--check"], tree)
+        done = run([str(tree / "tools" / "literate_extract.py"), readme, "--layer", name, "--root", ".", "--check"], tree)
         if done.returncode:
             drifted.append(f"{name}: exit {done.returncode}\n{done.stdout}{done.stderr}")
     assert not drifted, "\n".join(drifted)

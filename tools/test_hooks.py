@@ -206,7 +206,7 @@ def test_gh2_04_literate_checks_each_touched_module_with_its_options(monkeypatch
     assert hooks.literate(change, ["ontology/eligibility/shapes/rules.ttl", "ontology/party/README.md"]) == []
     layers = {args[args.index("--layer") + 1]: args for args in calls}
     assert set(layers) == {"eligibility", "party"}
-    assert "--proofs-root" in layers["eligibility"] and "--proofs-root" not in layers["party"]
+    assert "--proofs-root" not in layers["eligibility"] and "--proofs-root" not in layers["party"]  # the catalogue states the roots
 
 
 def test_gh2_05_literate_reports_a_disagreement(monkeypatch) -> None:

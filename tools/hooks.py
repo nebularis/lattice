@@ -243,8 +243,6 @@ def literate(change: Change, touched: list[str]) -> list[str]:
             continue
         readme = (module.path / "README.md").as_posix()
         args = ["tools/literate_extract.py", readme, "--layer", module.name, "--root", ".", "--check"]
-        if "isabelle-spec" in (change.root / readme).read_text(encoding="utf-8"):
-            args += ["--proofs-root", "tools/proofs", "--reference-root", "tools/reference"]
         failed = run_tool(change, *args)
         if failed:
             messages += [f"{readme} and the files it generates disagree. Extract it, or restore the hand edit:"]

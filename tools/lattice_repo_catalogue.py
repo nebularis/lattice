@@ -56,7 +56,7 @@ SCAN_SKIP_DIRS = {"node_modules", "__pycache__", "build", "dist", "target"}
 # catalogue's ``extends``, ADR-A121 decision 7) can be added without ambiguity.
 ROOT_KEYS = {
     "catalogue": {"schema", "modules"},
-    "conventions": {"roles", "kinds", "versioned", "artefact-directories", "release", "licences", "links", "register"},
+    "conventions": {"roles", "kinds", "versioned", "artefact-directories", "release", "licences", "links", "register", "formal"},
     "generated": {"paths"},
 }
 # Blocks written as lists of tables, [[roots]] and so on, and the keys of each table.
@@ -206,6 +206,12 @@ class Catalogue:
                 f"no release register: state path and raw under [conventions.register] in {(self.root / CATALOGUE_FILE).as_posix()}"
             )
         return Path(register["path"]), register["raw"]
+
+    def formal(self, kind: str) -> Optional[Path]:
+        """Where an ``isabelle-spec`` block's output goes, ``proofs`` for its theory and ``reference`` for the Python
+        rendered from its tables, as a path under the root, or None where ``[conventions.formal]`` does not state it."""
+        path = self.conventions.get("formal", {}).get(kind)
+        return self.root / path if path else None
 
     def is_generated(self, path: str) -> bool:
         """Whether a path is, or lies under, a generated path that a check may find missing."""
@@ -368,6 +374,18 @@ def _check_register(register: Any) -> None:
         raise CatalogueError(f"{where}: raw holds {', '.join(stray)}, and only {{tag}} and {{path}} are filled")
 
 
+def _check_formal(formal: Any) -> None:
+    """``[conventions.formal]``: where an ``isabelle-spec`` block's theory and its generated Python are written, from the root."""
+    if formal is None:
+        return
+    where = f"{CATALOGUE_FILE}: [conventions.formal]"
+    if not isinstance(formal, dict) or not formal or set(formal) - {"proofs", "reference"}:
+        raise CatalogueError(f"{where} holds proofs, reference or both, and nothing else")
+    for key, path in formal.items():
+        if not isinstance(path, str) or not path or path.startswith("/") or "\\" in path or ".." in Path(path).parts:
+            raise CatalogueError(f"{where}: {key} {path!r} must be a relative path inside the root")
+
+
 def _stamp(path: Path) -> Tuple[Path, int, int]:
     try:
         status = path.stat()
@@ -517,6 +535,7 @@ def _load(base: Path, seen: List[Tuple[Path, int, int]]) -> Catalogue:
     _check_licences(conventions.get("licences"))
     _check_links(conventions.get("links"))
     _check_register(conventions.get("register"))
+    _check_formal(conventions.get("formal"))
     names = _strings(data.get("catalogue", {}).get("modules", []), f"{CATALOGUE_FILE}: [catalogue] modules")
     if len(set(names)) != len(names):
         raise CatalogueError(f"{CATALOGUE_FILE}: a module is listed twice")

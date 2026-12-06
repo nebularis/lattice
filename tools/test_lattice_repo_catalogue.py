@@ -662,6 +662,31 @@ def test_rc4e_03_with_no_register_table_the_register_is_refused_naming_the_table
         rc.load(_tree(tmp_path)).register()
 
 
+def test_rc4e_04_the_formal_roots_are_the_catalogues(tmp_path: Path) -> None:
+    assert rc.load(ROOT).formal("proofs") == ROOT / "tools" / "proofs" and rc.load(ROOT).formal("reference") == ROOT / "tools" / "reference"
+    (tmp_path / rc.CATALOGUE_FILE).write_text(f'{FENCE}toml repository-catalogue\n[conventions.formal]\nproofs = "theories"\n{FENCE}\n', encoding="utf-8", newline="\n")
+    own = rc.load(tmp_path)
+    assert own.formal("proofs") == tmp_path.resolve() / "theories" and own.formal("reference") is None
+    (tmp_path / rc.CATALOGUE_FILE).write_text(f"{FENCE}toml repository-catalogue\n[catalogue]\nschema = 1\n{FENCE}\n", encoding="utf-8", newline="\n")
+    assert rc.load(tmp_path).formal("proofs") is None
+
+
+@pytest.mark.parametrize("table", ['proofs = "/abs"', 'proofs = "../out"', "proofs = 3", 'proofs = ""', 'proofs = "p"\nother = "x"'])
+def test_rc4e_05_a_malformed_formal_table_is_refused(tmp_path: Path, table: str) -> None:
+    (tmp_path / rc.CATALOGUE_FILE).write_text(f"{FENCE}toml repository-catalogue\n[conventions.formal]\n{table}\n{FENCE}\n", encoding="utf-8", newline="\n")
+    with pytest.raises(rc.CatalogueError, match=r"\[conventions\.formal\]"):
+        rc.load(tmp_path)
+
+
+def test_rc4e_06_a_block_with_no_formal_root_is_refused_naming_the_table(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (tmp_path / rc.CATALOGUE_FILE).write_text(f'{FENCE}toml repository-catalogue\n[conventions.licences]\ndata = "MIT"\ndocuments = "MIT"\n{FENCE}\n', encoding="utf-8", newline="\n")
+    readme = tmp_path / "README.md"
+    readme.write_text(f"{FENCE}isabelle-spec\ndefinition one :: nat where \"one = 1\"\n{FENCE}\n", encoding="utf-8", newline="\n")
+    assert literate_extract.main([str(readme), "--layer", "x", "--root", str(tmp_path), "--check"]) == 1
+    err = capsys.readouterr().err
+    assert "AUTHORING" in err and "line 1" in err and "[conventions.formal]" in err
+
+
 def test_a_load_is_kept_until_a_file_it_read_changes_and_a_failed_load_is_never_kept(tmp_path: Path) -> None:
     project = tmp_path / "project"
     shutil.copytree(ROOT / "test" / "literate-outside-checkout" / "project", project)

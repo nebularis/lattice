@@ -31,7 +31,7 @@ A pass is each task ending without a finding, with the identifiers check naming 
 
 ## Deliberately not covered
 
-TD-275 and TD-276 stay open, and the answers of the sketch are not promoted. They wait on OD-RC4d's and OD-RC4e's suites passing, and on the maintainer's answer to the open question of OD-RC4e, that the proofs and reference roots are still LATTICE's paths. TD-278 stays open. The guide does not describe a bump over a project that has not committed its extracted files.
+TD-275 and TD-276 stay open, and the answers of the sketch are not promoted. They wait on OD-RC4d's and OD-RC4e's suites passing. The maintainer answered OD-RC4e's open question on 2026-12-06 with `[conventions.formal]`. TD-278 stays open. The guide does not describe a bump over a project that has not committed its extracted files.
 
 ## Artefacts
 
