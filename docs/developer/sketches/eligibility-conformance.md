@@ -204,6 +204,17 @@ The measurement runs on rdflib, Oxigraph, Jena and dotNetRDF, with a vocabulary 
 
 Every engine gave the same answers, and (d) agreed with the walk among members on every candidate of every graph. Today's query agreed with what its property paths should return on every engine, a cycle through a non-member back to the start node included, so no engine walks one wrongly on these forms and the plan neither refuses nor warns on such a cycle. A clean vocabulary compiles to today's text. The cost of (d) crosses today's only on rdflib, between about 100 and 270 exceptions, and is 2.4 times today's at 1,237, so the plan warns above 100. The crossing holds for this shape of tree only. The form writes each concept's IRI into its path, so no variable is unbound inside an `EXISTS`.
 
+**Measured again 2026-12-06, ECC-1f, at the length of a real vocabulary's IRIs.** The peril vocabularies as shipped give no exceptions for any condition over any of their 12 schemes, since none of their 279 `skos:broader` links leaves its scheme. Dropping one member of the cause scheme, its links kept, gives at most 29 exceptions, 2.5 KB of `NOT IN`. A peril IRI averages 85 bytes, so 100 KB of query is about 1,200 exceptions. One generated tree of 9,000 members with IRIs of that length, stray links giving up to 6,266 exceptions, timed as one SELECT over every member, the median of three runs, each engine's load included. Parse is the query with exceptions run on an empty graph.
+
+| Exceptions | Query KB | Wrong today | Wrong with (d) | rdflib ms, today / (d) | Oxigraph | Jena | dotNetRDF | Parse ms, rdflib / Oxigraph / Jena / dotNetRDF |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 1 | 0 | 0 | 2934 / 2819 | 175 / 157 | 2695 / 2023 | 1450 / 1337 | 11 / 0 / 2 / 0 |
+| 1,238 | 114 | 1,238 | 0 | 3086 / 7028 | 159 / 181 | 2233 / 2571 | 1416 / 1275 | 496 / 3 / 28 / 5 |
+| 3,197 | 292 | 2,704 | 0 | 3401 / 14157 | 162 / 253 | 2293 / 4133 | 1523 / 1216 | 1356 / 7 / 73 / 11 |
+| 6,266 | 571 | 5,773 | 0 | 3967 / 25619 | 200 / 511 | 2697 / 7889 | 1758 / 1987 | 2681 / 16 / 140 / 35 |
+
+Every engine parsed every query and gave the walk among members on every candidate. Past about 1,200 exceptions the cost grows on Oxigraph and Jena too, 2.6 and 2.9 times today's at 571 KB, and rdflib spends 2.7 s parsing alone. dotNetRDF stays near today's. The engines ran in process. Sent over HTTP to an embedded Fuseki 6.2 holding the same data, the 114 KB query was answered by GET, POST form and POST body, and the 571 KB query by both POSTs, while its GET was refused with 414 URI Too Long. Jena's client sends a query longer than 2,048 characters as a POST body by default, read from its 6.2 classes. No other server and no proxy was tried. How the store SPI sends a query, and whether the plan refuses a query above a size rather than warning, are PDD-27.
+
 **ECC-Q13. Whether a condition with exclusions only and no scheme contract is well formed.** The plan module refuses it, the reference evaluator admits every candidate not excluded, and the README describes the refusal only for hierarchical conditions.
 
 | Option | Consequences |
