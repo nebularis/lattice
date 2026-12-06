@@ -516,6 +516,16 @@ TD-275, TD-276 and TD-277 closed with the slice that closed each. The developer 
 
 A release that holds OD-RC4b, OD-RC4c and OD-RC4e is enough for a project to start, since it can choose LATTICE's licences and write no relative link until OD-RC4d is in.
 
+### OD-RC5, what the bypass scan adds to the package (2026-12-06)
+
+Three files on the bypass scan's list are installed packages that cannot import a script under `tools/`, so each repeats the reader's walk to the root and writes its harness's path under `platform/` in code (TD-54). They are `tools/testing/jena`, `tools/testing/dotnetrdf` and `tools/mork_transforms`. With the reader promoted to the `lattice-repo-catalogue` package, each depends on it, asks it for the root, and leaves the list. Three questions are the maintainer's, to settle before the slice is built.
+
+- **How a package asks for its harness.** Importing the reader does not clear the scan while the path under `platform/` is still written in code. The options are a lookup of the root by name with the rest of the path kept in the package, which the scan would have to allow, or a catalogue entry for each harness.
+- **What the tools under `tools/` import.** They import the reader as a sibling script today. Either every importer moves to the package in one change, or a thin module stays in `tools/` for a time.
+- **Order.** Nothing in OD-RC4d to OD-RC4f needs the package, so OD-RC5 stays after them.
+
+**Done** adds that the three packages are off the list and TD-54's count falls by three.
+
 ## Validation
 
 - **No migration changes meaning.** Each migrated layer's generated graph is isomorphic to its current one
