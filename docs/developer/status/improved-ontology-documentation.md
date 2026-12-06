@@ -3,7 +3,7 @@
 # Improved Ontology Documentation: Status
 
 **Unit ID:** `improved-ontology-documentation` (absorbs `repository-catalogue`)
-**Status:** built 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
+**Status:** building 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
 **Last updated:** 2026-10-16
 **Plan:** [improved-ontology-documentation.md](../plans/improved-ontology-documentation.md)
 **Sketches:** [improved-ontology-documentation.md](../sketches/improved-ontology-documentation.md),
@@ -51,7 +51,7 @@ and the versioning check passes against `main`.
 | OD-RC4a | the sketch and plan for the literate and versioning tools in a project that is not LATTICE, with the maintainer's decisions | built 2026-12-05 |  |
 | OD-RC4b | a fixture project with its own catalogue, and a test that runs the tools over it from an exported tree | built 2026-12-05 |  |
 | OD-RC4c | every authoring error the extractor finds reported as a message with the README's line, never a traceback (TD-277) | built 2026-12-06 | OD-RC4b |
-| OD-RC4d | the licence and the link base read from the root's catalogue conventions (TD-275) | planned | OD-RC4b, an addendum to ADR-A121 |
+| OD-RC4d | the licence and the link base read from the root's catalogue conventions (TD-275) | building 2026-12-06 | OD-RC4b, an addendum to ADR-A121 |
 | OD-RC4e | the root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | planned | OD-RC4b |
 | OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | planned | OD-RC4c, OD-RC4d, OD-RC4e |
 | OD-RC5 | package promotion | planned | OD-RC4 |
@@ -252,3 +252,4 @@ and the versioning check passes against `main`.
 - 2026-12-05: OD-RC4b built. The maintainer ran `mise run check:literate-outside-checkout` on `5477421e` and it passed. OD-RC4c picked up.
 - 2026-12-05: OD-RC4c authored, every author's mistake the extractor refuses is an `AuthoringError` that `main()` prints as one line with the README's path and the line of the block that caused it, and a section 2 version mismatch names its row, with its [Validation Pack](../validation/OD-RC4c.md). Not yet run.
 - 2026-12-06: OD-RC4c built. The maintainer ran `mise run check:literate-outside-checkout` on `2cb34c38`, 6 passed and 4 xfailed, and `mise run check:ontology-catalog`, 1252 passed, 79 skipped and 1 failed. The failure was `test_rc3_t16`, on `main` since DN-0k listed a fourteenth exception of the bypass scan and left the test's count at 13. The entry stands, as the Jena kit's does, TD-54 now says fourteen, and the test no longer repeats a count the scan already checks. Not rerun since.
+- 2026-12-06: OD-RC4d picked up. OD-RC5's brief gained the three installed packages on the bypass scan's list.
