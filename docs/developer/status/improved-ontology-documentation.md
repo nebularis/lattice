@@ -3,7 +3,7 @@
 # Improved Ontology Documentation: Status
 
 **Unit ID:** `improved-ontology-documentation` (absorbs `repository-catalogue`)
-**Status:** built 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
+**Status:** building 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
 **Last updated:** 2026-10-16
 **Plan:** [improved-ontology-documentation.md](../plans/improved-ontology-documentation.md)
 **Sketches:** [improved-ontology-documentation.md](../sketches/improved-ontology-documentation.md),
@@ -47,7 +47,7 @@ and the versioning check passes against `main`.
 | OD-DOC2 | site sections | merged 2026-10-20, [Validation Pack](../validation/OD-DOC2.md) |  |
 | OD-DOC3 | tutorial and Field Guide review | planned | OD-DOC2, `lattice-tutorial` merged |
 | OD-DOC4 | the layer interactions record, with its register entries and STD-326 | planned |  |
-| OD-RC4 | downstream extension | planned | OD-RC3 |
+| OD-RC4 | downstream extension | building 2026-12-06 |  |
 | OD-RC4a | the sketch and plan for the literate and versioning tools in a project that is not LATTICE, with the maintainer's decisions | built 2026-12-05 |  |
 | OD-RC4b | a fixture project with its own catalogue, and a test that runs the tools over it from an exported tree | built 2026-12-05 |  |
 | OD-RC4c | every authoring error the extractor finds reported as a message with the README's line, never a traceback (TD-277) | built 2026-12-06 | OD-RC4b |
@@ -266,3 +266,4 @@ and the versioning check passes against `main`.
 - 2026-12-06: the maintainer ran the suites of OD-RC4d to OD-RC4g and all passed, so the four slices are built. TD-275 and TD-276 are removed, the first closed by the licences and link template of OD-RC4d and the convention the developer guide states, the second by OD-RC4e and OD-RC4g. The answers RC4-Q1 to RC4-Q4 of the sketch name ADR-A121, whose addendum holds them. TD-278, the release register's header, stays open.
 - 2026-12-06: the maintainer asked for the unit's remaining slices to be built autonomously, stopping only for a design decision that is in real doubt. OD-RC5 picked up first, since it needs nothing of OD-RC4's `extends` chain, so its board row no longer waits on OD-RC4. Each decision taken alone is listed in its slice's Validation Pack for the maintainer's review.
 - 2026-12-06: OD-RC5 built and run. The reader is the package `lattice-repo-catalogue` under `packages/`, the module under `tools/` runs its source from its own tree, and the Jena kit, the dotNetRDF kit and the transform engines depend on it and left the bypass scan's list, which now holds nine files (TD-54). The plan's three questions were answered alone and are listed in the [Validation Pack](../validation/OD-RC5.md) for the maintainer's review. RC3-T17 now sees a root asked for by name, and four packages' entries gained the reaches it found.
+- 2026-12-06: OD-RC4 picked up, the `extends` table and qualified names of ADR-A121 decision 7, and the extractor holding a README's generated files to its catalogue entry (RC2-C2 option b).
