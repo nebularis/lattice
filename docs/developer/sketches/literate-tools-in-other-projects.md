@@ -3,7 +3,7 @@
 # The literate and versioning tools in a project that is not LATTICE (sketch)
 
 **Unit type:** slices OD-RC4a to OD-RC4f of `improved-ontology-documentation`
-**Status:** raised 2026-12-05. Every question answered by the maintainer on 2026-12-05. The slices are briefed in the [plan](../plans/improved-ontology-documentation.md#briefs-for-od-rc4a-to-od-rc4f-2026-12-05).
+**Status:** raised 2026-12-05. Every question answered by the maintainer on 2026-12-05, and built by OD-RC4b to OD-RC4g on 2026-12-06. The slices are briefed in the [plan](../plans/improved-ontology-documentation.md#briefs-for-od-rc4a-to-od-rc4f-2026-12-05).
 **Touches:** `tools/literate_extract.py`, `tools/literate_grammar.py`, `tools/extract_bumped.py`, `tools/ontology_catalog.py`, `tools/ontology_releases.py`, `tools/lattice_repo_catalogue.py`, `repository-catalogue.md`, ADR-A121, TD-275, TD-276, TD-277
 
 ## 1. The need
@@ -55,13 +55,13 @@ Found by reading on 2026-12-05. The three debt rows hold what the run met. The r
 
 ## 4. Questions
 
-**RC4-Q1. Where does a project state its licence, its link base and its tag naming?** (a) Keys in its catalogue's `[conventions]`, with LATTICE's values as LATTICE's own entries. ADR-A121's schema refuses unknown keys, so this takes an addendum, and every tool then reads one place. (b) Flags on each tool, which every caller passes, the hooks, the mise tasks and `extract_bumped.py`. A forgotten flag is silent, which is the present fault in another form. (c) Section 2 of each README, which repeats the value in every module. **Answered 2026-12-05, (a).**
+**RC4-Q1. Where does a project state its licence, its link base and its tag naming?** (a) Keys in its catalogue's `[conventions]`, with LATTICE's values as LATTICE's own entries. ADR-A121's schema refuses unknown keys, so this takes an addendum, and every tool then reads one place. (b) Flags on each tool, which every caller passes, the hooks, the mise tasks and `extract_bumped.py`. A forgotten flag is silent, which is the present fault in another form. (c) Section 2 of each README, which repeats the value in every module. **Answered 2026-12-05, (a), now ADR-A121.**
 
-**RC4-Q2. Is the licence one value for a project, or several?** The tools write two kinds of file, extracted and generated data (`.ttl`, `.thy`, `.py` and the XML catalog), and generated documents (the release register). LATTICE uses MPL-2.0 for the first and CC-BY-SA-4.0 for the second. (a) One value. (b) One value for each of the two kinds. (c) One value for each module. **Answered 2026-12-05, (b).**
+**RC4-Q2. Is the licence one value for a project, or several?** The tools write two kinds of file, extracted and generated data (`.ttl`, `.thy`, `.py` and the XML catalog), and generated documents (the release register). LATTICE uses MPL-2.0 for the first and CC-BY-SA-4.0 for the second. (a) One value. (b) One value for each of the two kinds. (c) One value for each module. **Answered 2026-12-05, (b), now ADR-A121.**
 
-**RC4-Q3. What does a relative link in a README become?** Section 5 sets out the options. **Answered 2026-12-05, (a), a template in the catalogue that the extractor fills.**
+**RC4-Q3. What does a relative link in a README become?** Section 5 sets out the options. **Answered 2026-12-05, (a), a template in the catalogue that the extractor fills, now ADR-A121.**
 
-**RC4-Q4. Is `ontology/` configurable?** (a) A convention a project follows, with TD-275 narrowed to say so. (b) A conventions key, which touches 13 tools and the catalogue reader. **Answered 2026-12-05, (a).**
+**RC4-Q4. Is `ontology/` configurable?** (a) A convention a project follows, with TD-275 narrowed to say so. (b) A conventions key, which touches 13 tools and the catalogue reader. **Answered 2026-12-05, (a), now ADR-A121.**
 
 **RC4-Q5. Where do the catalog's known defects live?** (a) A file in the root being checked, in the `path | reason` form of `tools/lattice_repo_catalogue_exceptions.txt`. (b) A catalogue key. (c) Fix the two MORK example files, each of which imports `Mork#` with a stray fragment, and delete the list. **Answered 2026-12-05, (c) where the fix needs no MORK release, otherwise (a).**
 
