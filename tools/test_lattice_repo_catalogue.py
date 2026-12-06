@@ -646,3 +646,19 @@ def test_rc4e_02_a_malformed_register_table_is_refused(tmp_path: Path, extra: st
 def test_rc4e_03_with_no_register_table_the_register_is_refused_naming_the_table_and_the_file(tmp_path: Path) -> None:
     with pytest.raises(rc.CatalogueError, match=r"no release register: state path and raw under \[conventions.register\] in .*repository-catalogue.md"):
         rc.load(_tree(tmp_path)).register()
+
+
+def test_a_load_is_kept_until_a_file_it_read_changes_and_a_failed_load_is_never_kept(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    shutil.copytree(ROOT / "test" / "literate-outside-checkout" / "project", project)
+    file = project / rc.CATALOGUE_FILE
+    text = file.read_text(encoding="utf-8")
+    first = rc.load(project)
+    assert rc.load(project) is first
+    file.write_text(text.replace("Apache-2.0", "MIT"), encoding="utf-8", newline="\n")
+    assert rc.load(project).licence("data") == "MIT"
+    file.write_text(text.replace("[conventions.licences]", "[conventions.licences]\nbogus = 1"), encoding="utf-8", newline="\n")
+    with pytest.raises(rc.CatalogueError):
+        rc.load(project)
+    file.write_text(text, encoding="utf-8", newline="\n")
+    assert rc.load(project).licence("data") == "Apache-2.0"

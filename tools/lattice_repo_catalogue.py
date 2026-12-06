@@ -368,7 +368,19 @@ def _check_register(register: Any) -> None:
         raise CatalogueError(f"{where}: raw holds {', '.join(stray)}, and only {{tag}} and {{path}} are filled")
 
 
-def _read(path: Path) -> Dict[str, Any]:
+def _stamp(path: Path) -> Tuple[Path, int, int]:
+    try:
+        status = path.stat()
+    except OSError:
+        return (path, -1, -1)
+    return (path, status.st_mtime_ns, status.st_size)
+
+
+def _read(path: Path, seen: Optional[List[Tuple[Path, int, int]]] = None) -> Dict[str, Any]:
+    """The merged catalogue blocks of one file. ``seen`` takes the file's stamp, read before its text, so a write that
+    lands during the read still changes the stamp the next ``load()`` compares."""
+    if seen is not None:
+        seen.append(_stamp(path))
     if not path.is_file():
         raise CatalogueError(f"{path.as_posix()} does not exist")
     merged: Dict[str, Any] = {}
@@ -472,10 +484,25 @@ def _site_problems(catalogue: Catalogue) -> List[str]:
     return problems
 
 
+_LOADED: Dict[Path, Tuple[Tuple[Tuple[Path, int, int], ...], Catalogue]] = {}
+
+
 def load(root: Path | str | None = None) -> Catalogue:
-    """Read and validate the whole catalogue."""
+    """Read and validate the whole catalogue. A process keeps the last catalogue of each root and returns it again
+    while every file it was read from, the catalogue file and each module README, has the modification time and size
+    it had then, so a caller may load on every call. A failed load is never kept. Callers treat the result as read-only."""
     base = find_root(root)
-    data = _read(base / CATALOGUE_FILE)
+    held = _LOADED.get(base)
+    if held and all(_stamp(path) == (path, modified, size) for path, modified, size in held[0]):
+        return held[1]
+    seen: List[Tuple[Path, int, int]] = []
+    catalogue = _load(base, seen)
+    _LOADED[base] = (tuple(seen), catalogue)
+    return catalogue
+
+
+def _load(base: Path, seen: List[Tuple[Path, int, int]]) -> Catalogue:
+    data = _read(base / CATALOGUE_FILE, seen)
     for key, value in data.items():
         if key not in ROOT_KEYS and key not in ENTRY_KEYS:
             raise CatalogueError(f"{CATALOGUE_FILE}: unknown key {key!r}")
@@ -497,7 +524,7 @@ def load(root: Path | str | None = None) -> Catalogue:
     for name in names:
         path = Path("ontology") / name
         readme = base / path / "README.md"
-        entry = _read(readme)
+        entry = _read(readme, seen)
         where = f"{(path / 'README.md').as_posix()}"
         if set(entry) != {"module"}:
             raise CatalogueError(f"{where}: needs one catalogue entry, a [module] table, and nothing else")

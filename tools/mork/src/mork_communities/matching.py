@@ -132,7 +132,7 @@ class CommunityMatcher:
     def _bayesian_match(
         self, observed: FrozenSet[URIRef]
     ) -> List[Tuple[SemanticCommunity, float]]:
-        """
+        r"""
         Compute P(Cⱼ | observed) via naive Bayes (Definition 10.7.4).
 
         P(Cⱼ | obs) ∝ P(obs | Cⱼ) · P(Cⱼ)
