@@ -78,7 +78,7 @@ so a figure that states the engine version states the one that ran."""
 def runtime_version() -> str:
     """The .NET runtime the kit runs on, as ``dotnet --list-runtimes`` names its newest ``Microsoft.NETCore.App``, or ``unknown`` where that cannot be read."""
     try:
-        listing = subprocess.run(["dotnet", "--list-runtimes"], capture_output=True, text=True, timeout=60, check=True).stdout
+        listing = subprocess.run(["dotnet", "--list-runtimes"], capture_output=True, text=True, encoding="utf-8", timeout=60, check=True).stdout
     except (OSError, subprocess.SubprocessError):
         return "unknown"
     versions = [line.split()[1] for line in listing.splitlines() if line.startswith("Microsoft.NETCore.App ")]

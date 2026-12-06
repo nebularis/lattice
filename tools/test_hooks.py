@@ -17,7 +17,7 @@ import hooks  # noqa: E402
 
 
 def sh(cwd: Path, *args: str, env: dict | None = None, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(list(args), cwd=cwd, capture_output=True, text=True, check=check, env=env)
+    return subprocess.run(list(args), cwd=cwd, capture_output=True, text=True, encoding="utf-8", check=check, env=env)
 
 
 @pytest.fixture
@@ -467,7 +467,7 @@ def test_vm5_01_the_skills_check_skips_with_a_note_where_vyd_is_absent(monkeypat
 def test_vm5_02_the_skills_check_passes_on_this_checkout() -> None:
     if shutil.which("vyd") is None:
         pytest.skip("vyd is not installed")
-    config = subprocess.run(["vyd", "config"], capture_output=True, text=True, timeout=60, cwd=ROOT).stdout
+    config = subprocess.run(["vyd", "config"], capture_output=True, text=True, encoding="utf-8", timeout=60, cwd=ROOT).stdout
     if "is not trusted" in config or "projects: none" in config:
         pytest.skip("the binding is not trusted here, run `vyd trust` in the checkout")
     change = hooks.Change(ROOT, (".claude/skills/lattice-lifecycle/SKILL.md",), False)

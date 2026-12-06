@@ -77,7 +77,7 @@ needs_java = pytest.mark.skipif(shutil.which("mvn") is None or shutil.which("jav
 
 def run_java(directory: Path) -> subprocess.CompletedProcess:
     return subprocess.run(["mvn", "-q", "-f", str(HERE / "pom.xml"), "compile", "exec:exec", "-Dexec.mainClass=org.nebularis.lattice.benchmark.creditkinds.LedgerWrites", f"-Dwrites.dir={directory}",
-                           f"-Dwrites.report={directory / 'writes-java.json'}"], capture_output=True, text=True, check=False, timeout=900)
+                           f"-Dwrites.report={directory / 'writes-java.json'}"], capture_output=True, text=True, encoding="utf-8", check=False, timeout=900)
 
 
 def tiny(directory: Path) -> None:
