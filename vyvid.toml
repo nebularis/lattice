@@ -61,7 +61,7 @@ skip_kinds = ["scaffold"]
 kind = "lattice-units"
 command = ["mise", "exec", "--", "python", "tools/knowledge/extractor.py"]
 paths = ["code:repository-catalogue.md"]
-code = ["code:tools/knowledge/extractor.py", "code:tools/lattice_repo_catalogue.py", "code:repository-catalogue.md"]
+code = ["code:tools/knowledge/extractor.py", "code:packages/lattice-repo-catalogue/python/src/lattice_repo_catalogue.py", "code:repository-catalogue.md"]
 
 [[project.recipes]]
 name = "sparql-for-studio"
