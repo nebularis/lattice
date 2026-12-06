@@ -19,6 +19,7 @@ The architecture documents of LATTICE. The [decisions](published-architecture-de
 | [insurml-alignment-vision](insurml-alignment-vision.md) | InsurML and LATTICE: an architecture vision |
 | [iri-identity-patterns](iri-identity-patterns.md) | IRI & Identity Patterns |
 | [iri-policy](iri-policy.md) | IRI and Identity Policy (historical) |
+| [layer-interactions](layer-interactions.md) | How the layers work together |
 | [literate-specifications](literate-specifications.md) | Literate specifications |
 | [mork-compact-notation](mork-compact-notation.md) | MCN: MORK Compact Notation |
 | [mork-queue-calibration-governance](mork-queue-calibration-governance.md) | MORK Queue, Calibration, and Governance |

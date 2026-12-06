@@ -483,6 +483,7 @@ sources = [
     "docs/architecture/insurml-alignment-vision.md",
     "docs/architecture/iri-identity-patterns.md",
     "docs/architecture/iri-policy.md",
+    "docs/architecture/layer-interactions.md",
     "docs/architecture/literate-specifications.md",
     "docs/architecture/mork-compact-notation.md",
     "docs/architecture/mork-queue-calibration-governance.md",

@@ -27,6 +27,7 @@ foundation
 - Foundation to Behaviour are **substrate**, for any domain. Instrument is the first applied ontology on them, and applied domains (`ontology/applied/`) sit above.
 - **A layer never imports or names a layer above it, a sibling, or an applied module.** `mise run check:import-guard` enforces this for the substrate (ADR-A01 and its addendum). A change to the order changes the guard's table and the diagram in `ontology-architecture.md` together.
 - A layer's README is its normative source. Substrate and layer READMEs stay domain-neutral, and never name a downstream project.
+- How the layers work together at design time and at runtime, which documents are authored and which derived, and who reads whose records, is in [docs/architecture/layer-interactions.md](../../../docs/architecture/layer-interactions.md). Read it before a design that crosses layers, and update it in the change that alters an interaction (STD-326).
 - Downstream projects, such as Open CBAA, depend on LATTICE's release tags, never the reverse.
 
 ## Principles that most designs meet
