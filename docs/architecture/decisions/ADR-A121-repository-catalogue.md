@@ -140,7 +140,7 @@ Any of the tables may be absent. There is no default licence or register, so a t
 
 ## Addendum (2026-12-06): how a catalogue extends another
 
-**Status:** Proposed.
+**Status:** Accepted 2026-12-06.
 
 Decision 7 said that a downstream project's catalogue declares that it extends LATTICE's and that entries are then qualified. It did not say how the extended catalogue is found or what a qualified name is. `[catalogue]` takes one more table, and the extractor holds a README to its entry.
 

@@ -8,9 +8,9 @@
 
 There is one source of the catalogue reader, the package `lattice-repo-catalogue` under `packages/`. A script under `tools/` reads with the reader of its own tree and needs no install, so the tools still run from a fetched tree (CAP-111). An installed package depends on the reader, asks it for a root by name, and writes no walk to the root and no catalogued root's path of its own. The reader's behaviour does not change, shown by its existing suite passing unchanged.
 
-## Decisions taken alone, for the maintainer's review
+## Decisions taken alone, accepted 2026-12-06
 
-The plan left three questions to the maintainer. The slice was built autonomously at the maintainer's word of 2026-12-06, so each answer below is ours to confirm or reverse.
+The plan left three questions to the maintainer. The slice was built autonomously at the maintainer's word of 2026-12-06, and the maintainer accepted each answer below on 2026-12-06.
 
 | Question | Taken | Why | Cost |
 |---|---|---|---|

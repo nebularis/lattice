@@ -160,7 +160,7 @@ This directory holds the ADRs that govern LATTICE's substrate architecture. An A
 | [A-155](ADR-A155-licence-texts.md) | The text of each licence a file's SPDX header or `REUSE.toml` names is kept at the root in `LICENSES/`, as `<identifier>.txt`, and `mise run check:licences` holds that every named licence has its text | Accepted, 2026-11-25 |
 | [A-156](ADR-A156-mork-template-libraries.md) | A template library in MORK: a class for a library of templates and a property by which a scheme names the libraries it reads, a template read with its library's prefixes, shapes and annotations, resolved across schemes by the compilers, and MORK's version moved alone | Proposed, 2026-12-01 |
 | [A-157](ADR-A157-dotnetrdf-conformance-engine.md) | dotNetRDF in memory as a fourth engine of the conformance runs behind a test-only kit beside the Jena kit, with a .NET SDK pinned on the kit's tasks alone, packages restored from a lock file, and each divergence a finding and an expectation | Accepted, 2026-12-03 |
-| [A-159](ADR-A159-xml-catalog-from-the-repository-catalogue.md) | The XML catalog generated from the repository catalogue, with outside ontologies named there and an extended catalogue's ontologies sent to their release tags | Proposed |
+| [A-159](ADR-A159-xml-catalog-from-the-repository-catalogue.md) | The XML catalog generated from the repository catalogue, with outside ontologies named there and an extended catalogue's ontologies sent to their release tags | Accepted 2026-12-06 |
 
 **The `A-FM` block.** ADR-A-FM1 and its successors are the `formal-methods` epic's own ADRs,
 filed outside the main sequential pool for the same reason `A-CAP` and `A-C` are: this epic's

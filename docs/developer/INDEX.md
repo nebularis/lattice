@@ -403,7 +403,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-DOC2 | site sections | improved-ontology-documentation | merged 2026-10-20 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-DOC3 | tutorial and Field Guide review | improved-ontology-documentation | planned | OD-DOC2, `lattice-tutorial` merged | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-DOC4 | the layer interactions record, with its register entries and STD-326 | improved-ontology-documentation | planned |  | docs/developer/status/improved-ontology-documentation.md#slices |
-| OD-RC4 | downstream extension | improved-ontology-documentation | built 2026-12-06 | the maintainer's review of the Proposed addendum to ADR-A121 and six choices taken alone | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-RC4 | downstream extension | improved-ontology-documentation | built 2026-12-06 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4a | the sketch and plan for the literate and versioning tools in a project that is not LATTICE, with the maintainer's decisions | improved-ontology-documentation | built 2026-12-05 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4b | a fixture project with its own catalogue, and a test that runs the tools over it from an exported tree | improved-ontology-documentation | built 2026-12-05 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4c | every authoring error the extractor finds reported as a message with the README's line, never a traceback (TD-277) | improved-ontology-documentation | built 2026-12-06 | OD-RC4b | docs/developer/status/improved-ontology-documentation.md#slices |
@@ -411,8 +411,8 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-RC4e | the root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | improved-ontology-documentation | built 2026-12-06 | OD-RC4b | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | improved-ontology-documentation | built 2026-12-06 | OD-RC4c, OD-RC4d, OD-RC4e | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4g | the version check reads the catalogue of the root it checks, never one loaded at import (TD-276) | improved-ontology-documentation | built 2026-12-06 | OD-RC4e | docs/developer/status/improved-ontology-documentation.md#slices |
-| OD-RC5 | package promotion | improved-ontology-documentation | built 2026-12-06 | the maintainer's review of three decisions taken alone | docs/developer/status/improved-ontology-documentation.md#slices |
-| OD-RC6 | XML catalogue folded in | improved-ontology-documentation | built 2026-12-06 | the maintainer's review of ADR-A159, which is Proposed, and five choices taken alone | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-RC5 | package promotion | improved-ontology-documentation | built 2026-12-06 |  | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-RC6 | XML catalogue folded in | improved-ontology-documentation | built 2026-12-06 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-ELC1 | composition operation | improved-ontology-documentation | verified 2026-10-19 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-MC1 | migration check labels | improved-ontology-documentation | verified 2026-10-20 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-VER1 | one release for the substrate | improved-ontology-documentation | verified 2026-10-20 |  | docs/developer/status/improved-ontology-documentation.md#slices |

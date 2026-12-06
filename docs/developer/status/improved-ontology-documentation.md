@@ -47,7 +47,7 @@ and the versioning check passes against `main`.
 | OD-DOC2 | site sections | merged 2026-10-20, [Validation Pack](../validation/OD-DOC2.md) |  |
 | OD-DOC3 | tutorial and Field Guide review | planned | OD-DOC2, `lattice-tutorial` merged |
 | OD-DOC4 | the layer interactions record, with its register entries and STD-326 | planned |  |
-| OD-RC4 | downstream extension | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC4.md) | the maintainer's review of the Proposed addendum to ADR-A121 and six choices taken alone |
+| OD-RC4 | downstream extension | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC4.md) |  |
 | OD-RC4a | the sketch and plan for the literate and versioning tools in a project that is not LATTICE, with the maintainer's decisions | built 2026-12-05 |  |
 | OD-RC4b | a fixture project with its own catalogue, and a test that runs the tools over it from an exported tree | built 2026-12-05 |  |
 | OD-RC4c | every authoring error the extractor finds reported as a message with the README's line, never a traceback (TD-277) | built 2026-12-06 | OD-RC4b |
@@ -55,8 +55,8 @@ and the versioning check passes against `main`.
 | OD-RC4e | the root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | built 2026-12-06 | OD-RC4b |
 | OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | built 2026-12-06 | OD-RC4c, OD-RC4d, OD-RC4e |
 | OD-RC4g | the version check reads the catalogue of the root it checks, never one loaded at import (TD-276) | built 2026-12-06 | OD-RC4e |
-| OD-RC5 | package promotion | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC5.md) | the maintainer's review of three decisions taken alone |
-| OD-RC6 | XML catalogue folded in | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC6.md) | the maintainer's review of ADR-A159, which is Proposed, and five choices taken alone |
+| OD-RC5 | package promotion | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC5.md) |  |
+| OD-RC6 | XML catalogue folded in | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC6.md) |  |
 | OD-ELC1 | composition operation | verified 2026-10-19, committed locally, [Validation Pack](../validation/OD-ELC1.md) |  |
 | OD-MC1 | migration check labels | verified 2026-10-20, committed locally, [Validation Pack](../validation/OD-MC1.md) |  |
 | OD-VER1 | one release for the substrate | verified 2026-10-20, committed locally, [Validation Pack](../validation/VER1.md) |  |
@@ -271,3 +271,4 @@ and the versioning check passes against `main`.
 - 2026-12-06: the autonomous run stopped after OD-RC5 and OD-RC4. OD-RC6 was not built, since it has no brief and needs a decision that supersedes parts of ADR-A88, and its three questions, RC6-Q1 to RC6-Q3, are in the plan. OD-DOC3 waits on `lattice-tutorial`, which is still building. OD-8 onward belongs on later branches (OD-D61), and OD-DOC4 was left for a branch of its own, since neither is part of the work this branch carries to `main`.
 - 2026-12-06: the maintainer answered RC6-Q1 (a), RC6-Q2 (b) with (c) on request, and RC6-Q3 (a). OD-RC6 picked up.
 - 2026-12-06: OD-RC6 built and run. The XML catalog's generator takes the listed modules, the outside ontologies (`[conventions.external-ontologies]`) and the extended catalogues from the repository catalogue, sends an extended catalogue's ontologies to their release tags, or chains to its tree with `next-catalog`, and fails on an ontology document in no listed module. LATTICE's catalog did not change. `bump_version.py` and `ontology_release.py` no longer name LATTICE's register path or a tool path under the root. ADR-A159 is Proposed, and its decision 2 and four other choices are in the [Validation Pack](../validation/OD-RC6.md).
+- 2026-12-06: the maintainer accepted ADR-A159 and the second 2026-12-06 addendum to ADR-A121, with the choices taken alone in OD-RC4, OD-RC5 and OD-RC6. The maintainer's run of each Validation Pack is still due.

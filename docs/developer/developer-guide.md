@@ -207,7 +207,7 @@ lattice = "lattice"
 
 `lattice = "lattice"` says the fetched tree, or a link to one, is at `lattice/` under the project's root. A module's entry may then state `imports = ["lattice:instrument"]`, and `python <fetched>/tools/lattice_repo_catalogue.py paths lattice:instrument shapes` prints that module's shape files inside the fetched tree. The project's catalogue loads without the tree, and a qualified name asked for without it fails with a line saying where the tree was expected. The extractor refuses a README whose generated spec, vocabulary and shape files differ from its entry's `[module.extract]`, so add a file to the entry when a README gains one. This is the second 2026-12-06 addendum of ADR-A121, which is Proposed.
 
-`ontology_catalog.py` writes the project's XML catalog from its repository catalogue ([ADR-A159](../architecture/decisions/ADR-A159-xml-catalog-from-the-repository-catalogue.md), Proposed). The documents are those of the listed modules, and an ontology document under `ontology/` in no listed module fails the check. An ontology held outside the project is named with the address it is loaded from:
+`ontology_catalog.py` writes the project's XML catalog from its repository catalogue ([ADR-A159](../architecture/decisions/ADR-A159-xml-catalog-from-the-repository-catalogue.md)). The documents are those of the listed modules, and an ontology document under `ontology/` in no listed module fails the check. An ontology held outside the project is named with the address it is loaded from:
 
 ```toml
 [conventions.external-ontologies]

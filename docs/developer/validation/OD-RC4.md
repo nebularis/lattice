@@ -2,15 +2,15 @@
 
 # Validation Pack: OD-RC4, a catalogue that extends another
 
-**Builds on:** [ADR-A121](../../architecture/decisions/ADR-A121-repository-catalogue.md) decision 7 and its second addendum of 2026-12-06, which is Proposed, the implementation choice RC2-C2 in OD-RC2's Validation Pack, and OD-RC4's row in the `improved-ontology-documentation` plan.
+**Builds on:** [ADR-A121](../../architecture/decisions/ADR-A121-repository-catalogue.md) decision 7 and its second addendum of 2026-12-06, accepted 2026-12-06, the implementation choice RC2-C2 in OD-RC2's Validation Pack, and OD-RC4's row in the `improved-ontology-documentation` plan.
 
 ## Invariant
 
 A project's catalogue names the catalogues it extends, and a module of one of them is asked for by a qualified name and answered as a module of the project's own is. The project's catalogue loads and checks where an extended tree is absent. The extractor refuses a README whose generated spec, vocabulary and shape files differ from its catalogue entry. LATTICE's catalogue extends none, and every module of LATTICE still extracts unchanged.
 
-## Decisions taken alone, for the maintainer's review
+## Decisions taken alone, accepted 2026-12-06
 
-The slice was built autonomously at the maintainer's word of 2026-12-06. Each choice is stated in the Proposed addendum and is ours to confirm or reverse.
+The slice was built autonomously at the maintainer's word of 2026-12-06. Each choice is stated in the addendum, which the maintainer accepted with these choices on 2026-12-06.
 
 | Choice | Taken | Alternative | Cost of what was taken |
 |---|---|---|---|

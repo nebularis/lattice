@@ -2,7 +2,7 @@
 
 # ADR-A159: the XML catalog generated from the repository catalogue
 
-**Status:** Proposed, 2026-12-06
+**Status:** Accepted 2026-12-06
 **Date:** 2026-12-06
 **Related:** [ADR-A88](ADR-A88-ontology-import-resolution-for-consumers.md) (the XML catalog, whose decisions 1, 3 and 4 this record amends), [ADR-A121](ADR-A121-repository-catalogue.md) (the repository catalogue, its `extends` table and its release register table), [ADR-A86](ADR-A86-ontology-semantic-versioning.md) (version IRIs and release tags)
 **Unit:** [`improved-ontology-documentation`](../../developer/plans/improved-ontology-documentation.md), slice OD-RC6

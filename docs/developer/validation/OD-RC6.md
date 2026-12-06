@@ -2,13 +2,13 @@
 
 # Validation Pack: OD-RC6, the XML catalog generated from the repository catalogue
 
-**Builds on:** [ADR-A159](../../architecture/decisions/ADR-A159-xml-catalog-from-the-repository-catalogue.md), which is Proposed, [ADR-A88](../../architecture/decisions/ADR-A88-ontology-import-resolution-for-consumers.md), [ADR-A121](../../architecture/decisions/ADR-A121-repository-catalogue.md), and the maintainer's answers of 2026-12-06 to RC6-Q1 (a), RC6-Q2 (b) with (c) on request, and RC6-Q3 (a) in the `improved-ontology-documentation` plan.
+**Builds on:** [ADR-A159](../../architecture/decisions/ADR-A159-xml-catalog-from-the-repository-catalogue.md), accepted 2026-12-06, [ADR-A88](../../architecture/decisions/ADR-A88-ontology-import-resolution-for-consumers.md), [ADR-A121](../../architecture/decisions/ADR-A121-repository-catalogue.md), and the maintainer's answers of 2026-12-06 to RC6-Q1 (a), RC6-Q2 (b) with (c) on request, and RC6-Q3 (a) in the `improved-ontology-documentation` plan.
 
 ## Invariant
 
 Every input of the XML catalog's generator is the repository catalogue's: the listed modules, the outside ontologies, and the catalogues a project extends. A project's catalog sends an extended catalogue's ontologies to their release tags and names no path of the machine that wrote it, or chains to the extended tree's own catalog where the project asks. LATTICE's XML catalog does not change by a byte.
 
-## Decisions taken alone, for the maintainer's review
+## Decisions taken alone, accepted 2026-12-06
 
 | Choice | Taken | Alternative | Cost of what was taken |
 |---|---|---|---|
