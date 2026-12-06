@@ -3,7 +3,7 @@
 # Improved Ontology Documentation: Status
 
 **Unit ID:** `improved-ontology-documentation` (absorbs `repository-catalogue`)
-**Status:** built 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
+**Status:** building 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
 **Last updated:** 2026-10-16
 **Plan:** [improved-ontology-documentation.md](../plans/improved-ontology-documentation.md)
 **Sketches:** [improved-ontology-documentation.md](../sketches/improved-ontology-documentation.md),
@@ -54,7 +54,7 @@ and the versioning check passes against `main`.
 | OD-DOC1 | published decisions | verified 2026-10-19, committed locally, [Validation Pack](../validation/OD-DOC1.md) |  |
 | OD-DOC2 | site sections | merged 2026-10-20, [Validation Pack](../validation/OD-DOC2.md) |  |
 | OD-DOC3 | tutorial and Field Guide review | planned | OD-DOC2, `lattice-tutorial` merged |
-| OD-DOC4 | the layer interactions record, with its register entries and STD-326 | planned |  |
+| OD-DOC4 | the layer interactions record, with its register entries and STD-326 | building 2026-12-06 |  |
 | OD-RC4 | downstream extension | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC4.md) |  |
 | OD-RC4a | the sketch and plan for the literate and versioning tools in a project that is not LATTICE, with the maintainer's decisions | built 2026-12-05 |  |
 | OD-RC4b | a fixture project with its own catalogue, and a test that runs the tools over it from an exported tree | built 2026-12-05 |  |
@@ -282,3 +282,4 @@ and the versioning check passes against `main`.
 - 2026-12-06: the maintainer accepted ADR-A159 and the second 2026-12-06 addendum to ADR-A121, with the choices taken alone in OD-RC4, OD-RC5 and OD-RC6. The maintainer's run of each Validation Pack is still due.
 - 2026-12-06: the checks due before the branch's merge were run. `mise run hooks:merge` passed its 13 checks. `mise run check` passed every task but `check:tutorial-snippets` and `check:portability`, which fail the same way on `main` at `e1828ad9` and are recorded as TD-280 and TD-281. With the Jena, dotNetRDF and transform kits built, `check:testing-jena` (14 passed), `check:testing-dotnetrdf` (15 passed), `check:mork-transforms` (8 passed), `check:literate-outside-checkout` (13 passed) and every task of `check:conformance` passed, `check:persistence-conformance` with 6206 passed, 40 skipped and 120 expected failures on the four engines.
 - 2026-12-06: OD-8 to OD-15, the remaining migrations, briefed in the plan with the layers measured and four questions, MIG-Q1 to MIG-Q4. The row that read OD-8 onward is now one row a slice.
+- 2026-12-06: OD-DOC4 picked up at the maintainer's word, on this branch, the ledger's design being settled enough to document.
