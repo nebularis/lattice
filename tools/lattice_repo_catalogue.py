@@ -13,8 +13,8 @@ Code asks it for every path it would otherwise write: ``find_root()`` for the ro
 for a root or documentation area by the name its entry gives it, such as ``developer`` for the
 registers. Each returns a directory relative to the root. A tool asks it, too, for what a project
 states once in its conventions: ``Catalogue.licence(kind)`` for the licence of what the tool writes,
-``Catalogue.link(tag, path)`` for a link into the repository, and ``Catalogue.release_tag(version_iri)``
-for a release tag.
+``Catalogue.link(tag, path)`` for a link into the repository, ``Catalogue.release_tag(version_iri)``
+for a release tag, and ``Catalogue.register()`` for the release register's path and address.
 
 Standard library only, so it runs in any checkout's own interpreter, including where
 packages cannot install.
@@ -56,7 +56,7 @@ SCAN_SKIP_DIRS = {"node_modules", "__pycache__", "build", "dist", "target"}
 # catalogue's ``extends``, ADR-A121 decision 7) can be added without ambiguity.
 ROOT_KEYS = {
     "catalogue": {"schema", "modules"},
-    "conventions": {"roles", "kinds", "versioned", "artefact-directories", "release", "licences", "links"},
+    "conventions": {"roles", "kinds", "versioned", "artefact-directories", "release", "licences", "links", "register"},
     "generated": {"paths"},
 }
 # Blocks written as lists of tables, [[roots]] and so on, and the keys of each table.
@@ -196,6 +196,16 @@ class Catalogue:
         """The release tag of a version IRI, ``<name>-vX.Y.Z``."""
         name, version = self.release_name(version_iri)
         return f"{name}-v{version}"
+
+    def register(self) -> Tuple[Path, str]:
+        """The release register's path from the root, and the template of a file's address at a release tag,
+        holding ``{tag}`` and ``{path}``. There is no default, so a project that states none is told where to."""
+        register = self.conventions.get("register")
+        if register is None:
+            raise CatalogueError(
+                f"no release register: state path and raw under [conventions.register] in {(self.root / CATALOGUE_FILE).as_posix()}"
+            )
+        return Path(register["path"]), register["raw"]
 
     def is_generated(self, path: str) -> bool:
         """Whether a path is, or lies under, a generated path that a check may find missing."""
@@ -341,6 +351,23 @@ def _check_links(links: Any) -> None:
         raise CatalogueError(f"{where}: tag-prefixes must be a list of lists of non-empty strings")
 
 
+def _check_register(register: Any) -> None:
+    """``[conventions.register]``: the release register's file from the root, and the template of a file's address at a tag."""
+    if register is None:
+        return
+    where = f"{CATALOGUE_FILE}: [conventions.register]"
+    if not isinstance(register, dict) or set(register) != {"path", "raw"}:
+        raise CatalogueError(f"{where} holds exactly path and raw")
+    path, raw = register["path"], register["raw"]
+    if not isinstance(path, str) or not path.endswith(".md") or path.startswith("/") or "\\" in path or ".." in Path(path).parts:
+        raise CatalogueError(f"{where}: path {path!r} must be a relative .md path inside the root")
+    if not isinstance(raw, str) or "{tag}" not in raw or "{path}" not in raw:
+        raise CatalogueError(f"{where}: raw must be a string holding {{tag}} and {{path}}")
+    stray = sorted(set(re.findall(r"\{[^{}]*\}", raw)) - {"{tag}", "{path}"})
+    if stray:
+        raise CatalogueError(f"{where}: raw holds {', '.join(stray)}, and only {{tag}} and {{path}} are filled")
+
+
 def _read(path: Path) -> Dict[str, Any]:
     if not path.is_file():
         raise CatalogueError(f"{path.as_posix()} does not exist")
@@ -462,6 +489,7 @@ def load(root: Path | str | None = None) -> Catalogue:
     _check_release(conventions.get("release"), kinds)
     _check_licences(conventions.get("licences"))
     _check_links(conventions.get("links"))
+    _check_register(conventions.get("register"))
     names = _strings(data.get("catalogue", {}).get("modules", []), f"{CATALOGUE_FILE}: [catalogue] modules")
     if len(set(names)) != len(names):
         raise CatalogueError(f"{CATALOGUE_FILE}: a module is listed twice")

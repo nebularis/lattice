@@ -14,7 +14,7 @@ artefact-directories = []
 standalone = "a module of this project"
 ```
 
-The project's own licences and link template, which LATTICE's tools read in place of LATTICE's values.
+The project's own licences, link template and release register, which LATTICE's tools read in place of LATTICE's values.
 
 ```toml repository-catalogue
 [conventions.licences]
@@ -24,6 +24,10 @@ documents = "CC-BY-4.0"
 [conventions.links]
 blob = "https://example.org/widgets/blob/{tag}/{path}"
 tag-prefixes = [["ontologies"]]
+
+[conventions.register]
+path = "ontology-releases.md"
+raw = "https://example.org/widgets/raw/{tag}/{path}"
 ```
 
 ```toml repository-catalogue

@@ -2,9 +2,8 @@
 """LATTICE's literate and versioning tools, run from the exported tree of a commit over an invented project that is not LATTICE (slice OD-RC4b).
 
 The project, under `project/`, holds a catalogue of its own with one module in the layout of ADR-A126, and states its own
-licences and link template. An assertion that a later slice turns green is a strict expected failure naming its debt row,
-so a fix that makes it pass fails the run until the expectation is removed. A last test holds LATTICE's own output to the
-byte, from the same tree. Nothing here is skipped."""
+licences, link template and release register. A last test holds LATTICE's own output to the byte, from the same tree.
+Nothing here is skipped."""
 
 from __future__ import annotations
 
@@ -65,9 +64,6 @@ def test_a_relative_link_is_published_under_the_projects_template(tree: Path, pr
 
 # The root passed through (TD-276) -------------------------------------------------------------------------------------
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "TD-276. extract_bumped.py runs ontology_catalog.py write with no root, so the catalog is written to the tool's own tree, and "
-    "ontology_releases.py writes its register with LATTICE's raw-content address"))
 def test_a_version_bump_writes_the_catalog_and_the_register_inside_the_projects_root(tree: Path, project: Path) -> None:
     ok(extract(tree, project))
     git(project, "add", "-A")
@@ -87,8 +83,6 @@ def test_a_version_bump_writes_the_catalog_and_the_register_inside_the_projects_
     assert {path: (tree / path).read_bytes() for path in before} == before, "the tool's own tree was written"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "TD-276. ontology_catalog.py check fails on any root that lacks LATTICE's two KNOWN_DEFECTS"))
 def test_the_catalog_check_passes_on_the_projects_root(tree: Path, project: Path) -> None:
     ok(extract(tree, project))
     catalog = str(tree / "tools" / "ontology_catalog.py")

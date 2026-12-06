@@ -39,10 +39,9 @@ def ontology(iri: str, imports: tuple[str, ...] = (), body: str = "") -> str:
 
 
 @pytest.fixture()
-def tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Two published documents, a importing b, and no known defects, in a git
-    repository, since the tool reads only files git tracks or would track."""
-    monkeypatch.setattr(ontology_catalog, "KNOWN_DEFECTS", {})
+def tree(tmp_path: Path) -> Path:
+    """Two published documents, a importing b, in a git repository, since the
+    tool reads only files git tracks or would track."""
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     (tmp_path / "ontology/a/spec").mkdir(parents=True)
     (tmp_path / "ontology/b/spec").mkdir(parents=True)
@@ -55,12 +54,12 @@ def tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_repository_catalog_is_consistent() -> None:
-    problems, _ = check(ROOT)
+    problems = check(ROOT)
     assert problems == []
 
 
 def test_fixture_tree_is_consistent_and_its_closure_loads(tree: Path) -> None:
-    assert check(tree) == ([], [])
+    assert check(tree) == []
     graph = closure(Catalog(tree / "ontology/a/spec/catalog-v001.xml"), "https://example.org/a/1.0.0")
     assert (Namespace("https://example.org/b#").Term, RDF.type, OWL.Class) in graph
 
@@ -69,7 +68,7 @@ def test_removed_entry_is_reported(tree: Path) -> None:
     catalog = tree / "ontology/catalog-v001.xml"
     text = catalog.read_text()
     catalog.write_text("\n".join(line for line in text.splitlines() if "b/1.0.0" not in line) + "\n")
-    problems, _ = check(tree)
+    problems = check(tree)
     assert any("differs from a fresh generation" in p for p in problems)
     with pytest.raises(CatalogError):
         closure(Catalog(catalog), "https://example.org/a/1.0.0")
@@ -78,21 +77,21 @@ def test_removed_entry_is_reported(tree: Path) -> None:
 def test_entry_pointing_at_the_wrong_file_is_reported(tree: Path) -> None:
     catalog = tree / "ontology/catalog-v001.xml"
     catalog.write_text(catalog.read_text().replace('uri="b/spec/b.ttl"', 'uri="a/spec/a.ttl"'))
-    problems, _ = check(tree)
+    problems = check(tree)
     assert any("which does not declare it" in p for p in problems)
 
 
 def test_hand_edited_stub_is_reported_as_drift(tree: Path) -> None:
     stub = tree / "ontology/a/spec/catalog-v001.xml"
     stub.write_text(stub.read_text().replace("../../catalog-v001.xml", "../catalog-v001.xml"))
-    problems, _ = check(tree)
+    problems = check(tree)
     assert problems == ["ontology/a/spec/catalog-v001.xml: differs from a fresh generation, run: python tools/ontology_catalog.py write"]
 
 
 def test_unresolved_import_is_reported(tree: Path) -> None:
     (tree / "ontology/a/spec/a.ttl").write_text(ontology("https://example.org/a", ("https://example.org/missing",)))
     write(tree)
-    problems, _ = check(tree)
+    problems = check(tree)
     assert problems == ["ontology/a/spec/a.ttl: imports https://example.org/missing, which no document under ontology/ declares"]
 
 
@@ -102,18 +101,11 @@ def test_iri_declared_twice_is_refused(tree: Path) -> None:
         scan(tree).declared()
 
 
-def test_stale_known_defect_is_reported(tree: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ontology_catalog, "KNOWN_DEFECTS", {"ontology/a/spec/a.ttl": "was broken"})
-    problems, known = check(tree)
-    assert known == []
-    assert problems == ["ontology/a/spec/a.ttl: listed in KNOWN_DEFECTS (was broken) but no longer defective, remove the entry"]
-
-
 def test_ignored_build_output_is_not_catalogued(tree: Path) -> None:
     (tree / ".gitignore").write_text("**/execution/*\n")
     (tree / "ontology/b/execution").mkdir()
     (tree / "ontology/b/execution/generated.ttl").write_text(ontology("https://example.org/generated", ("https://example.org/gone",)))
-    assert check(tree) == ([], [])
+    assert check(tree) == []
     assert "generated" not in (tree / "ontology/catalog-v001.xml").read_text()
 
 
@@ -143,3 +135,25 @@ def test_applied_ontology_chains_to_lattice_catalog(tmp_path: Path) -> None:
     )
     graph = closure(Catalog(tmp_path / "catalog-v001.xml"), "https://example.org/applied/1.0.0")
     assert (Namespace(f"{LATTICE}eligibility#").Condition, RDF.type, OWL.Class) in graph
+
+
+# ---- OD-RC4e: the root from the catalogue reader ---------------------------------------------------------------
+
+OWN_CATALOGUE = '```toml repository-catalogue\n[conventions.licences]\ndata = "Apache-2.0"\ndocuments = "CC-BY-4.0"\n```\n'
+
+
+def test_rc4e_the_default_root_is_the_one_the_reader_finds(tree: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tree / "repository-catalogue.md").write_text(OWN_CATALOGUE, encoding="utf-8")
+    monkeypatch.delenv("LATTICE_ROOT", raising=False)
+    monkeypatch.chdir(tree / "ontology/a")
+    assert ontology_catalog.main(["write"]) == 0
+    assert "SPDX-License-Identifier: Apache-2.0" in (tree / "ontology/catalog-v001.xml").read_text(encoding="utf-8")
+    assert ontology_catalog.main(["check"]) == 0
+
+
+def test_rc4e_a_root_with_no_licence_ends_in_one_line(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (tree / "repository-catalogue.md").write_text("```toml repository-catalogue\n[catalogue]\nschema = 1\n```\n", encoding="utf-8")
+    for command in ("write", "check"):
+        assert ontology_catalog.main(["--root", str(tree), command]) == 1
+        err = capsys.readouterr().err
+        assert err.startswith("CATALOGUE no data licence: state it under [conventions.licences] in ") and err.count("\n") == 1

@@ -5,8 +5,8 @@ docs/architecture/ontology-versioning-policy.md).
 Every version of every ontology document under a ``spec/`` or ``vocab/``
 directory, and of every layer's ``shapes/`` and ``projection/`` directory
 (versioned by its ``.version`` file), is released by a git tag,
-``<name>-vX.Y.Z``, and listed in ``docs/architecture/ontology-releases.md``
-with links to its raw content at that tag. Rows are never edited once written.
+``<name>-vX.Y.Z``, and listed in the release register the root's catalogue
+names under ``[conventions.register]``, with links to its raw content at that tag. Rows are never edited once written.
 
 ``write`` adds a row for each current version not yet listed. ``check`` fails
 when a current version has no row, or when its tag exists but names a commit
@@ -16,6 +16,8 @@ have to be created, which only a person does, after committing.
 Usage::
 
     python tools/ontology_releases.py write|check [--root .]
+
+The root defaults to the one the catalogue reader finds from the working directory.
 """
 
 from __future__ import annotations
@@ -32,7 +34,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lattice_repo_catalogue  # noqa: E402
 from ontology_version_check import (  # noqa: E402
     RELEASE_DIRECTORIES,
-    ROOT,
     VERSION_FILE,
     artefact_directories,
     artefact_files,
@@ -46,8 +47,6 @@ from ontology_version_check import (  # noqa: E402
     requires_version_iri,
 )
 
-REGISTER = Path("docs/architecture/ontology-releases.md")
-RAW = "https://raw.githubusercontent.com/nebularis/lattice/refs/tags"
 ROW_RE = re.compile(r"^\| ([a-z0-9-]+) \| (\d+\.\d+\.\d+) \|")
 HEADER = """---
 layout: architecture
@@ -144,14 +143,14 @@ def label(release: dict, path: str) -> str:
     return f"{release['name']}{kind}-v{release['version']}{file.suffix}"
 
 
-def row(release: dict) -> str:
-    links = " · ".join(f"[{label(release, path)}]({RAW}/{release['tag']}/{path})" for path in release["files"])
+def row(release: dict, raw: str) -> str:
+    links = " · ".join(f"[{label(release, path)}]({raw.replace('{tag}', release['tag']).replace('{path}', path)})" for path in release["files"])
     iri = f"<{release['iri']}>" if release["iri"] else "none"
     return f"| {release['name']} | {release['version']} | {release['tag']} | {iri} | {links} |"
 
 
 def listed(root: Path) -> dict[tuple[str, str], str]:
-    path = root / REGISTER
+    path = root / catalogue(root).register()[0]
     if not path.exists():
         return {}
     return {match.groups(): line for line in path.read_text(encoding="utf-8").splitlines()
@@ -165,25 +164,28 @@ def version_key(key: tuple[str, str]) -> tuple:
 def write(root: Path) -> list[str]:
     """Add rows for unlisted current versions. Returns the tags added."""
     rows = listed(root)
+    names = catalogue(root)
+    register, raw = names.register()
+    header = HEADER.replace("{licence}", names.licence("documents"))
     added = []
     for release in releases(root):
         key = (release["name"], release["version"])
         if key not in rows:
-            rows[key] = row(release)
+            rows[key] = row(release, raw)
             added.append(release["tag"])
-    (root / REGISTER).parent.mkdir(parents=True, exist_ok=True)
-    header = HEADER.replace("{licence}", catalogue(root).licence("documents"))
-    (root / REGISTER).write_text(header + "\n".join(rows[key] for key in sorted(rows, key=version_key)) + "\n", encoding="utf-8", newline="\n")
+    (root / register).parent.mkdir(parents=True, exist_ok=True)
+    (root / register).write_text(header + "\n".join(rows[key] for key in sorted(rows, key=version_key)) + "\n", encoding="utf-8", newline="\n")
     return added
 
 
 def check(root: Path) -> list[str]:
     rows = listed(root)
+    register = catalogue(root).register()[0].as_posix()
     tags = set(git_lines(root, "tag", "--list"))
     problems = []
     for release in releases(root):
         if (release["name"], release["version"]) not in rows:
-            problems.append(f"{release['marker']}: {release['tag']} has no row in {REGISTER}, run: mise run build:ontology-releases")
+            problems.append(f"{release['marker']}: {release['tag']} has no row in {register}, run: mise run build:ontology-releases")
         elif release["tag"] in tags and release["marker_text"] not in (git_show(root, release["tag"], release["marker"]) or ""):
             problems.append(f"tag {release['tag']} names a commit where {release['marker']} does not hold {release['marker_text']}")
     return problems
@@ -208,19 +210,24 @@ def notice(tags: list[str]) -> str:
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=["write", "check"])
-    parser.add_argument("--root", default=str(ROOT))
+    parser.add_argument("--root", help="repository root (default: the one the catalogue reader finds)")
     args = parser.parse_args(argv)
-    root = Path(args.root).resolve()
-    if args.command == "write":
-        added = write(root)
-        print(f"{REGISTER}: {len(added)} release row(s) added")
-        problems = []
-    else:
-        problems = check(root)
-        for problem in problems:
-            print(f"UNRELEASED {problem}", file=sys.stderr)
-        if not problems:
-            print(f"{REGISTER}: every current ontology version is listed")
+    try:
+        root = lattice_repo_catalogue.find_root(args.root)
+        register = catalogue(root).register()[0].as_posix()
+        if args.command == "write":
+            added = write(root)
+            print(f"{register}: {len(added)} release row(s) added")
+            problems = []
+        else:
+            problems = check(root)
+            for problem in problems:
+                print(f"UNRELEASED {problem}", file=sys.stderr)
+            if not problems:
+                print(f"{register}: every current ontology version is listed")
+    except lattice_repo_catalogue.CatalogueError as error:
+        print(f"CATALOGUE {error}", file=sys.stderr)
+        return 1
     tags = pending_tags(root)
     if tags:
         print(notice(tags))

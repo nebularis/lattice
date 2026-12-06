@@ -11,9 +11,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import lattice_repo_catalogue  # noqa: E402
-from ontology_releases import REGISTER, check, pending_tags, write  # noqa: E402
+import ontology_releases  # noqa: E402
+from ontology_releases import check, pending_tags, write  # noqa: E402
 from ontology_version_check import check_artefacts, check_unversioned  # noqa: E402
 from test_ontology_version_check import document, git, repo, write as write_file  # noqa: E402,F401
+
+# A root with no catalogue of its own reads the one the reader finds, LATTICE's.
+REGISTER = lattice_repo_catalogue.load(Path(__file__).resolve().parent.parent).register()[0]
 
 
 def test_release_names_drop_known_prefixes() -> None:
@@ -62,3 +66,30 @@ def test_artefact_change_needs_its_version_file_bumped(repo: Path) -> None:
     assert len(check_artefacts(repo, "HEAD")) == 1
     write_file(repo, "ontology/layer/shapes/.version", "0.1.1\n")
     assert check_artefacts(repo, "HEAD") == [] and check_unversioned(repo) == []
+
+
+# ---- OD-RC4e: the register's path and address come from the root's catalogue ----------------------------------
+
+FENCE = "```"
+OWN = ('[conventions.licences]\ndata = "Apache-2.0"\ndocuments = "CC-BY-4.0"\n'
+       '[conventions.register]\npath = "releases/register.md"\nraw = "https://example.org/raw/{tag}/{path}"\n')
+
+
+def test_rc4e_the_register_is_written_where_the_catalogue_says_with_its_address(repo: Path) -> None:
+    write_file(repo, "repository-catalogue.md", f"{FENCE}toml repository-catalogue\n{OWN}{FENCE}\n")
+    assert ontology_releases.main(["write", "--root", str(repo)]) == 0
+    text = (repo / "releases/register.md").read_text(encoding="utf-8")
+    assert "SPDX-License-Identifier: CC-BY-4.0" in text
+    assert "(https://example.org/raw/doc-v0.1.0/ontology/layer/spec/layer.ttl)" in text
+    assert not (repo / REGISTER).exists()
+    assert ontology_releases.main(["check", "--root", str(repo)]) == 0
+
+
+def test_rc4e_with_no_register_table_write_and_check_end_in_one_line_naming_it(repo: Path, capsys) -> None:
+    write_file(repo, "repository-catalogue.md", f"{FENCE}toml repository-catalogue\n{OWN.split('[conventions.register]')[0]}{FENCE}\n")
+    for command in ("write", "check"):
+        assert ontology_releases.main([command, "--root", str(repo)]) == 1
+        err = capsys.readouterr().err
+        assert err.startswith("CATALOGUE no release register: state path and raw under [conventions.register] in ")
+        assert err.count("\n") == 1 and "repository-catalogue.md" in err
+    assert [p.name for p in repo.rglob("*.md")] == ["repository-catalogue.md"]

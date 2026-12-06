@@ -278,13 +278,7 @@ compares it with the expected output, up to the names of generated nodes.
 
 ## `tools/ontology_catalog.py` — import resolution
 
-Generates `ontology/catalog-v001.xml` and the stub catalogs in every `spec/`
-and `vocab/` directory, checks that every `owl:imports` target under
-`ontology/` resolves, and loads an import closure into `rdflib` through a
-catalog chain ([ADR-A88](../docs/architecture/decisions/ADR-A88-ontology-import-resolution-for-consumers.md)).
-`check:ontology-catalog` first runs every `tools/test_*.py`. Pre-existing
-defects are listed in `KNOWN_DEFECTS` and reported without failing. The check fails once a listed defect is fixed, so the entry is
-removed in the same change.
+Generates `ontology/catalog-v001.xml` and the stub catalogs in every `spec/` and `vocab/` directory, checks that every `owl:imports` target under `ontology/` resolves, and loads an import closure into `rdflib` through a catalog chain ([ADR-A88](../docs/architecture/decisions/ADR-A88-ontology-import-resolution-for-consumers.md)). `--root` defaults to the root the catalogue reader finds from the working directory. `check:ontology-catalog` first runs every `tools/test_*.py`.
 
 ```bash
 mise run build:ontology-catalog
@@ -307,12 +301,7 @@ mise run check:ontology-versioning
 
 ## `tools/ontology_releases.py` — release register
 
-Keeps [docs/architecture/ontology-releases.md](../docs/architecture/ontology-releases.md):
-one row per released version of an ontology document or artefact directory,
-with its tag `<name>-vX.Y.Z` and raw links to its files at that tag.
-`write` adds rows for unreleased current versions. `check` fails for a current
-version with no row, or a tag naming a commit with another version. Both list
-the tags a person still has to create.
+Keeps the release register, [docs/architecture/ontology-releases.md](../docs/architecture/ontology-releases.md) in LATTICE, at the path and with the raw address `[conventions.register]` in the root's repository catalogue states: one row per released version of an ontology document or artefact directory, with its tag `<name>-vX.Y.Z` and raw links to its files at that tag. `write` adds rows for unreleased current versions. `check` fails for a current version with no row, or a tag naming a commit with another version. Both list the tags a person still has to create. `--root` defaults to the root the catalogue reader finds from the working directory, and `extract_bumped.py` passes the root it found to this tool and to `ontology_catalog.py`.
 
 ```bash
 mise run build:ontology-releases

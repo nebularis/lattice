@@ -97,3 +97,10 @@ def test_increment_and_new_version_exclude_each_other_and_so_do_the_shapes_flags
     for argv in (["--increment", "minor", "--new-version", "1.0.0"], ["--increment", "minor", "--with-shapes", "--only-shapes"], []):
         with pytest.raises(SystemExit):
             bv.main(argv)
+
+
+def test_rc4e_extract_bumped_passes_its_root_to_the_catalog_and_the_register(tmp_path: Path) -> None:
+    import extract_bumped
+    commands = extract_bumped.write_args(tmp_path)
+    assert [Path(args[0]).name for args in commands] == ["ontology_catalog.py", "ontology_releases.py"]
+    assert all(args[1:] == ["--root", str(tmp_path), "write"] for args in commands)

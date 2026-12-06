@@ -30,6 +30,11 @@ def extract_args(root: Path, readme: str, module: str) -> list[str]:
     return args
 
 
+def write_args(root: Path) -> list[list[str]]:
+    """The commands that regenerate the XML catalogs and the release register inside ``root``."""
+    return [[str(TOOLS / tool), "--root", str(root), "write"] for tool in ("ontology_catalog.py", "ontology_releases.py")]
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     sys.path.insert(0, str(TOOLS))
@@ -50,8 +55,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if subprocess.run([sys.executable, *extract_args(root, readme, module)], cwd=root).returncode:
             print(f"BUMP {readme} did not extract. Its version IRIs are bumped, and its generated files are not", file=sys.stderr)
             return 1
-    for command in (["ontology_catalog.py", "write"], ["ontology_releases.py", "write"]):
-        subprocess.run([sys.executable, str(TOOLS / command[0]), *command[1:]], cwd=root, check=True)
+    for args in write_args(root):
+        if subprocess.run([sys.executable, *args], cwd=root).returncode:
+            print(f"BUMP {Path(args[0]).name} did not write. The READMEs are bumped and extracted, and what it writes is not up to date", file=sys.stderr)
+            return 1
     print("done. Read the lines above, run `mise run check:ontology-versioning -- --base-ref main` and `mise run check`, "
           "and list the tags `build:ontology-releases` added for the maintainer", file=sys.stderr)
     return 0

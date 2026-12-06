@@ -614,3 +614,35 @@ def test_rc4d_05_a_link_fills_the_template_with_and_without_a_tag(tmp_path: Path
     branch = rc.load(_tree(tmp_path / "branch", extra_root='[conventions.links]\nblob = "https://example.org/r/blob/main/{path}"\n'))
     assert "{tag}" not in branch.blob
     assert branch.link(None, "ontology/alpha/README.md") == "https://example.org/r/blob/main/ontology/alpha/README.md"
+
+
+# ---- OD-RC4e: the release register's path and address ----------------------------------------------------------
+
+REGISTER = '[conventions.register]\npath = "releases.md"\nraw = "https://example.org/r/raw/{tag}/{path}"\n'
+
+
+def test_rc4e_01_lattice_states_its_register_and_a_project_its_own(tmp_path: Path) -> None:
+    assert rc.load(ROOT).register() == (Path("docs/architecture/ontology-releases.md"),
+                                        "https://raw.githubusercontent.com/nebularis/lattice/refs/tags/{tag}/{path}")
+    assert rc.load(_tree(tmp_path, extra_root=REGISTER)).register() == (Path("releases.md"), "https://example.org/r/raw/{tag}/{path}")
+
+
+@pytest.mark.parametrize("extra,message", [
+    ('[conventions.register]\npath = "releases.md"\n', "holds exactly path and raw"),
+    (REGISTER + 'blob = "x"\n', "holds exactly path and raw"),
+    (REGISTER.replace('"releases.md"', '"releases.txt"'), "must be a relative .md path inside the root"),
+    (REGISTER.replace('"releases.md"', '"/releases.md"'), "must be a relative .md path inside the root"),
+    (REGISTER.replace('"releases.md"', '"../releases.md"'), "must be a relative .md path inside the root"),
+    (REGISTER.replace('"releases.md"', "3"), "must be a relative .md path inside the root"),
+    (REGISTER.replace("{tag}/", ""), "must be a string holding {tag} and {path}"),
+    (REGISTER.replace("/{path}", ""), "must be a string holding {tag} and {path}"),
+    (REGISTER.replace("raw/{tag}", "{owner}/{tag}"), "raw holds {owner}"),
+])
+def test_rc4e_02_a_malformed_register_table_is_refused(tmp_path: Path, extra: str, message: str) -> None:
+    with pytest.raises(rc.CatalogueError, match=re.escape(message)):
+        rc.load(_tree(tmp_path, extra_root=extra))
+
+
+def test_rc4e_03_with_no_register_table_the_register_is_refused_naming_the_table_and_the_file(tmp_path: Path) -> None:
+    with pytest.raises(rc.CatalogueError, match=r"no release register: state path and raw under \[conventions.register\] in .*repository-catalogue.md"):
+        rc.load(_tree(tmp_path)).register()

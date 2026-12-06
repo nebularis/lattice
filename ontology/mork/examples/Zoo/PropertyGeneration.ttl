@@ -10,7 +10,7 @@
 
 <http://www.nebularis.org/ontologies/Zoo/PropertyGeneration> rdf:type owl:Ontology ;
                                 owl:imports <http://www.w3.org/2004/02/skos/core> ;
-                                owl:imports <http://www.nebularis.org/ontologies/Mork#> .
+                                owl:imports <http://www.nebularis.org/ontologies/Mork> .
 
 # This file is part of the Mork ontology, which provides a framework for defining mappings
 # between concepts in different ontologies, particularly for generating properties and classes

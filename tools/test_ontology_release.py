@@ -29,6 +29,7 @@ def catalogue(version: str = "0.2.0", kinds: str = '["substrate"]') -> str:
             f'[conventions.kinds]\nsubstrate = "a layer"\napplied = "a domain module"\n'
             f'[conventions.release]\nversion = "{version}"\nkinds = {kinds}\n'
             f'[conventions.licences]\ndata = "MPL-2.0"\ndocuments = "CC-BY-SA-4.0"\n'
+            f'[conventions.register]\npath = "releases.md"\nraw = "https://example.org/raw/{{tag}}/{{path}}"\n'
             f'[catalogue]\nschema = 1\nmodules = ["alpha", "beta"]\n{FENCE}\n')
 
 
@@ -117,7 +118,7 @@ def test_ver1_t4_prepare_moves_every_reference_in_one_substitution(repo: Path) -
 def test_ver1_t5_the_register_lists_the_release_once_and_non_members_by_document(repo: Path) -> None:
     ontology_release.prepare(repo, "0.2.0")
     ontology_releases.write(repo)
-    rows = (repo / ontology_releases.REGISTER).read_text(encoding="utf-8")
+    rows = (repo / "releases.md").read_text(encoding="utf-8")
     assert "| ontologies | 0.2.0 | ontologies-v0.2.0 | none | " in rows
     assert "alpha-spec-alpha-v0.2.0.ttl" in rows and "alpha-shapes-structural-v0.2.0.ttl" in rows
     assert "| lattice-beta | 0.3.0 | lattice-beta-v0.3.0 |" in rows and "| lattice-alpha | " not in rows
