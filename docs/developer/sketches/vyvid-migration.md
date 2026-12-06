@@ -118,9 +118,9 @@ Needed now: the binding, the switch of the tasks and the hooks, the extractor fo
 
 ## 6. Questions, answered
 
-- **VM-Q1. Where the binding lives.** A `vyvid.toml` in the repository travels with every checkout and worktree and is public, and runs nothing until each person trusts it. A user-configuration entry is one person's and binds by remote. Answered 2026-11-05, both, the file for what is public and the entry for the paths only one machine knows, now ADR-A152.
+- **VM-Q1. Where the binding lives.** A `vyvid.toml` in the repository travels with every checkout and worktree and is public, and runs nothing until each person trusts it. A user-configuration entry is one person's and binds by remote. Answered 2026-11-05, both, now ADR-A152, the file for what is public and the entry for the paths only one machine knows.
 - **VM-Q2. When.** The moves rewrite how every branch's mentions resolve. Answered 2026-11-05, all of it now, with LATTICE paused, every other branch waiting until the unit merges.
-- **VM-Q3. The dependency.** LATTICE's checks come to need `vyd` installed. Answered 2026-11-05, a `uv` tool pinned to Вивід `v0.2.2` in `mise.toml`, installed by `bootstrap`, now ADR-A152. Where it is missing or fails, a hook or task skips with a message and never blocks a commit, since Windows is proven after the switch.
+- **VM-Q3. The dependency.** LATTICE's checks come to need `vyd` installed. Answered 2026-11-05, a `uv` tool pinned to Вивід `v0.2.2` in `mise.toml`, installed by `bootstrap`. Where it is missing or fails, a hook or task skips with a message and never blocks a commit, since Windows is proven after the switch, now PRI-79.
 - **VM-Q4. What of `check:knowledge` stays.** Answered 2026-11-05, as leaned, the table of §2, and two conditions. `check:knowledge` must prove the whole knowledge base consistent, and every one of LATTICE's knowledge tests must pass against Вивід before any is deleted, now ADR-A152.
 - **VM-Q5. The work board and INDEX.md.** Answered 2026-11-05, no loss of function. The board moves to Вивід, INDEX.md stays the generated register, written by `vyd work build` through the same task names, and the old tools go once `vyd board`, `vyd work` and `vyd here` replace them.
 - **VM-Q6. The private rules.** Answered 2026-11-05, later, after this move.
