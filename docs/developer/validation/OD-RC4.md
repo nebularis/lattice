@@ -58,7 +58,11 @@ A copy of Open CBAA's `ontology/` directory, with a catalogue written for its fo
 | `mise run check:catalogue` | 22 modules and 19 tool packages agree, 9 known files |
 | `mise run check:hooks` | 56 passed |
 | the extractor with `--check` over all 22 modules of LATTICE's catalogue | none refused |
-| `mise run check:literate-outside-checkout` | RESULT-OUTSIDE |
+| `mise run check:literate-outside-checkout` | 13 passed |
+
+## An earlier test changed
+
+`test_rc4e_06` (OD-RC4e) extracted a README beside a catalogue that listed no module, under a name the catalogue did not hold. That input is now refused before the block is read, so the test's fixture became a listed module with the same block, and it asserts the same refusal, naming `[conventions.formal]` and the block's line, which is now line 10. Nothing it held is loosened.
 
 ## Deliberately not covered
 

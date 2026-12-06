@@ -682,12 +682,12 @@ def test_rc4e_05_a_malformed_formal_table_is_refused(tmp_path: Path, table: str)
 
 
 def test_rc4e_06_a_block_with_no_formal_root_is_refused_naming_the_table(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    (tmp_path / rc.CATALOGUE_FILE).write_text(f'{FENCE}toml repository-catalogue\n[conventions.licences]\ndata = "MIT"\ndocuments = "MIT"\n{FENCE}\n', encoding="utf-8", newline="\n")
-    readme = tmp_path / "README.md"
-    readme.write_text(f"{FENCE}isabelle-spec\ndefinition one :: nat where \"one = 1\"\n{FENCE}\n", encoding="utf-8", newline="\n")
-    assert literate_extract.main([str(readme), "--layer", "x", "--root", str(tmp_path), "--check"]) == 1
+    _tree(tmp_path, extra_root='[conventions.licences]\ndata = "MIT"\ndocuments = "MIT"')  # the README is a listed module's, as OD-RC4 requires
+    readme = tmp_path / "ontology" / "alpha" / "README.md"
+    readme.write_text(readme.read_text(encoding="utf-8") + f"\n{FENCE}isabelle-spec\ndefinition one :: nat where \"one = 1\"\n{FENCE}\n", encoding="utf-8", newline="\n")
+    assert literate_extract.main([str(readme), "--layer", "alpha", "--root", str(tmp_path), "--check"]) == 1
     err = capsys.readouterr().err
-    assert "AUTHORING" in err and "line 1" in err and "[conventions.formal]" in err
+    assert "AUTHORING" in err and "line 10" in err and "[conventions.formal]" in err
 
 
 def test_a_load_is_kept_until_a_file_it_read_changes_and_a_failed_load_is_never_kept(tmp_path: Path) -> None:

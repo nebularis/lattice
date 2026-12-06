@@ -865,9 +865,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         above = lattice_repo_catalogue.root_above(readme_path)
         catalogue = lattice_repo_catalogue.load(above)
+        licence = catalogue.licence("data")
         # A README under a catalogue is held to its entry there. One with no catalogue above it has no entry.
         module = catalogue.module(args.layer) if above is not None else None
-        licence = catalogue.licence("data")
         shapes = contract_shapes(result.blocks, args.layer, readme_path, catalogue)
         proofs_root = Path(args.proofs_root) if args.proofs_root else catalogue.formal("proofs")
         reference_root = Path(args.reference_root) if args.reference_root else catalogue.formal("reference")
