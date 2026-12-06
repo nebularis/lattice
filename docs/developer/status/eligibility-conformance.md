@@ -3,7 +3,7 @@
 # An Eligibility conformance corpus another implementation runs as data - Status
 
 **Unit ID:** `eligibility-conformance`
-**Status:** building 2026-12-06
+**Status:** built 2026-12-06
 **Last updated:** 2026-12-06
 **Plan:** [eligibility-conformance.md](../plans/eligibility-conformance.md)
 **Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
@@ -12,7 +12,7 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** the maintainer's review of ECC-1d, ECC-1e and ECC-1f, then ECC-1g, which measures the two forms ECC-Q17 keeps for a walk above 100 exceptions. How the store SPI sends a query stays open in PDD-27. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison.
+**Next action:** the maintainer's review of ECC-1d, ECC-1e and ECC-1f, and of ECC-1g, and the maintainer's answers to ECC-Q17, where we now lean to the closure among members, and ECC-Q18, where that closure lives. How the store SPI sends a query stays open in PDD-27. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison.
 
 ## Slices
 
@@ -25,7 +25,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | built 2026-12-05, building 2026-12-05 |  |
 | ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | built 2026-12-06, building 2026-12-06 |  |
 | ECC-1f | the cost of long exception lists on four engines, and how the store SPI sends a query | built 2026-12-06, building 2026-12-06 |  |
-| ECC-1g | the two forms ECC-Q17 keeps, an unrolled walk among members and Surface's closure, measured against the `NOT IN` list on four engines | building 2026-12-06 |  |
+| ECC-1g | the two forms ECC-Q17 keeps, an unrolled walk among members and Surface's closure, measured against the `NOT IN` list on four engines | built 2026-12-06, building 2026-12-06 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -62,3 +62,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-06: ECC-1f committed. The maintainer decided that the plan switches form above 100 exceptions rather than warning, recorded in PDD-27, and ECC-Q17 puts the forms. MEC-121 records the walk kept among members, and the triple-stores domain gains TSD-141 and TSD-142, so the index answers a question about restricting a path to a set's members.
 - 2026-12-06: the maintainer ruled out (b) of ECC-Q17 and asked that (a) and (c) both be measured, which is ECC-1g. Surface's index contracts already derive a closure over `skos:broader` within a population and recompute it when the scheme's membership changes.
 - 2026-12-06: ECC-1g marked building at the maintainer's word.
+- 2026-12-06: ECC-1g built. The closure among members was right on every engine, and its time did not move with the exceptions, faster than the list on rdflib and Jena from about 1,200. The unrolled walk was slower than the closure where it was right, did not answer on dotNetRDF, and was wrong on rdflib, which drops an `OPTIONAL` match of a sub-select filtered on an outer variable (TSD-143). ECC-Q18 asks where the closure lives, and TD-276 records that Surface's rule form of a closure ignores its scope.

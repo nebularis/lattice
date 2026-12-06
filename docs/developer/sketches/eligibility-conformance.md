@@ -225,6 +225,29 @@ Every engine parsed every query and gave the walk among members on every candida
 
 The maintainer ruled out (b) on 2026-12-06 and asked that (a) and (c) both be measured. Our first leaning to (a) undervalued (c). Its write is SPARQL Update or the Graph Store Protocol, both Core, so it is no portability problem. Keeping it in step with the vocabulary is what Surface's index contracts already do, since `srf:ClosureRelation` with `srf:closureBasis skos:broader` relates a carrier to every ancestor of its value, `srf:closureScope` keeps the closure inside a population boundary, the generator discharges well-foundedness, and the section on maintenance says a change to the bound scheme's membership recomputes the closure. Its triples, members times their ancestors among members, are stored once for a version of the scheme, about 25,000 for a vocabulary of 6,000 concepts four deep, where (a) stores nothing and sends `d²` patterns a concept with every query, so the two costs fall on different axes and neither is worse outright. What (c) still costs is a staleness window, since `surface.maintenance` refuses an index contract and such a contract is rebuilt by a job (TD-138), a closure per version of the scheme where a binding resolves by time and scope, and a conformance case that must carry the closure or have the runner derive it. Whether `srf:closureScope` keeps the walk among members as L9 needs, or only trims its ends, is read from the generator in ECC-1g before anything is measured.
 
+**Measured 2026-12-06, ECC-1g.** The same tree as ECC-1f, 9,000 members seven deep, with 0 to 6,266 exceptions, each form decided on every member and compared with the walk among members. (c) was a graph of 63,413 closure triples among members, written beside the data in 0.02 to 0.5 seconds of Python, and read with one triple pattern a concept. (a) was first an `EXISTS` a candidate holding the unrolled chains, which did not answer in 90 seconds on Oxigraph whether its target was filtered, bound by `VALUES` or written as a constant, and was then a sub-select that walks down from the concepts once, joined to each candidate in an `OPTIONAL`.
+
+| Exceptions | Query, `NOT IN` / (a) / (c) | `NOT IN`, rdflib / Oxigraph / Jena / dotNetRDF | (a) | (c) |
+|---|---|---|---|---|
+| 0 | 1 / 28 / 1 KB | 2.8 / 0.15 / 1.7 / 1.4 s | not run on rdflib / 1.7 / 4.6 s / over 300 s | 2.6 / 0.38 / 2.2 / 1.8 s |
+| 1,238 | 114 / 28 / 1 KB | 7.1 / 0.17 / 2.4 / 1.3 s | the same | 2.6 / 0.35 / 2.1 / 1.6 s |
+| 3,197 | 292 / 28 / 1 KB | 14.2 / 0.24 / 3.7 / 1.4 s | the same | 2.6 / 0.33 / 2.0 / 1.7 s |
+| 6,266 | 571 / 28 / 1 KB | 25.0 / 0.49 / 8.2 / 2.0 s | the same | 2.7 / 0.34 / 2.1 / 1.8 s |
+
+(c) was right on every member on every engine, and its time does not move with the exceptions. On rdflib and Jena it is faster than the list from about 1,200 exceptions, and on Oxigraph and dotNetRDF it costs about what the plain walk does. (a) was right on Oxigraph and Jena and slower than (c) on both. On dotNetRDF it did not answer in 300 seconds, and on rdflib it was wrong in every small case, since rdflib drops an `OPTIONAL` match of a sub-select filtered on an outer variable (TSD-143), and its run on the large tree was stopped after nine hours. A form of (a) that every engine evaluates well may exist, but none of three did, so (a) has no standing over (c).
+
+Our leaning is now (c), the closure among members, for a walk above 100 exceptions, with the `NOT IN` list kept below. ECC-Q18 asks how before a slice builds it.
+
+**ECC-Q18. Where the closure among members lives, and what it relates.** Surface's index contract already derives a closure within a scope, discharges well-foundedness and recomputes the closure when the scheme's membership changes, but it relates a record to its value's ancestors, its rule form ignores the scope (TD-276), and its maintenance refuses an index contract, so it is rebuilt by a job (TD-138).
+
+| Option | Triples | Consequences |
+|---|---|---|
+| (a) a Surface index contract over the records, as it stands | records times their value's ancestors, moving with every record | no new mechanism. A write of a record writes its closure, the rule form must be fixed first, and a conformance case carries the contract |
+| (b) a closure of the scheme itself, concept to ancestor among members, derived by Surface with a population of the scheme's members as its carrier | members times their ancestors, 63,413 for the measured tree, moving only with the scheme | one closure for every condition over the scheme, read by one triple pattern. Surface gains a carrier that is the population itself, and the same staleness and rule-form debts |
+| (c) the same closure, written by Eligibility's own generated write path when a scheme version is bound | as (b) | no dependency of Eligibility on Surface, and a second mechanism beside Surface's for the same derivation |
+
+Our leaning is (b), since it is the cost measured, moves only with the vocabulary, and keeps one mechanism for a derived closure. A conformance case then carries the scheme and the runner derives the closure, so a case stays data another implementation reads.
+
 **ECC-Q13. Whether a condition with exclusions only and no scheme contract is well formed.** The plan module refuses it, the reference evaluator admits every candidate not excluded, and the README describes the refusal only for hierarchical conditions.
 
 | Option | Consequences |
