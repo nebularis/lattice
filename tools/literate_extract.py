@@ -863,7 +863,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"LAYOUT {readme_path}: {message}", file=sys.stderr)
         return 1
     try:
-        catalogue = lattice_repo_catalogue.load(lattice_repo_catalogue.root_above(readme_path))
+        above = lattice_repo_catalogue.root_above(readme_path)
+        catalogue = lattice_repo_catalogue.load(above)
+        # A README under a catalogue is held to its entry there. One with no catalogue above it has no entry.
+        module = catalogue.module(args.layer) if above is not None else None
         licence = catalogue.licence("data")
         shapes = contract_shapes(result.blocks, args.layer, readme_path, catalogue)
         proofs_root = Path(args.proofs_root) if args.proofs_root else catalogue.formal("proofs")
@@ -884,16 +887,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except AuthoringError as error:
         print(f"AUTHORING {readme_path}: {error}", file=sys.stderr)
         return 1
-    # A README under a catalogue is held to its entry there. One with no catalogue above it has no entry.
-    if lattice_repo_catalogue.root_above(readme_path) is not None:
-        try:
-            problems = entry_problems(outputs, catalogue.module(args.layer))
-        except lattice_repo_catalogue.CatalogueError as error:
-            problems = [str(error)]
-        for problem in problems:
-            print(f"CATALOGUE {readme_path}: {problem}", file=sys.stderr)
-        if problems:
-            return 1
+    problems = entry_problems(outputs, module) if module is not None else []
+    for problem in problems:
+        print(f"CATALOGUE {readme_path}: {problem}", file=sys.stderr)
+    if problems:
+        return 1
 
     root = Path(args.root)
     drifted: List[str] = []
