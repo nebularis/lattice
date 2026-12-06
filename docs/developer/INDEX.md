@@ -30,7 +30,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | documentation-link-repair | unit |  | planned |  | [plan](plans/documentation-link-repair.md), [status](status/documentation-link-repair.md) |
 | dotnet-services | multi-slice unit in phases | DN | built 2026-12-04 | DN-0 | [plan](plans/dotnet-services.md), [status](status/dotnet-services.md), 2 Validation Packs |
 | eligibility-compiler | unit |  | built 2026-09-25 |  | [plan](plans/eligibility-compiler.md), [status](status/eligibility-compiler.md) |
-| eligibility-conformance | multi-slice unit | ECC | built 2026-12-06 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 5 Validation Packs |
+| eligibility-conformance | multi-slice unit | ECC | building 2026-12-06 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 5 Validation Packs |
 | ensemble | unit | ES | briefed | ES-0 | [plan](plans/ensemble.md), [status](status/ensemble.md), 2 Validation Packs |
 | formal-methods-track-b | phase | FMB | building 2026-10-09 | FMB-1 | [plan](plans/formal-methods-track-b.md), [status](status/formal-methods-track-b.md) |
 | formal-methods-track-c | phase | FMC | built 2026-10-27 | FMC-1 | [plan](plans/formal-methods-track-c.md), [status](status/formal-methods-track-c.md), 1 Validation Packs |
@@ -285,6 +285,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | ECC-1d | Eligibility's semantic laws for the meaning its README states only in prose, e1, e2 and e4 naming them, and the coverage check both ways | eligibility-conformance | built 2026-12-06 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | eligibility-conformance | built 2026-12-05 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | eligibility-conformance | built 2026-12-06 |  | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-1f | the cost of long exception lists on four engines, and how the store SPI sends a query | eligibility-conformance | building 2026-12-06 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3a | hand cases for admission profiles | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3b | hand cases for evidence bindings and their steps | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |

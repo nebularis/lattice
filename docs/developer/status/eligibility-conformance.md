@@ -3,7 +3,7 @@
 # An Eligibility conformance corpus another implementation runs as data - Status
 
 **Unit ID:** `eligibility-conformance`
-**Status:** built 2026-12-06
+**Status:** building 2026-12-06
 **Last updated:** 2026-12-05
 **Plan:** [eligibility-conformance.md](../plans/eligibility-conformance.md)
 **Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
@@ -24,6 +24,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1d | Eligibility's semantic laws for the meaning its README states only in prose, e1, e2 and e4 naming them, and the coverage check both ways | built 2026-12-06, building 2026-12-06 |  |
 | ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | built 2026-12-05, building 2026-12-05 |  |
 | ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | built 2026-12-06, building 2026-12-06 |  |
+| ECC-1f | the cost of long exception lists on four engines, and how the store SPI sends a query | building 2026-12-06 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -55,3 +56,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-06: ECC-1b and ECC-1c moved to built 2026-12-05 on the board, which their commits had left at building.
 - 2026-12-06: ECC-1e built. Option (d) of ECC-Q12 measured on rdflib, Oxigraph, Jena and dotNetRDF, right on every candidate, the plain walk wrong wherever a link runs through a non-member, and no engine wrong on a cycle through one. The plan lists the exceptions of both walks and warns above 100. The plan refuses a cycle only for hierarchical match. The reference evaluator refuses exclusions only with no contract (L19) and a cyclic hierarchical scheme. L19 to L21, the order of reasons and cases e5 to e10 added. TD-275 records the set comparison's walk.
 - 2026-12-06: ECC-1d built. L22 to L25 state match by equality, interval containment, composition and an absent candidate. e1, e2 and e4 name their laws, and the corpus check fails a semantic law with no case unless a planned slice is named for it, L15 to L17 for ECC-3c and L18 for ECC-3d.
+- 2026-12-06: ECC-1d and ECC-1e committed. ECC-1f marked building at the maintainer's word, a short measurement of exception lists near 100 KB of query text on rdflib, Oxigraph, Jena and dotNetRDF, and a read of how the store SPI sends a query, whose findings may steer the SPI's design.
