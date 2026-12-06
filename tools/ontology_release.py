@@ -45,7 +45,7 @@ def member_bases(root: Path, members: list[str]) -> set[str]:
     bases = set()
     for path in find_in_scope_ttl_files(root):
         relative = path.relative_to(root).as_posix()
-        if is_member(relative, members) and requires_version_iri(Path(relative)):
+        if is_member(relative, members) and requires_version_iri(Path(relative), root):
             bases |= {iri.rpartition("/")[0] for iri in extract_version_iris(path.read_text(encoding="utf-8"))}
     return bases
 

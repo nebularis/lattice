@@ -115,7 +115,7 @@ def releases(root: Path) -> list[dict]:
                       "tag": f"{RELEASE_NAME}-v{version}", "files": files})
     for path in find_in_scope_ttl_files(root):
         relative = path.relative_to(root).as_posix()
-        if not requires_version_iri(Path(relative)) or is_member(relative, members):
+        if not requires_version_iri(Path(relative), root) or is_member(relative, members):
             continue
         for version_iri in sorted(extract_version_iris(path.read_text(encoding="utf-8"))):
             name, version = names.release_name(version_iri)

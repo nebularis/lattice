@@ -148,7 +148,7 @@ def stub_directories(root: Path) -> list[Path]:
     directories = {
         path.parent.relative_to(root)
         for path in ontology_files(root)
-        if requires_version_iri(path.relative_to(root))
+        if requires_version_iri(path.relative_to(root), root)
     }
     return sorted(directories)
 

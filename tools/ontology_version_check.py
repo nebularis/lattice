@@ -45,16 +45,15 @@ from typing import Optional, Set
 
 import lattice_repo_catalogue
 
-CATALOGUE = lattice_repo_catalogue.load()
-ROOT = CATALOGUE.root
 ONTOLOGY_ROOT = "ontology"
 
 VERSION_IRI_RE = re.compile(r"owl:versionIRI\s+<([^>]+)>")
 ONTOLOGY_MARKER_RE = re.compile(r"\bowl:Ontology\b")
-# Which documents carry an owl:versionIRI, and which directories a .version file, are the
-# repository catalogue's conventions (ADR-A121).
-VERSIONED_DIRECTORIES = frozenset(CATALOGUE.conventions["versioned"])
-ARTEFACT_DIRECTORIES = tuple(CATALOGUE.conventions["artefact-directories"])
+# Which documents carry an owl:versionIRI, and which directories a .version file, are conventions of the
+# catalogue of the root being checked (ADR-A121). A root with no catalogue, or one that leaves a key out,
+# gets the directories of the one README layout (ADR-A126).
+DEFAULT_VERSIONED = ("spec", "vocab")
+DEFAULT_ARTEFACTS = ("shapes", "projection")
 VERSION_FILE = ".version"
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
@@ -111,6 +110,13 @@ def extract_version_iris(text: str) -> Set[str]:
 RELEASE_DIRECTORIES = ("spec", "vocab", "shapes", "projection")
 
 
+def conventions(root: Path) -> tuple[frozenset[str], tuple[str, ...]]:
+    """The versioned directories and the artefact directories of ``root``, from its own catalogue and never from
+    the one above the working directory. The reader keeps a loaded catalogue, so this is asked for each file."""
+    stated = lattice_repo_catalogue.load(root).conventions if (root / lattice_repo_catalogue.CATALOGUE_FILE).is_file() else {}
+    return frozenset(stated.get("versioned", DEFAULT_VERSIONED)), tuple(stated.get("artefact-directories", DEFAULT_ARTEFACTS))
+
+
 def release(root: Path) -> tuple[Optional[str], list[str]]:
     """The release number and its members' directories, relative to the root, or (None, []) where the
     root has no catalogue or no release."""
@@ -146,7 +152,7 @@ def check_release(root: Path) -> list[str]:
     bases: Set[str] = set()
     for path in find_in_scope_ttl_files(root):
         relative = path.relative_to(root).as_posix()
-        if not (is_member(relative, members) and requires_version_iri(Path(relative))):
+        if not (is_member(relative, members) and requires_version_iri(Path(relative), root)):
             continue
         for iri in extract_version_iris(path.read_text(encoding="utf-8")):
             base, _, number = iri.rpartition("/")
@@ -182,10 +188,10 @@ def check_release_bumped(root: Path, base_ref: str) -> list[str]:
             f"but the release is still {version}. Run mise run release:prepare -- <next version>"]
 
 
-def requires_version_iri(relative: Path) -> bool:
-    """A document under a ``spec/`` or ``vocab/`` directory is a published
-    ontology document and must carry its own version IRI."""
-    return bool(VERSIONED_DIRECTORIES & set(relative.parts[:-1]))
+def requires_version_iri(relative: Path, root: Path) -> bool:
+    """A document under one of ``root``'s versioned directories, ``spec/`` or ``vocab/`` unless its catalogue says
+    otherwise, is a published ontology document and must carry its own version IRI."""
+    return bool(conventions(root)[0] & set(relative.parts[:-1]))
 
 
 def check_unversioned(root: Path) -> list[str]:
@@ -202,7 +208,7 @@ def check_unversioned(root: Path) -> list[str]:
             problems.append(f"{directory}/{VERSION_FILE}: missing, or not a semantic version X.Y.Z")
     for path in find_in_scope_ttl_files(root):
         relative = path.relative_to(root)
-        if not requires_version_iri(relative):
+        if not requires_version_iri(relative, root):
             continue
         if not extract_version_iris(path.read_text(encoding="utf-8")):
             problems.append(f"{relative.as_posix()}: declares owl:Ontology without owl:versionIRI")
@@ -222,7 +228,7 @@ def artefact_directories(root: Path) -> list[str]:
         parts = path.relative_to(root).parts
         if "spec" in parts[:-1]:
             layers.add("/".join(parts[: parts.index("spec")]))
-    return sorted(f"{layer}/{name}" for layer in layers for name in ARTEFACT_DIRECTORIES if (root / layer / name).is_dir())
+    return sorted(f"{layer}/{name}" for layer in layers for name in conventions(root)[1] if (root / layer / name).is_dir())
 
 
 def artefact_files(root: Path, directory: str) -> list[str]:
@@ -307,7 +313,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Flag ontology files whose content changed without a version bump"
     )
-    parser.add_argument("--root", default=str(ROOT), help="repository root (default: repo root)")
+    parser.add_argument("--root", default=None, help="repository root (default: the root the catalogue reader finds)")
     parser.add_argument(
         "--base-ref",
         default="HEAD",
@@ -315,7 +321,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    root = Path(args.root).resolve()
+    try:
+        root = lattice_repo_catalogue.find_root(args.root)
+        conventions(root)
+    except lattice_repo_catalogue.CatalogueError as error:
+        print(f"CATALOGUE {error}", file=sys.stderr)
+        return 1
     unbumped = check(root, args.base_ref) + check_artefacts(root, args.base_ref) + check_release_bumped(root, args.base_ref)
     unversioned = check_unversioned(root)
     released = check_release(root)

@@ -222,10 +222,24 @@ def test_rc2_t3_a_readme_needs_the_catalogue_only_for_a_shape_block_that_names_n
     assert "CATALOGUE" in capsys.readouterr().err
 
 
-def test_rc2_t4_the_versioning_check_reads_its_directories_from_the_conventions() -> None:
+def test_rc2_t4_the_versioning_check_reads_its_directories_from_the_conventions_of_the_root_it_checks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     conventions = rc.load(ROOT).conventions
-    assert ontology_version_check.VERSIONED_DIRECTORIES == frozenset(conventions["versioned"]) == {"spec", "vocab"}
-    assert ontology_version_check.ARTEFACT_DIRECTORIES == tuple(conventions["artefact-directories"]) == ("shapes", "projection")
+    assert ontology_version_check.conventions(ROOT) == (frozenset(conventions["versioned"]), tuple(conventions["artefact-directories"])) == ({"spec", "vocab"}, ("shapes", "projection"))
+    # A project's own catalogue decides for the project, wherever the tool is run from (OD-RC4g).
+    monkeypatch.chdir(ROOT)
+    assert ontology_version_check.conventions(tmp_path) == ({"spec", "vocab"}, ("shapes", "projection"))  # no catalogue, the README layout's
+    (tmp_path / rc.CATALOGUE_FILE).write_text(f'{FENCE}toml repository-catalogue\n[conventions]\nversioned = ["model"]\nartefact-directories = []\n{FENCE}\n', encoding="utf-8", newline="\n")
+    assert ontology_version_check.conventions(tmp_path) == ({"model"}, ())
+    assert ontology_version_check.requires_version_iri(Path("ontology/a/model/a.ttl"), tmp_path)
+    assert not ontology_version_check.requires_version_iri(Path("ontology/a/spec/a.ttl"), tmp_path)
+    assert ontology_version_check.requires_version_iri(Path("ontology/a/spec/a.ttl"), ROOT)
+
+
+def test_rc4g_the_versioning_check_imports_with_no_catalogue_above_the_working_directory(tmp_path: Path) -> None:
+    import subprocess
+    done = subprocess.run([sys.executable, "-c", "import ontology_version_check"], cwd=tmp_path, capture_output=True, text=True,
+                          env={k: v for k, v in __import__("os").environ.items() if k != "LATTICE_ROOT"} | {"PYTHONPATH": str(ROOT / "tools")})
+    assert done.returncode == 0, done.stderr
 
 
 def test_rc2_t5_the_freshness_check_extracts_with_the_contract_and_names_a_directory_with_no_readme() -> None:
