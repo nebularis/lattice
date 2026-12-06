@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-e5-ordinary elg:forProfile ex:profile-e5 ; elg:hasQuestion ex:question-e5-ordinary ; elg:decisionValue elg:Permitted .
+ex:decision-e5-excluded elg:forProfile ex:profile-e5 ; elg:hasQuestion ex:question-e5-excluded ; elg:decisionValue elg:Denied .
+ex:decision-e5-root elg:forProfile ex:profile-e5 ; elg:hasQuestion ex:question-e5-root ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:AboveExclusion .
+ex:decision-e5-below elg:forProfile ex:profile-e5 ; elg:hasQuestion ex:question-e5-below ; elg:decisionValue elg:Permitted .
+ex:decision-e5-above elg:forProfile ex:profile-e5 ; elg:hasQuestion ex:question-e5-above ; elg:decisionValue elg:Permitted .
+ex:decision-e5-detached elg:forProfile ex:profile-e5 ; elg:hasQuestion ex:question-e5-detached ; elg:decisionValue elg:Denied .
+ex:decision-e5-bridge-below elg:forProfile ex:profile-e5 ; elg:hasQuestion ex:question-e5-bridge-below ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .

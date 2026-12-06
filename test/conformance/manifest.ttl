@@ -9,12 +9,14 @@
 ex:eligibility-e1-undetermined a ecc:ConformanceCase ;
     rdfs:label "Eligibility E1 undetermined" ;
     ecc:usesProfile elg:E1 ;
+    ecc:tests elg:L24, elg:L25 ;
     ecc:caseFile "cases/eligibility-e1-undetermined.ttl" ;
     ecc:expectedFile "expected/eligibility-e1-undetermined.ttl" .
 
 ex:eligibility-e2-contained a ecc:ConformanceCase ;
     rdfs:label "Eligibility E2 contained" ;
     ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23, elg:L24 ;
     ecc:caseFile "cases/eligibility-e2-contained.ttl" ;
     ecc:expectedFile "expected/eligibility-e2-contained.ttl" .
 
@@ -28,6 +30,7 @@ ex:eligibility-e3-hierarchical-exclusion a ecc:ConformanceCase ;
 ex:eligibility-e4-any-sufficient a ecc:ConformanceCase ;
     rdfs:label "Eligibility any-sufficient profile" ;
     ecc:usesProfile elg:E4 ;
+    ecc:tests elg:L22, elg:L24 ;
     ecc:caseFile "cases/eligibility-e4-any-sufficient.ttl" ;
     ecc:expectedFile "expected/eligibility-e4-any-sufficient.ttl" .
 
@@ -57,3 +60,73 @@ ex:surface-clinical-crosswalk a ecc:ConformanceCase ;
     rdfs:label "Surface clinical crosswalk parity" ;
     ecc:surfaceContractFile "ontology/surface/examples/clinical-trial-crosswalk.ttl" ;
     ecc:surfaceContractKey "harmonised-site-category" .
+
+ex:eligibility-e5-stray-link a ecc:ConformanceCase ;
+    rdfs:label "Eligibility hierarchical match with links through a non-member" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L11 ;
+    ecc:caseFile "cases/eligibility-e5-stray-link.ttl" ;
+    ecc:expectedFile "expected/eligibility-e5-stray-link.ttl" .
+
+ex:eligibility-e6-exclusions-without-contract a ecc:ConformanceCase ;
+    rdfs:label "Eligibility exclusions only with no scheme contract" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L12, elg:L19 ;
+    ecc:caseFile "cases/eligibility-e6-exclusions-without-contract.ttl" ;
+    ecc:expectsRefusal elg:L19 .
+
+ex:eligibility-e7-exact-over-a-cycle a ecc:ConformanceCase ;
+    rdfs:label "Eligibility exact match with exclusions only over a scheme with a cycle" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L12 ;
+    ecc:caseFile "cases/eligibility-e7-exact-over-a-cycle.ttl" ;
+    ecc:expectedFile "expected/eligibility-e7-exact-over-a-cycle.ttl" .
+
+ex:eligibility-e7b-hierarchical-over-a-cycle a ecc:ConformanceCase ;
+    rdfs:label "Eligibility hierarchical match over a scheme with a cycle" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-e7b-hierarchical-over-a-cycle.ttl" ;
+    ecc:expectsRefusal elg:L9 .
+
+ex:eligibility-e8-order-of-reasons a ecc:ConformanceCase ;
+    rdfs:label "Eligibility order of the reasons for an Undetermined decision" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L14 ;
+    ecc:caseFile "cases/eligibility-e8-order-of-reasons.ttl" ;
+    ecc:expectedFile "expected/eligibility-e8-order-of-reasons.ttl" .
+
+ex:eligibility-e9a-candidate-kept a ecc:ConformanceCase ;
+    rdfs:label "Eligibility L20 pair, the candidate and its membership kept" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L20, elg:L9 ;
+    ecc:caseFile "cases/eligibility-e9a-candidate-kept.ttl" ;
+    ecc:expectedFile "expected/eligibility-e9a-candidate-kept.ttl" .
+
+ex:eligibility-e9b-candidate-removed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility L20 pair, the candidate removed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L20 ;
+    ecc:caseFile "cases/eligibility-e9b-candidate-removed.ttl" ;
+    ecc:expectedFile "expected/eligibility-e9b-candidate-removed.ttl" .
+
+ex:eligibility-e9c-membership-removed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility L20 pair, the membership removed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L20, elg:L9 ;
+    ecc:caseFile "cases/eligibility-e9c-membership-removed.ttl" ;
+    ecc:expectedFile "expected/eligibility-e9c-membership-removed.ttl" .
+
+ex:eligibility-e10a-link-kept a ecc:ConformanceCase ;
+    rdfs:label "Eligibility L21 pair, a link on no route kept" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L21, elg:L9, elg:L11 ;
+    ecc:caseFile "cases/eligibility-e10a-link-kept.ttl" ;
+    ecc:expectedFile "expected/eligibility-e10a-link-kept.ttl" .
+
+ex:eligibility-e10b-link-removed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility L21 pair, a link on no route removed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L21, elg:L9, elg:L11 ;
+    ecc:caseFile "cases/eligibility-e10b-link-removed.ttl" ;
+    ecc:expectedFile "expected/eligibility-e10b-link-removed.ttl" .

@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A link of the hierarchy relation through a concept outside the scheme places no member below or above
+# another (L9, L11). The exclusion is reached below through one such link and a candidate stands above it
+# through another, and a third link would place a member below the required concept. Each candidate is
+# decided as the members own links say, which a walk over the whole graph would not.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:scheme-e5 a voc:ConceptScheme .
+ex:contract-e5 a voc:SchemeContract ; voc:boundScheme ex:scheme-e5 .
+
+ex:root-e5 a skos:Concept ; skos:inScheme ex:scheme-e5 .
+ex:ordinary-e5 a skos:Concept ; skos:inScheme ex:scheme-e5 ; skos:broader ex:root-e5 .
+ex:excluded-e5 a skos:Concept ; skos:inScheme ex:scheme-e5 ; skos:broader ex:root-e5 .
+ex:below-e5 a skos:Concept ; skos:inScheme ex:scheme-e5 ; skos:broader ex:root-e5 , ex:bridge-below-e5 .
+ex:above-e5 a skos:Concept ; skos:inScheme ex:scheme-e5 ; skos:broader ex:root-e5 .
+ex:detached-e5 a skos:Concept ; skos:inScheme ex:scheme-e5 ; skos:broader ex:bridge-root-e5 .
+
+# These three stand outside the scheme. Each carries a link between members.
+ex:bridge-below-e5 a skos:Concept ; skos:broader ex:excluded-e5 .
+ex:bridge-above-e5 a skos:Concept ; skos:broader ex:above-e5 .
+ex:bridge-root-e5 a skos:Concept ; skos:broader ex:root-e5 .
+ex:excluded-e5 skos:broader ex:bridge-above-e5 .
+
+ex:condition-e5 a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-e5 ;
+    elg:requiredConcept ex:root-e5 ;
+    elg:excludedConcept ex:excluded-e5 .
+
+ex:profile-e5 a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-e5 ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:question-e5-ordinary a elg:Question ; elg:forCondition ex:condition-e5 ; elg:candidateConcept ex:ordinary-e5 .
+ex:decision-e5-ordinary a elg:EligibilityDecision ; elg:forProfile ex:profile-e5 ;
+    elg:hasQuestion ex:question-e5-ordinary ; elg:usesOperationalProfile elg:E5 .
+ex:question-e5-excluded a elg:Question ; elg:forCondition ex:condition-e5 ; elg:candidateConcept ex:excluded-e5 .
+ex:decision-e5-excluded a elg:EligibilityDecision ; elg:forProfile ex:profile-e5 ;
+    elg:hasQuestion ex:question-e5-excluded ; elg:usesOperationalProfile elg:E5 .
+ex:question-e5-root a elg:Question ; elg:forCondition ex:condition-e5 ; elg:candidateConcept ex:root-e5 .
+ex:decision-e5-root a elg:EligibilityDecision ; elg:forProfile ex:profile-e5 ;
+    elg:hasQuestion ex:question-e5-root ; elg:usesOperationalProfile elg:E5 .
+ex:question-e5-below a elg:Question ; elg:forCondition ex:condition-e5 ; elg:candidateConcept ex:below-e5 .
+ex:decision-e5-below a elg:EligibilityDecision ; elg:forProfile ex:profile-e5 ;
+    elg:hasQuestion ex:question-e5-below ; elg:usesOperationalProfile elg:E5 .
+ex:question-e5-above a elg:Question ; elg:forCondition ex:condition-e5 ; elg:candidateConcept ex:above-e5 .
+ex:decision-e5-above a elg:EligibilityDecision ; elg:forProfile ex:profile-e5 ;
+    elg:hasQuestion ex:question-e5-above ; elg:usesOperationalProfile elg:E5 .
+ex:question-e5-detached a elg:Question ; elg:forCondition ex:condition-e5 ; elg:candidateConcept ex:detached-e5 .
+ex:decision-e5-detached a elg:EligibilityDecision ; elg:forProfile ex:profile-e5 ;
+    elg:hasQuestion ex:question-e5-detached ; elg:usesOperationalProfile elg:E5 .
+ex:question-e5-bridge-below a elg:Question ; elg:forCondition ex:condition-e5 ; elg:candidateConcept ex:bridge-below-e5 .
+ex:decision-e5-bridge-below a elg:EligibilityDecision ; elg:forProfile ex:profile-e5 ;
+    elg:hasQuestion ex:question-e5-bridge-below ; elg:usesOperationalProfile elg:E5 .

@@ -248,12 +248,12 @@ Conditions matching by `ExactMatch`, `SetMembership`, or `HierarchicalMatch` sta
 
 | Candidate | Decision | Law |
 |---|---|---|
-| absent, unresolved, or more than one per question, or the decision needs the bound scheme (hierarchical match, or exclusions only) and its contract's bindings resolve to no scheme at the resolution time, or the candidate is outside the scheme | `Undetermined` | L9, L12 for no scheme |
+| absent, unresolved, or more than one per question, or the decision needs the bound scheme (hierarchical match, or exclusions only) and its contract's bindings resolve to no scheme at the resolution time, or the candidate is outside the scheme | `Undetermined` | L25, L9, L12 for no scheme |
 | matches an excluded concept | `Denied`, whether or not it also matches a required concept | L10 |
 | under `HierarchicalMatch`, stands strictly above an excluded concept and is otherwise admitted | `Undetermined`, since its true value may fall under the exclusion | L11 |
 | under `HierarchicalMatch`, is a member of a resolved scheme in which no member has a link of the condition's hierarchy relation to another member, and is neither a required nor an excluded concept | `Undetermined`, since the scheme cannot place it | L14 |
-| matches a required concept, or the condition declares exclusions only and the candidate is a member of the bound scheme | `Permitted` | L12 for the second case |
-| otherwise | `Denied` | |
+| matches a required concept, or the condition declares exclusions only and the candidate is a member of the bound scheme | `Permitted` | L22, L9, L12 for the second case |
+| otherwise | `Denied` | L22, L9 |
 
 The table reads as a decision flow, each row a condition on the way to a leaf.
 
@@ -280,6 +280,16 @@ flowchart LR
     Required -- "yes (L12)" --> P
     Required -- "no" --> D
 ```
+
+An Undetermined decision of one condition gives one reason (`elg:undeterminedReason`, 6.4), the first that holds in this order:
+
+1. `elg:NoApplicableBinding`, since a candidate cannot be judged against a scheme that did not resolve
+2. `elg:MissingCandidate`, then `elg:SeveralCandidates`, for the candidates the question offers
+3. `elg:ValueSpaceMismatch`, then `qnt:NoBoundInUnit`, for the value read
+4. `elg:OutsideScheme`, for the candidate's membership of the resolved scheme
+5. `elg:NoHierarchy`, then `elg:AboveExclusion`, for the candidate's place in the scheme
+
+A set reading gives the reason of an Undetermined value it read, else `elg:MissingCandidate` where it read none, else `elg:NoClosureLicence` (L15, L17).
 
 ### 5.2 Conditions and profiles
 
@@ -494,6 +504,7 @@ flowchart TB
         L7["L7 at least one question"]
         L8["L8 one operational profile"]
         L13["L13 reachable exclusions"]
+        L19["L19 contract for exclusions only"]
     end
     subgraph Semantic["fnd:SemanticLaw, an argument (§10)"]
         L9["L9 hierarchical closure"]
@@ -505,10 +516,18 @@ flowchart TB
         L16["L16 negation"]
         L17["L17 closures"]
         L18["L18 set comparison"]
+        L20["L20 removing the candidate"]
+        L21["L21 removing a link"]
+        L22["L22 match by equality"]
+        L23["L23 interval containment"]
+        L24["L24 composition"]
+        L25["L25 absent candidate"]
     end
 ```
 
-L9's last sentence makes a hierarchical condition with no resolved scheme Undetermined for every candidate, and L12's last sentence does the same for a condition with exclusions only. A compiler may refuse such a condition instead of compiling a plan that answers Undetermined everywhere. The compilers in `tools/mork_compilers/` compile a plan that answers Undetermined when a contract's bindings resolve to no scheme at the resolution time, and refuse a hierarchical condition with no `elg:constrainedByContract`, a contract with neither a `voc:SchemeBinding` nor a `voc:boundScheme`, and a contract whose applicable bindings conflict. The OWL and SWRL backends refuse a hierarchical plan that carries no scheme, since neither can state Undetermined. The SPARQL and SHACL backends refuse one that carries no scheme unless it was compiled as unresolved. A refusal decides no candidate, so it does not contradict L9. The reference semantics (`tools/reference/eligibility/`) answers Undetermined.
+L9's last sentence makes a hierarchical condition with no resolved scheme Undetermined for every candidate, and L12's last sentence does the same for a condition with exclusions only. A compiler may refuse such a condition instead of compiling a plan that answers Undetermined everywhere. The compilers in `tools/mork_compilers/` compile a plan that answers Undetermined when a contract's bindings resolve to no scheme at the resolution time, and refuse a hierarchical condition with no `elg:constrainedByContract`, a contract with neither a `voc:SchemeBinding` nor a `voc:boundScheme`, and a contract whose applicable bindings conflict. The OWL and SWRL backends refuse a hierarchical plan that carries no scheme, since neither can state Undetermined. The SPARQL and SHACL backends refuse one that carries no scheme unless it was compiled as unresolved. A refusal decides no candidate, so it does not contradict L9. The reference semantics (`tools/reference/eligibility/`) answers Undetermined for a scheme that did not resolve. Every reading refuses a condition under hierarchical match whose resolved scheme has a cycle in its hierarchy relation (L9), and none refuses an exact condition for it, since membership does not depend on the relation. Every reading refuses a condition with exclusions only and no contract (L19).
+
+A decision is not monotone under removal. Removing an excluded concept, or a link that places the candidate below one, can move it to Permitted. L20 and L21 state the removals that cannot, L21 for a condition that is not negated only, since negation swaps what a link decides.
 
 ### 5.9 Set comparisons
 
@@ -1075,7 +1094,7 @@ An empty tested set is read as L15 reads it. Under a closure every value over no
 
 ### 6.4 Individuals
 
-The mechanisms, value readings, comparisons, decisions, step directions, reference profiles and law registers are each a closed set of named individuals, written to the vocabulary document. The laws, L1 to L18, each name their register, so they are in 6.6.
+The mechanisms, value readings, comparisons, decisions, step directions, reference profiles and law registers are each a closed set of named individuals, written to the vocabulary document. The laws, L1 to L25, each name their register, so they are in 6.6.
 
 | Individual | Type | Definition |
 |---|---|---|
@@ -1234,6 +1253,27 @@ elg:L17 a fnd:Law ;
 elg:L18 a fnd:Law ;
 	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Set comparison. A set comparison relates the values its tested binding reads from a subject to the values its reference binding reads from the same subject. Each tested value is decided as a single candidate would be. It is Permitted when it matches a reference value under the comparison's match strategy, equal to it under exact match and at or below it by the condition's hierarchy relation under hierarchical match. It is Denied when it matches none and the reference binding names a closure in force, and undetermined otherwise. Under subset the outcomes are read as every value, under intersects as some value, and under disjoint as some value and then negated (L16), the tested binding's closure licensing the reading (L15, L17). Under hierarchical match the comparison needs its contract's scheme as any hierarchical condition does, and is undetermined for every subject when no binding of the contract applies (L9). A tested value outside the scheme is undetermined, as a single candidate would be (L9), and a reference value outside the scheme matches nothing. Over a scheme in which no member has a link of the condition's hierarchy relation to another, a tested value that is not equal to a reference value is undetermined whatever the reference binding's closure, as L14 leaves a single candidate that no required concept names." .
+elg:L19 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
+	rdfs:comment "Contract for exclusions only. A condition that declares excluded concepts and no required concept declares elg:constrainedByContract. Without a contract it has no bound scheme, so it has no members to admit (L12)." .
+elg:L20 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Removing the candidate. For a condition that reads a single value, negated or not, removing the fact that offers the candidate, or the fact that places the candidate in the resolved scheme, never moves the decision to Permitted. A decision is not monotone under removal in general, since removing an excluded concept, or a link that places the candidate below one, can move it to Permitted." .
+elg:L21 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Removing a link. For a condition under hierarchical match that is not negated, removing a link of its hierarchy relation that lies on no route between a value it reads and an excluded concept, in either direction, never moves the decision to Permitted, under any value reading." .
+elg:L22 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Match by equality. Under exact match and set membership, a candidate matches a concept exactly when it is that concept. Where the condition declares required concepts, a candidate that matches none of them, and no excluded concept, does not satisfy the condition." .
+elg:L23 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Interval containment. Under interval containment, a candidate value or range satisfies the condition when a range of its required range set contains it, as Quantification defines containment, and does not satisfy it when none does. A required range stated in a unit other than the candidate's is not compared, so a candidate with no required range in its unit leaves the condition undetermined." .
+elg:L24 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Composition. An admission profile's decision combines its conditions' decisions by its composition operation, all required by strong Kleene conjunction and any sufficient by strong Kleene disjunction." .
+elg:L25 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Absent candidate. Under a single-value reading, a question that offers no candidate, or more than one, leaves its condition undetermined." .
 
 # The three decision values are distinct, so a reasoner never merges Permitted and Denied on one decision.
 [ a owl:AllDifferent ; owl:distinctMembers ( elg:Permitted elg:Denied elg:Undetermined ) ] .
@@ -1369,6 +1409,8 @@ requires a closure's one source.
 
 `elg:SetComparisonBindingsShape` checks the two bindings of a set comparison. They are two bindings, each names the comparison with `elg:bindsCondition`, they name the same subject class, and neither declares a value reading or a value space. `elg:SetComparisonBindingShape` requires a binding that binds a set comparison to be that comparison's tested or reference binding. The cardinalities of a comparison, its match strategy, and its having no required or excluded concept, are in the structural shapes (§7.1). A binding of a set comparison may name a closure without a value reading, since the comparison fixes the reading (L18).
 
+`elg:ExclusionsOnlyContractShape` requires a condition with excluded concepts and no required concept to declare `elg:constrainedByContract` (L19).
+
 `elg:UndeterminedReasonShape` allows a reason only on a decision whose value is `elg:Undetermined`, and requires none. `elg:QuestionResolutionContextShape` allows a question at most one `voc:resolutionTime`, a `xsd:dateTime`, and each `voc:resolutionScope` it states an IRI.
 
 `elg:HierarchyRelationShape` allows a condition one hierarchy relation, and only `skos:broader` or a property the graph declares a sub-property of it. `elg:HierarchyRelationNeedsHierarchicalMatchShape` warns of a condition that names one without matching hierarchically.
@@ -1395,6 +1437,14 @@ elg:QuestionResolutionContextShape a sh:NodeShape ;
 		sh:message "A question states at most one resolution time, a dateTime." ] ,
 		[ sh:path voc:resolutionScope ; sh:nodeKind sh:IRI ;
 		sh:message "Each active scope a question states is an IRI." ] .
+
+elg:ExclusionsOnlyContractShape a sh:NodeShape ;
+	sh:targetSubjectsOf elg:excludedConcept ;
+	sh:or (
+		[ sh:path elg:requiredConcept ; sh:minCount 1 ]
+		[ sh:path elg:constrainedByContract ; sh:minCount 1 ]
+	) ;
+	sh:message "A condition with excluded concepts and no required concept has no members to admit without a scheme contract. Discharges elg:L19." .
 
 elg:SingleConditionMechanismShape a sh:NodeShape ;
 	sh:targetClass elg:Condition ;

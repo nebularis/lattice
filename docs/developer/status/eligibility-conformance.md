@@ -3,7 +3,7 @@
 # An Eligibility conformance corpus another implementation runs as data - Status
 
 **Unit ID:** `eligibility-conformance`
-**Status:** building 2026-12-05
+**Status:** built 2026-12-06
 **Last updated:** 2026-12-05
 **Plan:** [eligibility-conformance.md](../plans/eligibility-conformance.md)
 **Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
@@ -12,18 +12,18 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** ECC-1e, measuring the exceptions of ECC-Q12 (d) on rdflib, Oxigraph, Jena and dotNetRDF before the compiled query changes, then its fixes and cases, then ECC-1d.
+**Next action:** the maintainer's review of ECC-1d and ECC-1e. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison.
 
 ## Slices
 
 | Slice | Deliverable | State | Blocked on |
 |---|---|---|---|
 | ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | built 2026-12-05, building 2026-12-05 |  |
-| ECC-1c | Foundation's law class, register and discharge record, with the layers' laws typed by them and the layers' own classes deprecated | building 2026-12-05 |  |
+| ECC-1c | Foundation's law class, register and discharge record, with the layers' laws typed by them and the layers' own classes deprecated | built 2026-12-05, building 2026-12-05 |  |
 | ECC-1a | the decision record, and the layer terms for a reason, a resolution context and Vocabulary's laws | built 2026-12-06, building 2026-12-06 |  |
-| ECC-1d | Eligibility's semantic laws for the meaning its README states only in prose, e1, e2 and e4 naming them, and the coverage check both ways | building 2026-12-06 |  |
-| ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | building 2026-12-05 |  |
-| ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | building 2026-12-06 |  |
+| ECC-1d | Eligibility's semantic laws for the meaning its README states only in prose, e1, e2 and e4 naming them, and the coverage check both ways | built 2026-12-06, building 2026-12-06 |  |
+| ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | built 2026-12-05, building 2026-12-05 |  |
+| ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | built 2026-12-06, building 2026-12-06 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -52,3 +52,6 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-06: the handover's five points verified on this branch with a graph through every source. All four disagreements hold, the first where the scheme has a hierarchy among members elsewhere, the narrowed removal law is false as proposed and true with the link on no route to an exclusion, and the reference evaluator cannot say a scheme is unresolved and has no cycle check. Raised as ECC-Q12 to ECC-Q16. ECC-1a built. The reasons are Eligibility's, MORK's nine are deprecated, the compilers emit the Eligibility reasons, the resolution time and scopes are Vocabulary's, and Vocabulary states laws V1 to V6.
 - 2026-12-06: ECC-Q12 to ECC-Q16 answered, (d) with exceptions in both directions as `NOT IN` lists, (a), (a), (b) and (a), recorded as ADR-A158 decisions 9 to 13. Three answers of the vyvid-migration sketch, unpromoted for 30 days, now name the entries that hold their rules, VM-Q1 and VM-Q4 ADR-A152 and VM-Q3 PRI-79.
 - 2026-12-06: ECC-1d marked building. ECC-1c, which it waited on, is built.
+- 2026-12-06: ECC-1b and ECC-1c moved to built 2026-12-05 on the board, which their commits had left at building.
+- 2026-12-06: ECC-1e built. Option (d) of ECC-Q12 measured on rdflib, Oxigraph, Jena and dotNetRDF, right on every candidate, the plain walk wrong wherever a link runs through a non-member, and no engine wrong on a cycle through one. The plan lists the exceptions of both walks and warns above 100. The plan refuses a cycle only for hierarchical match. The reference evaluator refuses exclusions only with no contract (L19) and a cyclic hierarchical scheme. L19 to L21, the order of reasons and cases e5 to e10 added. TD-275 records the set comparison's walk.
+- 2026-12-06: ECC-1d built. L22 to L25 state match by equality, interval containment, composition and an absent candidate. e1, e2 and e4 name their laws, and the corpus check fails a semantic law with no case unless a planned slice is named for it, L15 to L17 for ECC-3c and L18 for ECC-3d.

@@ -37,9 +37,10 @@ candidate is Denied (L10), a required one Permitted, and any other Denied.
 Where the plan resolved a scheme, a candidate outside it is Undetermined, and
 hierarchical match walks the plan's hierarchy relation at query time (the
 "QueryTime" form of ADR-A89 item 3), ``elg:hierarchyRelation`` or ``skos:broader``
-when the condition names none (L9). The walk does not check that intermediate
-concepts belong to the scheme. The plan's own expansion does, and the two agree on
-any scheme whose members are above only other members by that relation. Over a
+when the condition names none (L9). A property path cannot check that the concepts it
+passes belong to the scheme, so the plan lists the members it reaches only through a
+non-member, and the walk excludes them per concept (``below_exceptions``,
+``above_exceptions``). Over a
 scheme in which no member has a link of the relation to another member (L14,
 ADR-A100), no walk happens: the named concepts decide by equality and every other
 member is Undetermined with ``elg:NoHierarchy``. A plan whose contract's bindings
@@ -233,13 +234,26 @@ def _flat_decision(plan: ConceptPlan) -> str:
 def _hierarchical_decision(plan: ConceptPlan) -> str:
     relation = f"<{plan.relation}>"
 
+    below_exceptions, above_exceptions = dict(plan.below_exceptions), dict(plan.above_exceptions)
+
+    def walk(concepts: Sequence[URIRef], path, exceptions: dict) -> str:
+        """The walk to any of ``concepts``. A concept that some member reaches only through a
+        non-member is walked on its own, its IRI in the path, with those members excluded (L9)."""
+        if not any(c in exceptions for c in concepts):
+            return f"EXISTS {{ {path('?target')} . FILTER (?target IN ({_in_list(concepts)})) }}"
+        return "(" + " || ".join(
+            f"(EXISTS {{ {path(f'<{c}>')} }} && ?candidate NOT IN ({_in_list(exceptions[c])}))"
+            if c in exceptions else f"EXISTS {{ {path(f'<{c}>')} }}"
+            for c in concepts
+        ) + ")"
+
     def below(concepts: Sequence[URIRef]) -> str:
-        return f"EXISTS {{ ?candidate {relation}* ?target . FILTER (?target IN ({_in_list(concepts)})) }}"
+        return walk(concepts, lambda target: f"?candidate {relation}* {target}", below_exceptions)
 
     admitted = below(plan.required) if plan.required else "true"
     if not plan.excluded:
         return f'IF({admitted}, "Permitted", "Denied")'
-    above = f"EXISTS {{ ?target {relation}+ ?candidate . FILTER (?target IN ({_in_list(plan.excluded)})) }}"
+    above = walk(plan.excluded, lambda target: f"{target} {relation}+ ?candidate", above_exceptions)
     return (
         f'IF({below(plan.excluded)}, "Denied", '
         f'IF({admitted}, IF({above}, "Undetermined", "Permitted"), "Denied"))'

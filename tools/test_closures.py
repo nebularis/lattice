@@ -14,17 +14,18 @@ from pathlib import Path
 import pytest
 from pyshacl import validate
 from rdflib import Graph, Literal, Namespace, URIRef
-from rdflib.namespace import RDF, SH, XSD
+from rdflib.namespace import RDF, SH, SKOS, XSD
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "reference" / "eligibility" / "src"))
 
-from reference_eligibility.denotation import decide_condition  # noqa: E402
+from reference_eligibility.denotation import Scheme, decide_condition  # noqa: E402
 from reference_eligibility.kernel import DENIED, PERMITTED, UNDETERMINED  # noqa: E402
 
 ONTOLOGY = ROOT / "ontology"
 LAYER = ONTOLOGY / "eligibility"
 ELG = Namespace("https://www.nebularis.org/neuro-semantic/lattice/eligibility#")
+VOC = Namespace("https://www.nebularis.org/neuro-semantic/lattice/vocabulary#")
 FND = Namespace("https://www.nebularis.org/neuro-semantic/lattice/foundation#")
 INS = Namespace("https://www.nebularis.org/neuro-semantic/lattice/instrument#")
 ADM = Namespace("https://example.org/lattice/eligibility/admissions/")
@@ -98,7 +99,15 @@ def decide(g: Graph, binding: URIRef, subject: URIRef, at: datetime = datetime(2
         hierarchical=False,
         required=set(g.objects(condition, ELG.requiredConcept)),
         excluded=set(g.objects(condition, ELG.excludedConcept)),
+        scheme=bound_scheme(g, condition),
     )
+
+
+def bound_scheme(g: Graph, condition: URIRef):
+    """The members of the scheme the condition's contract binds, which exclusions only reads (L12, L19)."""
+    contract = g.value(condition, ELG.constrainedByContract)
+    scheme = g.value(contract, VOC.boundScheme) if contract is not None else None
+    return Scheme.over(set(g.subjects(SKOS.inScheme, scheme)), ()) if scheme is not None else None
 
 
 def without_closures(g: Graph) -> Graph:

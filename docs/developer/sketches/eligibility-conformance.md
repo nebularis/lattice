@@ -191,6 +191,19 @@ Answered 2026-12-06, (d), now ADR-A158, after a review from the consuming projec
 
 The measurement runs on rdflib, Oxigraph, Jena and dotNetRDF, with a vocabulary of a few thousand concepts, a stray link near its root and a cycle through a non-member, and what it finds goes into the store-discovery record. The exceptions derive from the same links a second implementation lists as the links leaving the scheme, so the two can be checked against each other on generated vocabularies.
 
+**Measured 2026-12-06, ECC-1e.** One generated tree of 3,000 members, depth 7, with 80 non-members, two required and two excluded concepts, and eleven small cases. Run on rdflib, Oxigraph, Jena and dotNetRDF, as one SELECT over every member, the median of five runs, each engine's load included.
+
+| Graph | Exceptions | Wrong today | Wrong with (d) | rdflib ms, today / (d) | Oxigraph | Jena | dotNetRDF |
+|---|---|---|---|---|---|---|---|
+| no stray link | 0 | 0 | 0 | 979 / 977 | 44 / 44 | 513 / 516 | 525 / 411 |
+| a few stray links | 5 | 3 | 0 | 1000 / 535 | 43 / 47 | 522 / 547 | 418 / 155 |
+| 101 exceptions | 101 | 101 | 0 | 1026 / 986 | 43 / 44 | 529 / 504 | 411 / 323 |
+| 270 exceptions | 270 | 270 | 0 | 1007 / 1221 | 44 / 47 | 539 / 529 | 410 / 328 |
+| one stray link near the root | 1,237 | 716 | 0 | 1147 / 2792 | 48 / 60 | 733 / 680 | 462 / 329 |
+| a cycle through a non-member | 518 | 2 | 0 | 1032 / 1765 | 45 / 51 | 611 / 597 | 424 / 311 |
+
+Every engine gave the same answers, and (d) agreed with the walk among members on every candidate of every graph. Today's query agreed with what its property paths should return on every engine, a cycle through a non-member back to the start node included, so no engine walks one wrongly on these forms and the plan neither refuses nor warns on such a cycle. A clean vocabulary compiles to today's text. The cost of (d) crosses today's only on rdflib, between about 100 and 270 exceptions, and is 2.4 times today's at 1,237, so the plan warns above 100. The crossing holds for this shape of tree only. The form writes each concept's IRI into its path, so no variable is unbound inside an `EXISTS`.
+
 **ECC-Q13. Whether a condition with exclusions only and no scheme contract is well formed.** The plan module refuses it, the reference evaluator admits every candidate not excluded, and the README describes the refusal only for hierarchical conditions.
 
 | Option | Consequences |

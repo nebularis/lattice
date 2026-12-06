@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# The order of reasons for an Undetermined decision (README 5.3). A contract with no binding in force at the
+# resolution time gives NoApplicableBinding even where the question offers no candidate, and a candidate
+# outside a scheme with no hierarchy gives OutsideScheme, not NoHierarchy. L9 and L14 each leave a candidate
+# Undetermined, and the order says which reason is given.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+# The first condition's one binding ended before the question's resolution time.
+ex:old-scheme-e8 a voc:ConceptScheme .
+ex:old-member-e8 a skos:Concept ; skos:inScheme ex:old-scheme-e8 .
+ex:old-contract-e8 a voc:SchemeContract .
+ex:old-binding-e8 a voc:SchemeBinding ; voc:forContract ex:old-contract-e8 ; voc:bindsScheme ex:old-scheme-e8 ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ;
+        fnd:validFrom "2020-01-01T00:00:00Z"^^xsd:dateTime ; fnd:validTo "2021-01-01T00:00:00Z"^^xsd:dateTime ] .
+
+ex:condition-e8-binding a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:old-contract-e8 ;
+    elg:requiredConcept ex:old-member-e8 .
+
+ex:profile-e8-binding a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-e8-binding ;
+    elg:compositionOperation elg:AllRequired .
+
+# The question offers no candidate.
+ex:question-e8-binding a elg:Question ; elg:forCondition ex:condition-e8-binding ;
+    voc:resolutionTime "2026-06-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-e8-binding a elg:EligibilityDecision ; elg:forProfile ex:profile-e8-binding ;
+    elg:hasQuestion ex:question-e8-binding ; elg:usesOperationalProfile elg:E5 .
+
+# The second condition's scheme has no link of the relation, and the question offers a concept outside it.
+ex:flat-scheme-e8 a voc:ConceptScheme .
+ex:flat-contract-e8 a voc:SchemeContract ; voc:boundScheme ex:flat-scheme-e8 .
+ex:flat-member-e8 a skos:Concept ; skos:inScheme ex:flat-scheme-e8 .
+ex:flat-other-e8 a skos:Concept ; skos:inScheme ex:flat-scheme-e8 .
+ex:stranger-e8 a skos:Concept .
+
+ex:condition-e8-scheme a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:flat-contract-e8 ;
+    elg:requiredConcept ex:flat-member-e8 .
+
+ex:profile-e8-scheme a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-e8-scheme ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:question-e8-scheme a elg:Question ; elg:forCondition ex:condition-e8-scheme ; elg:candidateConcept ex:stranger-e8 .
+ex:decision-e8-scheme a elg:EligibilityDecision ; elg:forProfile ex:profile-e8-scheme ;
+    elg:hasQuestion ex:question-e8-scheme ; elg:usesOperationalProfile elg:E5 .

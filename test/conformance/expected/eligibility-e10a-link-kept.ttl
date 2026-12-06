@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-e10a-root elg:forProfile ex:profile-e10a ; elg:hasQuestion ex:question-e10a-root ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:AboveExclusion .
+ex:decision-e10a-ordinary elg:forProfile ex:profile-e10a ; elg:hasQuestion ex:question-e10a-ordinary ; elg:decisionValue elg:Permitted .
+ex:decision-e10a-blocked elg:forProfile ex:profile-e10a ; elg:hasQuestion ex:question-e10a-blocked ; elg:decisionValue elg:Denied .
+ex:decision-e10a-aside elg:forProfile ex:profile-e10a ; elg:hasQuestion ex:question-e10a-aside ; elg:decisionValue elg:Denied .
+ex:decision-e10a-inner elg:forProfile ex:profile-e10a ; elg:hasQuestion ex:question-e10a-inner ; elg:decisionValue elg:Denied .

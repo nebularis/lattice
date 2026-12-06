@@ -19,6 +19,14 @@ elg:QuestionResolutionContextShape a sh:NodeShape ;
 		[ sh:path voc:resolutionScope ; sh:nodeKind sh:IRI ;
 		sh:message "Each active scope a question states is an IRI." ] .
 
+elg:ExclusionsOnlyContractShape a sh:NodeShape ;
+	sh:targetSubjectsOf elg:excludedConcept ;
+	sh:or (
+		[ sh:path elg:requiredConcept ; sh:minCount 1 ]
+		[ sh:path elg:constrainedByContract ; sh:minCount 1 ]
+	) ;
+	sh:message "A condition with excluded concepts and no required concept has no members to admit without a scheme contract. Discharges elg:L19." .
+
 elg:SingleConditionMechanismShape a sh:NodeShape ;
 	sh:targetClass elg:Condition ;
 	sh:or (

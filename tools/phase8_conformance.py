@@ -12,7 +12,7 @@ from rdflib.namespace import RDF
 
 from mork_compilers.common import mint
 from mork_compilers.eligibility_ir import IRCompileError, ResolutionContext, compile_condition, compile_profile
-from mork_compilers.namespaces import ELG, QNT, SH, VOC
+from mork_compilers.namespaces import ELG, FND, QNT, SH, VOC
 from mork_compilers.shacl_backend import compile_shapes
 from mork_compilers.sparql_backend import render_profile_query
 from surface.parity import run_shared_surface_parity
@@ -20,6 +20,10 @@ from surface.parity import run_shared_surface_parity
 ECC = Namespace("https://www.nebularis.org/neuro-semantic/lattice/test/conformance#")
 
 ROOT = Path(__file__).resolve().parents[1]
+LAWS = ROOT / "ontology/eligibility/vocab/eligibility-vocab.ttl"
+# Semantic laws whose cases a planned slice writes. The coverage check fails once one has a case,
+# so this list only shrinks.
+AWAITING_CASES = {ELG.L15: "ECC-3c", ELG.L16: "ECC-3c", ELG.L17: "ECC-3c", ELG.L18: "ECC-3d"}
 CONDITION = URIRef(
     "https://example.org/lattice/eligibility/minimum-credit-condition"
 )
@@ -88,6 +92,35 @@ def _context(case: Graph, profile: URIRef):
         if at is not None and case.value(question, ELG.forCondition) in conditions:
             return ResolutionContext(at=at.toPython(), scope=frozenset(case.objects(question, VOC.resolutionScope)))
     return None
+
+
+def law_coverage(manifest_path: Path, laws_path: Path = LAWS, awaiting: dict = AWAITING_CASES) -> list:
+    """ADR-A158 decision 8, both ways. Every semantic law of Eligibility has a case unless a planned
+    slice is named for it, every Eligibility case that expects decisions names a semantic law and
+    no static constraint, and every refusal case names a law of the layer. Returns the failures."""
+    manifest, laws = Graph().parse(manifest_path), Graph().parse(laws_path)
+    semantic = set(laws.subjects(FND.lawRegister, FND.SemanticLaw))
+    static = set(laws.subjects(FND.lawRegister, FND.StaticConstraint))
+    failures, covered = [], set()
+    for case_node in sorted(manifest.subjects(RDF.type, ECC.ConformanceCase)):
+        if not str(manifest.value(case_node, ECC.usesProfile)).startswith(str(ELG)):
+            continue
+        named = set(manifest.objects(case_node, ECC.tests))
+        covered |= named & semantic
+        refused = manifest.value(case_node, ECC.expectsRefusal)
+        if refused is not None:
+            if refused not in semantic | static:
+                failures.append(f"{case_node} expects a refusal under {refused}, which is no law of Eligibility")
+            continue
+        if not named & semantic:
+            failures.append(f"{case_node} expects decisions and names no semantic law with ecc:tests")
+        if named & static:
+            failures.append(f"{case_node} expects decisions and names a static constraint, {sorted(map(str, named & static))}")
+    for law in sorted(semantic - covered - set(awaiting)):
+        failures.append(f"{law} is a semantic law with no case")
+    for law in sorted(covered & set(awaiting)):
+        failures.append(f"{law} now has a case, so it no longer awaits {awaiting[law]}")
+    return failures
 
 
 def run_eligibility_cases(manifest_path: Path, root: Path) -> dict:
@@ -180,6 +213,9 @@ def main() -> int:
     if failures:
         raise RuntimeError("Surface parity failed: " + ", ".join(failures))
 
+    coverage = law_coverage(ROOT / "test/conformance/manifest.ttl")
+    if coverage:
+        raise RuntimeError("Eligibility law coverage failed:\n" + "\n".join(coverage))
     eligibility_cases = run_eligibility_cases(ROOT / "test/conformance/manifest.ttl", ROOT)
     if not eligibility_cases["cases"]:
         raise RuntimeError("shared conformance manifest contains no Eligibility cases")
@@ -194,6 +230,11 @@ def main() -> int:
         f"Level 2 (reasons): {eligibility_cases['level2']} compared and held, "
         f"{eligibility_cases['level2_not_compared']} not compared, the reading gives none. "
         f"Refusal laws and diagnostics not compared: {eligibility_cases['refusal_laws_not_compared']}"
+    )
+    print(
+        "Every semantic law of Eligibility has a case, but "
+        + ", ".join(f"{law.split('#')[-1]} ({slice_})" for law, slice_ in sorted(AWAITING_CASES.items()))
+        + ", which planned slices write"
     )
     return 0
 

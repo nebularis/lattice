@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# L21, one of a pair of graphs that differ by one fact. This graph removes the link from inner to aside.
+# Under hierarchical match, removing a link of the relation that lies on no route between a candidate and the
+# excluded concept, in either direction, never moves a decision to Permitted. The link here joins two
+# members that are neither the excluded concept nor above or below it.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:scheme-e10b a voc:ConceptScheme .
+ex:contract-e10b a voc:SchemeContract ; voc:boundScheme ex:scheme-e10b .
+
+ex:root-e10b a skos:Concept ; skos:inScheme ex:scheme-e10b .
+ex:ordinary-e10b a skos:Concept ; skos:inScheme ex:scheme-e10b ; skos:broader ex:root-e10b .
+ex:blocked-e10b a skos:Concept ; skos:inScheme ex:scheme-e10b ; skos:broader ex:root-e10b .
+ex:aside-e10b a skos:Concept ; skos:inScheme ex:scheme-e10b .
+ex:inner-e10b a skos:Concept ; skos:inScheme ex:scheme-e10b .
+
+ex:condition-e10b a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-e10b ;
+    elg:requiredConcept ex:root-e10b ;
+    elg:excludedConcept ex:blocked-e10b .
+
+ex:profile-e10b a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-e10b ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:question-e10b-root a elg:Question ; elg:forCondition ex:condition-e10b ; elg:candidateConcept ex:root-e10b .
+ex:decision-e10b-root a elg:EligibilityDecision ; elg:forProfile ex:profile-e10b ;
+    elg:hasQuestion ex:question-e10b-root ; elg:usesOperationalProfile elg:E5 .
+ex:question-e10b-ordinary a elg:Question ; elg:forCondition ex:condition-e10b ; elg:candidateConcept ex:ordinary-e10b .
+ex:decision-e10b-ordinary a elg:EligibilityDecision ; elg:forProfile ex:profile-e10b ;
+    elg:hasQuestion ex:question-e10b-ordinary ; elg:usesOperationalProfile elg:E5 .
+ex:question-e10b-blocked a elg:Question ; elg:forCondition ex:condition-e10b ; elg:candidateConcept ex:blocked-e10b .
+ex:decision-e10b-blocked a elg:EligibilityDecision ; elg:forProfile ex:profile-e10b ;
+    elg:hasQuestion ex:question-e10b-blocked ; elg:usesOperationalProfile elg:E5 .
+ex:question-e10b-aside a elg:Question ; elg:forCondition ex:condition-e10b ; elg:candidateConcept ex:aside-e10b .
+ex:decision-e10b-aside a elg:EligibilityDecision ; elg:forProfile ex:profile-e10b ;
+    elg:hasQuestion ex:question-e10b-aside ; elg:usesOperationalProfile elg:E5 .
+ex:question-e10b-inner a elg:Question ; elg:forCondition ex:condition-e10b ; elg:candidateConcept ex:inner-e10b .
+ex:decision-e10b-inner a elg:EligibilityDecision ; elg:forProfile ex:profile-e10b ;
+    elg:hasQuestion ex:question-e10b-inner ; elg:usesOperationalProfile elg:E5 .

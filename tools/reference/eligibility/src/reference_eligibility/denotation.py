@@ -31,6 +31,15 @@ from .kernel import DENIED, PERMITTED, UNDETERMINED, Decision, every_value, neg3
 Concept = Hashable
 
 
+class Refused(ValueError):
+    """The condition breaks ``law`` and has no decision. Every reading refuses it, before a
+    decision is recorded."""
+
+    def __init__(self, law: str, message: str) -> None:
+        super().__init__(f"{message} ({law})")
+        self.law = law
+
+
 @dataclass(frozen=True)
 class Scheme:
     """A concept scheme's membership and its ordering by one hierarchy relation,
@@ -67,6 +76,11 @@ class Scheme:
                 pending.extend(self.broader.get(current, ()))
         return frozenset(found)
 
+    def is_cyclic(self) -> bool:
+        """True when some member stands above itself by the relation, which L9 gives no truth
+        condition under hierarchical match."""
+        return any(member in self.ancestors(broader) for member in self.members for broader in self.broader.get(member, ()))
+
     def has_hierarchy(self) -> bool:
         """True when at least one member has a link of the condition's hierarchy
         relation to another member (L14's own condition, negated: this is false
@@ -99,6 +113,14 @@ def decide_concept_match(
     # otherwise-matching required or excluded concept. Found missing by
     # track B2's differential harness: the first version of this function
     # checked ancestry but never scheme membership itself.
+    # L19: exclusions only with no contract has no members to admit, and L9: a cycle leaves
+    # hierarchical match with no truth condition. Both are refused, never decided. An exact
+    # condition never walks the relation, so a cycle does not refuse it.
+    if not required and scheme is None and not unresolved:
+        raise Refused("L19", "a condition with exclusions only and no scheme contract")
+    if hierarchical and scheme is not None and scheme.is_cyclic():
+        raise Refused("L9", "a condition under hierarchical match over a scheme with a cycle")
+
     if scheme is not None and candidate not in scheme.members:
         return UNDETERMINED
 
@@ -309,6 +331,8 @@ def decide_set_comparison_with_reliance(
     relies on what Intersects relied on (L16)."""
     if unresolved or (hierarchical and scheme is None):
         return UNDETERMINED, frozenset()  # L9: there is no scheme to decide a value against
+    if hierarchical and scheme.is_cyclic():
+        raise Refused("L9", "a set comparison under hierarchical match over a scheme with a cycle")
     outcomes = [
         decide_member(v, reference, hierarchical=hierarchical, scheme=scheme, reference_closed=reference_closed)
         for v in tested

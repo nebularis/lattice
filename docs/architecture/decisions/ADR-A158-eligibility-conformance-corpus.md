@@ -27,7 +27,7 @@ Three facts of the layers constrain the answer. Quantification, Eligibility and 
 10. **A condition with no required concept is constrained by a scheme contract.** Without one it has no members to include, so a shape refuses it at authoring, and every reading refuses it.
 11. **An Undetermined decision gives one reason, by a stated order.** The resolution of the scheme comes before the candidates, since a candidate cannot be judged against a scheme that did not resolve. The layer states the order beside its decision table.
 12. **A cyclic scheme is refused only for a condition that walks its relation.** L9 gives a cycle no truth condition under hierarchical match, and membership does not depend on the relation, so an exact condition decides on a cyclic scheme as on any other. Every reading refuses the hierarchical condition and none refuses the exact one.
-13. **Two laws state what removing a fact cannot do, under a condition that is not negated.** Removing the fact that offers the one candidate or places it in the scheme never moves a decision to Permitted, and neither does removing a link on no route from the candidate to an excluded concept. The layer says first that a decision is not monotone under removal in general.
+13. **Two laws state what removing a fact cannot do.** Removing the fact that offers the one candidate or places it in the scheme never moves a decision to Permitted, negated or not, since the decision becomes Undetermined. Under a condition that is not negated, neither does removing a link on no route between the candidate and an excluded concept, in either direction. The layer says first that a decision is not monotone under removal in general.
 
 ## Consequences
 

@@ -75,6 +75,16 @@ Ignore:
 - [cases/eligibility-e2-contained.ttl](cases/eligibility-e2-contained.ttl)
 - [cases/eligibility-e3-hierarchical-exclusion.ttl](cases/eligibility-e3-hierarchical-exclusion.ttl)
 - [cases/eligibility-e4-any-sufficient.ttl](cases/eligibility-e4-any-sufficient.ttl)
+- [cases/eligibility-e5-stray-link.ttl](cases/eligibility-e5-stray-link.ttl)
+- [cases/eligibility-e6-exclusions-without-contract.ttl](cases/eligibility-e6-exclusions-without-contract.ttl)
+- [cases/eligibility-e7-exact-over-a-cycle.ttl](cases/eligibility-e7-exact-over-a-cycle.ttl)
+- [cases/eligibility-e7b-hierarchical-over-a-cycle.ttl](cases/eligibility-e7b-hierarchical-over-a-cycle.ttl)
+- [cases/eligibility-e8-order-of-reasons.ttl](cases/eligibility-e8-order-of-reasons.ttl)
+- [cases/eligibility-e9a-candidate-kept.ttl](cases/eligibility-e9a-candidate-kept.ttl)
+- [cases/eligibility-e9b-candidate-removed.ttl](cases/eligibility-e9b-candidate-removed.ttl)
+- [cases/eligibility-e9c-membership-removed.ttl](cases/eligibility-e9c-membership-removed.ttl)
+- [cases/eligibility-e10a-link-kept.ttl](cases/eligibility-e10a-link-kept.ttl)
+- [cases/eligibility-e10b-link-removed.ttl](cases/eligibility-e10b-link-removed.ttl)
 - [cases/behaviour-bp1-transition.ttl](cases/behaviour-bp1-transition.ttl)
 - [cases/behaviour-bp2-sequential-allowance.ttl](cases/behaviour-bp2-sequential-allowance.ttl)
 
@@ -84,7 +94,7 @@ Eligibility cases are evaluated by compiling each case's admission profiles with
 
 The manifest's terms are declared in [vocabulary.ttl](vocabulary.ttl) under the `ecc:` namespace, and [shapes.ttl](shapes.ttl) checks the manifest before any case runs. A case has exactly one of `ecc:caseFile` and `ecc:surfaceContractFile`. A case IRI stays in the example namespace.
 
-An input holds the declarations, the questions and the decision nodes with their profile and question. It never holds `elg:decisionValue`, which only the expected file states. A case may state `ecc:tests`, the laws or rules it covers.
+An input holds the declarations, the questions and the decision nodes with their profile and question. It never holds `elg:decisionValue`, which only the expected file states. An Eligibility case that expects decisions names with `ecc:tests` the semantic laws its outcomes rest on, and no static constraint. The runner checks coverage both ways before any case runs. Every semantic law of Eligibility has a case, except those `AWAITING_CASES` in `tools/phase8_conformance.py` names with the planned slice that writes them, and a law listed there fails once it gains a case.
 
 The runner compares at two levels and reports them apart. Level 1 is the decision value per decision node, read through the compiled SPARQL and the compiled SHACL. Level 2 applies where an expected decision states `elg:undeterminedReason`, and compares it with the reason the reading gives. A reading that gives none is reported as not compared, never as a pass.
 
@@ -98,6 +108,14 @@ Surface cases are declared in [manifest.ttl](manifest.ttl) with `ecc:surfaceCont
 - [expected/eligibility-e2-contained.ttl](expected/eligibility-e2-contained.ttl)
 - [expected/eligibility-e3-hierarchical-exclusion.ttl](expected/eligibility-e3-hierarchical-exclusion.ttl)
 - [expected/eligibility-e4-any-sufficient.ttl](expected/eligibility-e4-any-sufficient.ttl)
+- [expected/eligibility-e5-stray-link.ttl](expected/eligibility-e5-stray-link.ttl)
+- [expected/eligibility-e7-exact-over-a-cycle.ttl](expected/eligibility-e7-exact-over-a-cycle.ttl)
+- [expected/eligibility-e8-order-of-reasons.ttl](expected/eligibility-e8-order-of-reasons.ttl)
+- [expected/eligibility-e9a-candidate-kept.ttl](expected/eligibility-e9a-candidate-kept.ttl)
+- [expected/eligibility-e9b-candidate-removed.ttl](expected/eligibility-e9b-candidate-removed.ttl)
+- [expected/eligibility-e9c-membership-removed.ttl](expected/eligibility-e9c-membership-removed.ttl)
+- [expected/eligibility-e10a-link-kept.ttl](expected/eligibility-e10a-link-kept.ttl)
+- [expected/eligibility-e10b-link-removed.ttl](expected/eligibility-e10b-link-removed.ttl)
 - [expected/behaviour-bp1-transition.ttl](expected/behaviour-bp1-transition.ttl)
 - [expected/behaviour-bp2-sequential-allowance.ttl](expected/behaviour-bp2-sequential-allowance.ttl)
 

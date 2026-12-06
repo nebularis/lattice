@@ -15,7 +15,10 @@ A small citrus/fruit hierarchy is used throughout:
 
 from __future__ import annotations
 
+import pytest
+
 from reference_eligibility.denotation import (
+    Refused,
     Scheme,
     decide_concept_match,
     decide_condition,
@@ -105,7 +108,7 @@ class TestL10ExclusionPrecedence:
 
     def test_flat_excluded_match_denies(self) -> None:
         decision = decide_concept_match(
-            "y", hierarchical=False, required=set(), excluded={"y"}, scheme=None
+            "y", hierarchical=False, required=set(), excluded={"y"}, scheme=YZ_SCHEME
         )
         assert decision is DENIED
 
@@ -138,11 +141,11 @@ class TestL12DefaultInclusion:
     """Exclusions only, no required concept: admits any member not excluded
     (and not an ancestor of an excluded concept, L11)."""
 
-    def test_exact_match_default_inclusion(self) -> None:
-        decision = decide_concept_match(
-            "z", hierarchical=False, required=set(), excluded={"y"}, scheme=None
-        )
-        assert decision is PERMITTED
+    def test_exclusions_only_with_no_contract_is_refused(self) -> None:
+        """L19: with no contract there is no scheme, so no members to admit."""
+        with pytest.raises(Refused) as refused:
+            decide_concept_match("z", hierarchical=False, required=set(), excluded={"y"}, scheme=None)
+        assert refused.value.law == "L19"
 
     def test_a_member_of_a_resolved_scheme_is_admitted(self) -> None:
         assert decide_concept_match("z", hierarchical=False, required=set(), excluded={"y"}, scheme=YZ_SCHEME) is PERMITTED

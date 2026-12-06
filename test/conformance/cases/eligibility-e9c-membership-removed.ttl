@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# L20, one of a pair of graphs that differ by one fact. This graph removes the fact that places the candidate in the scheme.
+# A condition that is not negated and reads a single value is never moved to Permitted by removing the
+# candidate or its place in the scheme. Compare e9a, where the decision is Permitted.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:scheme-e9c a voc:ConceptScheme .
+ex:contract-e9c a voc:SchemeContract ; voc:boundScheme ex:scheme-e9c .
+
+ex:parent-e9c a skos:Concept ; skos:inScheme ex:scheme-e9c .
+ex:blocked-e9c a skos:Concept ; skos:inScheme ex:scheme-e9c ; skos:broader ex:parent-e9c .
+ex:candidate-e9c a skos:Concept ; skos:broader ex:parent-e9c .
+
+ex:condition-e9c a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-e9c ;
+    elg:excludedConcept ex:blocked-e9c .
+
+ex:profile-e9c a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-e9c ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:question-e9c-candidate a elg:Question ; elg:forCondition ex:condition-e9c ; elg:candidateConcept ex:candidate-e9c .
+ex:decision-e9c-candidate a elg:EligibilityDecision ; elg:forProfile ex:profile-e9c ;
+    elg:hasQuestion ex:question-e9c-candidate ; elg:usesOperationalProfile elg:E5 .

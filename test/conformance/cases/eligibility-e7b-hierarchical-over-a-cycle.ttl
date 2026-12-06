@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# The same scheme as e7, read by hierarchical match, which has no truth condition over a cycle (L9), so the
+# condition is refused.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:scheme-e7b a voc:ConceptScheme .
+ex:contract-e7b a voc:SchemeContract ; voc:boundScheme ex:scheme-e7b .
+
+ex:first-e7b a skos:Concept ; skos:inScheme ex:scheme-e7b ; skos:broader ex:second-e7b .
+ex:second-e7b a skos:Concept ; skos:inScheme ex:scheme-e7b ; skos:broader ex:first-e7b .
+ex:third-e7b a skos:Concept ; skos:inScheme ex:scheme-e7b .
+
+ex:condition-e7b a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-e7b ;
+    elg:excludedConcept ex:first-e7b .
+
+ex:profile-e7b a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-e7b ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:question-e7b-third a elg:Question ; elg:forCondition ex:condition-e7b ; elg:candidateConcept ex:third-e7b .
+ex:decision-e7b-third a elg:EligibilityDecision ; elg:forProfile ex:profile-e7b ;
+    elg:hasQuestion ex:question-e7b-third ; elg:usesOperationalProfile elg:E5 .

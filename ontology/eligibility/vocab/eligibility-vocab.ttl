@@ -173,6 +173,27 @@ elg:L17 a fnd:Law ;
 elg:L18 a fnd:Law ;
 	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "Set comparison. A set comparison relates the values its tested binding reads from a subject to the values its reference binding reads from the same subject. Each tested value is decided as a single candidate would be. It is Permitted when it matches a reference value under the comparison's match strategy, equal to it under exact match and at or below it by the condition's hierarchy relation under hierarchical match. It is Denied when it matches none and the reference binding names a closure in force, and undetermined otherwise. Under subset the outcomes are read as every value, under intersects as some value, and under disjoint as some value and then negated (L16), the tested binding's closure licensing the reading (L15, L17). Under hierarchical match the comparison needs its contract's scheme as any hierarchical condition does, and is undetermined for every subject when no binding of the contract applies (L9). A tested value outside the scheme is undetermined, as a single candidate would be (L9), and a reference value outside the scheme matches nothing. Over a scheme in which no member has a link of the condition's hierarchy relation to another, a tested value that is not equal to a reference value is undetermined whatever the reference binding's closure, as L14 leaves a single candidate that no required concept names." .
+elg:L19 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
+	rdfs:comment "Contract for exclusions only. A condition that declares excluded concepts and no required concept declares elg:constrainedByContract. Without a contract it has no bound scheme, so it has no members to admit (L12)." .
+elg:L20 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Removing the candidate. For a condition that reads a single value, negated or not, removing the fact that offers the candidate, or the fact that places the candidate in the resolved scheme, never moves the decision to Permitted. A decision is not monotone under removal in general, since removing an excluded concept, or a link that places the candidate below one, can move it to Permitted." .
+elg:L21 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Removing a link. For a condition under hierarchical match that is not negated, removing a link of its hierarchy relation that lies on no route between a value it reads and an excluded concept, in either direction, never moves the decision to Permitted, under any value reading." .
+elg:L22 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Match by equality. Under exact match and set membership, a candidate matches a concept exactly when it is that concept. Where the condition declares required concepts, a candidate that matches none of them, and no excluded concept, does not satisfy the condition." .
+elg:L23 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Interval containment. Under interval containment, a candidate value or range satisfies the condition when a range of its required range set contains it, as Quantification defines containment, and does not satisfy it when none does. A required range stated in a unit other than the candidate's is not compared, so a candidate with no required range in its unit leaves the condition undetermined." .
+elg:L24 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Composition. An admission profile's decision combines its conditions' decisions by its composition operation, all required by strong Kleene conjunction and any sufficient by strong Kleene disjunction." .
+elg:L25 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Absent candidate. Under a single-value reading, a question that offers no candidate, or more than one, leaves its condition undetermined." .
 
 # The three decision values are distinct, so a reasoner never merges Permitted and Denied on one decision.
 [ a owl:AllDifferent ; owl:distinctMembers ( elg:Permitted elg:Denied elg:Undetermined ) ] .

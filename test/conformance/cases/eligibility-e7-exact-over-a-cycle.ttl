@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Exact match never walks the hierarchy relation, so a cycle in the scheme leaves an exclusions-only
+# condition decidable (L12, L9). The cycle is between two members, and a third member is unrelated.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:scheme-e7 a voc:ConceptScheme .
+ex:contract-e7 a voc:SchemeContract ; voc:boundScheme ex:scheme-e7 .
+
+ex:first-e7 a skos:Concept ; skos:inScheme ex:scheme-e7 ; skos:broader ex:second-e7 .
+ex:second-e7 a skos:Concept ; skos:inScheme ex:scheme-e7 ; skos:broader ex:first-e7 .
+ex:third-e7 a skos:Concept ; skos:inScheme ex:scheme-e7 .
+ex:unlisted-e7 a skos:Concept .
+
+ex:condition-e7 a elg:Condition ;
+    elg:matchStrategy elg:ExactMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-e7 ;
+    elg:excludedConcept ex:first-e7 .
+
+ex:profile-e7 a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-e7 ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:question-e7-first a elg:Question ; elg:forCondition ex:condition-e7 ; elg:candidateConcept ex:first-e7 .
+ex:decision-e7-first a elg:EligibilityDecision ; elg:forProfile ex:profile-e7 ;
+    elg:hasQuestion ex:question-e7-first ; elg:usesOperationalProfile elg:E5 .
+ex:question-e7-second a elg:Question ; elg:forCondition ex:condition-e7 ; elg:candidateConcept ex:second-e7 .
+ex:decision-e7-second a elg:EligibilityDecision ; elg:forProfile ex:profile-e7 ;
+    elg:hasQuestion ex:question-e7-second ; elg:usesOperationalProfile elg:E5 .
+ex:question-e7-third a elg:Question ; elg:forCondition ex:condition-e7 ; elg:candidateConcept ex:third-e7 .
+ex:decision-e7-third a elg:EligibilityDecision ; elg:forProfile ex:profile-e7 ;
+    elg:hasQuestion ex:question-e7-third ; elg:usesOperationalProfile elg:E5 .
+ex:question-e7-unlisted a elg:Question ; elg:forCondition ex:condition-e7 ; elg:candidateConcept ex:unlisted-e7 .
+ex:decision-e7-unlisted a elg:EligibilityDecision ; elg:forProfile ex:profile-e7 ;
+    elg:hasQuestion ex:question-e7-unlisted ; elg:usesOperationalProfile elg:E5 .

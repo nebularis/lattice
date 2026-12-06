@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A condition that excludes a concept and requires none has no members to admit without a scheme contract
+# (L19, L12), so it is refused.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:blocked-e6 a skos:Concept .
+ex:other-e6 a skos:Concept .
+
+ex:condition-e6 a elg:Condition ;
+    elg:matchStrategy elg:ExactMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:excludedConcept ex:blocked-e6 .
+
+ex:profile-e6 a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-e6 ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:question-e6-other a elg:Question ; elg:forCondition ex:condition-e6 ; elg:candidateConcept ex:other-e6 .
+ex:decision-e6-other a elg:EligibilityDecision ; elg:forProfile ex:profile-e6 ;
+    elg:hasQuestion ex:question-e6-other ; elg:usesOperationalProfile elg:E5 .

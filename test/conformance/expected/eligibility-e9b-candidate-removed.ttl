@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-e9b-candidate elg:forProfile ex:profile-e9b ; elg:hasQuestion ex:question-e9b-candidate ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:MissingCandidate .
