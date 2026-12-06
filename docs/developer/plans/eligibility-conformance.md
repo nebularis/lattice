@@ -36,6 +36,18 @@ Foundation declares the law class, its register class, `lawRegister`, the regist
 
 Eligibility gains semantic laws for the meaning its README states only in prose, at least match by equality, interval containment, composition by `AllRequired` and `AnySufficient`, and an absent candidate, as ECC-Q11 answers. Each states meaning the layer already has, and no law changes. e1, e2 and e4 name them with `ecc:tests`. The corpus check fails where a semantic law has no case or an Eligibility case that expects decisions names no semantic law, and a refusal case names the static constraint it breaks. Blocked on ECC-1c.
 
+### ECC-1e, where the Eligibility sources disagree
+
+A second implementation, reading the plan module, the reference evaluator and the compiled SPARQL side by side, found four places where they disagree and one law the layer does not state. Each is verified here with a graph run through every source, put to the maintainer as a design question, and once decided becomes a case in the corpus and a fix to the source that was wrong, with its tests. A question not decided now becomes a debt or backlog row, so the index holds it.
+
+1. A hierarchy link through a concept that is not a member of the scheme.
+2. A condition with exclusions only and no scheme contract.
+3. The order of the reasons when more than one applies, for example no applicable binding and no candidate.
+4. How far the refusal of a cyclic scheme reaches, beyond the hierarchical conditions the shape covers.
+5. Whether removing a fact can move a decision to Permitted, and which narrowed law holds.
+
+A change to the compiled query's form is measured on every engine before it is proposed.
+
 ### ECC-1b, the corpus format and the runner
 
 The manifest's terms move from the example namespace to a declared corpus vocabulary under `test/conformance/`, `https://www.nebularis.org/neuro-semantic/lattice/test/conformance#`, with a shape that checks the manifest. The case IRIs stay in the example namespace, so no Surface or Behaviour case changes beyond its terms. An input keeps its decision nodes, each with its profile and question, and holds no `elg:decisionValue`, which only the expected file states, so e1 and e2 lose theirs. The runner compares decisions at level 1 and, where an expected decision states `elg:undeterminedReason`, reasons at level 2, and reports the two apart. A case may expect a refusal by naming the law or rule broken and, optionally, the diagnostic, as ECC-Q2 answers. The runner fails on a seeded wrong expectation, which a test shows. Surface's parity reader moves onto the new terms.
