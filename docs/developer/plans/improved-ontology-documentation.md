@@ -529,6 +529,16 @@ Three files on the bypass scan's list are installed packages that cannot import 
 
 **Built 2026-12-06.** The three questions were answered alone in autonomous mode and wait for the maintainer's review in the [Validation Pack](../validation/OD-RC5.md): a root asked for by name, a thin module kept under `tools/`, and OD-RC5 before OD-RC4.
 
+### OD-RC6, three questions before it is built (2026-12-06)
+
+OD-RC6 has one row and no brief, and it needs a decision that supersedes parts of ADR-A88, so it was not built in the autonomous run of 2026-12-06. Three questions are the maintainer's.
+
+**RC6-Q1. What does folding the XML catalog into the repository catalogue mean?** (a) The XML catalog stays a generated file, and its generator takes every input from the repository catalogue: the modules and their roles in place of a walk of `ontology/`, the outside ontologies and their locations from a table in place of a constant in the tool, and the ontologies of an extended catalogue (RC6-Q2). Versions stay in the documents' headers. One tool changes, LATTICE's XML catalog stays the same to the byte, and a project that extends LATTICE no longer writes a generator of its own. (b) The repository catalogue states each document's IRI and version, and the XML catalog, the release register and the version check are generated from it, with the documents' headers checked against it. One place holds every version, at the cost of moving the source of a version out of the document that declares it, new keys in all 22 module entries, and `version:bump` rewriting READMEs. (c) Nothing is folded in, ADR-A88 stands, and the constant of outside ontologies becomes a debt row. We lean to (a).
+
+**RC6-Q2. Where does a project's XML catalog send an ontology of a catalogue it extends?** (a) To the file in the extended tree, by the path under `[catalogue.extends]`. It works offline and fails where the tree is absent, and a committed catalog holds a path that is true of one machine where the tree is a link. (b) To the file's address at its release tag, from the extended project's release register and its `[conventions.register]` template. The committed catalog is the same on every machine and needs no tree, and an editor needs the network. (c) A `nextCatalog` entry to the extended tree's own XML catalog, as ADR-A88 decision 4 describes. It is the smallest file and needs the tree. We lean to (b), with (c) where a project asks for it.
+
+**RC6-Q3. Is the cascade across projects in this slice?** When an extended catalogue moves to a new release, a project's pins of its version IRIs move too. (a) OD-RC6 stops at resolution, and the cascade is a later slice. (b) OD-RC6 also gives `version:bump` a step that lists and moves a project's pins of an extended catalogue. `tools/bump_version.py` and `tools/ontology_release.py` each still name LATTICE's release register and its tag in code, which either answer takes on. We lean to (a).
+
 ## Validation
 
 - **No migration changes meaning.** Each migrated layer's generated graph is isomorphic to its current one
