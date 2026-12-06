@@ -156,6 +156,57 @@ mise exec -- python tools/lattice_repo_catalogue.py area developer
 mise exec -- python tools/lattice_repo_catalogue.py dump --json
 ```
 
+### A project that is not LATTICE
+
+A project that keeps its own ontology modules runs the literate and versioning tools from a fetched LATTICE tree, such as an archive of a release, with its own root as the working directory. The tools take the licences, the link template and the release register from the catalogue of the root they run in.
+
+The project keeps a `repository-catalogue.md` at its root, in the form of LATTICE's own. Besides the `[catalogue]` table that lists its modules, it states the conventions the tools need, for example:
+
+```toml
+[conventions]
+roles = ["spec", "examples"]
+versioned = ["spec"]
+artefact-directories = []
+
+[conventions.kinds]
+standalone = "a module of this project"
+
+[conventions.licences]
+data = "Apache-2.0"
+documents = "CC-BY-4.0"
+
+[conventions.links]
+blob = "https://example.org/widgets/blob/{tag}/{path}"
+tag-prefixes = [["ontologies"]]
+
+[conventions.register]
+path = "ontology-releases.md"
+raw = "https://example.org/widgets/raw/{tag}/{path}"
+
+[catalogue]
+schema = 1
+modules = ["widget"]
+```
+
+`[conventions.licences]` gives the licence written into what the tools extract and generate, `[conventions.links]` the template of a link into the project, and `[conventions.register]` the release register's path and the address of a file at a tag. A tool that needs a licence or the register's table and finds none stops with one `CATALOGUE` line naming it. A module lives under `ontology/`, with its README in the layout of ADR-A126. That place is a convention the project follows, since the tools look for a module there.
+
+Run each tool from the project's root, a git repository with its extracted files committed before a bump, on Python 3.11 or later, with the interpreter that would run it in a checkout:
+
+```bash
+# Extract, or check, one module's README
+python <fetched>/tools/literate_extract.py ontology/widget/README.md --layer widget --root . --check
+
+# Bump a module, extract what changed, then write the catalog and the release register
+python <fetched>/tools/extract_bumped.py --layer-target widget --increment patch
+
+# Write, or check, the XML catalog
+python <fetched>/tools/ontology_catalog.py --root . check
+```
+
+`literate_extract.py`, `literate_grammar.py`, `lattice_repo_catalogue.py`, `extract_bumped.py`, `bump_version.py`, `ontology_release.py`, `ontology_releases.py` and `ontology_version_check.py` import only the standard library, and the catalogue reader needs `tomllib`, so 3.11. `ontology_catalog.py` also imports rdflib, and `extract_bumped.py` runs it as the step after extraction, so a bump needs rdflib installed. An authoring error, for example two spec documents of one module at different versions or a section outside the layout, ends in one line naming the README's path and line, with no traceback.
+
+Three things are not done. The release register's header is LATTICE's (TD-278), so a project's register carries LATTICE's site front matter and prose. A README with an `isabelle-spec` block is given LATTICE's `tools/proofs` and `tools/reference` paths, since the catalogue names neither. The catalogue's `[conventions.licences]`, `[conventions.links]` and `[conventions.register]` keys are Proposed until the 2026-12-06 addendum of [ADR-A121](../architecture/decisions/ADR-A121-repository-catalogue.md) is accepted.
+
 **Not every layer passes `--check` today.** Vocabulary, Party and Eligibility's own `spec`/`vocab`/
 `shapes` predate the extractor and currently
 drift from their README's blocks. Surface, Wording, Behaviour, Quantification and Instrument are
