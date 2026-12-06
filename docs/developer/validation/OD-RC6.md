@@ -44,7 +44,7 @@ mise run check:ontology-catalog && mise run check:literate-outside-checkout
 | `mise run check:ontology-catalog` | 1396 passed, 1 skipped, and the XML catalog consistent |
 | `mise exec -- python tools/ontology_catalog.py write` | 0 catalog files written, so LATTICE's catalog is unchanged |
 | `mise run check:catalogue` | 22 modules and 19 tool packages agree, 9 known files |
-| `mise run check:literate-outside-checkout` | RESULT-OUTSIDE |
+| `mise run check:literate-outside-checkout` | 13 passed |
 
 ## The two paths
 
