@@ -23,6 +23,8 @@ catalogue.module("wording").files("shapes")          # a module's generated file
 
 `load()` finds the root from its argument, then the `LATTICE_ROOT` environment variable, then the nearest directory at or above the working directory that holds `repository-catalogue.md`, and never from a file's own location. It keeps what it read for each root until a file it read changes. A `CatalogueError` names the missing key and where to declare it.
 
+A catalogue may extend another, named under `[catalogue.extends]` with the directory its tree is at. `catalogue.module("lattice:instrument")` is then a module of the extended catalogue, with paths that lead into its tree, and `catalogue.upstream("lattice")` is that catalogue. It is read only when asked for.
+
 An installed package that needs a path under a catalogued root asks for the root by name and keeps the rest of the path itself, for example `catalogue.root / catalogue.area("platform") / "sparql-testkit"`.
 
 ## From the command line

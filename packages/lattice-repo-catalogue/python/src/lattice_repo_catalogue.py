@@ -52,10 +52,9 @@ EXCEPTIONS_FILE = "tools/lattice_repo_catalogue_exceptions.txt"
 DEBT_FILE = "docs/developer/technical-debt.md"
 SCAN_SKIP_DIRS = {"node_modules", "__pycache__", "build", "dist", "target"}
 
-# The schema. A key not listed here is an error, so later keys (for example a downstream
-# catalogue's ``extends``, ADR-A121 decision 7) can be added without ambiguity.
+# The schema. A key not listed here is an error, so a later key can be added without ambiguity.
 ROOT_KEYS = {
-    "catalogue": {"schema", "modules"},
+    "catalogue": {"schema", "modules", "extends"},
     "conventions": {"roles", "kinds", "versioned", "artefact-directories", "release", "licences", "links", "register", "formal"},
     "generated": {"paths"},
 }
@@ -71,6 +70,7 @@ AREA_NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 EXTRACT_KEYS = ("spec", "vocab", "shapes")
 LICENCE_KINDS = ("data", "documents")
 SPDX_RE = re.compile(r"[A-Za-z0-9.+-]+")
+QUALIFIER_RE = re.compile(r"[a-z][a-z0-9-]*")
 
 
 class CatalogueError(ValueError):
@@ -149,6 +149,23 @@ class Catalogue:
     tools: Tuple[ToolPackage, ...] = ()
     generated: Tuple[str, ...] = ()
     site: Tuple[Section, ...] = ()
+    extends: Dict[str, Path] = field(default_factory=dict)  # qualifier -> the root of the catalogue it names
+
+    def upstream(self, qualifier: str) -> "Catalogue":
+        """The catalogue this one extends under a qualifier (ADR-A121 decision 7). It is read when asked for,
+        so a project's own catalogue loads where the extended tree has not been fetched."""
+        if qualifier not in self.extends:
+            raise CatalogueError(
+                f"no extended catalogue {qualifier!r}: name its directory under [catalogue.extends] in {CATALOGUE_FILE}"
+                + (f" (known: {', '.join(sorted(self.extends))})" if self.extends else "")
+            )
+        directory = self.root / self.extends[qualifier]
+        if not (directory / CATALOGUE_FILE).is_file():
+            raise CatalogueError(
+                f"the extended catalogue {qualifier!r} is not at {directory.as_posix()}: fetch its tree there, or "
+                f"change its entry under [catalogue.extends] in {CATALOGUE_FILE}"
+            )
+        return load(directory)
 
     @property
     def release_version(self) -> Optional[str]:
@@ -231,6 +248,14 @@ class Catalogue:
         )
 
     def module(self, name: str) -> Module:
+        """A module by its name, or by a qualified name such as ``lattice:instrument`` for a module of an extended
+        catalogue. A qualified module keeps its qualified name, and its paths are relative to this root where the
+        extended catalogue's directory is."""
+        qualifier, colon, rest = name.partition(":")
+        if colon:
+            found, base = self.upstream(qualifier).module(rest), self.extends[qualifier]
+            return Module(name, base / found.path, found.kind, found.roles, found.imports,
+                          {role: tuple(base / f for f in files) for role, files in found.extract.items()})
         if name not in self.modules:
             raise CatalogueError(f"no module {name!r}: list it under [catalogue] modules in {CATALOGUE_FILE}")
         return self.modules[name]
@@ -384,6 +409,20 @@ def _check_formal(formal: Any) -> None:
     for key, path in formal.items():
         if not isinstance(path, str) or not path or path.startswith("/") or "\\" in path or ".." in Path(path).parts:
             raise CatalogueError(f"{where}: {key} {path!r} must be a relative path inside the root")
+
+
+def _check_extends(extends: Any) -> Dict[str, Path]:
+    where = f"{CATALOGUE_FILE}: [catalogue.extends]"
+    if extends is None:
+        return {}
+    if not isinstance(extends, dict):
+        raise CatalogueError(f"{where} must be a table of qualifier = directory")
+    for qualifier, directory in extends.items():
+        if not QUALIFIER_RE.fullmatch(qualifier):
+            raise CatalogueError(f"{where}: the qualifier {qualifier!r} must be lowercase letters, digits and hyphens")
+        if not isinstance(directory, str) or not directory:
+            raise CatalogueError(f"{where}: {qualifier} must name the directory of the catalogue it extends")
+    return {qualifier: Path(directory) for qualifier, directory in extends.items()}
 
 
 def _stamp(path: Path) -> Tuple[Path, int, int]:
@@ -579,6 +618,7 @@ def _load(base: Path, seen: List[Tuple[Path, int, int]]) -> Catalogue:
         roots, docs, _tools(data.get("tools", [])),
         _strings(generated.get("paths", []), f"{CATALOGUE_FILE}: [generated] paths"),
         _site(data.get("site", [])),
+        _check_extends(data.get("catalogue", {}).get("extends")),
     )
 
 
@@ -649,8 +689,17 @@ def check(catalogue: Catalogue, scan: Optional["Scan"] = None) -> List[str]:
                 elif file.parts[len(module.path.parts)] != role:
                     problems.append(f"{module.name}: extracts {file.as_posix()} as {role}, outside its {role}/")
         for imported in module.imports or ():
-            if imported not in catalogue.modules:
-                problems.append(f"{module.name}: may import {imported!r}, which is not a module")
+            qualifier, colon, _ = imported.partition(":")
+            if not colon:
+                if imported not in catalogue.modules:
+                    problems.append(f"{module.name}: may import {imported!r}, which is not a module")
+            elif qualifier not in catalogue.extends:
+                problems.append(f"{module.name}: may import {imported!r}, but [catalogue.extends] names no {qualifier!r}")
+            elif (root / catalogue.extends[qualifier] / CATALOGUE_FILE).is_file():  # an extended tree not fetched is not checked
+                try:
+                    catalogue.module(imported)
+                except CatalogueError as error:
+                    problems.append(f"{module.name}: may import {imported!r}, which the extended catalogue does not hold ({error})")
     declared = {root / m.path for m in catalogue.modules.values()}
     for readme in sorted((root / "ontology").glob("**/README.md")):
         directory = readme.parent
@@ -759,6 +808,7 @@ def where_things_are(catalogue: Catalogue) -> str:
 def _dump(catalogue: Catalogue) -> Dict[str, Any]:
     return {
         "root": catalogue.root.as_posix(),
+        "extends": {qualifier: directory.as_posix() for qualifier, directory in catalogue.extends.items()},
         "conventions": catalogue.conventions,
         "modules": {
             m.name: {

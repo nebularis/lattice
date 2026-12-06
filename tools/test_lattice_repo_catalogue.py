@@ -749,3 +749,68 @@ def test_rc5_04_an_installed_package_asks_the_reader_for_its_harness(module: str
 def test_rc5_05_no_installed_package_is_on_the_bypass_scans_list() -> None:
     known = rc.bypass_scan(rc.load(ROOT)).known
     assert not [path for path in known if path.startswith(("tools/testing/jena", "tools/testing/dotnetrdf", "tools/mork_transforms"))]
+
+
+# RC4: a catalogue that extends another (ADR-A121 decision 7) -----------------------------------------------------------
+
+def _extending(tmp: Path, imports: str, extends: str = 'up = "../up"') -> Path:
+    """Two repositories side by side: `up`, with one literate module, and `down`, whose module names what it may import."""
+    _tree(tmp / "up", 'kind = "substrate"\nroles = ["spec"]\nimports = []\n[module.extract]\nspec = ["spec/alpha.ttl"]')
+    (tmp / "up" / "ontology" / "alpha" / "spec" / "alpha.ttl").write_text("", encoding="utf-8")
+    return _tree(tmp / "down", f'kind = "substrate"\nroles = ["spec"]\nimports = {imports}', modules=f'["alpha"]\n[catalogue.extends]\n{extends}')
+
+
+def test_rc4_01_a_qualified_name_is_a_module_of_the_extended_catalogue(tmp_path: Path) -> None:
+    down = rc.load(_extending(tmp_path, '["up:alpha"]'))
+    assert down.extends == {"up": Path("../up")} and down.upstream("up").root == (tmp_path / "up").resolve()
+    module = down.module("up:alpha")
+    assert (module.name, module.path, module.kind) == ("up:alpha", Path("../up/ontology/alpha"), "substrate")
+    assert module.files("spec") == (Path("../up/ontology/alpha/spec/alpha.ttl"),) and (down.root / module.files("spec")[0]).is_file()
+    assert down.module("alpha").path == Path("ontology/alpha"), "an unqualified name is the catalogue's own module"
+    assert rc.check(down) == []
+
+
+def test_rc4_02_an_import_of_a_qualifier_nobody_declared_or_of_a_module_the_extended_catalogue_lacks_is_a_problem(tmp_path: Path) -> None:
+    problems = rc.check(rc.load(_extending(tmp_path, '["other:alpha", "up:beta", "up:alpha"]')))
+    assert len(problems) == 2, problems
+    assert "'other:alpha', but [catalogue.extends] names no 'other'" in problems[0]
+    assert "'up:beta', which the extended catalogue does not hold" in problems[1]
+
+
+def test_rc4_03_a_catalogue_loads_and_checks_where_the_extended_tree_is_not_fetched(tmp_path: Path) -> None:
+    down = rc.load(_extending(tmp_path, '["up:alpha"]', 'up = "../nowhere"'))
+    assert rc.check(down) == [] and down.module("alpha").imports == ("up:alpha",)
+    with pytest.raises(rc.CatalogueError, match="the extended catalogue 'up' is not at .*nowhere: fetch its tree there"):
+        down.module("up:alpha")
+    with pytest.raises(rc.CatalogueError, match=r"no extended catalogue 'other'.*\(known: up\)"):
+        down.upstream("other")
+
+
+def test_rc4_04_a_chain_is_followed_one_qualifier_at_a_time(tmp_path: Path) -> None:
+    _extending(tmp_path, '["up:alpha"]')
+    _tree(tmp_path / "last", 'kind = "substrate"\nroles = ["spec"]\nimports = ["down:up:alpha"]', modules='["alpha"]\n[catalogue.extends]\ndown = "../down"')
+    last = rc.load(tmp_path / "last")
+    assert last.module("down:up:alpha").path == Path("../down/../up/ontology/alpha") and rc.check(last) == []
+    with pytest.raises(rc.CatalogueError, match="no extended catalogue 'up'"):
+        last.module("up:alpha")  # a qualifier is declared by the catalogue that uses it
+
+
+@pytest.mark.parametrize("extends, message", [
+    ('Up = "../up"', "the qualifier 'Up' must be lowercase"),
+    ('up = 3', "up must name the directory"),
+])
+def test_rc4_05_a_malformed_extends_table_is_refused_at_load(tmp_path: Path, extends: str, message: str) -> None:
+    with pytest.raises(rc.CatalogueError, match=message):
+        rc.load(_extending(tmp_path, "[]", extends))
+
+
+def test_rc4_06_a_project_laid_out_as_a_downstream_one_names_lattices_modules(tmp_path: Path) -> None:
+    """A project with modules of spec, vocab and shapes and LATTICE's tree at a directory of its own names what it may import from LATTICE, and the dump says what it extends."""
+    project = _tree(tmp_path / "project", 'kind = "substrate"\nroles = ["spec", "vocab", "shapes"]\nimports = ["lattice:instrument", "lattice:applied/insurance/peril"]',
+                    modules=f'["alpha"]\n[catalogue.extends]\nlattice = {json.dumps(ROOT.as_posix())}', dirs=("spec", "vocab", "shapes"))
+    catalogue = rc.load(project)
+    assert rc.check(catalogue) == []
+    instrument = catalogue.module("lattice:instrument")
+    assert instrument.directory("shapes") == ROOT / "ontology" / "instrument" / "shapes" and instrument.files("shapes")[0].is_file()
+    assert rc._dump(catalogue)["extends"] == {"lattice": ROOT.as_posix()}
+    assert rc.load(ROOT).extends == {}, "LATTICE's own catalogue extends none"

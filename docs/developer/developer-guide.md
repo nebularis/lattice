@@ -194,6 +194,19 @@ modules = ["widget"]
 
 `[conventions.licences]` gives the licence written into what the tools extract and generate, `[conventions.links]` the template of a link into the project, `[conventions.register]` the release register's path and the address of a file at a tag, and `[conventions.formal]` where an `isabelle-spec` block's theory and generated Python are written, needed only by a README that has such a block. A tool that needs a licence or the register's table and finds none stops with one `CATALOGUE` line naming it. A module lives under `ontology/`, with its README in the layout of ADR-A126. That place is a convention the project follows, since the tools look for a module there.
 
+A project whose modules build on LATTICE's names LATTICE's tree in its catalogue and qualifies the modules it may import, for example:
+
+```toml
+[catalogue]
+schema = 1
+modules = ["widget"]
+
+[catalogue.extends]
+lattice = "lattice"
+```
+
+`lattice = "lattice"` says the fetched tree, or a link to one, is at `lattice/` under the project's root. A module's entry may then state `imports = ["lattice:instrument"]`, and `python <fetched>/tools/lattice_repo_catalogue.py paths lattice:instrument shapes` prints that module's shape files inside the fetched tree. The project's catalogue loads without the tree, and a qualified name asked for without it fails with a line saying where the tree was expected. The extractor refuses a README whose generated spec, vocabulary and shape files differ from its entry's `[module.extract]`, so add a file to the entry when a README gains one. This is the second 2026-12-06 addendum of ADR-A121, which is Proposed.
+
 Run each tool from the project's root, a git repository with its extracted files committed before a bump, on Python 3.11 or later, with the interpreter that would run it in a checkout:
 
 ```bash

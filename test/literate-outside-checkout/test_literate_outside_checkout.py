@@ -118,3 +118,29 @@ def test_an_authoring_error_names_its_line_and_ends_in_no_traceback(tree: Path, 
     assert done.returncode != 0, done.stdout
     assert "Traceback" not in done.stderr, done.stderr
     assert re.search(rf"\bline {line}\b", done.stderr), f"no 'line {line}' in:\n{done.stderr}"
+
+
+# The catalogue entry (OD-RC4) ------------------------------------------------------------------------------------------
+
+ENTRY = 'spec = ["spec/widget.ttl"]\n'
+
+
+@pytest.mark.parametrize("entry, message", [
+    pytest.param('spec = ["spec/widget.ttl", "spec/other.ttl"]\n', "does not generate ontology/widget/spec/other.ttl", id="the entry lists a file the README does not generate"),
+    pytest.param('spec = []\n', "generates ontology/widget/spec/widget.ttl, which the catalogue entry of 'widget' ([module.extract]) does not list", id="the README generates a file the entry does not list"),
+])
+def test_a_readme_whose_generated_files_differ_from_its_catalogue_entry_is_refused(tree: Path, project: Path, entry: str, message: str) -> None:
+    text = (project / README).read_text(encoding="utf-8")
+    assert text.count(ENTRY) == 1, "the fixture's entry no longer reads as this test expects"
+    (project / README).write_text(text.replace(ENTRY, entry), encoding="utf-8")
+
+    done = extract(tree, project)
+
+    assert done.returncode != 0 and "Traceback" not in done.stderr, done.stderr
+    assert f"CATALOGUE {README}: {message}" in done.stderr, done.stderr
+    assert not (project / SPEC).exists(), "nothing is written when the entry and the README disagree"
+
+
+def test_a_readme_extracted_under_a_name_its_catalogue_does_not_list_is_refused(tree: Path, project: Path) -> None:
+    done = run([str(tree / "tools" / "literate_extract.py"), README, "--layer", "gadget", "--root", "."], project)
+    assert done.returncode != 0 and "CATALOGUE" in done.stderr and "no module 'gadget'" in done.stderr, done.stderr

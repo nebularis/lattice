@@ -138,6 +138,20 @@ The tools that extract and generate files wrote LATTICE's licence into every fil
 
 Any of the tables may be absent. There is no default licence or register, so a tool that needs one the catalogue does not state fails with an error naming the table and the catalogue file. With no `[conventions.links]`, a relative link in a README's published prose is refused with its line, and a README without one extracts as before. With no `proofs` or `reference` stated, a README whose blocks need one is refused with the block's line and the table's name, unless the extractor is given the directory on its command line. The release tag rule is written once, in the reader (`Catalogue.release_tag`), as the version IRI's path without its version, the first `tag-prefixes` entry it starts with dropped, the segments joined by hyphens in lower case, then `-v` and the version. The extractor's links and the release register's tags both use it, so a published link names a tag the register lists. LATTICE's catalogue states the values its tools held before, so no file it extracts or generates changes. A module stays under `ontology/`, a convention a project follows and not a key.
 
+## Addendum (2026-12-06): how a catalogue extends another
+
+**Status:** Proposed.
+
+Decision 7 said that a downstream project's catalogue declares that it extends LATTICE's and that entries are then qualified. It did not say how the extended catalogue is found or what a qualified name is. `[catalogue]` takes one more table, and the extractor holds a README to its entry.
+
+- `[catalogue.extends]` holds one key for each catalogue this one extends. The key is the qualifier, lowercase letters, digits and hyphens, and its value is the directory that holds the extended catalogue's root, relative to this root or absolute. A project places a fetched tree there, or a link to one, and the tools never fetch it.
+- A qualified name is the qualifier, a colon and a module's name in the extended catalogue, for example `lattice:instrument`. A module's `imports` may hold qualified names, and the reader answers one as it answers a module of its own, with paths that lead into the extended tree.
+- A qualifier is declared by the catalogue that uses it. Where the extended catalogue itself extends another, a name is qualified once for each step, for example `cbaa:lattice:instrument`.
+- The extended catalogue is read when a qualified name is asked for, never when this catalogue loads, so a project's own tools run where the extended tree has not been fetched. The check fails on a qualifier no `[catalogue.extends]` key declares, and, where the extended tree is present, on a qualified import the extended catalogue does not hold.
+- The extractor reads the catalogue above the README for every extraction (the implementation choice RC2-C2, option b). It refuses a README whose generated spec, vocabulary and shape files differ from its module's `extract` entry, and one extracted under a name the catalogue does not list. A README with no catalogue above it has no entry and is extracted as before.
+
+Not decided here: an extended catalogue's conventions, roots and tool packages are not inherited, a tool reads only the modules of an extended catalogue, and the version an extended tree must be at is not stated in the catalogue.
+
 ## Provenance
 
 **Unit:** [`improved-ontology-documentation`](../../developer/plans/improved-ontology-documentation.md) (plan)
@@ -150,3 +164,5 @@ questions RC-Q1 to RC-Q8 were answered on 2026-10-16, and planned in the
 The 2026-10-26 addendum was asked for by the maintainer on that date, after the knowledge-index unit found its tools comparing a written path with the catalogue's list to pass the scan.
 
 The 2026-12-06 addendum answers questions RC4-Q1 to RC4-Q4 of the [sketch of the literate tools in another project](../../developer/sketches/literate-tools-in-other-projects.md), answered on 2026-12-05, and is built by slice OD-RC4d. Its release register table, from the register's root and address the maintainer placed in scope on 2026-12-05, is built by slice OD-RC4e. Its formal roots table is the maintainer's answer of 2026-12-06 to the question OD-RC4e left open, and the maintainer accepted the addendum on the same day.
+
+The second 2026-12-06 addendum, on extension, is built by slice OD-RC4 and was written while that slice was built autonomously, so its choices wait for the maintainer.

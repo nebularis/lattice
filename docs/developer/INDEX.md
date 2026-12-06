@@ -40,7 +40,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | governance-surfaces | unit |  | merged 2026-09-20 |  | [status](status/governance-surfaces.md) |
 | identity-minting | unit | IM | built 2026-09-24 | IM-0 | [plan](plans/identity-minting.md), [status](status/identity-minting.md), 4 Validation Packs |
 | implementation-handover-historical | unit |  | dropped 2026-09-20 |  | [status](status/implementation-handover-historical.md) |
-| improved-ontology-documentation | unit | OD | building 2026-12-06 | OD-0 | [plan](plans/improved-ontology-documentation.md), [status](status/improved-ontology-documentation.md), 24 Validation Packs |
+| improved-ontology-documentation | unit | OD | built 2026-12-06 | OD-0 | [plan](plans/improved-ontology-documentation.md), [status](status/improved-ontology-documentation.md), 25 Validation Packs |
 | insurml-alignment | epic | IMA | planned | IMA-0.1 | [plan](plans/insurml-alignment.md), [status](status/insurml-alignment.md) |
 | iri-patterns-post-3866b21-remediation | unit |  | merged 2026-09-23 |  | [status](status/iri-patterns-post-3866b21-remediation.md) |
 | knowledge-index | unit |  | building 2026-10-26 |  | [status](status/knowledge-index.md) |
@@ -403,7 +403,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-DOC2 | site sections | improved-ontology-documentation | merged 2026-10-20 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-DOC3 | tutorial and Field Guide review | improved-ontology-documentation | planned | OD-DOC2, `lattice-tutorial` merged | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-DOC4 | the layer interactions record, with its register entries and STD-326 | improved-ontology-documentation | planned |  | docs/developer/status/improved-ontology-documentation.md#slices |
-| OD-RC4 | downstream extension | improved-ontology-documentation | building 2026-12-06 |  | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-RC4 | downstream extension | improved-ontology-documentation | built 2026-12-06 | the maintainer's review of the Proposed addendum to ADR-A121 and six choices taken alone | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4a | the sketch and plan for the literate and versioning tools in a project that is not LATTICE, with the maintainer's decisions | improved-ontology-documentation | built 2026-12-05 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4b | a fixture project with its own catalogue, and a test that runs the tools over it from an exported tree | improved-ontology-documentation | built 2026-12-05 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4c | every authoring error the extractor finds reported as a message with the README's line, never a traceback (TD-277) | improved-ontology-documentation | built 2026-12-06 | OD-RC4b | docs/developer/status/improved-ontology-documentation.md#slices |

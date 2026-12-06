@@ -118,7 +118,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Mapping, Sequence, Tuple
+from typing import Dict, Iterable, List, Mapping, Sequence, Tuple
 
 import lattice_repo_catalogue
 import literate_grammar
@@ -794,7 +794,8 @@ def contract_shapes(
     repository catalogue entry. The catalogue is ``catalogue``, else the nearest one above
     ``readme`` (RC2-C1), or, with no ``readme`` or none above it, the one ``LATTICE_ROOT`` or the
     working directory finds. It is read here only when a shape block names no file. ``main``
-    reads it for every extraction, for the licence and the link template."""
+    reads it for every extraction, for the licence and the link template, and holds the files a
+    README generates to its entry (``entry_problems``)."""
     if not any(
         b.tag == "turtle-shapes" and not b.output_file and not OUTPUT_FILE_RE.match(b.body.partition("\n")[0])
         for b in blocks
@@ -804,6 +805,17 @@ def contract_shapes(
         catalogue = lattice_repo_catalogue.load(lattice_repo_catalogue.root_above(readme) if readme is not None else None)
     module = catalogue.module(layer)
     return [f.relative_to(module.path).as_posix() for f in module.files("shapes")]
+
+
+def entry_problems(outputs: Iterable[str], module: lattice_repo_catalogue.Module) -> List[str]:
+    """Where the files a README generates into its module's extracted roles differ from its catalogue entry
+    (RC2-C2 option b). Files it writes elsewhere, such as examples and proofs, are not the entry's to list."""
+    roles = tuple(f"{(module.path / role).as_posix()}/" for role in lattice_repo_catalogue.EXTRACT_KEYS)
+    generated = {o for o in outputs if o.startswith(roles)}
+    declared = {f.as_posix() for files in module.extract.values() for f in files}
+    where = f"the catalogue entry of {module.name!r} ([module.extract])"
+    return ([f"generates {o}, which {where} does not list" for o in sorted(generated - declared)]
+            + [f"does not generate {o}, which {where} lists" for o in sorted(declared - generated)])
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -872,6 +884,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     except AuthoringError as error:
         print(f"AUTHORING {readme_path}: {error}", file=sys.stderr)
         return 1
+    # A README under a catalogue is held to its entry there. One with no catalogue above it has no entry.
+    if lattice_repo_catalogue.root_above(readme_path) is not None:
+        try:
+            problems = entry_problems(outputs, catalogue.module(args.layer))
+        except lattice_repo_catalogue.CatalogueError as error:
+            problems = [str(error)]
+        for problem in problems:
+            print(f"CATALOGUE {readme_path}: {problem}", file=sys.stderr)
+        if problems:
+            return 1
 
     root = Path(args.root)
     drifted: List[str] = []
