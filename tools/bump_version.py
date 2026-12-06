@@ -39,6 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import lattice_repo_catalogue  # noqa: E402
 import ontology_release  # noqa: E402
+import ontology_releases  # noqa: E402
 from ontology_version_check import VERSION_FILE, extract_version_iris  # noqa: E402
 
 SEMVER_RE = re.compile(r"\d+\.\d+\.\d+")
@@ -98,8 +99,9 @@ def bump_spec(root: Path, module: lattice_repo_catalogue.Module, increment: Opti
             path.write_text(rewritten, encoding="utf-8", newline="\n")
             log.append(f"rewrote {path.relative_to(root).as_posix()} ({count})")
     log.append(f"{module.name}: {len(versions)} spec document(s) {current} -> {version}")
+    stated = ontology_releases.catalogue(root).conventions.get("register")  # the root's release register lists every version, by design
     elsewhere = subprocess.run(["git", "grep", "-l", "-E", "(" + "|".join(re.escape(b) for b in versions) + f")/{re.escape(current)}\\b", "--",
-                                ":!" + module.path.as_posix(), ":!*catalog-v001.xml", ":!docs/architecture/ontology-releases.md"],
+                                ":!" + module.path.as_posix(), ":!*catalog-v001.xml", *([":!" + stated["path"]] if stated else [])],
                                cwd=root, capture_output=True, text=True).stdout.split()
     if elsewhere:
         log.append(f"still pinned at {current}, each pin its own module's choice: {', '.join(elsewhere)}")
@@ -141,7 +143,7 @@ def bump(root: Path, layer: Optional[str], increment: Optional[str], new: Option
         version = next_version(catalogue.release_version, increment, new)
         counts = ontology_release.prepare(root, version)
         log += [f"rewrote {path} ({count})" for path, count in sorted(counts.items())]
-        log.append(f"the substrate release {catalogue.release_version} -> {version}. The maintainer tags ontologies-v{version}")
+        log.append(f"the substrate release {catalogue.release_version} -> {version}. The maintainer tags {ontology_releases.RELEASE_NAME}-v{version}")
         out = []
         for module in catalogue.modules.values():
             readme = module.path / "README.md"

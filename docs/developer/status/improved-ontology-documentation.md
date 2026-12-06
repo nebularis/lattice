@@ -3,7 +3,7 @@
 # Improved Ontology Documentation: Status
 
 **Unit ID:** `improved-ontology-documentation` (absorbs `repository-catalogue`)
-**Status:** building 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
+**Status:** built 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
 **Last updated:** 2026-10-16
 **Plan:** [improved-ontology-documentation.md](../plans/improved-ontology-documentation.md)
 **Sketches:** [improved-ontology-documentation.md](../sketches/improved-ontology-documentation.md),
@@ -56,7 +56,7 @@ and the versioning check passes against `main`.
 | OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | built 2026-12-06 | OD-RC4c, OD-RC4d, OD-RC4e |
 | OD-RC4g | the version check reads the catalogue of the root it checks, never one loaded at import (TD-276) | built 2026-12-06 | OD-RC4e |
 | OD-RC5 | package promotion | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC5.md) | the maintainer's review of three decisions taken alone |
-| OD-RC6 | XML catalogue folded in | building 2026-12-06 | a new ADR on ADR-A88 |
+| OD-RC6 | XML catalogue folded in | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC6.md) | the maintainer's review of ADR-A159, which is Proposed, and five choices taken alone |
 | OD-ELC1 | composition operation | verified 2026-10-19, committed locally, [Validation Pack](../validation/OD-ELC1.md) |  |
 | OD-MC1 | migration check labels | verified 2026-10-20, committed locally, [Validation Pack](../validation/OD-MC1.md) |  |
 | OD-VER1 | one release for the substrate | verified 2026-10-20, committed locally, [Validation Pack](../validation/VER1.md) |  |
@@ -270,3 +270,4 @@ and the versioning check passes against `main`.
 - 2026-12-06: OD-RC4 built and run. `[catalogue.extends]` names the directory of each catalogue a project extends, a qualified name such as `lattice:instrument` is answered as a module with paths into that tree, and the extended catalogue is read only when asked for. The extractor refuses a README whose generated spec, vocabulary and shape files differ from its entry (RC2-C2 option b), and all 22 of LATTICE's modules pass it. Tried against a copy of Open CBAA's layout in a scratch directory. The second 2026-12-06 addendum of ADR-A121 is Proposed, and its six choices are in the [Validation Pack](../validation/OD-RC4.md).
 - 2026-12-06: the autonomous run stopped after OD-RC5 and OD-RC4. OD-RC6 was not built, since it has no brief and needs a decision that supersedes parts of ADR-A88, and its three questions, RC6-Q1 to RC6-Q3, are in the plan. OD-DOC3 waits on `lattice-tutorial`, which is still building. OD-8 onward belongs on later branches (OD-D61), and OD-DOC4 was left for a branch of its own, since neither is part of the work this branch carries to `main`.
 - 2026-12-06: the maintainer answered RC6-Q1 (a), RC6-Q2 (b) with (c) on request, and RC6-Q3 (a). OD-RC6 picked up.
+- 2026-12-06: OD-RC6 built and run. The XML catalog's generator takes the listed modules, the outside ontologies (`[conventions.external-ontologies]`) and the extended catalogues from the repository catalogue, sends an extended catalogue's ontologies to their release tags, or chains to its tree with `next-catalog`, and fails on an ontology document in no listed module. LATTICE's catalog did not change. `bump_version.py` and `ontology_release.py` no longer name LATTICE's register path or a tool path under the root. ADR-A159 is Proposed, and its decision 2 and four other choices are in the [Validation Pack](../validation/OD-RC6.md).

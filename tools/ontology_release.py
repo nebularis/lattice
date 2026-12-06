@@ -27,6 +27,7 @@ from typing import Dict, Sequence
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import lattice_repo_catalogue  # noqa: E402
+import ontology_releases  # noqa: E402
 from ontology_version_check import (  # noqa: E402
     VERSION_FILE,
     artefact_directories,
@@ -106,10 +107,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     for path, count in sorted(counts.items()):
         print(f"rewrote {path} ({count})")
-    for command in (["tools/ontology_catalog.py", "write"], ["tools/ontology_releases.py", "write"]):
-        subprocess.run([sys.executable, *command], cwd=root, check=True)
+    for tool in ("ontology_catalog.py", "ontology_releases.py"):  # beside this file, over the root it prepared
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parent / tool), "--root", str(root), "write"], cwd=root, check=True)
     print(f"release {args.version} prepared in {len(counts)} file(s). Rename each changed README's Unreleased release-note lead to the number, run the"
-          f" checks, commit, and the maintainer tags ontologies-v{args.version}")
+          f" checks, commit, and the maintainer tags {ontology_releases.RELEASE_NAME}-v{args.version}")
     return 0
 
 

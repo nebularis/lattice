@@ -89,6 +89,17 @@ path = "docs/architecture/ontology-releases.md"
 raw = "https://raw.githubusercontent.com/nebularis/lattice/refs/tags/{tag}/{path}"
 ```
 
+**The XML catalog.** `ontology_catalog.py` writes `ontology/catalog-v001.xml` from the modules listed here, and adds each ontology held outside the repository that a document may import, with the address a tool loads it from. A project that extends another catalogue sends that catalogue's ontologies to their files at their release tags, or, with `extended = "next-catalog"` under `[conventions.xml-catalog]`, to the XML catalog of the extended tree.
+
+```toml repository-catalogue
+[conventions.external-ontologies]
+"http://w3id.org/rml" = "http://w3id.org/rml"
+"http://www.w3.org/2003/11/swrl" = "https://www.w3.org/Submission/SWRL/swrl.owl"
+"http://www.w3.org/2004/02/skos/core" = "https://www.w3.org/2009/08/skos-reference/skos.rdf"
+"http://www.w3.org/ns/prov-o-20130430" = "https://www.w3.org/ns/prov-o-20130430"
+"http://www.w3.org/ns/shacl" = "https://www.w3.org/ns/shacl.ttl"
+```
+
 ## Modules
 
 A module's name is its path under `ontology/`. The substrate is listed in ADR-A01's order, then the

@@ -55,7 +55,7 @@ SCAN_SKIP_DIRS = {"node_modules", "__pycache__", "build", "dist", "target"}
 # The schema. A key not listed here is an error, so a later key can be added without ambiguity.
 ROOT_KEYS = {
     "catalogue": {"schema", "modules", "extends"},
-    "conventions": {"roles", "kinds", "versioned", "artefact-directories", "release", "licences", "links", "register", "formal"},
+    "conventions": {"roles", "kinds", "versioned", "artefact-directories", "release", "licences", "links", "register", "formal", "external-ontologies", "xml-catalog"},
     "generated": {"paths"},
 }
 # Blocks written as lists of tables, [[roots]] and so on, and the keys of each table.
@@ -70,6 +70,7 @@ AREA_NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 EXTRACT_KEYS = ("spec", "vocab", "shapes")
 LICENCE_KINDS = ("data", "documents")
 SPDX_RE = re.compile(r"[A-Za-z0-9.+-]+")
+XML_CATALOG_EXTENDED = ("release-tags", "next-catalog")
 QUALIFIER_RE = re.compile(r"[a-z][a-z0-9-]*")
 
 
@@ -229,6 +230,18 @@ class Catalogue:
         rendered from its tables, as a path under the root, or None where ``[conventions.formal]`` does not state it."""
         path = self.conventions.get("formal", {}).get(kind)
         return self.root / path if path else None
+
+    @property
+    def external_ontologies(self) -> Dict[str, str]:
+        """``[conventions.external-ontologies]``: each ontology held outside the repository that a document may import,
+        and the address a tool that reads an XML catalog loads it from."""
+        return dict(self.conventions.get("external-ontologies", {}))
+
+    @property
+    def extended_resolution(self) -> str:
+        """How the XML catalog sends an ontology of an extended catalogue, ``release-tags`` unless
+        ``[conventions.xml-catalog]`` says ``next-catalog``."""
+        return self.conventions.get("xml-catalog", {}).get("extended", XML_CATALOG_EXTENDED[0])
 
     def is_generated(self, path: str) -> bool:
         """Whether a path is, or lies under, a generated path that a check may find missing."""
@@ -411,6 +424,20 @@ def _check_formal(formal: Any) -> None:
             raise CatalogueError(f"{where}: {key} {path!r} must be a relative path inside the root")
 
 
+def _check_xml_catalog(external: Any, xml_catalog: Any) -> None:
+    where = f"{CATALOGUE_FILE}: [conventions.external-ontologies]"
+    if external is not None:
+        if not isinstance(external, dict):
+            raise CatalogueError(f"{where} must be a table of ontology IRI = address")
+        for iri, address in external.items():
+            if "://" not in iri or not isinstance(address, str) or "://" not in address:
+                raise CatalogueError(f"{where}: {iri!r} must be an IRI, and its value the address it is loaded from")
+    where = f"{CATALOGUE_FILE}: [conventions.xml-catalog]"
+    if xml_catalog is not None and (not isinstance(xml_catalog, dict) or set(xml_catalog) != {"extended"}
+                                    or xml_catalog["extended"] not in XML_CATALOG_EXTENDED):
+        raise CatalogueError(f"{where} holds exactly extended, one of {', '.join(XML_CATALOG_EXTENDED)}")
+
+
 def _check_extends(extends: Any) -> Dict[str, Path]:
     where = f"{CATALOGUE_FILE}: [catalogue.extends]"
     if extends is None:
@@ -575,6 +602,7 @@ def _load(base: Path, seen: List[Tuple[Path, int, int]]) -> Catalogue:
     _check_links(conventions.get("links"))
     _check_register(conventions.get("register"))
     _check_formal(conventions.get("formal"))
+    _check_xml_catalog(conventions.get("external-ontologies"), conventions.get("xml-catalog"))
     names = _strings(data.get("catalogue", {}).get("modules", []), f"{CATALOGUE_FILE}: [catalogue] modules")
     if len(set(names)) != len(names):
         raise CatalogueError(f"{CATALOGUE_FILE}: a module is listed twice")
