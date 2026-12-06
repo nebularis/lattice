@@ -54,6 +54,7 @@ and the versioning check passes against `main`.
 | OD-RC4d | the licence and the link base read from the root's catalogue conventions (TD-275) | building 2026-12-06 | OD-RC4b, an addendum to ADR-A121 |
 | OD-RC4e | the root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | building 2026-12-06 | OD-RC4b |
 | OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | building 2026-12-06 | OD-RC4c, OD-RC4d, OD-RC4e |
+| OD-RC4g | the version check reads the catalogue of the root it checks, never one loaded at import (TD-276) | building 2026-12-06 | OD-RC4e |
 | OD-RC5 | package promotion | planned | OD-RC4 |
 | OD-RC6 | XML catalogue folded in | planned | OD-RC5, a new ADR on ADR-A88 |
 | OD-ELC1 | composition operation | verified 2026-10-19, committed locally, [Validation Pack](../validation/OD-ELC1.md) |  |
@@ -259,3 +260,4 @@ and the versioning check passes against `main`.
 - 2026-12-06: OD-RC4e stays building on one open question for the maintainer. The catalogue has no entry that names `tools/proofs` or `tools/reference`, so `extract_bumped.py` still passes both to a README with an `isabelle-spec` block. The options are a conventions table naming the two directories, the reference root inferred from a `reference/<module>` tool package, a root entry with no row, or no change. The table `[conventions.register]` and its keys are also new and wait on the maintainer with the addendum. TD-278 is taken on another branch too, so one of the two rows is renumbered at the merge.
 - 2026-12-06: OD-RC4f picked up for what does not wait on OD-RC4d's and OD-RC4e's runs, the guides, the index entry and TD-277.
 - 2026-12-06: OD-RC4f authored in part, the developer guide's section for a project that is not LATTICE, a pointer in the getting-started guide, CAP-111, and TD-277 removed as OD-RC4c closed it, with its [Validation Pack](../validation/OD-RC4f.md). Not yet run. TD-275 and TD-276 stay until OD-RC4d's and OD-RC4e's suites pass and the maintainer answers OD-RC4e's question, and the sketch's answers are promoted then.
+- 2026-12-06: OD-RC4g added and picked up at the maintainer's word. `ontology_version_check.py` loads the catalogue at import from the working directory, so a project's files are judged by whichever catalogue sits above the directory a tool was run from, and a writer run with `--root` from a directory with no catalogue above it ends in a traceback.

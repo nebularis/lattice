@@ -410,6 +410,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-RC4d | the licence and the link base read from the root's catalogue conventions (TD-275) | improved-ontology-documentation | building 2026-12-06 | OD-RC4b, an addendum to ADR-A121 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4e | the root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | improved-ontology-documentation | building 2026-12-06 | OD-RC4b | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | improved-ontology-documentation | building 2026-12-06 | OD-RC4c, OD-RC4d, OD-RC4e | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-RC4g | the version check reads the catalogue of the root it checks, never one loaded at import (TD-276) | improved-ontology-documentation | building 2026-12-06 | OD-RC4e | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC5 | package promotion | improved-ontology-documentation | planned | OD-RC4 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC6 | XML catalogue folded in | improved-ontology-documentation | planned | OD-RC5, a new ADR on ADR-A88 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-ELC1 | composition operation | improved-ontology-documentation | verified 2026-10-19 |  | docs/developer/status/improved-ontology-documentation.md#slices |

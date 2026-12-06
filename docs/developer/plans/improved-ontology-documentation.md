@@ -215,6 +215,7 @@ Estimates are in tokens.
 | OD-RC4d | The licences and the link template from the catalogue, with an addendum to ADR-A121 (TD-275) | `tools/`, `repository-catalogue.md` | L1, L4 | 80k |
 | OD-RC4e | The root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | `tools/` | L1, L4 | 50k |
 | OD-RC4f | The debt rows closed, the guides, and an index entry | `docs/developer/` | L0 | 20k |
+| OD-RC4g | The version check reads the catalogue of the root it checks | `tools/ontology_version_check.py` | L1 | 15k |
 | OD-RC5 | Promotion to the `lattice-repo-catalogue` package, installable into each worktree's `.venv` and pinnable by version per branch downstream | `packages/`, `tools/` | L0, L4 | 50k |
 | OD-RC6 | The XML catalogue (ADR-A88) folded into the repository catalogue, under a new ADR, with release and version management read from the same place | `tools/`, `ontology/` | L3, L4 | 80k |
 | ELC | The composition operation (OD-D44, OD-D45). Built 2026-10-19, [Validation Pack](../validation/OD-ELC1.md). Brief below | `ontology/eligibility`, `ontology/instrument`, other modules' examples, `tools/mork_compilers`, `test/` | L3, L4 | 70k |
