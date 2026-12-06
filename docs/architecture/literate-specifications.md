@@ -342,8 +342,7 @@ the comment early. Mermaid diagrams are never hidden.
 
 - **Plain text.** Backticks and emphasis are removed. List items stay as lines beginning `- `. A table inside
   an extracted region is an error.
-- **Links** become their text followed by an absolute URL at the release tag that the section 2 version
-  names, so a released document never points at a moving target.
+- **Links** become their text followed by an absolute URL. A relative link becomes the link template the repository catalogue states, filled with the path from the root and, where the template asks for one, the release tag that the section 2 version names, so a released document never points at a moving target. A repository whose catalogue states no template refuses a relative link.
 - **Order.** Generated Turtle is sorted by subject, then by a fixed order of predicates, so reorganising a
   README changes no generated file.
 - **Versions.** Generated documents are tracked and versioned as the

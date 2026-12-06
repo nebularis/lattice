@@ -397,3 +397,24 @@ def test_rc4c_04_a_shape_block_without_a_file_the_contract_does_not_expect_names
 def test_rc4c_05_a_plain_fault_is_not_swallowed(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         literate_extract.main([str(tmp_path / "missing.md"), "--layer", "x", "--root", str(tmp_path)])
+
+
+# ---- OD-RC4d: the licence is the catalogue's ----
+
+
+def test_rc4d_01_an_extracted_file_carries_the_licence_it_is_given() -> None:
+    out = plan(parse_blocks(_mixed_readme(("turtle-spec", HEAD), ("isabelle-spec", KERNEL_TABLE))), "x", [],
+               proofs_root="tools/proofs", reference_root="tools/reference", licence="Apache-2.0")
+    assert out["ontology/x/spec/x.ttl"].startswith("# SPDX-License-Identifier: Apache-2.0\n")
+    assert out["@proofs-root@/x/Kernel.thy"].startswith("(* SPDX-License-Identifier: Apache-2.0 *)\n")
+    assert out["@reference-root@/x/src/reference_x/_kernel_defs.py"].startswith("# SPDX-License-Identifier: Apache-2.0\n")
+    assert plan(parse_blocks(_readme(HEAD)), "x", [])["ontology/x/spec/x.ttl"].startswith("# SPDX-License-Identifier: MPL-2.0\n")
+
+
+def test_rc4d_02_main_names_the_catalogue_when_it_states_no_licence(tmp_path: Path, capsys) -> None:
+    (tmp_path / "repository-catalogue.md").write_text(
+        "```toml repository-catalogue\n[catalogue]\nschema = 1\nmodules = []\n```\n", encoding="utf-8")
+    readme = tmp_path / "README.md"
+    readme.write_text(_readme(HEAD), encoding="utf-8")
+    assert literate_extract.main([str(readme), "--layer", "x", "--root", str(tmp_path), "--check"]) == 1
+    assert "CATALOGUE no data licence: state it under [conventions.licences]" in capsys.readouterr().err

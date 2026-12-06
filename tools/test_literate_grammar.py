@@ -19,8 +19,8 @@ from rdflib.namespace import DCTERMS, OWL, RDF, RDFS
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import literate_extract  # noqa: E402
+import lattice_repo_catalogue as rc  # noqa: E402
 import literate_grammar as lg  # noqa: E402
-import ontology_releases  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FENCE = "```"
@@ -102,7 +102,7 @@ def test_od2_t1_section_2_and_section_1_become_the_ontology_header() -> None:
     assert "Josiah Carberry" not in text  # a display name is never written (ADR-A126 decision 10)
     for prefix in ("@prefix ex:", "@prefix owl:", "@prefix xsd:", "@prefix dct:"):
         assert prefix in text
-    assert text.startswith(literate_extract.SPDX_TTL)
+    assert text.startswith("# SPDX-License-Identifier: MPL-2.0\n")
 
 
 def test_od2_t2_section_1_becomes_plain_text_with_links_at_the_release_tag() -> None:
@@ -118,7 +118,7 @@ def test_od2_t2_section_1_becomes_plain_text_with_links_at_the_release_tag() -> 
         "<!-- end -->",
     ])
     text = graph(extract(readme(purpose))["ontology/x/spec/x.ttl"]).value(URIRef(X), DCTERMS.description)
-    blob = f"{lg.REPOSITORY_BLOB}x-v0.2.0/"
+    blob = "https://github.com/nebularis/lattice/blob/x-v0.2.0/"
     assert str(text) == (
         "X models ex:Thing and bold and emphasis, and keeps snake_case_names. It continues on a second line.\n\n"
         f"- one item, see the policy ({blob}docs/architecture/ontology-versioning-policy.md)\n"
@@ -143,9 +143,11 @@ def test_od2_t4_the_release_tag_follows_the_versioning_policy_for_every_current_
                                cwd=ROOT, capture_output=True, text=True, check=True).stdout.split():
         iris.update(re.findall(r"owl:versionIRI\s+<([^>]+/\d+\.\d+\.\d+)>", (ROOT / path).read_text(encoding="utf-8")))
     assert len(iris) > 20
+    catalogue = rc.load(ROOT)
     for iri in iris:
-        name, version = ontology_releases.release_name(iri)
-        assert lg.release_tag(iri) == f"{name}-v{version}"
+        name, version = catalogue.release_name(iri)
+        assert catalogue.release_tag(iri) == f"{name}-v{version}" and iri.endswith(f"/{version}")
+        assert not name.startswith(("neuro-semantic", "ontologies-"))
 
 
 @pytest.mark.parametrize("section2,message", [
@@ -921,3 +923,42 @@ def test_asc1_07_a_property_in_two_columns_is_refused() -> None:
 
 def test_asc1_split_values_keeps_commas_inside_literals() -> None:
     assert lg.split_values('"a, b"@en, ex:c,  "d \\" , e" ') == ['"a, b"@en', "ex:c", '"d \\" , e"']
+
+
+# ---- OD-RC4d: a relative link is the catalogue's template, filled ------------------------------------------------
+
+
+def _links(links: dict | None) -> rc.Catalogue:
+    """A catalogue whose conventions hold only the given [conventions.links]."""
+    return rc.Catalogue(Path("/p"), {"links": links} if links else {}, {})
+
+
+def _description(purpose: str, catalogue: rc.Catalogue) -> str:
+    text = readme(purpose)
+    compiled = lg.compile_layout(text, literate_extract.scan(text), "x", catalogue)
+    return str(graph(compiled.documents["ontology/x/spec/x.ttl"]).value(URIRef(X), DCTERMS.description))
+
+
+@pytest.mark.parametrize("blob,expected", [
+    ("https://example.org/r/blob/{tag}/{path}", "https://example.org/r/blob/x-v0.2.0/docs/a.md#b"),
+    ("https://example.org/r/blob/main/{path}", "https://example.org/r/blob/main/docs/a.md#b"),
+])
+def test_rc4d_01_a_relative_link_fills_the_catalogues_template(blob: str, expected: str) -> None:
+    assert _description("See [a](../../docs/a.md#b).", _links({"blob": blob})) == f"See a ({expected})."
+
+
+def test_rc4d_02_a_relative_link_with_no_template_is_refused_with_its_line() -> None:
+    purpose = "X models things.\n\nSee [a](../../docs/a.md)."
+    line = readme(purpose).splitlines().index("See [a](../../docs/a.md).") + 1
+    with pytest.raises(lg.GrammarError, match=rf"^line {line}: a relative link needs a link template, blob under \[conventions.links\]"):
+        _description(purpose, _links(None))
+    assert _description("See [b](https://example.org/b).", _links(None)) == "See b (https://example.org/b)."
+
+
+def test_rc4d_03_a_template_without_a_tag_needs_no_version_in_section_2() -> None:
+    text = readme("See [a](../../docs/a.md).", section2="\n\n".join([HEADER_TABLE.replace("spec/x.ttl", "spec/other.ttl"), PREFIX_TABLE]))
+    result = literate_extract.scan(text)
+    compiled = lg.compile_layout(text, result, "x", _links({"blob": "https://example.org/r/{path}"}))
+    assert "https://example.org/r/docs/a.md" in compiled.documents["ontology/x/spec/other.ttl"]
+    with pytest.raises(lg.GrammarError, match="needs the section 2 version to name its release tag"):
+        lg.compile_layout(text, result, "x", _links({"blob": "https://example.org/r/{tag}/{path}"}))

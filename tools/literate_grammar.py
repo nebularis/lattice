@@ -18,7 +18,9 @@ import posixpath
 import re
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
-from urllib.parse import urlparse
+
+import lattice_repo_catalogue
+from lattice_repo_catalogue import Catalogue
 
 STANDARD_PREFIXES = {
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
@@ -27,11 +29,6 @@ STANDARD_PREFIXES = {
     "xsd": "http://www.w3.org/2001/XMLSchema#",
     "dct": "http://purl.org/dc/terms/",
 }
-# ponytail: one repository's blob URL, so links in a downstream README would point here. Read it from
-# the repository catalogue's conventions when downstream catalogues exist (RC4).
-REPOSITORY_BLOB = "https://github.com/nebularis/lattice/blob/"
-# The release tag naming of the versioning policy, as tools/ontology_releases.py applies it.
-NAME_PREFIXES = (("neuro-semantic", "lattice"), ("neuro-semantic",), ("ontologies",))
 
 LINK_RE = re.compile(r"(!?)\[(?P<text>[^\]]*)\]\((?P<url>[^)\s]+)\)")
 AUTOLINK_RE = re.compile(r"<(?P<url>https?://[^>]+)>")
@@ -145,16 +142,6 @@ def version_of(version_iri: str) -> str:
     return match.group("version")
 
 
-def release_tag(version_iri: str) -> str:
-    """The release tag of a version IRI, by the versioning policy's naming rule."""
-    *segments, version = urlparse(version_iri).path.strip("/").split("/")
-    for prefix in NAME_PREFIXES:
-        if tuple(segments[: len(prefix)]) == prefix:
-            segments = segments[len(prefix):]
-            break
-    return f"{'-'.join(segments).lower()}-v{version}"
-
-
 # ---- reading the README ----------------------------------------------------------------------
 
 
@@ -239,10 +226,11 @@ class Readme:
         return found
 
 
-def plain_text(paragraphs: Sequence[Paragraph], base: str, tag: Optional[str]) -> str:
+def plain_text(paragraphs: Sequence[Paragraph], base: str, tag: Optional[str], catalogue: Catalogue) -> str:
     """Markdown paragraphs as plain text (ADR-A126 decision 10). Code spans and emphasis lose their
-    marks, list items stay one to a line, and a link becomes its text and an absolute URL, at the
-    release tag ``tag`` for a link into the repository. ``base`` is the README's directory."""
+    marks, list items stay one to a line, and a link becomes its text and an absolute URL, the
+    catalogue's link template filled with the release tag ``tag`` for a link into the repository.
+    ``base`` is the README's directory."""
     out: List[str] = []
     for paragraph in paragraphs:
         if paragraph.is_table:
@@ -253,7 +241,7 @@ def plain_text(paragraphs: Sequence[Paragraph], base: str, tag: Optional[str]) -
             if raw.lstrip().startswith("#"):
                 raise GrammarError(f"line {number}: a heading cannot be extracted as text")
             item = LIST_ITEM_RE.match(raw)
-            text = _inline(item.group("text") if item else raw.strip(), base, tag, number)
+            text = _inline(item.group("text") if item else raw.strip(), base, tag, catalogue, number)
             if item:
                 texts.append(f"- {text}")
             elif texts:
@@ -264,11 +252,11 @@ def plain_text(paragraphs: Sequence[Paragraph], base: str, tag: Optional[str]) -
     return "\n\n".join(out)
 
 
-def _inline(text: str, base: str, tag: Optional[str], number: int) -> str:
+def _inline(text: str, base: str, tag: Optional[str], catalogue: Catalogue, number: int) -> str:
     def link(match: re.Match) -> str:
         if match.group(1):
             raise GrammarError(f"line {number}: an image cannot be extracted as text, exclude it")
-        return f"{match.group('text')} ({_absolute(match.group('url'), base, tag, number)})"
+        return f"{match.group('text')} ({_absolute(match.group('url'), base, tag, catalogue, number)})"
 
     text = LINK_RE.sub(link, text)
     text = AUTOLINK_RE.sub(r"\g<url>", text)
@@ -280,16 +268,21 @@ def _inline(text: str, base: str, tag: Optional[str], number: int) -> str:
     return text
 
 
-def _absolute(url: str, base: str, tag: Optional[str], number: int) -> str:
+def _absolute(url: str, base: str, tag: Optional[str], catalogue: Catalogue, number: int) -> str:
     if re.match(r"^[a-z][a-z0-9+.-]*:", url):
         return url
-    if tag is None:
+    if catalogue.blob is None:
+        raise GrammarError(
+            f"line {number}: a relative link needs a link template, blob under [conventions.links] in "
+            f"{(catalogue.root / lattice_repo_catalogue.CATALOGUE_FILE).as_posix()}"
+        )
+    if tag is None and "{tag}" in catalogue.blob:
         raise GrammarError(f"line {number}: a relative link needs the section 2 version to name its release tag")
     target, _, anchor = url.partition("#")
     path = posixpath.normpath(posixpath.join(base, target)) if target else posixpath.join(base, "README.md")
     if path.startswith(".."):
         raise GrammarError(f"line {number}: the link {url!r} leaves the repository")
-    return f"{REPOSITORY_BLOB}{tag}/{path}" + (f"#{anchor}" if anchor else "")
+    return catalogue.link(tag, path) + (f"#{anchor}" if anchor else "")
 
 
 # ---- sections 1 and 2 ---------------------------------------------------------------------------
@@ -391,15 +384,17 @@ class Compiled:
     stale: Tuple[str, ...] = ()
 
 
-def compile_layout(markdown: str, scan, layer: str) -> Compiled:
-    """Compile a README in the layout."""
+def compile_layout(markdown: str, scan, layer: str, catalogue: Optional[Catalogue] = None) -> Compiled:
+    """Compile a README in the layout. ``catalogue`` gives the link template and the tag rule, and is the
+    one the reader finds by default when None."""
+    catalogue = lattice_repo_catalogue.load() if catalogue is None else catalogue
     readme = Readme.read(markdown, scan)
     header = read_section_2(readme, layer)
     last = layer.rsplit("/", 1)[-1]
     default_spec = f"ontology/{layer}/spec/{last}.ttl"
-    tag = release_tag(header.documents[default_spec].version_iri) if default_spec in header.documents else None
+    tag = catalogue.release_tag(header.documents[default_spec].version_iri) if default_spec in header.documents else None
     start, end = readme.section("Purpose and Scope")
-    description = plain_text(readme.paragraphs(start, end), f"ontology/{layer}", tag)
+    description = plain_text(readme.paragraphs(start, end), f"ontology/{layer}", tag, catalogue)
     for document in header.documents.values():
         head = f"<{document.ontology_iri}>"
         document.add(head, "rdf:type", "owl:Ontology")
@@ -415,7 +410,7 @@ def compile_layout(markdown: str, scan, layer: str) -> Compiled:
             used.append(predicate)
         for predicate in sorted(set(used)):
             document.add(predicate, "rdf:type", "owl:AnnotationProperty")
-    section6 = Section6(readme, header, layer, scan.regions, tag)
+    section6 = Section6(readme, header, layer, scan.regions, tag, catalogue)
     section6.compile()
     documents = {target: document.turtle(header.prefixes) for target, document in header.documents.items()}
     shapes = structural_shapes(section6.restrictions, header.prefixes)
@@ -663,8 +658,9 @@ class Restriction:
 class Section6:
     """Compiles section 6's entries, individuals and disjointness into the documents' statements."""
 
-    def __init__(self, readme: Readme, header: Header, layer: str, regions: Sequence, tag: Optional[str]) -> None:
-        self.readme, self.header, self.layer, self.tag = readme, header, layer, tag
+    def __init__(self, readme: Readme, header: Header, layer: str, regions: Sequence, tag: Optional[str],
+                 catalogue: Catalogue) -> None:
+        self.readme, self.header, self.layer, self.tag, self.catalogue = readme, header, layer, tag, catalogue
         self.prefixes = header.prefixes
         self.files = [(r.start_line, r.end_line, r.value) for r in regions if r.key == "output-file"]
         last = layer.rsplit("/", 1)[-1]
@@ -695,7 +691,7 @@ class Section6:
         value = text.strip()
         if TURTLE_LITERAL_RE.match(value):
             return value
-        return literal(plain_text([Paragraph(line, (value,))], f"ontology/{self.layer}", self.tag))
+        return literal(plain_text([Paragraph(line, (value,))], f"ontology/{self.layer}", self.tag, self.catalogue))
 
     # -- the walk
 

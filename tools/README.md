@@ -26,19 +26,7 @@ environment and can be installed with `.[community]` when needed.
 
 ## `tools/literate_extract.py`
 
-Regenerates a layer's compiled Turtle from its README, which is the
-authoritative specification. Fenced blocks are extracted in document order:
-`turtle-spec` → `ontology/<layer>/spec/<last-segment>.ttl`, unless the block's first line is
-`# @output-file "spec/<file>.ttl"`, which sends it to that file in the layer, with
-`spec/<last-segment>.ttl`'s prefixes. A layer's spec documents share one version, or extraction
-fails (ADR-A120). `turtle-vocab` → `ontology/<layer>/vocab/<last-segment>-vocab.ttl`, with the same
-`@output-file` redirection and one-shared-version rule for several vocabulary documents (ADR-A120
-addendum). `--layer` may be a nested module path (for example `applied/insurance/peril`): its last
-segment names the default documents. `turtle-shapes` → the shape files the module's
-[repository catalogue](../repository-catalogue.md) entry names, in order (ADR-A121). `turtle-example` blocks are never extracted. `isabelle-spec` → a layer's
-closed Isabelle datatype only, at `<proofs-root>/<layer>/Kernel.thy`
-(`--proofs-root`, e.g. `tools/proofs`; see `tools/proofs/README.md`,
-ADR-A-FM2). Each output gains the project's SPDX header as its first line.
+Regenerates a layer's compiled Turtle from its README, which is the authoritative specification. Fenced blocks are extracted in document order: `turtle-spec` → `ontology/<layer>/spec/<last-segment>.ttl`, unless the block's first line is `# @output-file "spec/<file>.ttl"`, which sends it to that file in the layer, with `spec/<last-segment>.ttl`'s prefixes. A layer's spec documents share one version, or extraction fails (ADR-A120). `turtle-vocab` → `ontology/<layer>/vocab/<last-segment>-vocab.ttl`, with the same `@output-file` redirection and one-shared-version rule for several vocabulary documents (ADR-A120 addendum). `--layer` may be a nested module path (for example `applied/insurance/peril`), whose last segment names the default documents. `turtle-shapes` → the shape files the module's [repository catalogue](../repository-catalogue.md) entry names, in order (ADR-A121). `turtle-example` blocks are never extracted. `isabelle-spec` → a layer's closed Isabelle datatype only, at `<proofs-root>/<layer>/Kernel.thy` (`--proofs-root`, e.g. `tools/proofs`, see `tools/proofs/README.md`, ADR-A-FM2). Each output gains an SPDX header as its first line, naming the `data` licence under `[conventions.licences]` in the repository catalogue above the README, and a relative link in the README's published prose becomes that catalogue's `[conventions.links]` template filled with the module's release tag (ADR-A121).
 
 ```bash
 mise exec -- python tools/literate_extract.py ontology/surface/README.md \

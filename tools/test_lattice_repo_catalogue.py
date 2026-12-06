@@ -554,3 +554,63 @@ def test_rc3_t10_the_command_line_prints_an_area_by_its_name(capsys) -> None:
     assert capsys.readouterr().out.strip() == "docs/developer"
     assert rc.main(["--root", str(ROOT), "area", "nowhere"]) == 1
     assert "give its [[roots]] or [[docs]] entry a name" in capsys.readouterr().err
+
+
+# ---- OD-RC4d: the licences and the link template --------------------------------------------------------------
+
+LICENCES = '[conventions.licences]\ndata = "Apache-2.0"\ndocuments = "CC-BY-4.0"\n'
+LINKS = '[conventions.links]\nblob = "https://example.org/r/blob/{tag}/{path}"\n'
+
+
+def test_rc4d_01_lattice_states_todays_licences_and_link_template() -> None:
+    catalogue = rc.load(ROOT)
+    assert (catalogue.licence("data"), catalogue.licence("documents")) == ("MPL-2.0", "CC-BY-SA-4.0")
+    assert catalogue.link("surface-v0.23.0", "ontology/mork/README.md") == (
+        "https://github.com/nebularis/lattice/blob/surface-v0.23.0/ontology/mork/README.md")
+    assert catalogue.release_tag("https://www.nebularis.org/neuro-semantic/lattice/surface/0.23.0") == "surface-v0.23.0"
+
+
+@pytest.mark.parametrize("extra,message", [
+    (LICENCES + 'code = "MIT"\n', "holds exactly data and documents"),
+    ('[conventions.licences]\ndata = "MIT"\n', "holds exactly data and documents"),
+    (LICENCES.replace("Apache-2.0", "Apache 2.0"), "is not an SPDX identifier"),
+    (LICENCES.replace('"CC-BY-4.0"', "4"), "is not an SPDX identifier"),
+    ('[conventions.links]\ntag-prefixes = []\n', "holds blob and, optionally, tag-prefixes"),
+    (LINKS + 'raw = "x"\n', "holds blob and, optionally, tag-prefixes"),
+    ('[conventions.links]\nblob = "https://example.org/r/{tag}"\n', "must be a string holding {path}"),
+    ('[conventions.links]\nblob = "https://example.org/{owner}/{tag}/{path}"\n', "blob holds {owner}"),
+    (LINKS + 'tag-prefixes = ["ontologies"]\n', "a list of lists of non-empty strings"),
+    (LINKS + 'tag-prefixes = [[]]\n', "a list of lists of non-empty strings"),
+    (LINKS + 'tag-prefixes = [["ontologies", ""]]\n', "a list of lists of non-empty strings"),
+])
+def test_rc4d_02_a_malformed_licence_or_link_table_is_refused(tmp_path: Path, extra: str, message: str) -> None:
+    with pytest.raises(rc.CatalogueError, match=re.escape(message)):
+        rc.load(_tree(tmp_path, extra_root=extra))
+
+
+def test_rc4d_03_with_no_licences_table_a_licence_is_refused_naming_the_key_and_the_file(tmp_path: Path) -> None:
+    catalogue = rc.load(_tree(tmp_path))
+    assert catalogue.blob is None
+    for kind in ("data", "documents"):
+        with pytest.raises(rc.CatalogueError, match=rf"no {kind} licence: state it under \[conventions.licences\] in .*repository-catalogue.md"):
+            catalogue.licence(kind)
+    with pytest.raises(rc.CatalogueError, match=r"no link template: state blob under \[conventions.links\]"):
+        catalogue.link("a-v1.0.0", "README.md")
+    assert rc.load(_tree(tmp_path / "other", extra_root=LICENCES)).licence("documents") == "CC-BY-4.0"
+
+
+def test_rc4d_04_the_tag_rule_drops_the_first_matching_prefix_and_none_without_prefixes(tmp_path: Path) -> None:
+    iri = "https://example.org/ontologies/widgets/Part/0.4.1"
+    assert rc.load(_tree(tmp_path / "bare", extra_root=LINKS)).release_tag(iri) == "ontologies-widgets-part-v0.4.1"
+    prefixed = rc.load(_tree(tmp_path / "prefixed", extra_root=LINKS + 'tag-prefixes = [["ontologies", "widgets"], ["ontologies"]]\n'))
+    assert prefixed.release_name(iri) == ("part", "0.4.1")
+    assert prefixed.release_tag("https://example.org/ontologies/gadgets/0.1.0") == "gadgets-v0.1.0"
+    assert prefixed.release_tag("https://example.org/other/ontologies/0.1.0") == "other-ontologies-v0.1.0"
+
+
+def test_rc4d_05_a_link_fills_the_template_with_and_without_a_tag(tmp_path: Path) -> None:
+    tagged = rc.load(_tree(tmp_path / "tagged", extra_root=LINKS))
+    assert tagged.link("part-v0.4.1", "ontology/alpha/README.md") == "https://example.org/r/blob/part-v0.4.1/ontology/alpha/README.md"
+    branch = rc.load(_tree(tmp_path / "branch", extra_root='[conventions.links]\nblob = "https://example.org/r/blob/main/{path}"\n'))
+    assert "{tag}" not in branch.blob
+    assert branch.link(None, "ontology/alpha/README.md") == "https://example.org/r/blob/main/ontology/alpha/README.md"

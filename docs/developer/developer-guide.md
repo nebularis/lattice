@@ -144,19 +144,7 @@ mise exec -- python tools/literate_extract.py ontology/applied/insurance/peril/R
   --layer applied/insurance/peril --root . --check
 ```
 
-Each module's extraction contract is also stated in its README's entry in the
-[repository catalogue](../../repository-catalogue.md)
-([ADR-A121](../architecture/decisions/ADR-A121-repository-catalogue.md)), read by
-`tools/lattice_repo_catalogue.py`, the one module that finds the repository root and says where a
-module's artefacts are. `mise run check:catalogue`, part of `check`, fails when the catalogue and the
-tree disagree. The root file also declares the roots, the tool packages under `tools/`, the
-documentation areas and the generated outputs. A new root, tool package or documentation area is added
-there, and `mise run build:agent-guidance` then rewrites the "Where things are" table in `AGENTS.md`
-between its markers, never by hand. Each root and documentation area has a `name`, and code asks the
-reader for its directory by that name, `Catalogue.area("developer")` or `area developer` on the command
-line, rather than writing the path (STD-273). The same check reports Python under `tools/` that builds a path to a
-root itself, against the known cases in `tools/lattice_repo_catalogue_exceptions.txt`, a list that only
-shrinks. It does not scan tests (TD-54), or find a root counted from `__file__` (TD-88).
+Each module's extraction contract is also stated in its README's entry in the [repository catalogue](../../repository-catalogue.md) ([ADR-A121](../architecture/decisions/ADR-A121-repository-catalogue.md)), read by `tools/lattice_repo_catalogue.py`, the one module that finds the repository root and says where a module's artefacts are. `mise run check:catalogue`, part of `check`, fails when the catalogue and the tree disagree. The root file also declares the roots, the tool packages under `tools/`, the documentation areas and the generated outputs. Its `[conventions.licences]` and `[conventions.links]` give the licence the tools write into what they extract or generate and the template of a link into the repository, and the reader writes the release tag rule once (ADR-A121's 2026-12-06 addendum). A new root, tool package or documentation area is added there, and `mise run build:agent-guidance` then rewrites the "Where things are" table in `AGENTS.md` between its markers, never by hand. Each root and documentation area has a `name`, and code asks the reader for its directory by that name, `Catalogue.area("developer")` or `area developer` on the command line, rather than writing the path (STD-273). The same check reports Python under `tools/` that builds a path to a root itself, against the known cases in `tools/lattice_repo_catalogue_exceptions.txt`, a list that only shrinks. It does not scan tests (TD-54), or find a root counted from `__file__` (TD-88).
 
 ```bash
 # The files a module's README generates for one role, in extraction order

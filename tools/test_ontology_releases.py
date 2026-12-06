@@ -10,12 +10,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ontology_releases import REGISTER, check, pending_tags, release_name, write  # noqa: E402
+import lattice_repo_catalogue  # noqa: E402
+from ontology_releases import REGISTER, check, pending_tags, write  # noqa: E402
 from ontology_version_check import check_artefacts, check_unversioned  # noqa: E402
 from test_ontology_version_check import document, git, repo, write as write_file  # noqa: E402,F401
 
 
 def test_release_names_drop_known_prefixes() -> None:
+    release_name = lattice_repo_catalogue.load(Path(__file__).resolve().parent.parent).release_name
     assert release_name("https://www.nebularis.org/neuro-semantic/lattice/foundation-vocab/0.3.0") == ("foundation-vocab", "0.3.0")
     assert release_name("https://www.nebularis.org/neuro-semantic/lattice/applied/capacity/execution/0.6.0") == ("applied-capacity-execution", "0.6.0")
     assert release_name("http://www.nebularis.org/ontologies/Mork/0.4.0") == ("mork", "0.4.0")

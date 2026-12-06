@@ -125,6 +125,17 @@ where before it judged only the substrate. The substrate's order is unchanged an
 
 Decision 4 resolves a module's role to a directory, but a root or a documentation area had only its path, so a tool that needed the directory of the developer registers either wrote `docs/developer` itself or compared that string with the catalogue's list, which keeps the written path while passing the scan of decision 5. A `[[roots]]` or `[[docs]]` entry now takes a `name`, a lower-case word unique across both, and the reader resolves it with `Catalogue.area(name)` in Python and `area <name>` on its command line. Like `Module.directory`, the lookup returns a directory relative to the root, and a name the catalogue lacks fails with an error naming where to declare it. Every root and documentation area has one, so code never needs to write a catalogued path.
 
+## Addendum (2026-12-06): a project's licences and link template
+
+**Status:** Proposed.
+
+The tools that extract and generate files wrote LATTICE's licence into every file and published a relative link in a README as an address under LATTICE's repository, so a project that is not LATTICE got LATTICE's values on its files. `[conventions]` takes two more tables, and the reader checks both when it loads the catalogue.
+
+- `[conventions.licences]` holds exactly `data`, the SPDX identifier of extracted and generated data such as Turtle, Isabelle theories, generated Python and the XML catalog, and `documents`, that of generated documents such as the release register. Each identifier is letters, digits, `.`, `+` and `-`.
+- `[conventions.links]` holds `blob`, the template of a link into the repository, and may hold `tag-prefixes`, a list of IRI path prefixes, each a list of non-empty segments. `blob` holds `{path}`, the path from the root, may hold `{tag}`, the module's release tag, and holds no other placeholder. A `blob` without `{tag}` publishes links that follow a branch, which needs no version in the README.
+
+Either table may be absent. There is no default licence, so a tool that needs one the catalogue does not state fails with an error naming the table and the catalogue file. With no `[conventions.links]`, a relative link in a README's published prose is refused with its line, and a README without one extracts as before. The release tag rule is written once, in the reader (`Catalogue.release_tag`), as the version IRI's path without its version, the first `tag-prefixes` entry it starts with dropped, the segments joined by hyphens in lower case, then `-v` and the version. The extractor's links and the release register's tags both use it, so a published link names a tag the register lists. LATTICE's catalogue states the values its tools held before, so no file it extracts or generates changes. A module stays under `ontology/`, a convention a project follows and not a key.
+
 ## Provenance
 
 **Unit:** [`improved-ontology-documentation`](../../developer/plans/improved-ontology-documentation.md) (plan)
@@ -135,3 +146,5 @@ questions RC-Q1 to RC-Q8 were answered on 2026-10-16, and planned in the
 (slices OD-RC1 to OD-RC6, decisions OD-D14, OD-D16 and the RC rows). The 2026-10-19 addendum answers question RC3-Q3, and "until downstream projects extend the catalogue" is the plan's slice RC4.
 
 The 2026-10-26 addendum was asked for by the maintainer on that date, after the knowledge-index unit found its tools comparing a written path with the catalogue's list to pass the scan.
+
+The 2026-12-06 addendum answers questions RC4-Q1 to RC4-Q4 of the [sketch of the literate tools in another project](../../developer/sketches/literate-tools-in-other-projects.md), answered on 2026-12-05, and is built by slice OD-RC4d.

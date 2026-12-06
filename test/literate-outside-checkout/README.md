@@ -12,8 +12,8 @@ The task exports the tree of the current commit with `git archive` to a temporar
 
 | Test | Asserts | Debt |
 |---|---|---|
-| licence | an extracted `.ttl` carries the project's data licence | TD-275 |
-| links | a relative link is published under the project's link template | TD-275 |
+| licence | an extracted `.ttl` carries the project's data licence | |
+| links | a relative link is published under the project's link template | |
 | version bump | `version:bump`'s tools write the catalog and the release register inside the project's root, with the project's address and licence, and leave the tree alone | TD-276 |
 | catalog check | `ontology_catalog.py check` passes on the project's root | TD-276 |
 | authoring errors | each of five broken READMEs exits non-zero with a message naming its line, and no traceback | |

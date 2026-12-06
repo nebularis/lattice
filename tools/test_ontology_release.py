@@ -28,6 +28,7 @@ def catalogue(version: str = "0.2.0", kinds: str = '["substrate"]') -> str:
             f'versioned = ["spec"]\nartefact-directories = ["shapes"]\n'
             f'[conventions.kinds]\nsubstrate = "a layer"\napplied = "a domain module"\n'
             f'[conventions.release]\nversion = "{version}"\nkinds = {kinds}\n'
+            f'[conventions.licences]\ndata = "MPL-2.0"\ndocuments = "CC-BY-SA-4.0"\n'
             f'[catalogue]\nschema = 1\nmodules = ["alpha", "beta"]\n{FENCE}\n')
 
 

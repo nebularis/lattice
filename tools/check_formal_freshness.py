@@ -106,6 +106,7 @@ def check_kernel_freshness(layer: str) -> List[str]:
             [],
             proofs_root=str(PROOFS_ROOT),
             reference_root=str(REFERENCE_ROOT),
+            licence=CATALOGUE.licence("data"),
         )
     except ValueError as error:
         return [f"{kernel_path}: could not extract {readme_path}'s isabelle-spec blocks ({error})"]

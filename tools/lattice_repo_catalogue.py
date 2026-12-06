@@ -11,7 +11,10 @@ modules, and one entry in each module's README. Data sits in fenced blocks tagge
 Code asks it for every path it would otherwise write: ``find_root()`` for the root,
 ``Module.directory(role)`` and ``Module.files(role)`` for a module, and ``Catalogue.area(name)``
 for a root or documentation area by the name its entry gives it, such as ``developer`` for the
-registers. Each returns a directory relative to the root.
+registers. Each returns a directory relative to the root. A tool asks it, too, for what a project
+states once in its conventions: ``Catalogue.licence(kind)`` for the licence of what the tool writes,
+``Catalogue.link(tag, path)`` for a link into the repository, and ``Catalogue.release_tag(version_iri)``
+for a release tag.
 
 Standard library only, so it runs in any checkout's own interpreter, including where
 packages cannot install.
@@ -39,6 +42,7 @@ import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+from urllib.parse import urlparse
 
 CATALOGUE_FILE = "repository-catalogue.md"
 BLOCK_TAG = "toml repository-catalogue"
@@ -52,7 +56,7 @@ SCAN_SKIP_DIRS = {"node_modules", "__pycache__", "build", "dist", "target"}
 # catalogue's ``extends``, ADR-A121 decision 7) can be added without ambiguity.
 ROOT_KEYS = {
     "catalogue": {"schema", "modules"},
-    "conventions": {"roles", "kinds", "versioned", "artefact-directories", "release"},
+    "conventions": {"roles", "kinds", "versioned", "artefact-directories", "release", "licences", "links"},
     "generated": {"paths"},
 }
 # Blocks written as lists of tables, [[roots]] and so on, and the keys of each table.
@@ -65,6 +69,8 @@ ENTRY_KEYS = {
 MODULE_KEYS = {"kind", "roles", "imports", "extract"}
 AREA_NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 EXTRACT_KEYS = ("spec", "vocab", "shapes")
+LICENCE_KINDS = ("data", "documents")
+SPDX_RE = re.compile(r"[A-Za-z0-9.+-]+")
 
 
 class CatalogueError(ValueError):
@@ -153,6 +159,43 @@ class Catalogue:
         """The modules released together: those of the kinds the release names."""
         kinds = set((self.conventions.get("release") or {}).get("kinds", ()))
         return [m for m in self.modules.values() if m.kind in kinds]
+
+    def licence(self, kind: str) -> str:
+        """The SPDX identifier of extracted and generated data (``data``) or of generated documents
+        (``documents``). There is no default, so a project that states none is told where to."""
+        licences = self.conventions.get("licences")
+        if kind not in LICENCE_KINDS or licences is None:
+            raise CatalogueError(
+                f"no {kind} licence: state it under [conventions.licences] in {(self.root / CATALOGUE_FILE).as_posix()}"
+            )
+        return licences[kind]
+
+    @property
+    def blob(self) -> Optional[str]:
+        """The template of a link into the repository, holding ``{path}`` and perhaps ``{tag}``, or None."""
+        return (self.conventions.get("links") or {}).get("blob")
+
+    def link(self, tag: Optional[str], path: str) -> str:
+        """The template filled with a release tag and a path from the root."""
+        if self.blob is None:
+            raise CatalogueError(f"no link template: state blob under [conventions.links] in {(self.root / CATALOGUE_FILE).as_posix()}")
+        return (self.blob if tag is None else self.blob.replace("{tag}", tag)).replace("{path}", path)
+
+    def release_name(self, version_iri: str) -> Tuple[str, str]:
+        """``(name, version)`` from a version IRI: its path without the version, the first of the
+        ``tag-prefixes`` it starts with dropped, segments joined by ``-``, lower case. The one written
+        copy of the tag rule."""
+        *segments, version = urlparse(version_iri).path.strip("/").split("/")
+        for prefix in (self.conventions.get("links") or {}).get("tag-prefixes", ()):
+            if segments[: len(prefix)] == prefix:
+                segments = segments[len(prefix):]
+                break
+        return "-".join(segments).lower(), version
+
+    def release_tag(self, version_iri: str) -> str:
+        """The release tag of a version IRI, ``<name>-vX.Y.Z``."""
+        name, version = self.release_name(version_iri)
+        return f"{name}-v{version}"
 
     def is_generated(self, path: str) -> bool:
         """Whether a path is, or lies under, a generated path that a check may find missing."""
@@ -264,6 +307,38 @@ def _check_release(release: Any, kinds: Dict[str, Any]) -> None:
     unknown = set(_strings(release["kinds"], f"{where}: kinds")) - set(kinds)
     if unknown:
         raise CatalogueError(f"{where}: kinds {', '.join(sorted(unknown))} are not conventions' kinds")
+
+
+def _check_licences(licences: Any) -> None:
+    """``[conventions.licences]``: the SPDX identifier of extracted and generated data and of generated documents."""
+    if licences is None:
+        return
+    where = f"{CATALOGUE_FILE}: [conventions.licences]"
+    if not isinstance(licences, dict) or set(licences) != set(LICENCE_KINDS):
+        raise CatalogueError(f"{where} holds exactly data and documents")
+    for kind, identifier in licences.items():
+        if not isinstance(identifier, str) or not SPDX_RE.fullmatch(identifier):
+            raise CatalogueError(f"{where}: {kind} {identifier!r} is not an SPDX identifier")
+
+
+def _check_links(links: Any) -> None:
+    """``[conventions.links]``: the template of a link into the repository, and the IRI path prefixes a release tag drops."""
+    if links is None:
+        return
+    where = f"{CATALOGUE_FILE}: [conventions.links]"
+    if not isinstance(links, dict) or "blob" not in links or set(links) - {"blob", "tag-prefixes"}:
+        raise CatalogueError(f"{where} holds blob and, optionally, tag-prefixes")
+    blob = links["blob"]
+    if not isinstance(blob, str) or "{path}" not in blob:
+        raise CatalogueError(f"{where}: blob must be a string holding {{path}}")
+    stray = sorted(set(re.findall(r"\{[^{}]*\}", blob)) - {"{tag}", "{path}"})
+    if stray:
+        raise CatalogueError(f"{where}: blob holds {', '.join(stray)}, and only {{tag}} and {{path}} are filled")
+    prefixes = links.get("tag-prefixes", [])
+    if not isinstance(prefixes, list) or not all(
+        isinstance(p, list) and p and all(isinstance(s, str) and s for s in p) for p in prefixes
+    ):
+        raise CatalogueError(f"{where}: tag-prefixes must be a list of lists of non-empty strings")
 
 
 def _read(path: Path) -> Dict[str, Any]:
@@ -385,6 +460,8 @@ def load(root: Path | str | None = None) -> Catalogue:
     conventions = data.get("conventions", {})
     kinds = conventions.get("kinds", {})
     _check_release(conventions.get("release"), kinds)
+    _check_licences(conventions.get("licences"))
+    _check_links(conventions.get("links"))
     names = _strings(data.get("catalogue", {}).get("modules", []), f"{CATALOGUE_FILE}: [catalogue] modules")
     if len(set(names)) != len(names):
         raise CatalogueError(f"{CATALOGUE_FILE}: a module is listed twice")

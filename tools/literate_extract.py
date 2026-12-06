@@ -46,7 +46,8 @@ Fence tags recognised:
 ====================  ================================================
 
 Each extracted ``.ttl``/``.thy``/``.py`` gains the project's SPDX header as its
-first line (``#``-style for Turtle and Python, ``(* ... *)``-style for Isabelle).
+first line (``#``-style for Turtle and Python, ``(* ... *)``-style for Isabelle),
+naming the data licence of the repository catalogue above the README.
 
 A layer with more than one spec document (ADR-A120) sends a ``turtle-spec``
 block elsewhere with a directive as the block's first line, a path relative to
@@ -121,9 +122,6 @@ from typing import Dict, List, Mapping, Sequence, Tuple
 
 import lattice_repo_catalogue
 import literate_grammar
-
-SPDX_TTL = "# SPDX-License-Identifier: MPL-2.0"
-SPDX_THY = "(* SPDX-License-Identifier: MPL-2.0 *)"
 
 # The closed, three-constructor domain every `isabelle-spec` `fun` block this tool
 # generates Python from is over today (FM-D17: or3/and3/neg3). A layer introducing a
@@ -442,10 +440,11 @@ def _warn(message: str) -> None:
         sys.stderr.write(f"WARNING {message}\n")
 
 
-def render(bodies: Sequence[str], header: str = SPDX_TTL) -> str:
-    """Concatenate block bodies into one document under the given SPDX header."""
+def render(bodies: Sequence[str], licence: str, isabelle: bool = False) -> str:
+    """Concatenate block bodies into one document under an SPDX header naming ``licence``."""
     if not bodies:
         return ""
+    header = f"(* SPDX-License-Identifier: {licence} *)" if isabelle else f"# SPDX-License-Identifier: {licence}"
     return header + "\n\n" + "\n".join(body.rstrip() + "\n" for body in bodies)
 
 
@@ -511,7 +510,7 @@ def resolve_truth_table(
     return table
 
 
-def render_python(functions: Mapping[str, Mapping[Tuple[str, ...], str]], layer: str) -> str:
+def render_python(functions: Mapping[str, Mapping[Tuple[str, ...], str]], layer: str, licence: str) -> str:
     """Render a generated Python module from each function's resolved truth table,
     a dict literal keyed by the concrete argument tuple (or value, for arity one)
     plus a thin function wrapping the lookup -- the literal table is the point: it
@@ -519,7 +518,7 @@ def render_python(functions: Mapping[str, Mapping[Tuple[str, ...], str]], layer:
     Isabelle clauses are, with no symbolic pattern matching re-derived at import
     time."""
     lines = [
-        SPDX_TTL,
+        f"# SPDX-License-Identifier: {licence}",
         '"""Eligibility\'s kernel connectives, generated from '
         f"`ontology/{layer}/README.md`'s `isabelle-spec` block by "
         "`tools/literate_extract.py` (FM-D17). Never hand-edited: edit the README "
@@ -571,6 +570,7 @@ def plan(
     reference_root: str | None = None,
     preambles: Mapping[str, str] | None = None,
     generated_shapes: Mapping[str, str] | None = None,
+    licence: str | None = None,
 ) -> Dict[str, str]:
     """Map each output path to the document it should contain.
 
@@ -580,8 +580,11 @@ def plan(
     ``proofs_root``, since ``tools/proofs/`` sits outside ``ontology/``
     entirely (ADR-A-FM2). ``layer`` may itself be a nested module path (for
     example ``applied/insurance/peril``, ADR-A120 addendum): its last segment
-    names the module's default spec and vocabulary documents.
+    names the module's default spec and vocabulary documents. ``licence`` is
+    the data licence each output's SPDX header names, the one of the catalogue
+    the reader finds by default when None.
     """
+    licence = lattice_repo_catalogue.load().licence("data") if licence is None else licence
     last_segment = layer.rsplit("/", 1)[-1]
     default_spec = f"ontology/{layer}/spec/{last_segment}.ttl"
     default_vocab = f"ontology/{layer}/vocab/{last_segment}-vocab.ttl"
@@ -678,12 +681,12 @@ def plan(
                 ))
             # Blocks are ordered by their own text, so moving one in the README changes no generated
             # file (OD-D18, ADR-A126 decision 10). Without @prefix lines, their order cannot matter.
-            outputs[target] = render([preamble, *sorted(bodies)])
+            outputs[target] = render([preamble, *sorted(bodies)], licence)
     prefixes = PREFIX_RE.findall("\n".join(spec_docs.get(default_spec, [])))
     for target, bodies in spec_docs.items():
         if target != default_spec and prefixes:
             bodies = ["\n".join(prefixes) + "\n"] + bodies
-        outputs[target] = render(bodies)
+        outputs[target] = render(bodies, licence)
     spec_targets = [t for t in outputs if "/spec/" in t]
     versions = {t: VERSION_RE.search(outputs[t]) for t in spec_targets}
     found = {m.group("version") for m in versions.values() if m}
@@ -698,7 +701,7 @@ def plan(
     for target, bodies in vocab_docs.items():
         if target != default_vocab and vocab_prefixes:
             bodies = ["\n".join(vocab_prefixes) + "\n"] + bodies
-        outputs[target] = render(bodies)
+        outputs[target] = render(bodies, licence)
     vocab_targets = [t for t in outputs if "/vocab/" in t]
     vocab_versions = {t: VERSION_RE.search(outputs[t]) for t in vocab_targets}
     vocab_found = {m.group("version") for m in vocab_versions.values() if m}
@@ -714,23 +717,21 @@ def plan(
         if path in shape_docs:
             raise AuthoringError(_lined(
                 line_of(path), f"{path} is named both by the extraction contract and by a block's output-file"))
-        outputs[path] = render([body])
+        outputs[path] = render([body], licence)
     for path, bodies in shape_docs.items():
-        outputs[path] = render(bodies)
+        outputs[path] = render(bodies, licence)
     for path, text in (generated_shapes or {}).items():
-        outputs[path] = render([text])
+        outputs[path] = render([text], licence)
     if isabelle_bodies:
         # A path outside `root` (ontology/), marked with a recognisable prefix so
         # main() resolves it against --proofs-root instead of --root.
-        outputs[f"@proofs-root@/{layer}/Kernel.thy"] = render(
-            isabelle_bodies, header=SPDX_THY
-        )
+        outputs[f"@proofs-root@/{layer}/Kernel.thy"] = render(isabelle_bodies, licence, isabelle=True)
     if truth_tables:
         # Likewise relative to --reference-root, not --root (tools/reference/ also
         # sits outside ontology/, same reasoning as the isabelle-spec output above).
         outputs[
             f"@reference-root@/{layer}/src/reference_{layer}/_kernel_defs.py"
-        ] = render_python(truth_tables, layer)
+        ] = render_python(truth_tables, layer, licence)
     return outputs
 
 
@@ -785,20 +786,23 @@ def _escapes_layer(path: str) -> bool:
     return path.startswith("/") or Path(path).is_absolute() or ".." in Path(path).parts
 
 
-def contract_shapes(blocks: Sequence[Block], layer: str, readme: Path | None = None) -> List[str]:
+def contract_shapes(
+    blocks: Sequence[Block], layer: str, readme: Path | None = None,
+    catalogue: lattice_repo_catalogue.Catalogue | None = None,
+) -> List[str]:
     """The module's shape files, relative to its directory and in extraction order, from its
-    repository catalogue entry. The catalogue is the nearest one above ``readme`` (RC2-C1), or,
-    with no ``readme`` or none above it, the one ``LATTICE_ROOT`` or the working directory
-    finds. It is read only when a shape block names no file, so a README outside the catalogue
-    with no such block still extracts (RC2-C2). After downstream catalogues exist (RC4), every
-    extraction will read it and check its generated files against the entry."""
+    repository catalogue entry. The catalogue is ``catalogue``, else the nearest one above
+    ``readme`` (RC2-C1), or, with no ``readme`` or none above it, the one ``LATTICE_ROOT`` or the
+    working directory finds. It is read here only when a shape block names no file. ``main``
+    reads it for every extraction, for the licence and the link template."""
     if not any(
         b.tag == "turtle-shapes" and not b.output_file and not OUTPUT_FILE_RE.match(b.body.partition("\n")[0])
         for b in blocks
     ):
         return []
-    root = lattice_repo_catalogue.root_above(readme) if readme is not None else None
-    module = lattice_repo_catalogue.load(root).module(layer)
+    if catalogue is None:
+        catalogue = lattice_repo_catalogue.load(lattice_repo_catalogue.root_above(readme) if readme is not None else None)
+    module = catalogue.module(layer)
     return [f.relative_to(module.path).as_posix() for f in module.files("shapes")]
 
 
@@ -849,19 +853,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"LAYOUT {readme_path}: {message}", file=sys.stderr)
         return 1
     try:
-        shapes = contract_shapes(result.blocks, args.layer, readme_path)
+        catalogue = lattice_repo_catalogue.load(lattice_repo_catalogue.root_above(readme_path))
+        licence = catalogue.licence("data")
+        shapes = contract_shapes(result.blocks, args.layer, readme_path, catalogue)
     except lattice_repo_catalogue.CatalogueError as error:
         print(f"CATALOGUE {error}", file=sys.stderr)
         return 1
     try:
-        compiled = literate_grammar.compile_layout(text, result, args.layer) if uses_layout(result.sections) else None
+        compiled = literate_grammar.compile_layout(text, result, args.layer, catalogue) if uses_layout(result.sections) else None
     except literate_grammar.GrammarError as error:
         print(f"GRAMMAR {readme_path}: {error}", file=sys.stderr)
         return 1
     try:
         outputs = plan(
             result.blocks, args.layer, shapes, args.proofs_root, args.reference_root,
-            compiled.documents if compiled else None, compiled.shapes if compiled else None,
+            compiled.documents if compiled else None, compiled.shapes if compiled else None, licence,
         )
     except AuthoringError as error:
         print(f"AUTHORING {readme_path}: {error}", file=sys.stderr)

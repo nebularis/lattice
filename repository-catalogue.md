@@ -70,6 +70,18 @@ version = "0.22.0"
 kinds = ["substrate"]
 ```
 
+**Licences and links.** The tools write a licence into each file they make, `data` into extracted and generated data (Turtle, Isabelle theories, generated Python and the XML catalog) and `documents` into generated documents (the release register). A relative link in a README's prose is published as `blob` filled with the module's release tag and the path from the root. The tag is the version IRI's path with the first matching `tag-prefixes` entry dropped, its segments joined by hyphens, then `-v` and the version.
+
+```toml repository-catalogue
+[conventions.licences]
+data = "MPL-2.0"
+documents = "CC-BY-SA-4.0"
+
+[conventions.links]
+blob = "https://github.com/nebularis/lattice/blob/{tag}/{path}"
+tag-prefixes = [["neuro-semantic", "lattice"], ["neuro-semantic"], ["ontologies"]]
+```
+
 ## Modules
 
 A module's name is its path under `ontology/`. The substrate is listed in ADR-A01's order, then the

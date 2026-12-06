@@ -22,7 +22,6 @@ README = "ontology/widget/README.md"
 SPEC = "ontology/widget/spec/widget.ttl"
 CATALOG = "ontology/catalog-v001.xml"
 REGISTER = "ontology-releases.md"
-KEYS_REFUSED = "until OD-RC4d's addendum, the catalogue reader refuses the project's [conventions.licences] and [conventions.links]"
 
 
 def extract(tree: Path, project: Path, readme: str = README):  # type: ignore[no-untyped-def]
@@ -52,16 +51,11 @@ def test_every_literate_module_of_lattice_extracts_unchanged_from_the_tree(tree:
 
 # The project's licences and links (TD-275) ----------------------------------------------------------------------------
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "TD-275. literate_extract.py writes SPDX_TTL, MPL-2.0, at the head of every extracted .ttl, whatever licence the project states"))
 def test_extracted_files_carry_the_projects_data_licence(tree: Path, project: Path) -> None:
     ok(extract(tree, project))
     assert (project / SPEC).read_text(encoding="utf-8").startswith("# SPDX-License-Identifier: Apache-2.0\n")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "TD-275. literate_grammar.py's _absolute writes a relative link under REPOSITORY_BLOB, LATTICE's repository, and not under the "
-    "project's [conventions.links] template"))
 def test_a_relative_link_is_published_under_the_projects_template(tree: Path, project: Path) -> None:
     ok(extract(tree, project))
     spec = (project / SPEC).read_text(encoding="utf-8")
@@ -72,8 +66,8 @@ def test_a_relative_link_is_published_under_the_projects_template(tree: Path, pr
 # The root passed through (TD-276) -------------------------------------------------------------------------------------
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    f"TD-276. extract_bumped.py runs ontology_catalog.py write with no root, so the catalog is written to the tool's own tree, and "
-    f"ontology_releases.py writes LATTICE's register, with LATTICE's address and licence. TD-275 for the licence, and {KEYS_REFUSED}"))
+    "TD-276. extract_bumped.py runs ontology_catalog.py write with no root, so the catalog is written to the tool's own tree, and "
+    "ontology_releases.py writes its register with LATTICE's raw-content address"))
 def test_a_version_bump_writes_the_catalog_and_the_register_inside_the_projects_root(tree: Path, project: Path) -> None:
     ok(extract(tree, project))
     git(project, "add", "-A")
@@ -94,8 +88,7 @@ def test_a_version_bump_writes_the_catalog_and_the_register_inside_the_projects_
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "TD-276. ontology_catalog.py check fails on any root that lacks LATTICE's two KNOWN_DEFECTS, and TD-275 for the catalog's "
-    f"MPL-2.0 header. Also {KEYS_REFUSED}"))
+    "TD-276. ontology_catalog.py check fails on any root that lacks LATTICE's two KNOWN_DEFECTS"))
 def test_the_catalog_check_passes_on_the_projects_root(tree: Path, project: Path) -> None:
     ok(extract(tree, project))
     catalog = str(tree / "tools" / "ontology_catalog.py")
