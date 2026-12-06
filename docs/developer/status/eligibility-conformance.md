@@ -12,7 +12,7 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** the maintainer's review of ECC-1d, ECC-1e and ECC-1f, and PDD-27, how the store SPI sends a query and whether the plan bounds a query's size. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison.
+**Next action:** the maintainer's review of ECC-1d, ECC-1e and ECC-1f, then ECC-1g, which measures the two forms ECC-Q17 keeps for a walk above 100 exceptions. How the store SPI sends a query stays open in PDD-27. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison.
 
 ## Slices
 
@@ -25,6 +25,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | built 2026-12-05, building 2026-12-05 |  |
 | ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | built 2026-12-06, building 2026-12-06 |  |
 | ECC-1f | the cost of long exception lists on four engines, and how the store SPI sends a query | built 2026-12-06, building 2026-12-06 |  |
+| ECC-1g | the two forms ECC-Q17 keeps, an unrolled walk among members and Surface's closure, measured against the `NOT IN` list on four engines | planned |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -58,3 +59,5 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-06: ECC-1d built. L22 to L25 state match by equality, interval containment, composition and an absent candidate. e1, e2 and e4 name their laws, and the corpus check fails a semantic law with no case unless a planned slice is named for it, L15 to L17 for ECC-3c and L18 for ECC-3d.
 - 2026-12-06: ECC-1d and ECC-1e committed. ECC-1f marked building at the maintainer's word, a short measurement of exception lists near 100 KB of query text on rdflib, Oxigraph, Jena and dotNetRDF, and a read of how the store SPI sends a query, whose findings may steer the SPI's design.
 - 2026-12-06: ECC-1f built. The peril vocabularies give no exceptions as shipped. With IRIs of their length, 1,238 to 6,266 exceptions made queries of 114 to 571 KB, which every engine parsed and decided right, Oxigraph and Jena slowing past about 1,200 as rdflib does. Fuseki 6.2 refused the 571 KB query by GET and answered it by POST. The SPI has no query operation yet, so PDD-27 records how it sends one and whether the plan bounds a query's size.
+- 2026-12-06: ECC-1f committed. The maintainer decided that the plan switches form above 100 exceptions rather than warning, recorded in PDD-27, and ECC-Q17 puts the forms. MEC-121 records the walk kept among members, and the triple-stores domain gains TSD-141 and TSD-142, so the index answers a question about restricting a path to a set's members.
+- 2026-12-06: the maintainer ruled out (b) of ECC-Q17 and asked that (a) and (c) both be measured, which is ECC-1g. Surface's index contracts already derive a closure over `skos:broader` within a population and recompute it when the scheme's membership changes.
