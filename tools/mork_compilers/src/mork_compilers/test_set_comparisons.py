@@ -154,7 +154,7 @@ class ExampleTests(unittest.TestCase):
         data.remove((LIC["grant-binding"], ELG.closedUnder, None))
         rows = run(data, LIC["distribution-within-grant"])
         self.assertEqual(decisions(rows), {"lic-1": "Permitted", "lic-2": "Undetermined", "lic-3": "Undetermined", "lic-4": "Permitted"})
-        self.assertEqual(rows["lic-2"][1], EXE.NoClosureLicence)
+        self.assertEqual(rows["lic-2"][1], ELG.NoClosureLicence)
 
     def test_trial_disjoint_over_a_two_step_reference_path(self) -> None:
         # C9b3a-23
@@ -203,7 +203,7 @@ class ClosureTableTests(unittest.TestCase):
         ):
             self.assertEqual(run(fixture(comparison, True, False))["s-empty"], (closed, None), comparison)
             rows = run(fixture(comparison, False, True))
-            self.assertEqual(rows["s-empty"], (open_, EXE.MissingCandidate), comparison)
+            self.assertEqual(rows["s-empty"], (open_, ELG.MissingCandidate), comparison)
 
     def test_hierarchical_membership_walks_part_of(self) -> None:
         # C9b3a-28: ex:c is part of ex:b, which s-part's reference set holds
@@ -214,7 +214,7 @@ class ClosureTableTests(unittest.TestCase):
 
     def test_a_value_the_scheme_cannot_place_is_undetermined_and_a_reference_value_matches_nothing(self) -> None:
         # C9b3a-46: a reference value outside the scheme is no match for a member that walks to it,
-        # and a tested value outside the scheme is Undetermined with exe:OutsideScheme (L9), however it is linked
+        # and a tested value outside the scheme is Undetermined with elg:OutsideScheme (L9), however it is linked
         data = fixture("Subset", True, True, hierarchical=True)
         data.parse(
             data=HEADER + """
@@ -227,7 +227,7 @@ class ClosureTableTests(unittest.TestCase):
         )
         rows = decisions(run(data))
         self.assertEqual((rows["s-ghost"], rows["s-stranger"]), ("Denied", "Undetermined"))
-        self.assertEqual(sparql(compile_any_condition(data, EX.comparison), data)["s-stranger"], ("Undetermined", EXE.OutsideScheme))
+        self.assertEqual(sparql(compile_any_condition(data, EX.comparison), data)["s-stranger"], ("Undetermined", ELG.OutsideScheme))
         self.assertEqual(shacl(compile_any_condition(data, EX.comparison), data, [EX["s-ghost"], EX["s-stranger"]]),
                          {"s-ghost": "Denied", "s-stranger": "Undetermined"})
 
@@ -241,8 +241,8 @@ class ClosureTableTests(unittest.TestCase):
     def test_the_undetermined_reason_is_the_missing_closure(self) -> None:
         # C9b3a-30: a value not found in an open reference set
         rows = run(fixture("Subset", True, False))
-        self.assertEqual(rows["s-out"], ("Undetermined", EXE.NoClosureLicence))
-        self.assertEqual(rows["s-noref"], ("Undetermined", EXE.NoClosureLicence))
+        self.assertEqual(rows["s-out"], ("Undetermined", ELG.NoClosureLicence))
+        self.assertEqual(rows["s-noref"], ("Undetermined", ELG.NoClosureLicence))
 
     def test_a_decision_names_the_closures_it_relied_on(self) -> None:
         # C9b3a-31: Subset Permitted relies on the tested closure, Denied on the reference closure.
@@ -263,7 +263,7 @@ class ClosureTableTests(unittest.TestCase):
 
     def test_over_a_scheme_with_no_hierarchy_only_an_equal_value_is_found(self) -> None:
         # C9b3a-50: L14 for a comparison. No member has a link, so an unfound member is Undetermined
-        # with exe:NoHierarchy whatever the closures, an equal value is found, and zero links is the case
+        # with elg:NoHierarchy whatever the closures, an equal value is found, and zero links is the case
         plan = compile_any_condition(fixture("Subset", hierarchical=True, links=False), EX.comparison)
         self.assertTrue(plan.no_hierarchy)
         self.assertFalse(compile_any_condition(fixture("Subset", hierarchical=True), EX.comparison).no_hierarchy)
@@ -279,7 +279,7 @@ class ClosureTableTests(unittest.TestCase):
                     }
                     for name, outcomes in per_value.items():
                         self.assertEqual(rows[name][0], self.read(comparison, outcomes, tc), (comparison, tc, rc, name))
-                    self.assertEqual(rows["s-out"], ("Undetermined", EXE.NoHierarchy), (comparison, tc, rc))
+                    self.assertEqual(rows["s-out"], ("Undetermined", ELG.NoHierarchy), (comparison, tc, rc))
 
     @staticmethod
     def read(comparison: str, outcomes, tc: bool) -> str:
@@ -363,7 +363,7 @@ class UnresolvedTests(unittest.TestCase):
         plan = compile_any_condition(data, EX.comparison, ResolutionContext(at=datetime(2026, 1, 1, tzinfo=timezone.utc)))
         self.assertTrue(plan.unresolved)
         rows = sparql(plan, data)
-        self.assertEqual(set(rows.values()), {("Undetermined", EXE.NoApplicableBinding)})
+        self.assertEqual(set(rows.values()), {("Undetermined", ELG.NoApplicableBinding)})
         self.assertEqual(len(rows), len(SUBJECTS))
         self.assertEqual(shacl(plan, data, [EX[name] for name in SUBJECTS]), {name: "Undetermined" for name in SUBJECTS})
         later = compile_any_condition(data, EX.comparison, ResolutionContext(at=datetime(2031, 1, 1, tzinfo=timezone.utc)))

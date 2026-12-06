@@ -22,7 +22,7 @@ from typing import Dict
 from rdflib import Graph, URIRef
 
 from .eligibility_ir import ConceptPlan, IRCompileError, ResolutionContext, compile_concept_condition
-from .namespaces import EXE
+from .namespaces import ELG
 from .owl_backend import compile_classes
 from .test_concept_backends import shacl, sparql, swrl, with_questions
 from .test_hierarchical_conditions import EX, HEADER, graph
@@ -70,13 +70,13 @@ class LendingTests(unittest.TestCase):
         self.assertTrue(plan.no_hierarchy)
         rows = sparql(plan, self.data)
         for name in ("food-processing", "wholesale"):
-            self.assertEqual(rows[EX[f"q-{name}"]], ("Undetermined", EXE.NoHierarchy), name)
+            self.assertEqual(rows[EX[f"q-{name}"]], ("Undetermined", ELG.NoHierarchy), name)
 
     def test_candidate_outside_the_list_is_outside_the_scheme(self) -> None:
         # AIR31-05: manufacturing is in the classification, not in the lender's list
         plan = self.plan(LENDER_B)
         rows = sparql(plan, with_questions(self.data, plan.condition, {"outside": (EX.manufacturing,)}))
-        self.assertEqual(rows[EX["q-outside"]], ("Undetermined", EXE.OutsideScheme))
+        self.assertEqual(rows[EX["q-outside"]], ("Undetermined", ELG.OutsideScheme))
 
 
 class EmploymentTests(unittest.TestCase):
@@ -88,7 +88,7 @@ class EmploymentTests(unittest.TestCase):
         rows = sparql(plan, data)
         self.assertEqual(rows[EX["q-contractor"]], ("Denied", None))
         for name in ("ward-nurse", "site-agent"):
-            self.assertEqual(rows[EX[f"q-{name}"]], ("Undetermined", EXE.NoHierarchy), name)
+            self.assertEqual(rows[EX[f"q-{name}"]], ("Undetermined", ELG.NoHierarchy), name)
 
 
 class ParityTests(unittest.TestCase):
@@ -104,7 +104,7 @@ class ParityTests(unittest.TestCase):
             asked = with_questions(data, plan.condition, {f"m{i}": (concept,) for i, (concept, _) in enumerate(plan.expansion)})
             rows = sparql(plan, asked)
             for i, (concept, decision) in enumerate(plan.expansion):
-                expected = (decision, EXE.NoHierarchy if decision == "Undetermined" else None)
+                expected = (decision, ELG.NoHierarchy if decision == "Undetermined" else None)
                 self.assertEqual(rows[EX[f"q-m{i}"]], expected, str(concept))
 
     def test_shacl_agrees_with_sparql(self) -> None:

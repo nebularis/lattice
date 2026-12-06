@@ -10,8 +10,8 @@
 # | Candidate   | Decision                                         |
 # |-------------|--------------------------------------------------|
 # | contractor  | Denied (excluded)                                |
-# | ward nurse  | Undetermined, exe:NoHierarchy                    |
-# | site agent  | Undetermined, exe:NoHierarchy                    |
+# | ward nurse  | Undetermined, elg:NoHierarchy                    |
+# | site agent  | Undetermined, elg:NoHierarchy                    |
 #
 # Under a hierarchy, an exclusion-only condition admits every member not at
 # or below the exclusion (elg:L12). Without one, the list cannot say whether

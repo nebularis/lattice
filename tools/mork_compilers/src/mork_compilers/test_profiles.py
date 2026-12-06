@@ -123,9 +123,9 @@ class ProfileTests(unittest.TestCase):
     def test_undetermined_records_carry_a_diagnostic(self) -> None:
         data = records("all-arm")
         rows = sparql(compile_profile(data, EX["all-arm"]), data, "all-arm")
-        self.assertEqual(rows["r7"][1], EXE.MissingCandidate)  # nothing answered
-        self.assertEqual(rows["r6"][1], EXE.MissingCandidate)  # consent unanswered
-        self.assertEqual(rows["r3"][1], EXE.AboveExclusion)  # diagnosis above the exclusion
+        self.assertEqual(rows["r7"][1], ELG.MissingCandidate)  # nothing answered
+        self.assertEqual(rows["r6"][1], ELG.MissingCandidate)  # consent unanswered
+        self.assertEqual(rows["r3"][1], ELG.AboveExclusion)  # diagnosis above the exclusion
         for decision, diagnostic in rows.values():
             self.assertEqual(decision == "Undetermined", diagnostic is not None)
 

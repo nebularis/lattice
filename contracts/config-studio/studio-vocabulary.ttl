@@ -400,7 +400,7 @@ cst:testResult a owl:ObjectProperty ; rdfs:domain cst:Job ; rdfs:range cst:TestR
 cst:TestResult a owl:Class ;
     rdfs:comment "An elg:Question decided by its condition's compiled SPARQL, run on the configuration as submitted." .
 cst:question a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain cst:TestResult .
-cst:diagnostic a owl:DatatypeProperty ; rdfs:domain cst:TestResult ; rdfs:comment "The exe: diagnostic of an Undetermined decision, by local name." .
+cst:diagnostic a owl:DatatypeProperty ; rdfs:domain cst:TestResult ; rdfs:comment "The diagnostic of an Undetermined decision, an elg:UndeterminedReason or exe:RefusedOperation, by local name." .
 cst:passed a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain cst:TestResult ; rdfs:range xsd:boolean ;
     rdfs:comment "Whether the decision is the question's cst:expectedDecision. Absent when the question expects none." .
 

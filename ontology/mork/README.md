@@ -996,7 +996,7 @@ classDiagram
 
 ### 5.13 Executable, the compiled plans
 
-`spec/Executable.ttl` is a second vocabulary in this module. It describes what MORK's Eligibility backends produce, and not what mapping graphs say. An `exe:ExecutablePlan` is a deterministic, implementation-neutral representation compiled from an Eligibility declaration. A condition plan covers one condition and a profile plan aggregates the condition plans of a profile by strong Kleene logic. A generated artefact is the SPARQL, SHACL, SWRL or OWL text compiled from a plan. A diagnostic is the reason an artefact gives for an `Undetermined` outcome, a closed set of named individuals. A design-time check records a reasoner's answer about the classes of an OWL artefact.
+`spec/Executable.ttl` is a second vocabulary in this module. It describes what MORK's Eligibility backends produce, and not what mapping graphs say. An `exe:ExecutablePlan` is a deterministic, implementation-neutral representation compiled from an Eligibility declaration. A condition plan covers one condition and a profile plan aggregates the condition plans of a profile by strong Kleene logic. A generated artefact is the SPARQL, SHACL, SWRL or OWL text compiled from a plan. A diagnostic is the reason an artefact gives for an `Undetermined` outcome, one of Eligibility's reasons or `exe:RefusedOperation`, a closed set of named individuals. A design-time check records a reasoner's answer about the classes of an OWL artefact.
 
 Executable names Eligibility terms and does not import Eligibility into MORK, so adding the compilers never makes Eligibility or Quantification depend on MORK. The vocabulary describes compiled artefacts and does not record runs ([ADR-A90](../../docs/architecture/decisions/ADR-A90-eligibility-design-time-owl-class-backend.md)).
 
@@ -2163,7 +2163,7 @@ Superclasses and restrictions are written in **Subclass of.** and **Equivalent t
 
 #### `exe:Diagnostic`
 
-**Definition.** The reason a compiled artefact gives for an Undetermined outcome. A closed set of named individuals.
+**Definition.** The reason a compiled artefact gives for an Undetermined outcome, one of Eligibility's reasons or exe:RefusedOperation. A closed set of named individuals.
 
 #### `exe:ExecutablePlan`
 
@@ -5227,16 +5227,16 @@ MORK's individuals are the compilation modes, serialisation formats, lookup comp
 
 | Individual | Type | Definition |
 |---|---|---|
-| `exe:AboveExclusion` | `exe:Diagnostic` | Under hierarchical match, the candidate stands strictly above an excluded concept (elg:L11). |
-| `exe:MissingCandidate` | `exe:Diagnostic` | The question offers no candidate. |
-| `exe:NoApplicableBinding` | `exe:Diagnostic` | The condition's scheme contract has bindings, and none applies at the resolution time or in the active scopes, with no bound scheme as a fallback, so there is no scheme to decide the candidate against (ADR-A85, elg:L9). |
-| `exe:NoBoundInUnit` | `exe:Diagnostic` | No required interval is stated in the candidate's unit, and no conversion is attempted (qnt:NoBoundInUnit). |
-| `exe:NoClosureLicence` | `exe:Diagnostic` | The outcome needs the records a binding reaches to be complete, and no closure in force licenses that (ADR-A105, elg:L15, elg:L17). Also the reason a compiler refuses a binding that names something which is not a closure, or a closure with no source. |
-| `exe:NoHierarchy` | `exe:Diagnostic` | Under hierarchical match, no member of the resolved scheme has a link of the condition's hierarchy relation to another member, so a member the condition does not name cannot be placed (elg:L14, ADR-A100). |
-| `exe:OutsideScheme` | `exe:Diagnostic` | The candidate concept is not a member of the scheme the condition's contract resolved to. |
+| `exe:AboveExclusion` | `exe:Diagnostic` | Deprecated 2026-12-06, replaced by elg:AboveExclusion. |
+| `exe:MissingCandidate` | `exe:Diagnostic` | Deprecated 2026-12-06, replaced by elg:MissingCandidate. |
+| `exe:NoApplicableBinding` | `exe:Diagnostic` | Deprecated 2026-12-06, replaced by elg:NoApplicableBinding. |
+| `exe:NoBoundInUnit` | `exe:Diagnostic` | Deprecated 2026-12-06, replaced by qnt:NoBoundInUnit. |
+| `exe:NoClosureLicence` | `exe:Diagnostic` | Deprecated 2026-12-06, replaced by elg:NoClosureLicence. |
+| `exe:NoHierarchy` | `exe:Diagnostic` | Deprecated 2026-12-06, replaced by elg:NoHierarchy. |
+| `exe:OutsideScheme` | `exe:Diagnostic` | Deprecated 2026-12-06, replaced by elg:OutsideScheme. |
 | `exe:RefusedOperation` | `exe:Diagnostic` | A profile's composition operation has no evaluable definition here, for example one a downstream ontology adds (ADR-A05). |
-| `exe:SeveralCandidates` | `exe:Diagnostic` | The question offers more than one candidate concept, and no reading of several is defined. |
-| `exe:ValueSpaceMismatch` | `exe:Diagnostic` | The value an evidence binding reaches is not read on the condition's value space. |
+| `exe:SeveralCandidates` | `exe:Diagnostic` | Deprecated 2026-12-06, replaced by elg:SeveralCandidates. |
+| `exe:ValueSpaceMismatch` | `exe:Diagnostic` | Deprecated 2026-12-06, replaced by elg:ValueSpaceMismatch. |
 
 <!-- end -->
 
@@ -6029,6 +6029,30 @@ _:m72 a owl:Restriction ;
 
 ```turtle-spec
 exe:ExecutablePlan skos:definition "The common superclass of every compiled plan this vocabulary describes. Never asserted directly; every plan is one of its subclasses." .
+```
+
+Eligibility's reasons for Undetermined are Eligibility's. They are diagnostics, and the nine of this vocabulary that state meaning are deprecated in their favour. `exe:RefusedOperation`, which is about compiling, stays.
+
+```turtle-spec
+elg:UndeterminedReason rdfs:subClassOf exe:Diagnostic .
+
+exe:AboveExclusion owl:deprecated true .
+
+exe:MissingCandidate owl:deprecated true .
+
+exe:NoApplicableBinding owl:deprecated true .
+
+exe:NoBoundInUnit owl:deprecated true .
+
+exe:NoClosureLicence owl:deprecated true .
+
+exe:NoHierarchy owl:deprecated true .
+
+exe:OutsideScheme owl:deprecated true .
+
+exe:SeveralCandidates owl:deprecated true .
+
+exe:ValueSpaceMismatch owl:deprecated true .
 ```
 
 <!-- end -->

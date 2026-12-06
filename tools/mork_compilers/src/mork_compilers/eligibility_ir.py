@@ -38,7 +38,7 @@ contract resolved to and the ADR-A87 decision for each of its members, the
 - A hierarchical condition walks the relation it names with ``elg:hierarchyRelation``,
   ``skos:broader`` when it names none (L9). A scheme contract whose bindings apply at no
   instant or in no scope compiles to a plan that answers Undetermined for every candidate
-  (``exe:NoApplicableBinding``). Conflicting bindings are refused (ADR-A85).
+  (``elg:NoApplicableBinding``). Conflicting bindings are refused (ADR-A85).
 - A set comparison (``elg:SetComparison``, L18) compiles to a ``SetComparisonPlan`` holding its
   comparison, match strategy, hierarchy relation and scheme, and the two bindings' evidence paths
   with their closures. The comparison fixes the reading, so each path's closure is resolved as a
@@ -158,7 +158,7 @@ class ConceptPlan:
     read from the graph exactly, never widened to its sub-properties.
     ``unresolved`` is set when the condition needs its scheme and the contract's
     bindings apply at no instant or in no scope: ``scheme`` is then ``None``
-    and every candidate is Undetermined (L9, ``exe:NoApplicableBinding``).
+    and every candidate is Undetermined (L9, ``elg:NoApplicableBinding``).
     """
 
     condition: URIRef
@@ -198,11 +198,11 @@ class SetComparisonPlan:
     value is Permitted when it matches a reference value, equal under ``elg:ExactMatch`` and, under
     ``elg:HierarchicalMatch``, a member of ``scheme`` at or below a reference value that is a member,
     by ``relation``. It is Denied when it matches none and ``reference.closure`` is in force,
-    otherwise Undetermined. A tested value outside ``scheme`` is Undetermined (``exe:OutsideScheme``), and
+    otherwise Undetermined. A tested value outside ``scheme`` is Undetermined (``elg:OutsideScheme``), and
     when ``no_hierarchy`` a value that is not equal to a reference value is Undetermined
-    (``exe:NoHierarchy``) whatever the closure (L14). ``tested.closure`` licenses the reading of the outcomes. ``unresolved``
+    (``elg:NoHierarchy``) whatever the closure (L14). ``tested.closure`` licenses the reading of the outcomes. ``unresolved``
     is set when the contract's bindings apply at no instant or in no scope, so ``scheme`` is ``None``
-    and every subject is Undetermined (L9, ``exe:NoApplicableBinding``)."""
+    and every subject is Undetermined (L9, ``elg:NoApplicableBinding``)."""
 
     condition: URIRef
     comparison: URIRef
@@ -336,7 +336,7 @@ def _closure(graph: Graph, binding: URIRef, reading: URIRef, context: Optional["
     """The closure a binding relies on, if one is named and in force (ADR-A105, L17).
 
     A binding naming something that is not an ``elg:Closure``, or a closure with no
-    ``elg:licensedBy`` source, is refused (``exe:NoClosureLicence``). A closure never changes a
+    ``elg:licensedBy`` source, is refused (``elg:NoClosureLicence``). A closure never changes a
     single-value reading. A closure whose source states a valid time is in force from it, which
     needs the caller's resolution instant (ADR-A89 item 2). The instant stands for the deciding
     record's recording time, the cut."""
@@ -344,10 +344,10 @@ def _closure(graph: Graph, binding: URIRef, reading: URIRef, context: Optional["
     if closure is None:
         return None
     if (closure, RDF.type, ELG.Closure) not in graph:
-        raise IRCompileError(f"exe:NoClosureLicence: {binding} names {closure}, which is not an elg:Closure (ADR-A105)")
+        raise IRCompileError(f"elg:NoClosureLicence: {binding} names {closure}, which is not an elg:Closure (ADR-A105)")
     source = graph.value(closure, ELG.licensedBy)
     if source is None:
-        raise IRCompileError(f"exe:NoClosureLicence: {closure} names no elg:licensedBy source (ADR-A105)")
+        raise IRCompileError(f"elg:NoClosureLicence: {closure} names no elg:licensedBy source (ADR-A105)")
     if reading == ELG.SingleValue:
         return None
     start = graph.value(graph.value(source, FND.hasTemporalScope), FND.validFrom)
@@ -443,7 +443,7 @@ def compile_condition(graph: Graph, condition: URIRef) -> IntervalPlan:
         if range_space is not None and range_space != value_space:
             raise IRCompileError(
                 f"{range_node} declares value space {range_space}, which differs from "
-                f"{range_set}'s {value_space} (exe:ValueSpaceMismatch)"
+                f"{range_set}'s {value_space} (elg:ValueSpaceMismatch)"
             )
         lower_bound = graph.value(range_node, QNT.lowerBound)
         upper_bound = graph.value(range_node, QNT.upperBound)
@@ -465,7 +465,7 @@ def compile_condition(graph: Graph, condition: URIRef) -> IntervalPlan:
     if evidence is not None and evidence.space is not None and evidence.space != value_space:
         raise IRCompileError(
             f"{evidence.binding} reads on {evidence.space}, but {condition} constrains {value_space} "
-            f"(exe:ValueSpaceMismatch)"
+            f"(elg:ValueSpaceMismatch)"
         )
     deduplicated = tuple(dict.fromkeys(source_nodes))
     return IntervalPlan(

@@ -205,7 +205,7 @@ class TestFlatSetMembershipWithExclusion:
 
     def test_several_candidates_with_no_reading_is_undetermined(self) -> None:
         """q-two has two candidates and no declared value reading to combine
-        them -- ambiguous (exe:SeveralCandidates), the same rule
+        them -- ambiguous (elg:SeveralCandidates), the same rule
         reference_eligibility.denotation.decide_condition's SingleValue
         branch enforces (found via this harness, fixed in B1 -- see
         test_denotation.py's test_single_value_with_several_values_is_undetermined)."""

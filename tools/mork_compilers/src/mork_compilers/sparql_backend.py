@@ -26,7 +26,7 @@ Every condition row also carries ``?closure``, bound to the binding's ``elg:Clos
 completeness decided the outcome: ``elg:SomeValue`` Denied or ``elg:EveryValue`` Permitted, the
 empty case included, before any negation (ADR-A105 and its 2026-10-12 addendum, L15, L17). Without
 a closure in force a set reading decides only what a record proves, and an outcome that needed
-completeness is Undetermined with ``exe:NoClosureLicence``. A profile row carries ``?closures``,
+completeness is Undetermined with ``elg:NoClosureLicence``. A profile row carries ``?closures``,
 the space-separated union of its conditions' closures, unbound when none relied on one. The
 evaluator copies them into the decision record's ``elg:closureReliedOn`` and stamps the recording
 time, the cut. This backend mints no decision records.
@@ -42,26 +42,26 @@ concepts belong to the scheme. The plan's own expansion does, and the two agree 
 any scheme whose members are above only other members by that relation. Over a
 scheme in which no member has a link of the relation to another member (L14,
 ADR-A100), no walk happens: the named concepts decide by equality and every other
-member is Undetermined with ``exe:NoHierarchy``. A plan whose contract's bindings
+member is Undetermined with ``elg:NoHierarchy``. A plan whose contract's bindings
 apply at no instant (``plan.unresolved``) answers Undetermined for every row, with
-``exe:NoApplicableBinding``, and runs no walk.
+``elg:NoApplicableBinding``, and runs no walk.
 
 Set comparisons (L18) decide each value the tested binding reaches from a subject by whether the
 reference binding's path, started from the same bound subject (STD-033), reaches a match: the
 value itself under exact match, and under hierarchical match a reference value that is a member of the
 resolved scheme and stands above it by the constant relation, also a member. The per-value row is
 ``Permitted`` when found, ``Denied`` when not found and the reference binding names a closure in force,
-and otherwise ``Undetermined`` with ``exe:NoClosureLicence``, whose definition (an outcome that needs the
+and otherwise ``Undetermined`` with ``elg:NoClosureLicence``, whose definition (an outcome that needs the
 records to be complete, with no closure licensing it) is the reason. ``?decision`` is bound on every row, a
-subject with no tested value having one row of ``Undetermined`` with ``exe:MissingCandidate``. The rows are
+subject with no tested value having one row of ``Undetermined`` with ``elg:MissingCandidate``. The rows are
 read by ``_read_set`` with ``elg:EveryValue`` for Subset and ``elg:SomeValue`` for Intersects and Disjoint,
 under the tested binding's closure, and Disjoint then goes through ``_negate``. A comparison's ``?closure``
 is the tested binding's closure, bound when completeness of the tested set decided, and its
 ``?referenceClosure`` the reference binding's, bound when a Denied value decided. Both stay IRIs. Under
-hierarchical match (L18) a tested value outside the scheme is ``Undetermined`` with ``exe:OutsideScheme``, and
+hierarchical match (L18) a tested value outside the scheme is ``Undetermined`` with ``elg:OutsideScheme``, and
 over a scheme in which no member has a link of the relation a value that is not equal to a reference value is
-``Undetermined`` with ``exe:NoHierarchy`` whatever the closure (L14). A plan whose contract's bindings apply at
-no instant answers Undetermined for every subject, with ``exe:NoApplicableBinding``.
+``Undetermined`` with ``elg:NoHierarchy`` whatever the closure (L14). A plan whose contract's bindings apply at
+no instant answers Undetermined for every subject, with ``elg:NoApplicableBinding``.
 
 **Cost of a set comparison (STD-020).** One tested-path walk per subject, then one existence test into the
 reference path per tested value, each started from the bound subject, so the work is the sum over subjects of
@@ -179,8 +179,8 @@ def _interval_core(plan: IntervalPlan, carry: str, key: str, per_value: bool) ->
         f"       IF(!{applicable(plan)}, \"Undetermined\", IF({containment_expression(plan)}, \"Permitted\", \"Denied\"))\n"
         "    ) AS ?decision\n"
         "  )\n"
-        f"  BIND(IF(!BOUND(?candLower) || !BOUND(?candUpper), <{EXE.MissingCandidate}>, "
-        f"IF(!{applicable(plan)}, <{EXE.NoBoundInUnit}>, ?none)) AS ?diagnostic)\n"
+        f"  BIND(IF(!BOUND(?candLower) || !BOUND(?candUpper), <{ELG.MissingCandidate}>, "
+        f"IF(!{applicable(plan)}, <{QNT.NoBoundInUnit}>, ?none)) AS ?diagnostic)\n"
         "}\n"
     )
 
@@ -193,7 +193,7 @@ def literal_readable(plan: IntervalPlan) -> bool:
 def _bound_interval_select(plan: IntervalPlan, carry: str, key: str, per_value: bool = False) -> str:
     """A bound interval condition reads one value per subject: a qnt:Quantity on
     the condition's space, or a literal where the binding reads on that space.
-    Any other value leaves the subject Undetermined (exe:ValueSpaceMismatch)."""
+    Any other value leaves the subject Undetermined (elg:ValueSpaceMismatch)."""
     literal = "isLiteral(?reading)" if literal_readable(plan) else "false"
     value = " ?value" if per_value else ""
     return (
@@ -212,8 +212,8 @@ def _bound_interval_select(plan: IntervalPlan, carry: str, key: str, per_value: 
         "  BIND(?candLower AS ?candUpper)\n"
         f'  BIND(IF(?candidates != 1 || !BOUND(?candLower), "Undetermined", '
         f'IF(!{applicable(plan)}, "Undetermined", IF({containment_expression(plan)}, "Permitted", "Denied"))) AS ?decision)\n'
-        f"  BIND(IF(?candidates = 0, <{EXE.MissingCandidate}>, IF(?candidates > 1, <{EXE.SeveralCandidates}>, "
-        f"IF(!BOUND(?candLower), <{EXE.ValueSpaceMismatch}>, IF(!{applicable(plan)}, <{EXE.NoBoundInUnit}>, ?none)))) AS ?diagnostic)\n"
+        f"  BIND(IF(?candidates = 0, <{ELG.MissingCandidate}>, IF(?candidates > 1, <{ELG.SeveralCandidates}>, "
+        f"IF(!BOUND(?candLower), <{ELG.ValueSpaceMismatch}>, IF(!{applicable(plan)}, <{QNT.NoBoundInUnit}>, ?none)))) AS ?diagnostic)\n"
         "}\n"
     )
 
@@ -273,21 +273,21 @@ def _concept_core(plan: ConceptPlan, carry: str, key: str, per_value: bool) -> s
     if plan.hierarchical and plan.scheme is None and not plan.unresolved:
         raise IRCompileError(f"{plan.condition} matches hierarchically with no resolved scheme (L9)")
     if plan.unresolved:
-        decision, diagnostic = '"Undetermined"', f"<{EXE.NoApplicableBinding}>"
+        decision, diagnostic = '"Undetermined"', f"<{ELG.NoApplicableBinding}>"
     else:
         if plan.no_hierarchy:
             decision = _no_hierarchy_decision(plan)
         else:
             decision = _hierarchical_decision(plan) if plan.hierarchical else _flat_decision(plan)
-        reason = EXE.NoHierarchy if plan.no_hierarchy else EXE.AboveExclusion
+        reason = ELG.NoHierarchy if plan.no_hierarchy else ELG.AboveExclusion
         determined = f'IF(?decision = "Undetermined", <{reason}>, ?none)'
         if plan.scheme is not None:
             membership = f"EXISTS {{ ?candidate skos:inScheme <{plan.scheme.scheme}> }}"
             decision = f'IF({membership}, {decision}, "Undetermined")'
-            determined = f"IF({membership}, {determined}, <{EXE.OutsideScheme}>)"
+            determined = f"IF({membership}, {determined}, <{ELG.OutsideScheme}>)"
         diagnostic = (
-            f"IF(?candidates = 0, <{EXE.MissingCandidate}>, "
-            f"IF(?candidates > 1, <{EXE.SeveralCandidates}>, {determined}))"
+            f"IF(?candidates = 0, <{ELG.MissingCandidate}>, "
+            f"IF(?candidates > 1, <{ELG.SeveralCandidates}>, {determined}))"
         )
     if plan.evidence is None:
         source = (
@@ -331,11 +331,11 @@ def _read_set(
 ) -> str:
     """Strong Kleene over the per-value decisions of one subject (L15), deciding on completeness
     only under ``closure`` (L17). A subject with no value has one per-value row, Undetermined with
-    exe:MissingCandidate, which counts as no value, not as an undetermined one. Under a closure,
+    elg:MissingCandidate, which counts as no value, not as an undetermined one. Under a closure,
     some value is Denied when no value is Permitted or undetermined, and every value Permitted when
     none is Denied or undetermined, so the empty case decides. Without one those outcomes are
-    Undetermined, reporting an undetermined value's diagnostic, else exe:MissingCandidate for no
-    value, else exe:NoClosureLicence. ``?closure`` names the closure when it decided.
+    Undetermined, reporting an undetermined value's diagnostic, else elg:MissingCandidate for no
+    value, else elg:NoClosureLicence. ``?closure`` names the closure when it decided.
 
     A set comparison passes ``comparison`` and the reference binding's closure too (L18). ``?closure`` is
     still the tested binding's closure, an IRI bound when completeness of the tested set decided, and
@@ -363,7 +363,7 @@ def _read_set(
         return f'(SUM(IF(?decision = "{outcome}", 1, 0)) AS ?{outcome.lower()})'
 
     missing = (
-        f'(SUM(IF(?decision = "Undetermined" && COALESCE(STR(?diagnostic), "") = "{EXE.MissingCandidate}", 1, 0))'
+        f'(SUM(IF(?decision = "Undetermined" && COALESCE(STR(?diagnostic), "") = "{ELG.MissingCandidate}", 1, 0))'
         " AS ?missing)"
     )
     return (
@@ -376,7 +376,7 @@ def _read_set(
         f"    GROUP BY {carry}{key}\n"
         "  }\n"
         f"  BIND({decide} AS ?decision)\n"
-        f'  BIND(IF(?decision = "Undetermined", IF(?reason = "", <{EXE.NoClosureLicence}>, IRI(?reason)), ?none) AS ?diagnostic)\n'
+        f'  BIND(IF(?decision = "Undetermined", IF(?reason = "", <{ELG.NoClosureLicence}>, IRI(?reason)), ?none) AS ?diagnostic)\n'
         f"{reliance}"
         "}\n"
     )
@@ -413,15 +413,15 @@ def _match(plan: SetComparisonPlan) -> str:
 
 def _comparison_core(plan: SetComparisonPlan, carry: str, key: str) -> str:
     """One row per value the tested path reaches from each subject, decided against the reference
-    values (L18), and one Undetermined row with ``exe:MissingCandidate`` for a subject that reaches none."""
+    values (L18), and one Undetermined row with ``elg:MissingCandidate`` for a subject that reaches none."""
     reference_closed = plan.reference.closure is not None
     found = _match(plan).replace("{key}", key)
     closed = "true" if reference_closed else "false"
     if plan.hierarchical and plan.no_hierarchy:
         # L14: no member has a link of the relation, so only an equal value is found and any other member is undetermined
-        not_found, why = '"Undetermined"', f"<{EXE.NoHierarchy}>"
+        not_found, why = '"Undetermined"', f"<{ELG.NoHierarchy}>"
     else:
-        not_found, why = f'IF({closed}, "Denied", "Undetermined")', f"IF({closed}, ?none, <{EXE.NoClosureLicence}>)"
+        not_found, why = f'IF({closed}, "Denied", "Undetermined")', f"IF({closed}, ?none, <{ELG.NoClosureLicence}>)"
     placed = ""
     decision = f'IF(?found, "Permitted", {not_found})'
     diagnostic = f"IF(?found, ?none, {why})"
@@ -429,7 +429,7 @@ def _comparison_core(plan: SetComparisonPlan, carry: str, key: str) -> str:
         # a tested value outside the scheme cannot be placed, as a single candidate cannot (L9)
         placed = f"  BIND(IF(?candidates = 0, true, EXISTS {{ ?offered skos:inScheme <{plan.scheme.scheme}> }}) AS ?placed)\n"
         decision = f'IF(?placed, {decision}, "Undetermined")'
-        diagnostic = f"IF(?placed, {diagnostic}, <{EXE.OutsideScheme}>)"
+        diagnostic = f"IF(?placed, {diagnostic}, <{ELG.OutsideScheme}>)"
     return (
         f"SELECT {carry}{key} ?decision ?diagnostic ?closure WHERE {{\n"
         "  {\n"
@@ -442,7 +442,7 @@ def _comparison_core(plan: SetComparisonPlan, carry: str, key: str) -> str:
         f"{placed}"
         f"  BIND(IF(?candidates = 0, false, {found}) AS ?found)\n"
         f'  BIND(IF(?candidates = 0, "Undetermined", {decision}) AS ?decision)\n'
-        f"  BIND(IF(?candidates = 0, <{EXE.MissingCandidate}>, {diagnostic}) AS ?diagnostic)\n"
+        f"  BIND(IF(?candidates = 0, <{ELG.MissingCandidate}>, {diagnostic}) AS ?diagnostic)\n"
         "}\n"
     )
 
@@ -457,7 +457,7 @@ def set_comparison_select(plan: SetComparisonPlan, carry: str = "", key: str = "
             f"SELECT {carry}{key} ?decision ?diagnostic ?closure ?referenceClosure WHERE {{\n"
             f"  {_subjects(plan.tested, key)}\n"
             '  BIND("Undetermined" AS ?decision)\n'
-            f"  BIND(<{EXE.NoApplicableBinding}> AS ?diagnostic)\n"
+            f"  BIND(<{ELG.NoApplicableBinding}> AS ?diagnostic)\n"
             "}\n"
         )
     else:
@@ -563,7 +563,7 @@ def profile_select(plan: ProfilePlan, record: str = "?record") -> str:
         "  }\n"
         f"  BIND({len(plan.conditions)} - ?answered AS ?missing)\n"
         f"  BIND({_aggregate(plan)} AS ?decision)\n"
-        f'  BIND(IF(?decision != "Undetermined", ?none, IF(?missing > 0, <{EXE.MissingCandidate}>, IRI(?conditionDiagnostic))) AS ?diagnostic)\n'
+        f'  BIND(IF(?decision != "Undetermined", ?none, IF(?missing > 0, <{ELG.MissingCandidate}>, IRI(?conditionDiagnostic))) AS ?diagnostic)\n'
         f"  BIND({listed} AS ?closureList)\n"
         '  BIND(IF(?closureList = "", ?none, ?closureList) AS ?closures)\n'
         "}\n"

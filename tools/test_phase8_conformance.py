@@ -63,3 +63,15 @@ def test_ecc1b_05_an_expected_refusal_that_happens_passes(corpus: Path) -> None:
     _edit(corpus / "cases" / f"{E1}.ttl", "elg:NoWildcard", "elg:MultiDimensionWildcard")
     totals = run_eligibility_cases(corpus / "manifest.ttl", corpus)
     assert totals["refusals"] == 1 and totals["refusal_laws_not_compared"] == 1
+
+
+def test_ecc1a_01_a_reason_the_sparql_reading_gives_passes(corpus: Path) -> None:
+    _edit(corpus / "expected" / f"{E1}.ttl", "elg:decisionValue elg:Undetermined .", "elg:decisionValue elg:Undetermined ;\n    elg:undeterminedReason elg:MissingCandidate .")
+    totals = run_eligibility_cases(corpus / "manifest.ttl", corpus)
+    assert totals["level2"] == 1 and totals["level2_not_compared"] == 1  # SPARQL compares, SHACL gives none
+
+
+def test_ecc1a_02_a_wrong_reason_fails_at_level_2(corpus: Path) -> None:
+    _edit(corpus / "expected" / f"{E1}.ttl", "elg:decisionValue elg:Undetermined .", "elg:decisionValue elg:Undetermined ;\n    elg:undeterminedReason elg:SeveralCandidates .")
+    with pytest.raises(RuntimeError, match="level 2"):
+        run_eligibility_cases(corpus / "manifest.ttl", corpus)

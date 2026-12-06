@@ -10,10 +10,10 @@
 #
 # | Candidate       | Classification (no scope) | Lender B's list (scope lender-b) |
 # |-----------------|---------------------------|----------------------------------|
-# | food processing | Permitted (below manufacturing) | Undetermined, exe:NoHierarchy |
+# | food processing | Permitted (below manufacturing) | Undetermined, elg:NoHierarchy |
 # | textiles        | Denied (excluded)         | Denied (excluded)                |
 # | retail          | Permitted (required)      | Permitted (required)             |
-# | wholesale       | Denied (outside both)     | Undetermined, exe:NoHierarchy    |
+# | wholesale       | Denied (outside both)     | Undetermined, elg:NoHierarchy    |
 #
 # The list holds only concepts whose broader concept is outside it, so no
 # member has a broader concept within the list. Hierarchical match reads the

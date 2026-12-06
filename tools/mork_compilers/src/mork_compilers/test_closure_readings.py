@@ -7,7 +7,7 @@ A set reading decides on completeness, Denied under some value and Permitted und
 the empty case included, only for a binding that names a closure (``elg:closedUnder``). The SPARQL
 backend is the reference, and its rows name the closure a decision relied on. The SHACL backend
 must agree with it. A binding naming something that is not a closure, or a closure with no source,
-is refused with ``exe:NoClosureLicence``. Each example's tables are the ones its comments state,
+is refused with ``elg:NoClosureLicence``. Each example's tables are the ones its comments state,
 and the ones ``tools/test_closures.py`` reads with the reference semantics.
 """
 

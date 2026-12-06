@@ -161,6 +161,72 @@ The leaning was (b). Answered 2026-12-05, (d), now ADR-A158, at the maintainer's
 Answered 2026-12-05, (a), now ADR-A158. It names each case by the meaning it tests, and the check that every case names a law finds the gaps in the register as cases are written. The unit's decision record states it as a rule for every later case.
 
 
+### Where the Eligibility sources disagree (ECC-1e)
+
+A second implementation read the plan module, the reference evaluator and the compiled SPARQL side by side and found four disagreements and a law the layer does not state. Each was run on 2026-12-06 with a small graph through every source on this branch. All four disagreements hold, the first only where the scheme has a hierarchy among its members elsewhere, and one more turned up while verifying.
+
+| # | Graph | Plan module | Reference evaluator | Compiled SPARQL | SHACL |
+|---|---|---|---|---|---|
+| 1 | A below B below C, B not a member, C required, candidate A, the scheme with a member link elsewhere | Denied | Denied | Permitted | Denied |
+| 2 | exact match, one exclusion, no scheme contract, candidate not excluded | refused at compile | Permitted | (no plan) | (no plan) |
+| 3 | hierarchical, no binding applies and no bound scheme, asked with none, one and two candidates | Undetermined | Undetermined, no reason | Undetermined, `NoApplicableBinding` in all three | Undetermined |
+| 3b | exact, exclusions only, no binding applies, one candidate | Undetermined | Permitted, since `decide_condition` cannot say the scheme is unresolved | Undetermined | Undetermined |
+| 4 | a cycle of two concepts, one exact condition with an exclusion and one hierarchical condition over the scheme | both refused | answers both | (no plan) | the well-foundedness shape reports the hierarchical one only |
+
+**ECC-Q12. How the compiled query keeps its walk among the scheme's members.** L9 already decides the meaning, a closure "restricted to the bound scheme's members", so the plan module and the reference evaluator are right and the compiled query is wrong. Its `skos:broader*` path follows a link through a concept outside the scheme, and a property path cannot test the nodes it passes through. The index holds no store finding on restricting a path to members.
+
+| Option | Cost | Consequences |
+|---|---|---|
+| (a) the plan, which resolves the scheme at compile time, inlines the member-restricted pairs it needs as `VALUES`, each member below a required or excluded concept | rows in the query grow with the members below the condition's concepts, for example 40 rows for 4 concepts with 10 members below each, and no path is evaluated | the query reads only the candidate's membership and the pairs, so every engine evaluates it alike. A large scheme makes a long query, measured on each engine before it is proposed |
+| (b) keep the path and add a check after it that every node between is a member | not expressible, since a SPARQL 1.1 path binds only its ends | none |
+| (c) change L9 and both Python sources to follow links through non-members | none at run time | a concept outside the scheme changes what the scheme means, against the reason a contract binds a scheme |
+| (d) keep the property path, and have the plan list only the exceptions, the pairs of a member and a condition's concept that the path reaches only through a non-member, which the query then excludes | no rows for a vocabulary whose links stay among its members, and one row for each pair a stray link adds otherwise | the query is today's for a clean vocabulary, and the exceptions are fixed when the plan resolves the scheme, as the plan already fixes whether the scheme has a hierarchy and whether it holds a cycle |
+
+Answered 2026-12-06, (d), now ADR-A158, after a review from the consuming project and the maintainer's agreement. (a) would put the members below a condition's concepts into the query, thousands of rows for a concept near the root of a large vocabulary. Four points settle the form.
+
+- **Both walks have exceptions.** The query asks whether the candidate is at or below a required or excluded concept, and for L11 whether an excluded concept is strictly below the candidate. A stray link can mislead either, so the plan lists the exceptions of each.
+- **An exception is an `IN` list, per concept.** The concepts are written into the query, so the exceptions of each are a list of candidate IRIs, tested as `?candidate NOT IN (...)` beside that concept's walk. No `VALUES` and no `NOT EXISTS` are added, which keeps clear of TSD-106 and TSD-123, and `IN` lists are a form the query already uses.
+- **A cycle through a non-member reaches the engine.** The plan refuses a cycle among members, while the property path still follows one through a concept outside the scheme, the data on which TSD-104 shows dotNetRDF leaving the start node out of `+`. The measurement holds such a vocabulary on every engine, and where one gets it wrong the plan refuses or warns on such a cycle, from the links it already reads.
+- **A handful is the common case, not the bound.** One stray link near the root, for example a bridge to an imported vocabulary through a concept never added to the scheme, makes an exception of every member below it, as large as (a). The plan warns, and the corpus holds such a case so the size is seen.
+
+The measurement runs on rdflib, Oxigraph, Jena and dotNetRDF, with a vocabulary of a few thousand concepts, a stray link near its root and a cycle through a non-member, and what it finds goes into the store-discovery record. The exceptions derive from the same links a second implementation lists as the links leaving the scheme, so the two can be checked against each other on generated vocabularies.
+
+**ECC-Q13. Whether a condition with exclusions only and no scheme contract is well formed.** The plan module refuses it, the reference evaluator admits every candidate not excluded, and the README describes the refusal only for hierarchical conditions.
+
+| Option | Consequences |
+|---|---|
+| (a) not well formed. A shape refuses a condition with no required concept and no contract at authoring, and the reference evaluator refuses it too | the plan module is right. A misspelled or unknown candidate cannot pass as Permitted, since there is always a scheme to say what a member is |
+| (b) well formed, with an open reading. The plan module admits it and L12 says a member is any concept when there is no scheme | drafting such as "any occupation except X" maps directly, and any IRI offered as a candidate, a typo included, is Permitted |
+
+Answered 2026-12-06, (a), now ADR-A158. L12 defines default inclusion over "every member of its bound scheme", and without a scheme the condition has no members to include.
+
+**ECC-Q14. Which reason a decision carries when several apply.** The compiled query tests the resolution of the scheme first, then the candidates. The reference evaluator gives no reason anywhere, and its `decide_condition` cannot say a scheme is unresolved, which gives row 3b.
+
+| Option | Consequences |
+|---|---|
+| (a) one reason, by a stated order, scheme resolution before the candidates, as the compiled query does today. The README states the order beside the decision table | one reason per decision, as L16's "with its reason" reads. Every implementation follows the order, and a case compares one value |
+| (b) every reason that applies, compared as a set | no order to state, and every implementation must test every check, even after one has decided the outcome |
+
+Answered 2026-12-06, (a), now ADR-A158. A candidate cannot be judged against a scheme that did not resolve, so the order follows the dependency. The reference evaluator gains reasons and the unresolved case in ECC-4.
+
+**ECC-Q15. How far the refusal of a cyclic scheme reaches.** The plan module refuses a cyclic scheme for every condition that needs the scheme, an exact condition with exclusions only included, while L9 and the well-foundedness shape speak of hierarchical match only. The reference evaluator has no cycle check at all, and its walk only stops safely on one. A cycle that passes through a concept outside the scheme is refused by no source, which L9 supports, since the walk restricted to members never closes it.
+
+| Option | Consequences |
+|---|---|
+| (a) the shape widens to every condition that needs the scheme | one rule for every condition over a scheme, and a deployment whose vocabulary gains a cycle loses its exact-match criteria too |
+| (b) the plan module refuses only conditions that walk the relation, and the reference evaluator refuses those | matches L9, which gives a cycle no truth condition under hierarchical match only. An exact match never reads the relation, and nothing extra runs |
+
+Answered 2026-12-06, (b), now ADR-A158. Membership does not depend on the relation, so an exact condition with exclusions only decides on a cyclic scheme as on any other, and the corpus holds that case beside the refused hierarchical one.
+
+**ECC-Q16. What the layer says about removing a fact.** No law says removing a fact never moves a decision to Permitted, and it is false. Removing an exclusion, a link towards an exclusion, the only required concept, one of two candidates, or a link under negation each can. The narrowed form the handover proposed is also false as stated: removing a link towards a required concept can give Permitted when the same link leads to an exclusion. A search of every removal over five concepts, 495,700 of them on the reference evaluator, found none that gives Permitted when the link is on no route to an exclusion. Removing the fact that offers the one candidate, or that places it in the scheme, never gave Permitted.
+
+| Option | Consequences |
+|---|---|
+| (a) two semantic laws in the README, under a condition that is not negated. Removing the fact that offers the one candidate or places it in the scheme never moves a decision to Permitted. Removing a link on no route from the candidate to an excluded concept never moves it to Permitted | an implementer finds the law, each law has a case, and a property test over generated schemes holds it |
+| (b) one sentence saying a decision is not monotone under removal, with the examples | nothing to test, and an implementer learns what does not hold but not what does |
+
+Answered 2026-12-06, (a), now ADR-A158, with the sentence of (b) placed before the laws.
+
 ## 4. The case format, proposed
 
 One worked case under the leanings, a hierarchical condition whose scheme is bound by period, asked at a time where the narrower binding is in force. The input holds the declarations, the scheme, the bindings and the question, and no decision.

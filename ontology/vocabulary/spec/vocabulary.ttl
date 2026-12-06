@@ -97,6 +97,16 @@ voc:requiresGovernanceState a owl:ObjectProperty ;
     rdfs:domain voc:SchemeContract ;
     rdfs:range fnd:GovernanceState .
 
+voc:resolutionScope a owl:ObjectProperty ;
+    rdfs:comment "A scope active when a scheme contract's bindings are resolved." ;
+    fnd:utility "States an active scope on whatever asks for a resolution, for example an Eligibility question. Several values mean all of them are active. It has no domain, since the layer that defines the asker imports this one." ;
+    rdfs:range voc:BindingScope .
+
+voc:resolutionTime a owl:DatatypeProperty ;
+    rdfs:comment "The instant at which a scheme contract's bindings are resolved." ;
+    fnd:utility "States the resolution time on whatever asks for a resolution, for example an Eligibility question. It has no domain, since the layer that defines the asker imports this one." ;
+    rdfs:range xsd:dateTime .
+
 voc:resolvedUnder a owl:ObjectProperty ;
     rdfs:comment "A scheme binding in force when a record's concept values were resolved." ;
     fnd:utility "Records, on any versioned record in any layer, which SchemeBinding its concept values were drawn under, so their meaning survives later changes to bindings or scheme editions. Give one value per contract the record draws on." ;
@@ -105,3 +115,22 @@ voc:resolvedUnder a owl:ObjectProperty ;
 [ a owl:AllDisjointClasses ; owl:members ( voc:BindingScope voc:ConceptScheme voc:SchemeBinding voc:SchemeContract ) ] .
 
 rdf:Property a owl:Class .
+
+voc:V1 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Applicability. A scheme binding applies when every scope it names is active and its temporal scope contains the resolution time." .
+voc:V2 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Specificity. Among the applicable bindings of one contract, a binding whose scope set strictly contains another's takes precedence over it." .
+voc:V3 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Conflict. Where several applicable bindings of one contract remain at equal specificity, the resolution fails and no scheme is chosen." .
+voc:V4 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Fallback. Where no binding of a contract applies, the contract's bound scheme is the scheme, and where it states none the contract does not resolve." .
+voc:V5 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
+	rdfs:comment "Agreement. A scopeless binding of a contract and the contract's bound scheme, where both are stated, name the same scheme." .
+voc:V6 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "No re-resolution. A record resolved under a binding, which it states with voc:resolvedUnder, keeps that binding and is not resolved again." .

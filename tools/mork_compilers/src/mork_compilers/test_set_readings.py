@@ -27,7 +27,7 @@ from rdflib.namespace import RDF
 from .common import mint
 from .eligibility_ir import IRCompileError, compile_any_condition, compile_profile
 from .engines import run_query
-from .namespaces import ELG, EXE, MORK, SH
+from .namespaces import ELG, MORK, SH
 from .owl_backend import compile_classes
 from .shacl_backend import compile_shapes
 from .sparql_backend import compile_query_template
@@ -161,7 +161,7 @@ class ReadingTests(unittest.TestCase):
         # AIR32-04: open
         for reading in ("SomeValue", "EveryValue"):
             rows = sparql(compile_any_condition(data := fixture(reading), EX.condition), data)
-            self.assertEqual(rows["s-none"], ("Undetermined", EXE.MissingCandidate), reading)
+            self.assertEqual(rows["s-none"], ("Undetermined", ELG.MissingCandidate), reading)
 
     def test_no_value_decides_under_a_closure(self) -> None:
         # HQ6a2-03
@@ -173,12 +173,12 @@ class ReadingTests(unittest.TestCase):
         # AIR32-05: no reading, and an explicit SingleValue, behave as before
         for reading in (None, "SingleValue"):
             rows = sparql(compile_any_condition(data := fixture(reading), EX.condition), data)
-            self.assertEqual(rows["s-pd"], ("Undetermined", EXE.SeveralCandidates), reading)
-            self.assertEqual(rows["s-none"], ("Undetermined", EXE.MissingCandidate), reading)
+            self.assertEqual(rows["s-pd"], ("Undetermined", ELG.SeveralCandidates), reading)
+            self.assertEqual(rows["s-none"], ("Undetermined", ELG.MissingCandidate), reading)
 
     def test_undetermined_set_reports_a_value_diagnostic(self) -> None:
         rows = sparql(compile_any_condition(data := fixture("SomeValue"), EX.condition), data)
-        self.assertEqual(rows["s-du"], ("Undetermined", EXE.OutsideScheme))
+        self.assertEqual(rows["s-du"], ("Undetermined", ELG.OutsideScheme))
 
 
 class NegationTests(unittest.TestCase):
@@ -188,7 +188,7 @@ class NegationTests(unittest.TestCase):
         rows = sparql(compile_any_condition(data := fixture("SomeValue", negated=True), EX.condition), data)
         swap = {"Permitted": "Denied", "Denied": "Permitted", "Undetermined": "Undetermined"}
         self.assertEqual(decisions(rows), {name: swap[decision] for name, decision in plain.items()})
-        self.assertEqual(rows["s-du"], ("Undetermined", EXE.OutsideScheme))
+        self.assertEqual(rows["s-du"], ("Undetermined", ELG.OutsideScheme))
 
     def test_negated_question_condition_swaps_decided_outcomes(self) -> None:
         # AIR32-06, question-based
@@ -202,7 +202,7 @@ class NegationTests(unittest.TestCase):
         rows = sparql(compile_any_condition(data, EX.c), data)
         self.assertEqual(rows["q-in"], ("Denied", None))
         self.assertEqual(rows["q-out"], ("Permitted", None))
-        self.assertEqual(rows["q-absent"], ("Undetermined", EXE.MissingCandidate))
+        self.assertEqual(rows["q-absent"], ("Undetermined", ELG.MissingCandidate))
 
     def test_negated_some_value_refuses_a_medic(self) -> None:
         # AIR32-07

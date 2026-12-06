@@ -116,14 +116,14 @@ class BoundSparqlTests(unittest.TestCase):
     def test_bound_concept_condition_reads_through_two_steps(self) -> None:
         rows = sparql(compile_any_condition(self.data, EX["engineering-family"]), self.data)
         self.assertEqual({k: d for k, (d, _) in rows.items()}, FAMILY)
-        self.assertEqual(rows["dan"][1], EXE.AboveExclusion)
-        self.assertEqual(rows["gina"][1], EXE.SeveralCandidates)
+        self.assertEqual(rows["dan"][1], ELG.AboveExclusion)
+        self.assertEqual(rows["gina"][1], ELG.SeveralCandidates)
 
     def test_bound_interval_condition_reads_literals_and_quantities(self) -> None:
         rows = sparql(compile_any_condition(self.data, EX["minimum-tenure"]), self.data)
         self.assertEqual({k: d for k, (d, _) in rows.items()}, TENURE)
-        self.assertEqual(rows["erin"][1], EXE.ValueSpaceMismatch)
-        self.assertEqual(rows["frank"][1], EXE.MissingCandidate)
+        self.assertEqual(rows["erin"][1], ELG.ValueSpaceMismatch)
+        self.assertEqual(rows["frank"][1], ELG.MissingCandidate)
 
     def test_bound_profile_decides_each_subject(self) -> None:
         rows = sparql(compile_profile(self.data, EX["relocation-benefit"]), self.data)

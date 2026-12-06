@@ -116,6 +116,8 @@ classDiagram
     Versioned <|-- SchemeContract
     Versioned <|-- voc_ConceptScheme
     skos_ConceptScheme <|-- voc_ConceptScheme
+    class ObjectProperty_resolutionScope["Object Property - resolutionScope"]
+    class DatatypeProperty_resolutionTime["Datatype Property - resolutionTime"]
     class ObjectProperty_resolvedUnder["Object Property - resolvedUnder"]
 ```
 
@@ -354,6 +356,14 @@ No binding here names a scope the other lacks, so precedence never arises. Had a
 
 **Range.** `voc:BindingScope`
 
+#### `voc:resolutionScope`
+
+**Definition.** A scope active when a scheme contract's bindings are resolved.
+
+**Utility.** States an active scope on whatever asks for a resolution, for example an Eligibility question. Several values mean all of them are active. It has no domain, since the layer that defines the asker imports this one.
+
+**Range.** `voc:BindingScope`
+
 #### `voc:resolvedUnder`
 
 **Definition.** A scheme binding in force when a record's concept values were resolved.
@@ -374,6 +384,14 @@ No binding here names a scope the other lacks, so precedence never arises. Had a
 
 ### 6.3 Datatype Properties
 
+#### `voc:resolutionTime`
+
+**Definition.** The instant at which a scheme contract's bindings are resolved.
+
+**Utility.** States the resolution time on whatever asks for a resolution, for example an Eligibility question. It has no domain, since the layer that defines the asker imports this one.
+
+**Range.** `xsd:dateTime`
+
 #### `voc:closedAt`
 
 **Definition.** The zoned instant at which a binding ended, excluded from its validity.
@@ -386,7 +404,9 @@ No binding here names a scope the other lacks, so precedence never arises. Had a
 
 ### 6.4 Individuals
 
-None. Vocabulary ships no individuals. Scopes, contracts and schemes are an implementation's.
+Vocabulary ships no scopes, contracts or schemes, which are an implementation's. It ships its laws, each a `fnd:Law` (Foundation) that names its register with `fnd:lawRegister`, which the individuals table cannot state, so the laws are written whole in 6.6. A resolution takes a contract, a resolution time and the active scopes.
+
+- V1 applicability, V2 specificity, V3 conflict, V4 fallback and V6 no re-resolution are semantic laws. V5 agreement is a static constraint, discharged by `voc:FallbackAgreementShape` (§7.2).
 
 ### 6.5 Disjointness and Keys
 
@@ -404,6 +424,29 @@ entry, since an entry would give a term of RDF a definition of ours.
 
 ```turtle-spec
 rdf:Property a owl:Class .
+```
+
+The laws of the resolution.
+
+```turtle-spec
+voc:V1 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Applicability. A scheme binding applies when every scope it names is active and its temporal scope contains the resolution time." .
+voc:V2 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Specificity. Among the applicable bindings of one contract, a binding whose scope set strictly contains another's takes precedence over it." .
+voc:V3 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Conflict. Where several applicable bindings of one contract remain at equal specificity, the resolution fails and no scheme is chosen." .
+voc:V4 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "Fallback. Where no binding of a contract applies, the contract's bound scheme is the scheme, and where it states none the contract does not resolve." .
+voc:V5 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
+	rdfs:comment "Agreement. A scopeless binding of a contract and the contract's bound scheme, where both are stated, name the same scheme." .
+voc:V6 a fnd:Law ;
+	fnd:lawRegister fnd:SemanticLaw ;
+	rdfs:comment "No re-resolution. A record resolved under a binding, which it states with voc:resolvedUnder, keeps that binding and is not resolved again." .
 ```
 
 ### 6.7 Axiom Index
@@ -424,8 +467,10 @@ rdf:Property a owl:Class .
 | `voc:constrainsProperty` | Object property | Domain `voc:SchemeContract`. Range `rdf:Property`. |
 | `voc:forContract` | Object property | Domain `voc:SchemeBinding`. Range `voc:SchemeContract`. Functional. |
 | `voc:requiresGovernanceState` | Object property | Domain `voc:SchemeContract`. Range `fnd:GovernanceState`. |
+| `voc:resolutionScope` | Object property | Range `voc:BindingScope`. |
 | `voc:resolvedUnder` | Object property | Range `voc:SchemeBinding`. |
 | `voc:closedAt` | Datatype property | Domain `voc:BindingClosure`. Range `xsd:dateTime`. Functional. |
+| `voc:resolutionTime` | Datatype property | Range `xsd:dateTime`. |
 
 <!-- end -->
 

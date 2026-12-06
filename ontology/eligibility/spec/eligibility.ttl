@@ -88,6 +88,9 @@ elg:SetMembershipCondition a owl:Class ;
 elg:StepDirection a owl:Class ;
     rdfs:comment "The direction in which an evidence step traverses its property." .
 
+elg:UndeterminedReason a owl:Class ;
+    rdfs:comment "Why a decision is Undetermined, one of a closed set of named reasons that state meaning, each resting on the law named in its definition. A reason that is about how a realisation compiles or runs is not one of them." .
+
 elg:ValueReading a owl:Class ;
     rdfs:comment "How a bound condition reads the values its binding's path reaches: one value, some value, or every value (ADR-A103, L15)." .
 
@@ -263,6 +266,11 @@ elg:testedBinding a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:domain elg:SetComparison ;
     rdfs:range elg:EvidenceBinding .
 
+elg:undeterminedReason a owl:ObjectProperty ;
+    rdfs:comment "A reason an Undetermined decision gives. A decision may give none, since a reading need not, and may give several, since its questions are each decided on their own." ;
+    rdfs:domain elg:EligibilityDecision ;
+    rdfs:range elg:UndeterminedReason .
+
 elg:usesOperationalProfile a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:comment "The one operational profile a decision is made under." ;
     rdfs:domain elg:EligibilityDecision ;
@@ -278,7 +286,7 @@ elg:wildcardSemantics a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:domain elg:Condition ;
     rdfs:range elg:WildcardSemantics .
 
-[ a owl:AllDisjointClasses ; owl:members ( elg:Condition elg:Question elg:EligibilityDecision elg:MatchStrategy elg:CompositionOperation elg:WildcardSemantics elg:Decision elg:OperationalProfile fnd:Law elg:EvidenceBinding elg:EvidenceStep elg:StepDirection elg:ValueReading elg:Closure elg:Comparison ) ] .
+[ a owl:AllDisjointClasses ; owl:members ( elg:Condition elg:Question elg:EligibilityDecision elg:MatchStrategy elg:CompositionOperation elg:WildcardSemantics elg:Decision elg:UndeterminedReason elg:OperationalProfile fnd:Law elg:EvidenceBinding elg:EvidenceStep elg:StepDirection elg:ValueReading elg:Closure elg:Comparison ) ] .
 
 elg:Law owl:deprecated true .
 elg:LawRegister owl:deprecated true .

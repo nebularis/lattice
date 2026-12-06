@@ -24,7 +24,7 @@ from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
 from . import reasoning
 from .eligibility_ir import EvidencePath, IRCompileError, compile_any_condition, compile_concept_condition, compile_profile
-from .namespaces import ELG, EXE
+from .namespaces import ELG
 from .owl_backend import check, compile_classes, owl_class, within
 from .shacl_backend import compile_shapes
 from .swrl_backend import compile_rules
@@ -145,7 +145,7 @@ class RelationHasNoLinksTests(unittest.TestCase):
         self.assertTrue(plan.no_hierarchy)
         decided = sparql(plan, with_questions(self.data, KIND, {"tumour": (EX.tumour,), "margin": (EX["tumour-margin"],)}))
         self.assertEqual(decided[EX["q-tumour"]][0], "Permitted")
-        self.assertEqual(decided[EX["q-margin"]], ("Undetermined", EXE.NoHierarchy))
+        self.assertEqual(decided[EX["q-margin"]], ("Undetermined", ELG.NoHierarchy))
 
     def test_another_relation_over_the_same_scheme_still_has_its_hierarchy(self) -> None:
         # C9b3c-17
@@ -176,10 +176,10 @@ class NoApplicableBindingTests(unittest.TestCase):
             {"data": (EX.data,), "platform": (EX.platform,), "two": (EX.data, EX.platform), "none": ()},
         ))
         self.assertEqual({k: v for k, v in decided.items()}, {
-            EX["q-data"]: ("Undetermined", EXE.NoApplicableBinding),
-            EX["q-platform"]: ("Undetermined", EXE.NoApplicableBinding),
-            EX["q-two"]: ("Undetermined", EXE.NoApplicableBinding),
-            EX["q-none"]: ("Undetermined", EXE.NoApplicableBinding),
+            EX["q-data"]: ("Undetermined", ELG.NoApplicableBinding),
+            EX["q-platform"]: ("Undetermined", ELG.NoApplicableBinding),
+            EX["q-two"]: ("Undetermined", ELG.NoApplicableBinding),
+            EX["q-none"]: ("Undetermined", ELG.NoApplicableBinding),
         })
 
     def test_the_applicable_instants_still_resolve(self) -> None:
@@ -211,8 +211,8 @@ class NoApplicableBindingTests(unittest.TestCase):
         self.assertTrue(plan.unresolved)
         decided = sparql(plan, with_questions(self.data, EX["no-platform"], {"data": (EX.data,), "platform": (EX.platform,)}))
         self.assertEqual(decided, {
-            EX["q-data"]: ("Undetermined", EXE.NoApplicableBinding),
-            EX["q-platform"]: ("Undetermined", EXE.NoApplicableBinding),
+            EX["q-data"]: ("Undetermined", ELG.NoApplicableBinding),
+            EX["q-platform"]: ("Undetermined", ELG.NoApplicableBinding),
         })
 
     def test_a_profile_over_an_unresolved_condition_is_undetermined(self) -> None:

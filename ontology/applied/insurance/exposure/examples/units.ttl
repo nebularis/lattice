@@ -21,7 +21,7 @@
 # the flood units of A and B are Permitted, those of C and D Denied, and
 # every wind unit (N.MET.TC.WND) is Denied by the first condition.
 # Before then, the compilers ignore the closure, and site D's flood unit reads
-# Undetermined (exe:MissingCandidate) while the other seven units decide as stated.
+# Undetermined (elg:MissingCandidate) while the other seven units decide as stated.
 # Loaded with the exposure spec and vocabulary and the peril vocabulary.
 
 @prefix aeo:      <https://www.nebularis.org/neuro-semantic/lattice/insurance/exposure#> .

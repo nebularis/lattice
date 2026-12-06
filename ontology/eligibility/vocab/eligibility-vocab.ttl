@@ -22,6 +22,9 @@ dct:creator a owl:AnnotationProperty .
 
 dct:description a owl:AnnotationProperty .
 
+elg:AboveExclusion a elg:UndeterminedReason ;
+    rdfs:comment "Under hierarchical match, the candidate stands strictly above an excluded concept (L11)." .
+
 elg:AllRequired a elg:CompositionOperation ;
     rdfs:comment "Denied when any condition is Denied, Permitted when every condition is Permitted, otherwise Undetermined, the strong Kleene conjunction." .
 
@@ -66,9 +69,24 @@ elg:IntervalContainment a elg:MatchStrategy .
 elg:Inverse a elg:StepDirection ;
     rdfs:comment "Traversed from object to subject." .
 
+elg:MissingCandidate a elg:UndeterminedReason ;
+    rdfs:comment "The question offers no candidate." .
+
 elg:MultiDimensionWildcard a elg:WildcardSemantics .
 
+elg:NoApplicableBinding a elg:UndeterminedReason ;
+    rdfs:comment "The condition's scheme contract has bindings, and none applies at the resolution time or in the active scopes, with no bound scheme as a fallback, so there is no scheme to decide the candidate against (L9)." .
+
+elg:NoClosureLicence a elg:UndeterminedReason ;
+    rdfs:comment "The outcome needs the records a binding reaches to be complete, and no closure in force licenses that (L15, L17)." .
+
+elg:NoHierarchy a elg:UndeterminedReason ;
+    rdfs:comment "Under hierarchical match, no member of the resolved scheme has a link of the condition's hierarchy relation to another member, so a member the condition does not name cannot be placed (L14)." .
+
 elg:NoWildcard a elg:WildcardSemantics .
+
+elg:OutsideScheme a elg:UndeterminedReason ;
+    rdfs:comment "The candidate concept is not a member of the scheme the condition's contract resolved to (L9)." .
 
 elg:Permitted a elg:Decision .
 
@@ -76,6 +94,9 @@ elg:SemanticLaw a elg:LawRegister ;
     rdfs:comment "Deprecated 2026-12-05, replaced by fnd:SemanticLaw." .
 
 elg:SetMembership a elg:MatchStrategy .
+
+elg:SeveralCandidates a elg:UndeterminedReason ;
+    rdfs:comment "The question offers more than one candidate concept, and no reading of several is defined (L15)." .
 
 elg:SingleDimensionWildcard a elg:WildcardSemantics .
 
@@ -92,6 +113,9 @@ elg:Subset a elg:Comparison ;
     rdfs:comment "Every tested value is found among the reference values. Read as every value of the tested binding's set (L18)." .
 
 elg:Undetermined a elg:Decision .
+
+elg:ValueSpaceMismatch a elg:UndeterminedReason ;
+    rdfs:comment "The value an evidence binding reaches is not read on the condition's value space." .
 
 elg:Wildcard a elg:MatchStrategy .
 
@@ -162,3 +186,5 @@ elg:E5 rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/eligibility-vo
 
 elg:SemanticLaw owl:deprecated true .
 elg:StaticConstraint owl:deprecated true .
+
+qnt:NoBoundInUnit a elg:UndeterminedReason .

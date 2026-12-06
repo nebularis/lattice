@@ -28,15 +28,7 @@ A hand-written, independent Python reference for Eligibility's logic kernel and 
   ordering), not from an `rdflib.Graph` — reading a condition's own declarations out of RDF is
   `tools/mork_compilers`' job (`eligibility_ir.py`); `tests/test_differential.py` (B2) is where
   this reference meets that extraction, for differential testing against the real compilers.
-- **`tests/test_differential.py`** (B2) runs `decide_concept_match` against `tools/mork_compilers`'
-  compiled SPARQL (executed, not inspected as text) and SHACL (validated with pySHACL), reusing
-  that package's own fixtures (`DIAGNOSES`, `ENTITLEMENT`) and one real Eligibility example
-  (`ontology/eligibility/examples/flat-scheme-lending.ttl`), rather than duplicating them. Found,
-  and fixed in `denotation.py`: the first version of `decide_concept_match` never checked whether
-  a candidate was a member of the resolved scheme at all (L9's "restricted to that scheme's
-  members"), so a candidate entirely outside the scheme could be wrongly Denied instead of
-  Undetermined — caught by comparing against the compilers' own `exe:OutsideScheme` handling, the
-  reason an independent oracle exists.
+- **`tests/test_differential.py`** (B2) runs `decide_concept_match` against `tools/mork_compilers`' compiled SPARQL (executed, not inspected as text) and SHACL (validated with pySHACL), reusing that package's own fixtures (`DIAGNOSES`, `ENTITLEMENT`) and one real Eligibility example (`ontology/eligibility/examples/flat-scheme-lending.ttl`), rather than duplicating them. Found, and fixed in `denotation.py`: the first version of `decide_concept_match` never checked whether a candidate was a member of the resolved scheme at all (L9's "restricted to that scheme's members"), so a candidate entirely outside the scheme could be wrongly Denied instead of Undetermined — caught by comparing against the compilers' own `elg:OutsideScheme` handling, the reason an independent oracle exists.
 - **Never runs against the live graph** (ADR-A-FM3, restating epic principle E3): this package is
   a test-time oracle only, imported by its own tests and by B2's differential-test suite, never by
   a runtime path.
@@ -73,7 +65,7 @@ reference exists to provide.
 | Found | Disagreement | Which side was wrong | Normative citation |
 |---|---|---|---|
 | B2 (2026-10-07) | a candidate outside the resolved scheme entirely, under hierarchical match | the reference (`decide_concept_match` checked ancestry but never scheme membership) | L9: "restricted to that scheme's members," `ontology/eligibility/README.md` §6 |
-| B2 (2026-10-07) | `SingleValue` reading with more than one candidate | the reference (took `values[0]` regardless of count) | the compiler's own SPARQL template (`exe:SeveralCandidates`) at the time — **recorded here as a reminder that this adjudication's citation is weaker than the others**: it was settled by reading the implementation, not a README law, and should be revisited if `ontology/eligibility/README.md` is ever extended to state `SingleValue`'s several-candidates case directly |
+| B2 (2026-10-07) | `SingleValue` reading with more than one candidate | the reference (took `values[0]` regardless of count) | the compiler's own SPARQL template (`elg:SeveralCandidates`) at the time — **recorded here as a reminder that this adjudication's citation is weaker than the others**: it was settled by reading the implementation, not a README law, and should be revisited if `ontology/eligibility/README.md` is ever extended to state `SingleValue`'s several-candidates case directly |
 | B2.2 (2026-10-09) | hierarchical match with no resolved scheme at all | the reference (fell through to the unmatched-required branch and returned Denied) | L9 (amended 2026-10-09: "a condition... with no resolved scheme at all has no closure to test a candidate against, and is undetermined for every candidate"), `ontology/eligibility/README.md` §6 |
 
 

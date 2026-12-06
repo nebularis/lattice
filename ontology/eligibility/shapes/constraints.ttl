@@ -3,7 +3,21 @@
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+
+elg:UndeterminedReasonShape a sh:NodeShape ;
+	sh:targetSubjectsOf elg:undeterminedReason ;
+	sh:property [ sh:path elg:decisionValue ; sh:hasValue elg:Undetermined ;
+		sh:message "A reason appears only on a decision whose value is Undetermined." ] .
+
+elg:QuestionResolutionContextShape a sh:NodeShape ;
+	sh:targetClass elg:Question ;
+	sh:property [ sh:path voc:resolutionTime ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+		sh:message "A question states at most one resolution time, a dateTime." ] ,
+		[ sh:path voc:resolutionScope ; sh:nodeKind sh:IRI ;
+		sh:message "Each active scope a question states is an IRI." ] .
 
 elg:SingleConditionMechanismShape a sh:NodeShape ;
 	sh:targetClass elg:Condition ;

@@ -28,7 +28,7 @@ from rdflib.compare import isomorphic
 from .common import mint
 from .eligibility_ir import ConceptPlan, compile_concept_condition, compile_condition
 from .engines import run_query
-from .namespaces import ELG, EXE, MORK, SH, SWRL, SWRLB
+from .namespaces import ELG, EXE, MORK, QNT, SH, SWRL, SWRLB
 from .shacl_backend import compile_shapes
 from .sparql_backend import compile_query_template
 from .swrl_backend import compile_rules
@@ -37,8 +37,8 @@ from .test_hierarchical_conditions import DIAGNOSES, EX
 
 ROOT = Path(__file__).resolve().parents[4]
 DIAGNOSTICS = {
-    EXE.MissingCandidate, EXE.SeveralCandidates, EXE.OutsideScheme, EXE.AboveExclusion, EXE.NoHierarchy,
-    EXE.ValueSpaceMismatch, EXE.NoBoundInUnit, EXE.RefusedOperation, EXE.NoClosureLicence, EXE.NoApplicableBinding,
+    ELG.MissingCandidate, ELG.SeveralCandidates, ELG.OutsideScheme, ELG.AboveExclusion, ELG.NoHierarchy,
+    ELG.ValueSpaceMismatch, QNT.NoBoundInUnit, EXE.RefusedOperation, ELG.NoClosureLicence, ELG.NoApplicableBinding,
 }
 DECISIONS = {ELG.Permitted: "Permitted", ELG.Denied: "Denied"}
 
@@ -162,27 +162,29 @@ class DiagnosticTests(unittest.TestCase):
     def test_flat_undetermined_rows_name_their_reason(self) -> None:
         data = graph(ENTITLEMENT)
         rows = sparql(compile_concept_condition(data, EX.entitlement), data)
-        self.assertEqual(rows[EX["q-absent"]], ("Undetermined", EXE.MissingCandidate))
-        self.assertEqual(rows[EX["q-two"]], ("Undetermined", EXE.SeveralCandidates))
+        self.assertEqual(rows[EX["q-absent"]], ("Undetermined", ELG.MissingCandidate))
+        self.assertEqual(rows[EX["q-two"]], ("Undetermined", ELG.SeveralCandidates))
         self.assertEqual((rows[EX["q-premium"]][1], rows[EX["q-free"]][1]), (None, None))
 
     def test_hierarchical_undetermined_rows_name_their_reason(self) -> None:
         data = graph(DIAGNOSES)
         plan = compile_concept_condition(data, EX["solid-tumour-arm"])
         rows = sparql(plan, with_questions(data, plan.condition, {"solid": (EX["solid-tumour"],), "outside": (EX.unlisted,)}))
-        self.assertEqual(rows[EX["q-solid"]], ("Undetermined", EXE.AboveExclusion))
-        self.assertEqual(rows[EX["q-outside"]], ("Undetermined", EXE.OutsideScheme))
+        self.assertEqual(rows[EX["q-solid"]], ("Undetermined", ELG.AboveExclusion))
+        self.assertEqual(rows[EX["q-outside"]], ("Undetermined", ELG.OutsideScheme))
 
     def test_interval_undetermined_row_names_its_reason(self) -> None:
         data = Graph().parse(ROOT / "ontology/eligibility/examples/interval-containment.ttl")
         plan = compile_condition(data, EX["minimum-credit-condition"])
         data.add((EX["q-empty"], ELG.forCondition, plan.condition))
         rows = sparql(plan, data)
-        self.assertEqual(rows[EX["q-empty"]], ("Undetermined", EXE.MissingCandidate))
+        self.assertEqual(rows[EX["q-empty"]], ("Undetermined", ELG.MissingCandidate))
         self.assertEqual(rows[EX["question-1"]], ("Permitted", None))
 
     def test_every_undetermined_row_has_a_declared_diagnostic_and_no_other_row_has_one(self) -> None:
-        declared = set(Graph().parse(ROOT / "ontology/mork/spec/Executable.ttl").subjects(RDF.type, EXE.Diagnostic))
+        # The reasons are Eligibility's, and the one diagnostic MORK keeps for itself is the refusal.
+        declared = set(Graph().parse(ROOT / "ontology/eligibility/vocab/eligibility-vocab.ttl").subjects(RDF.type, ELG.UndeterminedReason))
+        declared.add(EXE.RefusedOperation)
         self.assertEqual(declared, DIAGNOSTICS)
         data = graph(DIAGNOSES)
         for condition in (EX["solid-tumour-arm"], EX["non-haematological"], EX["not-haematological-flat"]):

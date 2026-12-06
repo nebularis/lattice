@@ -12,7 +12,7 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** verify the four disagreements between the Eligibility sources and the law on removing a fact (ECC-1e), whose answers bear on ECC-1a's reasons, then build ECC-1a and ECC-1d.
+**Next action:** ECC-1e, measuring the exceptions of ECC-Q12 (d) on rdflib, Oxigraph, Jena and dotNetRDF before the compiled query changes, then its fixes and cases, then ECC-1d.
 
 ## Slices
 
@@ -20,7 +20,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 |---|---|---|---|
 | ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | built 2026-12-05, building 2026-12-05 |  |
 | ECC-1c | Foundation's law class, register and discharge record, with the layers' laws typed by them and the layers' own classes deprecated | building 2026-12-05 |  |
-| ECC-1a | the decision record, and the layer terms for a reason, a resolution context and Vocabulary's laws | building 2026-12-06 |  |
+| ECC-1a | the decision record, and the layer terms for a reason, a resolution context and Vocabulary's laws | built 2026-12-06, building 2026-12-06 |  |
 | ECC-1d | Eligibility's semantic laws for the meaning its README states only in prose, e1, e2 and e4 naming them, and the coverage check both ways | planned | ECC-1c |
 | ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | building 2026-12-05 |  |
 | ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | building 2026-12-06 |  |
@@ -49,3 +49,5 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-05: ADR-A158 drafted, Proposed, with the unit's eight decisions. ECC-1c built. Quantification's, Eligibility's and Surface's laws are typed `fnd:Law`, the layers' copies are deprecated, and Quantification's discharge subclasses and `srf:LawDischarge` stay as subclasses of `fnd:LawDischarge`. `check:ontology-catalog`'s one failure, `test_rc3_t16`, was on `main` since `e2083c86`, and the test now counts the 14 exceptions.
 - 2026-12-05: at the maintainer's word, the eleven files `check:portability` reported on `main` name `utf-8` for every text read, write and subprocess call (STD-322), 18 lines with no other change, so the full check fails only on the versions that move at the merge.
 - 2026-12-06: ECC-1a and ECC-1e marked building at the maintainer's word. ECC-1e takes a second handover from the project that evaluates Eligibility in .NET, which names four places where the plan module, the reference evaluator and the compiled SPARQL disagree, a hierarchy link through a non-member, exclusions only with no contract, the order of reasons, and how far a cycle's refusal reaches, and asks whether a law covers removing a fact.
+- 2026-12-06: the handover's five points verified on this branch with a graph through every source. All four disagreements hold, the first where the scheme has a hierarchy among members elsewhere, the narrowed removal law is false as proposed and true with the link on no route to an exclusion, and the reference evaluator cannot say a scheme is unresolved and has no cycle check. Raised as ECC-Q12 to ECC-Q16. ECC-1a built. The reasons are Eligibility's, MORK's nine are deprecated, the compilers emit the Eligibility reasons, the resolution time and scopes are Vocabulary's, and Vocabulary states laws V1 to V6.
+- 2026-12-06: ECC-Q12 to ECC-Q16 answered, (d) with exceptions in both directions as `NOT IN` lists, (a), (a), (b) and (a), recorded as ADR-A158 decisions 9 to 13. Three answers of the vyvid-migration sketch, unpromoted for 30 days, now name the entries that hold their rules, VM-Q1 and VM-Q4 ADR-A152 and VM-Q3 PRI-79.

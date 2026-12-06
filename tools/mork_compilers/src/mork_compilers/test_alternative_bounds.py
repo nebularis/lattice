@@ -91,7 +91,7 @@ class AlternativeBoundTests(unittest.TestCase):
     def test_each_candidate_is_compared_in_its_own_unit(self) -> None:
         rows = sparql(self.plan, self.data)
         self.assertEqual({k: d for k, (d, _) in rows.items()}, EXPECTED)
-        self.assertEqual((rows["gbp"][1], rows["unitless"][1]), (EXE.NoBoundInUnit, EXE.NoBoundInUnit))
+        self.assertEqual((rows["gbp"][1], rows["unitless"][1]), (QNT.NoBoundInUnit, QNT.NoBoundInUnit))
 
     def test_shacl_agrees(self) -> None:
         _, report, _ = validate(self.data, shacl_graph=compile_shapes(self.plan), advanced=True, inference="none")
@@ -131,7 +131,7 @@ class BoundSubjectTests(unittest.TestCase):
         plan = compile_any_condition(data, EX["facility-limit"])
         rows = {k.rsplit("/", 1)[-1]: v for k, v in sparql(plan, data).items()}
         self.assertEqual({k: d for k, (d, _) in rows.items()}, {"a": "Permitted", "b": "Denied", "c": "Undetermined"})
-        self.assertEqual(rows["c"][1], EXE.NoBoundInUnit)
+        self.assertEqual(rows["c"][1], QNT.NoBoundInUnit)
 
 
 if __name__ == "__main__":

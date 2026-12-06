@@ -63,7 +63,7 @@ from .eligibility_ir import (
     SetComparisonPlan,
     has_readings,
 )
-from .namespaces import ELG, EXE, MORK, SH
+from .namespaces import ELG, EXE, MORK, QNT, SH
 from .sparql_backend import PREFIXES as QUERY_PREFIXES
 from .sparql_backend import applicable, condition_select, containment_expression, evidence_path, literal_readable, profile_select
 
@@ -156,7 +156,7 @@ def _readiness(plan: Union[IntervalPlan, ConceptPlan]) -> Tuple[str, str, str]:
     anchor, via, _ = _source(plan)
     return (
         "readiness",
-        f"No candidate, or several ({EXE.MissingCandidate}, {EXE.SeveralCandidates}).",
+        f"No candidate, or several ({ELG.MissingCandidate}, {ELG.SeveralCandidates}).",
         PREFIXES
         + "SELECT $this WHERE {\n"
         + anchor
@@ -169,14 +169,14 @@ def _readiness(plan: Union[IntervalPlan, ConceptPlan]) -> Tuple[str, str, str]:
 def render_concept_selects(plan: ConceptPlan) -> List[Tuple[str, str, str]]:
     """(role, message, select) for each concept shape, in reading order.
     An unresolved plan has one determinacy shape that every focus node violates,
-    so every candidate is Undetermined (``exe:NoApplicableBinding``, L9)."""
+    so every candidate is Undetermined (``elg:NoApplicableBinding``, L9)."""
     if plan.unresolved:
         anchor, _, _ = _source(plan)
         return [
             _readiness(plan),
             (
                 "determinacy",
-                f"The condition's scheme contract has no binding that applies, so there is no scheme to decide against ({EXE.NoApplicableBinding}).",
+                f"The condition's scheme contract has no binding that applies, so there is no scheme to decide against ({ELG.NoApplicableBinding}).",
                 PREFIXES + "SELECT $this WHERE {\n" + anchor + "  $this a ?type .\n}\n",
             ),
         ]
@@ -191,8 +191,8 @@ def render_concept_selects(plan: ConceptPlan) -> List[Tuple[str, str, str]]:
         selects.append(
             (
                 "determinacy",
-                f"The candidate is outside the resolved scheme or cannot be placed in it ({EXE.OutsideScheme}, "
-                f"{EXE.NoHierarchy if plan.no_hierarchy else EXE.AboveExclusion}).",
+                f"The candidate is outside the resolved scheme or cannot be placed in it ({ELG.OutsideScheme}, "
+                f"{ELG.NoHierarchy if plan.no_hierarchy else ELG.AboveExclusion}).",
                 PREFIXES + "SELECT $this WHERE {\n" + _single_candidate(plan)
                 + f"  FILTER ({' || '.join(undecided)})\n" + "}\n",
             )
@@ -259,7 +259,7 @@ def render_bound_interval_selects(plan: IntervalPlan) -> List[Tuple[str, str, st
         _readiness(plan),
         (
             "determinacy",
-            f"The value is not read on the condition's value space, or no bound is stated in its unit ({EXE.ValueSpaceMismatch}, {EXE.NoBoundInUnit}).",
+            f"The value is not read on the condition's value space, or no bound is stated in its unit ({ELG.ValueSpaceMismatch}, {QNT.NoBoundInUnit}).",
             PREFIXES + "SELECT $this WHERE {\n" + reading + f"  FILTER (!BOUND(?candLower) || !{applicable(plan)})\n}}\n",
         ),
         (

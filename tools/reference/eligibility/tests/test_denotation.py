@@ -67,7 +67,7 @@ class TestL9HierarchicalClosure:
 
     def test_candidate_outside_the_scheme_entirely_is_undetermined(self) -> None:
         """Found by track B2's differential harness against the compilers'
-        own exe:OutsideScheme handling: a candidate that is not a member of
+        own elg:OutsideScheme handling: a candidate that is not a member of
         the resolved scheme at all is Undetermined, overriding what L10's
         exclusion match would otherwise say -- "restricted to that scheme's
         members" (L9) takes priority over everything else."""
@@ -232,7 +232,7 @@ class TestL15SetReadingsAndL16Negation:
 
     def test_single_value_with_several_values_is_undetermined(self) -> None:
         """A SingleValue reading with more than one candidate is ambiguous
-        (exe:SeveralCandidates), not a silent pick of the first -- matches
+        (elg:SeveralCandidates), not a silent pick of the first -- matches
         tools/mork_compilers' SPARQL backend's own "?candidates != 1" rule."""
         decision = decide_condition(
             ["x", "y"],

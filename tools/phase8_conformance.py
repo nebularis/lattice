@@ -11,8 +11,8 @@ from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import RDF
 
 from mork_compilers.common import mint
-from mork_compilers.eligibility_ir import IRCompileError, compile_condition, compile_profile
-from mork_compilers.namespaces import ELG, SH
+from mork_compilers.eligibility_ir import IRCompileError, ResolutionContext, compile_condition, compile_profile
+from mork_compilers.namespaces import ELG, QNT, SH, VOC
 from mork_compilers.shacl_backend import compile_shapes
 from mork_compilers.sparql_backend import render_profile_query
 from surface.parity import run_shared_surface_parity
@@ -68,10 +68,26 @@ def validate_manifest(manifest_path: Path) -> None:
 
 
 def _reasons(case: Graph, plan, backend) -> dict:
-    """The elg:undeterminedReason each reading gives per record. Neither reading gives one yet.
-    The compiled query's ?diagnostic is an exe:Diagnostic that no declared term maps to a reason,
-    and the SHACL reading gives none (ECC-4)."""
-    return {}
+    """The elg:undeterminedReason each reading gives per record. The SPARQL reading gives the reason
+    its ?diagnostic column names, an Eligibility reason or Quantification's, and the SHACL reading
+    gives none yet (ECC-4)."""
+    if backend is not _sparql_decisions:
+        return {}
+    return {
+        row.record: row.diagnostic
+        for row in case.query(render_profile_query(plan))
+        if str(row.decision) == "Undetermined" and (str(row.diagnostic).startswith(str(ELG)) or row.diagnostic == QNT.NoBoundInUnit)
+    }
+
+
+def _context(case: Graph, profile: URIRef):
+    """The resolution time and active scopes a question of the profile states, or None where none does."""
+    conditions = set(case.objects(profile, ELG.hasCondition))
+    for question in sorted(case.subjects(RDF.type, ELG.Question)):
+        at = case.value(question, VOC.resolutionTime)
+        if at is not None and case.value(question, ELG.forCondition) in conditions:
+            return ResolutionContext(at=at.toPython(), scope=frozenset(case.objects(question, VOC.resolutionScope)))
+    return None
 
 
 def run_eligibility_cases(manifest_path: Path, root: Path) -> dict:
@@ -94,7 +110,7 @@ def run_eligibility_cases(manifest_path: Path, root: Path) -> dict:
             totals["refusals"] += 1
             try:
                 for profile in profiles:
-                    plan = compile_profile(case, profile)
+                    plan = compile_profile(case, profile, _context(case, profile))
                     for backend in (_sparql_decisions, _shacl_decisions):
                         backend(case, plan)
             except IRCompileError:
@@ -109,7 +125,7 @@ def run_eligibility_cases(manifest_path: Path, root: Path) -> dict:
         for backend in (_sparql_decisions, _shacl_decisions):
             actual, reasons = {}, {}
             for profile in profiles:
-                plan = compile_profile(case, profile)
+                plan = compile_profile(case, profile, _context(case, profile))
                 actual.update(backend(case, plan))
                 reasons.update(_reasons(case, plan, backend))
             if actual != expected:

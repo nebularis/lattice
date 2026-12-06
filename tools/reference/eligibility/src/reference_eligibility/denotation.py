@@ -94,7 +94,7 @@ def decide_concept_match(
     """
 
     # L9: the closure is "restricted to that scheme's members" -- a candidate
-    # outside the resolved scheme entirely is Undetermined (exe:OutsideScheme
+    # outside the resolved scheme entirely is Undetermined (elg:OutsideScheme
     # in the compilers), before anything else is asked of it, even an
     # otherwise-matching required or excluded concept. Found missing by
     # track B2's differential harness: the first version of this function
@@ -183,8 +183,8 @@ def decide_condition(
     reading decide on the values reached being all there are. A closure never
     changes a single-value reading. A single-value reading decides only
     when there is exactly one value: no value is Undetermined
-    (``exe:MissingCandidate``), and more than one is Undetermined too
-    (``exe:SeveralCandidates``) -- a question with several candidates and no
+    (``elg:MissingCandidate``), and more than one is Undetermined too
+    (``elg:SeveralCandidates``) -- a question with several candidates and no
     declared reading to combine them is ambiguous, not a silent pick of the
     first. Found while differentially testing against
     ``tools/mork_compilers``' SPARQL backend (track B2): this module's first
