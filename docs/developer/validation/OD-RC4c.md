@@ -20,7 +20,7 @@ An author's mistake in a README is reported as one line, `AUTHORING <README path
 | RC4c-06 | a README in the layout whose section 2 gives a second spec document another version / `read_section_2` / raises `GrammarError` starting `line N: document 'spec/x-runtime.ttl' carries version 0.3.0 and 'spec/x.ttl' carries 0.2.0`, N the row's line | L3 | - |
 | RC4c-07 to RC4c-11 | the five broken READMEs of the OD-RC4b fixture (RC4b-06 to RC4b-10) / the extractor in the exported tree / each exits non-zero, prints no traceback and names the line of its culprit | L5 | + |
 
-RC4c-07 to RC4c-11 replace RC4b-06 to RC4b-10, which were expected failures under TD-277 and now pass. The five broken READMEs and a section 2 version mismatch were run by hand against the changed tool, and each printed an `AUTHORING` line with the expected line number and exit 1. Authored, not yet run, for the suites below.
+RC4c-07 to RC4c-11 replace RC4b-06 to RC4b-10, which were expected failures under TD-277 and now pass. The five broken READMEs and a section 2 version mismatch were run by hand against the changed tool, and each printed an `AUTHORING` line with the expected line number and exit 1. The maintainer ran both suites below on `2cb34c38`, 2026-12-06.
 
 ## Commands
 
@@ -29,7 +29,9 @@ mise run check:literate-outside-checkout
 mise run check:ontology-catalog
 ```
 
-The first runs on a tree where this change is committed, since the suite tests the commit. A pass is 7 passed and 3 xfailed, 0 failed, 0 skipped. The 3 xfailed are the cases of TD-275 and TD-276. The second runs `tools/test_literate_extract.py` and `tools/test_literate_grammar.py` among its suites, where RC4c-01 to RC4c-06 live, as `test_rc4c_01` to `test_rc4c_05` in the first file and `test_rc4c_01` in the second.
+The first runs on a tree where this change is committed, since the suite tests the commit. A pass is 6 passed and 4 xfailed, 0 failed, 0 skipped. The 4 xfailed are the cases of TD-275 and TD-276. The maintainer ran it on `2cb34c38`, 2026-12-06, with that result. The second runs `tools/test_literate_extract.py` and `tools/test_literate_grammar.py` among its suites, where RC4c-01 to RC4c-06 live, as `test_rc4c_01` to `test_rc4c_05` in the first file and `test_rc4c_01` in the second.
+
+`mise run check:ontology-catalog` gave 1252 passed, 79 skipped and 1 failed, with every `needs_reasoner` test among the skips. The failure, `test_rc3_t16`, was on `main` and not this slice's. DN-0k listed a fourteenth exception of the bypass scan and the test still expected 13. The same commit as this record removes the test's copy of the count, which the scan checks against TD-54's row, and that test has not been rerun.
 
 ## Deliberately not covered
 

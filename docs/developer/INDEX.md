@@ -40,7 +40,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | governance-surfaces | unit |  | merged 2026-09-20 |  | [status](status/governance-surfaces.md) |
 | identity-minting | unit | IM | built 2026-09-24 | IM-0 | [plan](plans/identity-minting.md), [status](status/identity-minting.md), 4 Validation Packs |
 | implementation-handover-historical | unit |  | dropped 2026-09-20 |  | [status](status/implementation-handover-historical.md) |
-| improved-ontology-documentation | unit | OD | building 2026-12-05 | OD-0 | [plan](plans/improved-ontology-documentation.md), [status](status/improved-ontology-documentation.md), 19 Validation Packs |
+| improved-ontology-documentation | unit | OD | built 2026-12-06 | OD-0 | [plan](plans/improved-ontology-documentation.md), [status](status/improved-ontology-documentation.md), 19 Validation Packs |
 | insurml-alignment | epic | IMA | planned | IMA-0.1 | [plan](plans/insurml-alignment.md), [status](status/insurml-alignment.md) |
 | iri-patterns-post-3866b21-remediation | unit |  | merged 2026-09-23 |  | [status](status/iri-patterns-post-3866b21-remediation.md) |
 | knowledge-index | unit |  | building 2026-10-26 |  | [status](status/knowledge-index.md) |
@@ -406,7 +406,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-RC4 | downstream extension | improved-ontology-documentation | planned | OD-RC3 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4a | the sketch and plan for the literate and versioning tools in a project that is not LATTICE, with the maintainer's decisions | improved-ontology-documentation | built 2026-12-05 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4b | a fixture project with its own catalogue, and a test that runs the tools over it from an exported tree | improved-ontology-documentation | built 2026-12-05 |  | docs/developer/status/improved-ontology-documentation.md#slices |
-| OD-RC4c | every authoring error the extractor finds reported as a message with the README's line, never a traceback (TD-277) | improved-ontology-documentation | building 2026-12-05 | OD-RC4b | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-RC4c | every authoring error the extractor finds reported as a message with the README's line, never a traceback (TD-277) | improved-ontology-documentation | built 2026-12-06 | OD-RC4b | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4d | the licence and the link base read from the root's catalogue conventions (TD-275) | improved-ontology-documentation | planned | OD-RC4b, an addendum to ADR-A121 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4e | the root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | improved-ontology-documentation | planned | OD-RC4b | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | improved-ontology-documentation | planned | OD-RC4c, OD-RC4d, OD-RC4e | docs/developer/status/improved-ontology-documentation.md#slices |
