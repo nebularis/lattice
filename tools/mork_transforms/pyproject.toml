@@ -11,6 +11,7 @@ requires-python = ">=3.14"
 dependencies = [
   "rdflib>=7.0,<8",
   "lattice-mork-rdf",
+  "lattice-repo-catalogue",
 ]
 
 [project.optional-dependencies]

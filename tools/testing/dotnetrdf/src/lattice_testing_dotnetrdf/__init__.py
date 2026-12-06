@@ -38,13 +38,13 @@ import weakref
 from pathlib import Path
 from typing import Iterable, Mapping, NamedTuple
 
+import lattice_repo_catalogue
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import XSD
 
 Term = URIRef | Literal | BNode
 
 TIMEOUT = int(os.environ.get("LATTICE_SPARQL_TESTKIT_DOTNET_TIMEOUT", "300"))
-PROGRAM_RELATIVE = Path("platform/sparql-testkit-dotnet/src/SparqlTestkit/bin/Release/net10.0/SparqlTestkit.dll")
 
 
 class DotNetRdfError(RuntimeError):
@@ -52,22 +52,20 @@ class DotNetRdfError(RuntimeError):
 
 
 def program() -> Path:
-    """The kit's ``SparqlTestkit.dll``. ``LATTICE_SPARQL_TESTKIT_DOTNET`` first, then the repository's build output, found as the catalogue
-    reader finds the root (``LATTICE_ROOT``, then the nearest directory at or above the working directory that holds
-    ``repository-catalogue.md``), never from this file's location (STD-273)."""
+    """The kit's ``SparqlTestkit.dll``. ``LATTICE_SPARQL_TESTKIT_DOTNET`` first, then the repository's build output under the root the catalogue calls
+    ``platform``, asked of the catalogue reader and never found from this file's location (STD-273). Outside a repository it raises
+    the reader's ``CatalogueError``, which says how to name the root."""
     if os.environ.get("LATTICE_SPARQL_TESTKIT_DOTNET"):
         return Path(os.environ["LATTICE_SPARQL_TESTKIT_DOTNET"])
-    if os.environ.get("LATTICE_ROOT"):
-        return Path(os.environ["LATTICE_ROOT"]) / PROGRAM_RELATIVE
-    here = Path.cwd().resolve()
-    for candidate in (here, *here.parents):
-        if (candidate / "repository-catalogue.md").is_file():
-            return candidate / PROGRAM_RELATIVE
-    return here / PROGRAM_RELATIVE
+    catalogue = lattice_repo_catalogue.load()
+    return catalogue.root / catalogue.area("platform") / "sparql-testkit-dotnet" / "src/SparqlTestkit/bin/Release/net10.0/SparqlTestkit.dll"
 
 
 def available() -> bool:
-    return program().is_file() and shutil.which("dotnet") is not None
+    try:
+        return program().is_file() and shutil.which("dotnet") is not None
+    except lattice_repo_catalogue.CatalogueError:
+        return False
 
 
 VERSION = "3.5.2"

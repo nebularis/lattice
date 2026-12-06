@@ -7,6 +7,7 @@ Validation Pack: docs/developer/validation/RC1.md. Test IDs are RC1-Tn."""
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -237,7 +238,7 @@ def test_rc2_t4_the_versioning_check_reads_its_directories_from_the_conventions_
 
 def test_rc4g_the_versioning_check_imports_with_no_catalogue_above_the_working_directory(tmp_path: Path) -> None:
     import subprocess
-    done = subprocess.run([sys.executable, "-c", "import ontology_version_check"], cwd=tmp_path, capture_output=True, text=True,
+    done = subprocess.run([sys.executable, "-c", "import ontology_version_check"], cwd=tmp_path, capture_output=True, encoding="utf-8",
                           env={k: v for k, v in __import__("os").environ.items() if k != "LATTICE_ROOT"} | {"PYTHONPATH": str(ROOT / "tools")})
     assert done.returncode == 0, done.stderr
 
@@ -508,13 +509,15 @@ _ROOT_NAMES = {"ontology", "tools", "platform", "contracts", "test", "docs", "sp
 
 
 def _path_parts(node: ast.AST) -> list[str]:
-    """The string parts of a ``/`` chain or a ``Path(...)`` call, with ``?`` for anything computed."""
+    """The string parts of a ``/`` chain, a ``Path(...)`` call or an ``area(...)`` lookup, with ``?`` for anything computed."""
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
         return _path_parts(node.left) + _path_parts(node.right)
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return [node.value]
     if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) == "Path":
         return [p for a in node.args for p in _path_parts(a)]
+    if isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "area" and node.args:
+        return _path_parts(node.args[0])  # a root asked of the reader by its name, which is its path's first segment
     return ["?"]
 
 
@@ -701,3 +704,48 @@ def test_a_load_is_kept_until_a_file_it_read_changes_and_a_failed_load_is_never_
         rc.load(project)
     file.write_text(text, encoding="utf-8", newline="\n")
     assert rc.load(project).licence("data") == "Apache-2.0"
+
+
+# RC5: the reader as a package -----------------------------------------------------------------------------------------
+
+PACKAGE_SOURCE = ROOT / "packages" / "lattice-repo-catalogue" / "python" / "src" / "lattice_repo_catalogue.py"
+HARNESSES = [
+    ("lattice_testing_jena", "jar", "LATTICE_SPARQL_TESTKIT", "sparql-testkit/target/sparql-testkit.jar"),
+    ("lattice_testing_dotnetrdf", "program", "LATTICE_SPARQL_TESTKIT_DOTNET", "sparql-testkit-dotnet/src/SparqlTestkit/bin/Release/net10.0/SparqlTestkit.dll"),
+    ("mork_transforms.engine", "jar", "LATTICE_MORK_TRANSFORMS", "mork-transforms/target/mork-transforms.jar"),
+]
+
+
+def test_rc5_01_the_module_under_tools_runs_the_source_of_the_package_in_its_own_tree() -> None:
+    assert rc.SOURCE == PACKAGE_SOURCE and rc.load.__code__.co_filename == str(PACKAGE_SOURCE)
+
+
+def test_rc5_02_the_command_line_under_tools_is_the_packages() -> None:
+    done = subprocess.run([sys.executable, str(ROOT / "tools" / "lattice_repo_catalogue.py"), "area", "developer"], cwd=ROOT, capture_output=True, encoding="utf-8")
+    assert (done.returncode, done.stdout.strip()) == (0, "docs/developer"), done.stderr
+
+
+def test_rc5_03_the_installed_package_is_this_checkouts() -> None:
+    done = subprocess.run([sys.executable, "-c", "import lattice_repo_catalogue as c; print(c.__file__)"], cwd=ROOT.parent, capture_output=True, encoding="utf-8")
+    assert done.returncode == 0, f"lattice-repo-catalogue is not installed, run mise run bootstrap:python\n{done.stderr}"
+    assert Path(done.stdout.strip()) == PACKAGE_SOURCE, "the installed reader is another checkout's, run mise run bootstrap:python here"
+
+
+@pytest.mark.parametrize("module, function, variable, kit", HARNESSES)
+def test_rc5_04_an_installed_package_asks_the_reader_for_its_harness(module: str, function: str, variable: str, kit: str, monkeypatch, tmp_path: Path) -> None:
+    package = pytest.importorskip(module, reason=f"{module} is not installed in this environment")
+    monkeypatch.delenv(variable, raising=False)
+    monkeypatch.setenv("LATTICE_ROOT", str(ROOT))
+    assert getattr(package, function)() == ROOT / "platform" / kit
+
+    monkeypatch.delenv("LATTICE_ROOT")
+    monkeypatch.chdir(tmp_path)
+    assert not rc.root_above(tmp_path), "the temporary folder is inside a repository, pass --basetemp outside it"
+    assert package.available() is False
+    with pytest.raises(rc.CatalogueError):
+        getattr(package, function)()
+
+
+def test_rc5_05_no_installed_package_is_on_the_bypass_scans_list() -> None:
+    known = rc.bypass_scan(rc.load(ROOT)).known
+    assert not [path for path in known if path.startswith(("tools/testing/jena", "tools/testing/dotnetrdf", "tools/mork_transforms"))]

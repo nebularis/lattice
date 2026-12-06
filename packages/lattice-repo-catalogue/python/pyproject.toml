@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MPL-2.0
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lattice-repo-catalogue"
+version = "0.1.0"
+description = "Reads a repository catalogue (ADR-A121): finds the repository root, resolves a module's role or a root's name to its directory, and checks the catalogue against the tree. No runtime dependencies."
+readme = "README.md"
+license = "MPL-2.0"
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+lattice-repo-catalogue = "lattice_repo_catalogue:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["lattice_repo_catalogue"]

@@ -3,7 +3,7 @@
 # Improved Ontology Documentation: Status
 
 **Unit ID:** `improved-ontology-documentation` (absorbs `repository-catalogue`)
-**Status:** building 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
+**Status:** built 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
 **Last updated:** 2026-10-16
 **Plan:** [improved-ontology-documentation.md](../plans/improved-ontology-documentation.md)
 **Sketches:** [improved-ontology-documentation.md](../sketches/improved-ontology-documentation.md),
@@ -55,7 +55,7 @@ and the versioning check passes against `main`.
 | OD-RC4e | the root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | built 2026-12-06 | OD-RC4b |
 | OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | built 2026-12-06 | OD-RC4c, OD-RC4d, OD-RC4e |
 | OD-RC4g | the version check reads the catalogue of the root it checks, never one loaded at import (TD-276) | built 2026-12-06 | OD-RC4e |
-| OD-RC5 | package promotion | building 2026-12-06 |  |
+| OD-RC5 | package promotion | built 2026-12-06, building 2026-12-06, [Validation Pack](../validation/OD-RC5.md) | the maintainer's review of three decisions taken alone |
 | OD-RC6 | XML catalogue folded in | planned | OD-RC5, a new ADR on ADR-A88 |
 | OD-ELC1 | composition operation | verified 2026-10-19, committed locally, [Validation Pack](../validation/OD-ELC1.md) |  |
 | OD-MC1 | migration check labels | verified 2026-10-20, committed locally, [Validation Pack](../validation/OD-MC1.md) |  |
@@ -265,3 +265,4 @@ and the versioning check passes against `main`.
 - 2026-12-06: the maintainer accepted the 2026-12-06 addendum of ADR-A121, answered OD-RC4e's open question with a `[conventions.formal]` table naming the proofs and reference roots, kept the README layout's directories as the default for a root that states none, and ratified STD-348's reworded problem shape. The table is built, the extractor reads it when no flag is given, `extract_bumped.py`, the literate hook and `check_formal_freshness.py` write neither path, and `check_formal_freshness.py` left the bypass list, which holds 12 (TD-54). Not yet run as suites.
 - 2026-12-06: the maintainer ran the suites of OD-RC4d to OD-RC4g and all passed, so the four slices are built. TD-275 and TD-276 are removed, the first closed by the licences and link template of OD-RC4d and the convention the developer guide states, the second by OD-RC4e and OD-RC4g. The answers RC4-Q1 to RC4-Q4 of the sketch name ADR-A121, whose addendum holds them. TD-278, the release register's header, stays open.
 - 2026-12-06: the maintainer asked for the unit's remaining slices to be built autonomously, stopping only for a design decision that is in real doubt. OD-RC5 picked up first, since it needs nothing of OD-RC4's `extends` chain, so its board row no longer waits on OD-RC4. Each decision taken alone is listed in its slice's Validation Pack for the maintainer's review.
+- 2026-12-06: OD-RC5 built and run. The reader is the package `lattice-repo-catalogue` under `packages/`, the module under `tools/` runs its source from its own tree, and the Jena kit, the dotNetRDF kit and the transform engines depend on it and left the bypass scan's list, which now holds nine files (TD-54). The plan's three questions were answered alone and are listed in the [Validation Pack](../validation/OD-RC5.md) for the maintainer's review. RC3-T17 now sees a root asked for by name, and four packages' entries gained the reaches it found.

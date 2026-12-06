@@ -2,12 +2,7 @@
 
 # Repository catalogue
 
-Where things live in this repository, stated once and read by tools through one module,
-`tools/lattice_repo_catalogue.py` ([ADR-A121](docs/architecture/decisions/ADR-A121-repository-catalogue.md)).
-People read the prose, and tools read the fenced `toml repository-catalogue` blocks. This file holds the
-conventions and the ordered list of modules. Each module's own entry is in its README, in its Extraction
-Contract section once the README takes the layout of
-[ADR-A126](docs/architecture/decisions/ADR-A126-literate-specification-layout-and-grammar.md).
+Where things live in this repository, stated once and read by tools through one module, the package `lattice-repo-catalogue` under `packages/`, which a script under `tools/` reaches as `tools/lattice_repo_catalogue.py` ([ADR-A121](docs/architecture/decisions/ADR-A121-repository-catalogue.md)). People read the prose, and tools read the fenced `toml repository-catalogue` blocks. This file holds the conventions and the ordered list of modules. Each module's own entry is in its README, in its Extraction Contract section once the README takes the layout of [ADR-A126](docs/architecture/decisions/ADR-A126-literate-specification-layout-and-grammar.md).
 
 This is not the XML catalog of [ADR-A88](docs/architecture/decisions/ADR-A88-ontology-import-resolution-for-consumers.md),
 `ontology/catalog-v001.xml`, which maps ontology IRIs to files. This catalogue says where the artefact with
@@ -315,7 +310,7 @@ import-names = ["lattice_testing_oxigraph"]
 name = "testing/studio_harness"
 path = "tools/testing/studio_harness"
 import-names = ["lattice_testing_studio_harness"]
-reaches = ["benchmark/reports", "packages/minting", "packages/persistence", "test/studio-integration"]
+reaches = ["apps/config-studio", "benchmark/reports", "deployment/compose", "packages/minting", "packages/persistence", "test/studio-integration", "workers/src"]
 
 [[tools]]
 name = "testing/sparql_probes"
@@ -332,16 +327,19 @@ reaches = ["ontology/vocabulary"]
 name = "wording_assembler"
 path = "tools/wording_assembler"
 import-names = ["wording_assembler"]
+reaches = ["contracts/document"]
 
 [[tools]]
 name = "mork_rdf"
 path = "tools/mork_rdf"
 import-names = ["mork_rdf"]
+reaches = ["contracts/config-studio"]
 
 [[tools]]
 name = "v_rig"
 path = "tools/v_rig"
 import-names = ["v_rig"]
+reaches = ["contracts/v-rig", "spikes/isabelle-layers"]
 
 [[tools]]
 name = "mork_transforms"

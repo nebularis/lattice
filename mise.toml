@@ -50,7 +50,7 @@ run = "python tools/hooks.py install --bootstrap"
 [tasks."bootstrap:python"]
 description = "Install every Python package of the repository into this checkout's .venv in one resolve"
 depends = ["bootstrap:pip"]
-run = "python -m pip install -c requirements-lock.txt \".[reasoning,test,knowledge]\" -e \"./workers[test,authoring,studio]\" -e ./tools/mork -e \"./tools/mork_compilers[test]\" -e ./tools/surface -e \"./tools/wording_assembler[test]\" -e \"./tools/mork_rdf[test]\" -e \"./tools/v_rig[test]\" -e \"./tools/mork_transforms[test]\" -e ./packages/persistence/python -e \"./tools/persistence[test]\" -e \"./tools/vocabulary[test]\" -e \"./tools/reference/eligibility[test]\" -e \"./packages/minting/python[test]\" -e \"./tools/testing/oxigraph[test]\" -e \"./tools/testing/studio_harness[test]\" -e \"./tools/testing/jena[test]\" -e \"./tools/testing/sparql_probes[test]\" -e \"./tools/testing/ledger_corpus[test]\" -e \"./tools/testing/mem_check[test]\" -e \"./tools/testing/requires[test]\""
+run = "python -m pip install -c requirements-lock.txt \".[reasoning,test,knowledge]\" -e \"./workers[test,authoring,studio]\" -e ./tools/mork -e \"./tools/mork_compilers[test]\" -e ./tools/surface -e \"./tools/wording_assembler[test]\" -e \"./tools/mork_rdf[test]\" -e \"./tools/v_rig[test]\" -e \"./tools/mork_transforms[test]\" -e ./packages/persistence/python -e ./packages/lattice-repo-catalogue/python -e \"./tools/persistence[test]\" -e \"./tools/vocabulary[test]\" -e \"./tools/reference/eligibility[test]\" -e \"./packages/minting/python[test]\" -e \"./tools/testing/oxigraph[test]\" -e \"./tools/testing/studio_harness[test]\" -e \"./tools/testing/jena[test]\" -e \"./tools/testing/sparql_probes[test]\" -e \"./tools/testing/ledger_corpus[test]\" -e \"./tools/testing/mem_check[test]\" -e \"./tools/testing/requires[test]\""
 
 # The knowledge index, after the packages it needs (ADR-A134 decision 13). The first build fetches
 # the embedding model, and where that is blocked it notes why and still builds, so bootstrap never
@@ -114,7 +114,7 @@ run = "python -m pip install -e \"./tools/testing/studio_harness[test]\""
 [tasks."bootstrap:testing-jena"]
 depends = ["bootstrap:pip", "bootstrap:sparql-testkit"]
 description = "Build the Jena testkit jar and install the Jena test-support package, the third engine of the conformance runs (ADR-A125). Tests skip without the jar"
-run = "python -m pip install -e \"./tools/testing/jena[test]\""
+run = "python -m pip install -e ./packages/lattice-repo-catalogue/python -e \"./tools/testing/jena[test]\""
 
 [tasks."check:testing-jena"]
 depends = ["bootstrap:testing-jena"]
@@ -124,7 +124,7 @@ run = "python -m pytest tools/testing/jena/tests -q"
 [tasks."bootstrap:testing-dotnetrdf"]
 depends = ["bootstrap:pip", "bootstrap:sparql-testkit-dotnet"]
 description = "Build the dotNetRDF testkit and install the dotNetRDF test-support package, the fourth engine of the conformance runs (ADR-A157). Tests skip without the kit"
-run = "python -m pip install -e \"./tools/testing/dotnetrdf[test]\""
+run = "python -m pip install -e ./packages/lattice-repo-catalogue/python -e \"./tools/testing/dotnetrdf[test]\""
 
 [tasks."check:testing-dotnetrdf"]
 depends = ["bootstrap:testing-dotnetrdf"]

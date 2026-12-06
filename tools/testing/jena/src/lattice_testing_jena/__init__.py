@@ -39,13 +39,13 @@ import weakref
 from pathlib import Path
 from typing import Iterable, Mapping, NamedTuple
 
+import lattice_repo_catalogue
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import XSD
 
 Term = URIRef | Literal | BNode
 
 TIMEOUT = int(os.environ.get("LATTICE_SPARQL_TESTKIT_TIMEOUT", "300"))
-JAR_RELATIVE = Path("platform/sparql-testkit/target/sparql-testkit.jar")
 
 
 class JenaError(RuntimeError):
@@ -53,22 +53,20 @@ class JenaError(RuntimeError):
 
 
 def jar() -> Path:
-    """The testkit jar. ``LATTICE_SPARQL_TESTKIT`` first, then the repository's build output, found as the catalogue reader
-    finds the root (``LATTICE_ROOT``, then the nearest directory at or above the working directory that holds
-    ``repository-catalogue.md``), never from this file's location (STD-273)."""
+    """The testkit jar. ``LATTICE_SPARQL_TESTKIT`` first, then the repository's build output under the root the catalogue calls
+    ``platform``, asked of the catalogue reader and never found from this file's location (STD-273). Outside a repository it raises
+    the reader's ``CatalogueError``, which says how to name the root."""
     if os.environ.get("LATTICE_SPARQL_TESTKIT"):
         return Path(os.environ["LATTICE_SPARQL_TESTKIT"])
-    if os.environ.get("LATTICE_ROOT"):
-        return Path(os.environ["LATTICE_ROOT"]) / JAR_RELATIVE
-    here = Path.cwd().resolve()
-    for candidate in (here, *here.parents):
-        if (candidate / "repository-catalogue.md").is_file():
-            return candidate / JAR_RELATIVE
-    return here / JAR_RELATIVE
+    catalogue = lattice_repo_catalogue.load()
+    return catalogue.root / catalogue.area("platform") / "sparql-testkit" / "target/sparql-testkit.jar"
 
 
 def available() -> bool:
-    return jar().is_file() and shutil.which("java") is not None
+    try:
+        return jar().is_file() and shutil.which("java") is not None
+    except lattice_repo_catalogue.CatalogueError:
+        return False
 
 
 def jvm_options() -> list[str]:

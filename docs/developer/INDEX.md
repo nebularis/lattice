@@ -40,7 +40,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | governance-surfaces | unit |  | merged 2026-09-20 |  | [status](status/governance-surfaces.md) |
 | identity-minting | unit | IM | built 2026-09-24 | IM-0 | [plan](plans/identity-minting.md), [status](status/identity-minting.md), 4 Validation Packs |
 | implementation-handover-historical | unit |  | dropped 2026-09-20 |  | [status](status/implementation-handover-historical.md) |
-| improved-ontology-documentation | unit | OD | building 2026-12-06 | OD-0 | [plan](plans/improved-ontology-documentation.md), [status](status/improved-ontology-documentation.md), 23 Validation Packs |
+| improved-ontology-documentation | unit | OD | built 2026-12-06 | OD-0 | [plan](plans/improved-ontology-documentation.md), [status](status/improved-ontology-documentation.md), 24 Validation Packs |
 | insurml-alignment | epic | IMA | planned | IMA-0.1 | [plan](plans/insurml-alignment.md), [status](status/insurml-alignment.md) |
 | iri-patterns-post-3866b21-remediation | unit |  | merged 2026-09-23 |  | [status](status/iri-patterns-post-3866b21-remediation.md) |
 | knowledge-index | unit |  | building 2026-10-26 |  | [status](status/knowledge-index.md) |
@@ -411,7 +411,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-RC4e | the root passed through to the catalog and the release register, and no list of LATTICE's own defects (TD-276) | improved-ontology-documentation | built 2026-12-06 | OD-RC4b | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4f | the debt rows closed, the guides and an index entry for a project that is not LATTICE | improved-ontology-documentation | built 2026-12-06 | OD-RC4c, OD-RC4d, OD-RC4e | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC4g | the version check reads the catalogue of the root it checks, never one loaded at import (TD-276) | improved-ontology-documentation | built 2026-12-06 | OD-RC4e | docs/developer/status/improved-ontology-documentation.md#slices |
-| OD-RC5 | package promotion | improved-ontology-documentation | building 2026-12-06 |  | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-RC5 | package promotion | improved-ontology-documentation | built 2026-12-06 | the maintainer's review of three decisions taken alone | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-RC6 | XML catalogue folded in | improved-ontology-documentation | planned | OD-RC5, a new ADR on ADR-A88 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-ELC1 | composition operation | improved-ontology-documentation | verified 2026-10-19 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-MC1 | migration check labels | improved-ontology-documentation | verified 2026-10-20 |  | docs/developer/status/improved-ontology-documentation.md#slices |

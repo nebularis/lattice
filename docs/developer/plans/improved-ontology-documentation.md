@@ -527,6 +527,8 @@ Three files on the bypass scan's list are installed packages that cannot import 
 
 **Done** adds that the three packages are off the list and TD-54's count falls by three.
 
+**Built 2026-12-06.** The three questions were answered alone in autonomous mode and wait for the maintainer's review in the [Validation Pack](../validation/OD-RC5.md): a root asked for by name, a thin module kept under `tools/`, and OD-RC5 before OD-RC4.
+
 ## Validation
 
 - **No migration changes meaning.** Each migrated layer's generated graph is isomorphic to its current one

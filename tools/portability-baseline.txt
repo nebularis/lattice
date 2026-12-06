@@ -13,7 +13,6 @@ tools/config_studio_stack.py 7
 tools/extract_bumped.py 1
 tools/guardrail_scan.py 1
 tools/knowledge/test_knowledge_base.py 2
-tools/lattice_repo_catalogue.py 1
 tools/literate_migration_check.py 1
 tools/mork/src/mork2rml.py 2
 tools/mork/src/test_mcn_decoder.py 4

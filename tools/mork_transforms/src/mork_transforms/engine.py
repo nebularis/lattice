@@ -9,7 +9,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-JAR_RELATIVE = Path("platform/mork-transforms/target/mork-transforms.jar")
+import lattice_repo_catalogue
 
 
 class EngineError(RuntimeError):
@@ -17,19 +17,20 @@ class EngineError(RuntimeError):
 
 
 def jar() -> Path:
-    """The jar. ``LATTICE_MORK_TRANSFORMS`` first, then the repository's build output, found as the catalogue reader
-    finds the root (``LATTICE_ROOT``, then the nearest directory at or above the working directory that holds
-    ``repository-catalogue.md``), never from this file's location (STD-273)."""
+    """The jar. ``LATTICE_MORK_TRANSFORMS`` first, then the repository's build output under the root the catalogue calls
+    ``platform``, asked of the catalogue reader and never found from this file's location (STD-273). Outside a repository it raises
+    the reader's ``CatalogueError``, which says how to name the root."""
     if os.environ.get("LATTICE_MORK_TRANSFORMS"):
         return Path(os.environ["LATTICE_MORK_TRANSFORMS"])
-    if os.environ.get("LATTICE_ROOT"):
-        return Path(os.environ["LATTICE_ROOT"]) / JAR_RELATIVE
-    here = Path.cwd().resolve()
-    return next((c / JAR_RELATIVE for c in (here, *here.parents) if (c / "repository-catalogue.md").is_file()), here / JAR_RELATIVE)
+    catalogue = lattice_repo_catalogue.load()
+    return catalogue.root / catalogue.area("platform") / "mork-transforms" / "target/mork-transforms.jar"
 
 
 def available() -> bool:
-    return jar().is_file() and shutil.which("java") is not None
+    try:
+        return jar().is_file() and shutil.which("java") is not None
+    except lattice_repo_catalogue.CatalogueError:
+        return False
 
 
 def run(engine: str, transform: str, source: str, *, timeout: int = 120) -> str:
