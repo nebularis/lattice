@@ -12,7 +12,7 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** the maintainer's review of ECC-1d, ECC-1e and ECC-1f, and of ECC-1g to ECC-1j, and the maintainer's answers to ECC-Q17, where we now lean to the closure among members, and ECC-Q18, where that closure lives. How the store SPI sends a query stays open in PDD-27. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison.
+**Next action:** the maintainer's answers to ECC-Q17, where we lean to the closure among members, and ECC-Q18, where we lean to Vocabulary defining it. How the store SPI sends a query stays open in PDD-27. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison.
 
 ## Slices
 
@@ -21,14 +21,14 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-0 | the sketch, the coverage of every law and rule, and the design questions answered | built 2026-12-05, building 2026-12-05 |  |
 | ECC-1c | Foundation's law class, register and discharge record, with the layers' laws typed by them and the layers' own classes deprecated | built 2026-12-05, building 2026-12-05 |  |
 | ECC-1a | the decision record, and the layer terms for a reason, a resolution context and Vocabulary's laws | built 2026-12-06, building 2026-12-06 |  |
-| ECC-1d | Eligibility's semantic laws for the meaning its README states only in prose, e1, e2 and e4 naming them, and the coverage check both ways | built 2026-12-06, building 2026-12-06 |  |
+| ECC-1d | Eligibility's semantic laws for the meaning its README states only in prose, e1, e2 and e4 naming them, and the coverage check both ways | verified 2026-12-07, built 2026-12-06, building 2026-12-06 |  |
 | ECC-1b | the corpus vocabulary and its shape, the two-level runner, and e1 to e4 with no decision value in an input | built 2026-12-05, building 2026-12-05 |  |
-| ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | built 2026-12-06, building 2026-12-06 |  |
-| ECC-1f | the cost of long exception lists on four engines, and how the store SPI sends a query | built 2026-12-06, building 2026-12-06 |  |
-| ECC-1g | the two forms ECC-Q17 keeps, an unrolled walk among members and Surface's closure, measured against the `NOT IN` list on four engines | built 2026-12-06, building 2026-12-06 |  |
-| ECC-1h | ECC-Q18's option (d) on dotNetRDF, the closure among a scheme's members written by a generated update when a version is published, checked by its law and read by the decision | built 2026-12-07, building 2026-12-07 |  |
-| ECC-1i | the scripts behind ECC-1e to ECC-1h and the upstream reproductions kept as spikes, and ECC-1h's proof as a benchmark | built 2026-12-07, building 2026-12-07 |  |
-| ECC-1j | ECC-1h's benchmark run on Oxigraph and Jena as well as dotNetRDF | built 2026-12-07, building 2026-12-07 |  |
+| ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | verified 2026-12-07, built 2026-12-06, building 2026-12-06 |  |
+| ECC-1f | the cost of long exception lists on four engines, and how the store SPI sends a query | verified 2026-12-07, built 2026-12-06, building 2026-12-06 |  |
+| ECC-1g | the two forms ECC-Q17 keeps, an unrolled walk among members and Surface's closure, measured against the `NOT IN` list on four engines | verified 2026-12-07, built 2026-12-06, building 2026-12-06 |  |
+| ECC-1h | ECC-Q18's option (d) on dotNetRDF, the closure among a scheme's members written by a generated update when a version is published, checked by its law and read by the decision | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
+| ECC-1i | the scripts behind ECC-1e to ECC-1h and the upstream reproductions kept as spikes, and ECC-1h's proof as a benchmark | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
+| ECC-1j | ECC-1h's benchmark run on Oxigraph and Jena as well as dotNetRDF | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -73,3 +73,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-07: ECC-1i built. The scripts behind ECC-1e to ECC-1h are in `spikes/eligibility-walk-forms/`, the reproductions and patches behind TSD-143 to TSD-146 in `spikes/upstream-engine-faults/`, and ECC-1h's proof runs on demand as `mise run check:eligibility-closure-among-members`, which passed in 106 s.
 - 2026-12-07: ECC-1j marked building at the maintainer's word, the closure benchmark on Oxigraph and Jena as well as dotNetRDF, with rdflib left out.
 - 2026-12-07: ECC-1j built. The closure benchmark runs on dotNetRDF, Oxigraph and Jena ARQ and every scheme is right on each, in 349 s. Publishing the 9,000-member tree took about 0.4 s on Oxigraph, 10 s on dotNetRDF and 27 s on Jena. BL-32 holds a monthly run of the benchmarks on each engine's latest release.
+- 2026-12-07: the maintainer approved ECC-1d to ECC-1j as they are, so they are verified.
