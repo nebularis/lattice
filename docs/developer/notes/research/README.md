@@ -12,7 +12,7 @@ These are research notes. They decide nothing.
 
 | Note | What it covers |
 |---|---|
-| [06, synthesis](06-synthesis.md) | Read first. Sets the candidates of notes 02 to 05 and the findings of note 07 against the goals, the constraints and the requirements, as the notes stand after verification. It says where each pattern keeps its state and what hosting asks of a library, revises the routes worth testing, and lists the contradictions settled and still open, what is not verified and the open questions |
+| [06, synthesis](06-synthesis.md) | Read first. Sets the candidates of notes 02 to 05 and the findings of note 07 against the goals, the constraints and the requirements, as the notes stand after verification. It says where each pattern keeps its state and what hosting asks of a library, revises the routes worth testing, and lists the contradictions between the notes and how each was settled, what is not verified and the open questions |
 | [01, LATTICE's runtime requirements](01-lattice-runtime-requirements.md) | What LATTICE's records, branches and models require of a library, as 33 numbered requirements and 12 open questions |
 | [02, dependency injection](02-dependency-injection.md) | The default .NET container, open-source containers and compile-time generators, and composition we write ourselves, in C# and F# |
 | [03, Rebus](03-rebus.md) | Rebus and its RabbitMQ, Azure Service Bus, Azure Tables and Amazon SQS integrations, its outbox, wire format, advisories and supply chain |

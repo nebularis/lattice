@@ -4,7 +4,7 @@
 
 2026-12-07
 
-We read the licence texts, vendor pages, documentation, NuGet metadata and source of MassTransit and NServiceBus, and queried OSV and NVD, to give the maintainer a research base for LATTICE's .NET runtime components. MassTransit 8.x is Apache-2.0 and targets .NET 10, but its vendor ends support for it on 2026-12-31, and 9.x, current since 2026-01-06, is a commercial product whose source we could not reach and whose licence forbids redistribution apart from the licensee's own application, with a 100% discount that organisations under USD 1 million revenue may apply for. NServiceBus is published under the Reciprocal Public License 1.5 or a commercial licence, priced per logical endpoint in production, and free in production only inside a three-endpoint, 10,000-messages-a-day Community tier or for organisations with financials under USD 1 million. Neither framework nor its transports has a recorded advisory in OSV or NVD. Both create broker topology by convention from .NET type names and keep their outbox in tables of their own. NServiceBus 10.2 offers source-generated registration, and its core is marked ahead-of-time compatible only from an unreleased 10.3 alpha. MassTransit 8.x delays on RabbitMQ through a plugin its maintainers no longer maintain, and MassTransit offers a declarative saga state machine whose graph can be exported. Measured against the companion note [60], neither speaks LATTICE's existing wire without adaptation.
+We read the licence texts, vendor pages, documentation, NuGet metadata and source of MassTransit and NServiceBus, and queried OSV and NVD, to give the maintainer a research base for LATTICE's .NET runtime components. MassTransit 8.x is Apache-2.0 and targets .NET 10, but its vendor ends support for it on 2026-12-31 by the vendor's FAQ as we first read it, a date no source in reach restates (section 1.1), and 9.x, current since 2026-01-06, is a commercial product whose source we could not reach and whose licence forbids redistribution apart from the licensee's own application, with a 100% discount that organisations under USD 1 million revenue may apply for. NServiceBus is published under the Reciprocal Public License 1.5 or a commercial licence, priced per logical endpoint in production, and free in production only inside a three-endpoint, 10,000-messages-a-day Community tier or for organisations with financials under USD 1 million. Neither framework nor its transports has a recorded advisory in OSV or NVD. Both create broker topology by convention from .NET type names and keep their outbox in tables of their own. NServiceBus 10.2 offers source-generated registration, and its core is marked ahead-of-time compatible only from an unreleased 10.3 alpha. MassTransit 8.x delays on RabbitMQ through a plugin its maintainers no longer maintain, and MassTransit offers a declarative saga state machine whose graph can be exported. Measured against the companion note [60], neither speaks LATTICE's existing wire without adaptation.
 
 This is a research note. It decides nothing.
 
@@ -43,12 +43,12 @@ Its timeline gave "Q1 2026 MassTransit v9 official release under a commercial li
 
 - **Scopes.** A Single-Product Line licence covers "a cohesive product or system ... developed, versioned, and delivered together as a single offering", including customer-specific installations. A Multi-Line licence covers all product lines of the licensee and its affiliates. Neither is priced by developers, endpoints, deployments or messages [5], [6].
 - **Prices.** The pricing section renders its amounts through an embedded payment button, so the page source holds no figures and we could not read them [5]. The April 2025 targets, USD 4,000 a year for small and medium businesses and USD 12,000 a year for large organisations, are struck through in the announcement and superseded [4]. Current prices are not verified.
-- **Free tier.** "Organizations with less than $1 million USD in gross annual revenue may qualify for a 100% license discount. The discounted license includes the licensed software but does not include commercial support." Nonprofits with annual expenses under USD 1 million may qualify likewise [5]. The wording "may qualify" makes it a discount granted on application, not a licence anyone holds by default [5], [2]. No tier for open-source projects is offered [5].
+- **Free tier.** As read in our first pass, before the vendor's site refused our session, the FAQ said "Organizations with less than $1 million USD in gross annual revenue may qualify for a 100% license discount. The discounted license includes the licensed software but does not include commercial support." Nonprofits with annual expenses under USD 1 million may qualify likewise [5]. The wording "may qualify" makes it a discount granted on application, not a licence anyone holds by default [5], [2]. No tier for open-source projects is offered [5]. No source we could read again on 2026-12-07 states the discount. The repository's announcement, as of its last version (2025-11-03), strikes through an earlier "We will consider a top-line revenue threshold so that small and pre-revenue startup companies can use MassTransit v9 at a significantly reduced cost" and defers non-profit terms to the vendor's FAQ, and the 9.3.0 package's README and nuspec name no discount [70], [69].
 - **Expiry.** Subscriptions carry perpetual rights to versions released during the term. An expired subscription logs a warning and "does not disable running services". Validation is local, with no licence server [7], [6].
 - **Key at run time.** The key "must be accessible at runtime on any machine or container that executes MassTransit code", including developer laptops and CI agents [7]. The 9.3.0 assembly carries the message "must be specified with SetLicense/SetLicenseLocation or by setting the MT_LICENSE/MT_LICENSE_PATH environment variables" [59]. Its user strings also hold "The license was not valid", "The license format was not recognized", "The license file was not found", and, next to the message above, the names `Xunit`, `NUnit`, `TUnit`, `Microsoft.Testing.Platform`, `Microsoft.VisualStudio.TestPlatform` and `Microsoft.AspNetCore.Mvc.Testing` [69]. The 9.3.0 package ships no licence file, only a `NuGet.README.md` that says "MassTransit is a commercial product that must be licensed" [69]. Without the 9.x source, whether 9.x refuses to start without a key is still open. **Hypothesis** from the strings: a missing key raises an error outside test hosts, and test hosts are detected and treated differently.
 - **Contractors.** A contractor may deploy under its own licence while it maintains the application, and the client needs its own licence once it takes over [6].
 
-**Support window of the open line.** The vendor's FAQ ends v8 support on 2026-12-31 [5], which matches the announcement's "at least the end of 2026" [4]. The RabbitMQ tutorial says the vendor "publishes no end date" [2], which the FAQ contradicts. The repository's SECURITY.md still lists "8.x" as supported and asks for vulnerabilities to be reported "by submitting an issue" [3]. No 8.x release follows 8.5.12 on NuGet as of 2026-12-07, and 8.5.12 was published on 2026-10-21, twelve days after its tag [24], [61]. The vendor's site returned 403 to our session on 2026-12-07 with a browser user agent, so the end date and the discount terms below rest on the earlier reading of [5], [6], [7] and were not read again. The announcement source in the repository, which we did read again, gives only "at least the end of 2026" and defers non-profit terms to the vendor's FAQ [4].
+**Support window of the open line.** In our first pass the vendor's FAQ read "Support for v8 ends December 31, 2026" [5]. That sentence could not be read again on 2026-12-07, since the vendor's sites returned 403 to the earlier verification pass and this pass did not request them again, and the Internet Archive did not answer our session (a reset connection, then HTTP 429) [71]. The ordinary sources we could read hold no end date. The repository's announcement, as of its last version (header "UPDATED November 3, 2025", commit `83b8a77d4`, still unchanged at `e8ecd6de9` of 2026-03-12, the last commit before the documentation was removed), says "Patches and updates to v8 through at least the end of 2026" and gives "**After 2026** End of official maintenance for MassTransit v8" in its timeline [70]. No other page of that documentation snapshot states a date or the words "end of support" [70]. The 8.5.12 package's README says only "The following NuGet packages are the currently supported", and the 9.3.0 README says "Earlier version of MassTransit are still available under a permissive open source license" with no date [69]. So the date 2026-12-31 rests on a single reading of the FAQ, and the announcement gives at least the end of 2026, which the date matches. The RabbitMQ tutorial says the vendor "publishes no end date" [2], which neither the FAQ as first read nor the announcement's timeline bears out. The repository's SECURITY.md still lists "8.x" as supported and asks for vulnerabilities to be reported "by submitting an issue" [3]. No 8.x release follows 8.5.12 on NuGet as of 2026-12-07, and 8.5.12 was published on 2026-10-21, twelve days after its tag [24], [61].
 
 **.NET 10.** 8.5.12 ships `lib/net10.0` and its build targets `netstandard2.0;net8.0;net9.0;net10.0` [24], [3]. 9.3.0 targets `netstandard2.0`, `net10.0`, `net11.0` and `net472`, and dropped the dedicated `net8.0` and `net9.0` builds [8].
 
@@ -61,7 +61,7 @@ Its timeline gave "Q1 2026 MassTransit v9 official release under a commercial li
 
 Neither fork has released a build of its own since upstream's 8.5.2, and neither has changed code. OpenTransit tracks upstream, and PublicTransit stopped in July 2025. Our hypothesis is that neither yet provides maintenance beyond what upstream 8.x gives until its end date.
 
-**What "a non-commercial licence available" means for MassTransit today.** MassTransit 8.5.12 and earlier are available under Apache-2.0 permanently, and that licence permits LATTICE to depend on, modify and redistribute them [3]. That line receives no vendor fixes after 2026-12-31 [5], so it would become LATTICE's to maintain, or a fork's. MassTransit 9 has no non-commercial licence. It has a commercial licence with a discount, granted to small organisations and nonprofits that apply, which does not let LATTICE redistribute it and binds each adopter to its own licence and key [5], [6], [7].
+**What "a non-commercial licence available" means for MassTransit today.** MassTransit 8.5.12 and earlier are available under Apache-2.0 permanently, and that licence permits LATTICE to depend on, modify and redistribute them [3]. That line receives no vendor fixes after 2026-12-31 by the FAQ as first read, and after 2026 by the announcement [5], [70], so it would become LATTICE's to maintain, or a fork's. MassTransit 9 has no non-commercial licence. It has a commercial licence with a discount, granted to small organisations and nonprofits that apply, which does not let LATTICE redistribute it and binds each adopter to its own licence and key [5], [6], [7].
 
 ### 1.2 NServiceBus
 
@@ -87,14 +87,59 @@ It also says "By accessing code under the Particular Software GitHub Organizatio
 
 "ISV’s require the Ultimate tier" [30], [32]. Send-only endpoints "require a valid license but [are] free on all tiers", throughput counts only successfully processed user messages across "the entire organization", and a logical endpoint scaled over containers or tenants with the same code counts once [31], [32]. The Small Business Program gives 100% off below USD 1 million of "financials", defined as "The larger of the organization's income, expenses, or assets", falling to 20% off at USD 4 to 5 million, with forum support only [33]. Both free routes are applied for through a contact form [30], [33]. No tier for open-source projects is offered [30], [33]. The Community tier's licence terms are not published at a URL we found. Not verified.
 
-**Without a licence at run time.** "No technical limitations are enforced at runtime when either no license is found, invalid or corrupt license data is provided, or a license has expired." The endpoint logs that the licence is expired, and reads the licence once at startup [35]. The vendor's FAQ adds "Your production environment will never stop processing messages even if you exceed your license limits" [32]. The source agrees. `LicenseManager.InitializeLicense` only logs by status, warning on an expiring licence and logging an error on an expired one, and opens a browser to the trial-licence page only when a debugger is attached in an interactive session. The `LicenseReminder` feature, on an expired licence, adds a pipeline behaviour that sets the `NServiceBus.HasLicenseExpired` audit header to `true`, logs "Your license has expired" for each message only under a debugger, and wraps the whole check in a handler commented `//we only log here to prevent licensing issue to abort startup and cause production outages`, which logs a fatal message and lets startup continue [64]. This is a reading of the code at 10.2.10 and `master`, not an observed run.
+**Without a licence at run time.** "No technical limitations are enforced at runtime when either no license is found, invalid or corrupt license data is provided, or a license has expired." The endpoint logs that the licence is expired, and reads the licence once at startup [35]. The vendor's FAQ adds "Your production environment will never stop processing messages even if you exceed your license limits" [32]. The source agrees. This is our reading of the public source at tag 10.2.10 (commit `7df39b7`), not an observed run [64]. `EndpointConfiguration.cs` line 58 enables the `LicenseReminder` feature on every endpoint. At start, `LicenseManager.InitializeLicense` reads the licence once and logs by status, a warning for an expiring licence and one error for an expired one, for example "License expired. Contact us to renew your license" for an expired subscription (`LicenseManager.cs` lines 64 to 66). It opens a browser only for an expired trial licence, and only when a debugger is attached in an interactive session, and otherwise logs the trial page's address as a warning (lines 28 to 31 and 102 to 107). The feature then distinguishes two cases on an expired licence.
+
+- **Always, with or without a debugger.** It registers `AuditInvalidLicenseBehavior` in the audit pipeline, which sets the header `$.diagnostics.license.expired` (`Headers.HasLicenseExpired`, `Headers.cs` line 198) to `true` on every message the endpoint audits. Nothing is logged per message.
+- **Only when a debugger is attached.** It also registers `LogErrorOnInvalidLicenseBehavior`, which logs the error "Your license has expired" on every incoming message, and `AuditInvalidLicenseBehavior` logs the same error after each audit.
+
+A failure anywhere in the check is caught, logged as fatal and does not stop startup, with the comment `//we only log here to prevent licensing issue to abort startup and cause production outages`. So without a debugger an expired licence produces one error at start and an audit header, and no error per message.
+
+`src/NServiceBus.Core/Licensing/LicenseReminder.cs`, tag 10.2.10, lines 26 to 41:
 
 ```csharp
-context.Pipeline.Register("LicenseReminder", new AuditInvalidLicenseBehavior(), "Audits that the message was processed by an endpoint with an expired license");
-if (Debugger.IsAttached)
-{
-    context.Pipeline.Register("LogErrorOnInvalidLicense", new LogErrorOnInvalidLicenseBehavior(), "Logs an error when running in debug mode with an expired license");
-}
+            if (!result.HasLicenseExpired())
+            {
+                return;
+            }
+
+            context.Pipeline.Register("LicenseReminder", new AuditInvalidLicenseBehavior(), "Audits that the message was processed by an endpoint with an expired license");
+
+            if (Debugger.IsAttached)
+            {
+                context.Pipeline.Register("LogErrorOnInvalidLicense", new LogErrorOnInvalidLicenseBehavior(), "Logs an error when running in debug mode with an expired license");
+            }
+        }
+        catch (Exception ex)
+        {
+            //we only log here to prevent licensing issue to abort startup and cause production outages
+            Logger.Fatal("Failed to initialize the license", ex);
+```
+
+`src/NServiceBus.Core/Licensing/AuditInvalidLicenseBehavior.cs`, tag 10.2.10, lines 13 to 23:
+
+```csharp
+    public async Task Invoke(IAuditContext context, Func<IAuditContext, Task> next)
+    {
+        context.AuditMetadata[Headers.HasLicenseExpired] = "true";
+
+        await next(context).ConfigureAwait(false);
+
+        if (Debugger.IsAttached)
+        {
+            Log.Error("Your license has expired");
+        }
+    }
+```
+
+`src/NServiceBus.Core/Licensing/LogErrorOnInvalidLicenseBehavior.cs`, tag 10.2.10, lines 12 to 17:
+
+```csharp
+    public Task Invoke(IIncomingPhysicalMessageContext context, Func<IIncomingPhysicalMessageContext, Task> next)
+    {
+        Log.Error("Your license has expired");
+
+        return next(context);
+    }
 ```
 
 ServicePulse, by contrast, disables all features except licence renewal when its licence is expired or missing [54].
@@ -345,7 +390,7 @@ Numbers refer to section 6 of [60]. A dash means not found.
 ## 11. What we could not verify
 
 - MassTransit 9.x source and whether licensees may read it (the repository is not public, see section 14), and how 9.x behaves at start without a key
-- MassTransit's current prices, and a second reading of the vendor's end date and discount terms, since the vendor's site refused our session on 2026-12-07
+- MassTransit's current prices, and a second reading of the vendor's end date and discount terms. The vendor's site refused our session on 2026-12-07, the Internet Archive did not answer, and the repository's documentation history and the 8.5.12 and 9.3.0 packages hold neither fact (section 14)
 - the 8.x documentation as distinct from the 9.x site, beyond the copy in the repository up to `v8.5.8`
 - GitHub Security Advisories for both repositories through GitHub's API, and the GitHub Discussions of MassTransit, unreachable from our session
 - the NServiceBus production licence agreement and the Community tier's licence terms
@@ -378,7 +423,7 @@ We cloned the repositories read-only, checked out the tags named in [61] to [68]
 | MassTransit 8.x is Apache-2.0 | confirmed | `LICENSE` identical at `v8.0.0`, `v8.5.12` and `develop`, `<license type="expression">Apache-2.0</license>` in the 8.5.12 nuspec [61], [24] |
 | 9.x licence | confirmed | 9.3.0 nuspec has only `<licenseUrl>https://massient.com/license</licenseUrl>`, no licence file in the package, README says "a commercial product that must be licensed" [24], [69] |
 | 9.x source public or source-available | refuted for the public, open for licensees | no 9.x branch, tag or licence file in `MassTransit/MassTransit`, `Massient/MassTransit` not clonable anonymously, its 9.3.0 commit absent from the public repository [61] |
-| 8.x support ends 2026-12-31, 100% discount under USD 1 million | still open, not re-read | vendor site 403. Repository announcement gives only "at least the end of 2026" [4], [5] |
+| 8.x support ends 2026-12-31, 100% discount under USD 1 million | settled for this pass as not verifiable from our environment, both stated as read in the first pass only | vendor sites 403 and not retried, Internet Archive reset and HTTP 429 [71]. The announcement at `e8ecd6de9` (last changed `83b8a77d4`, 2025-11-03) gives "at least the end of 2026" and "After 2026", and defers discounts to the FAQ, and no other documentation page in that snapshot names a date or a discount [70]. The 8.5.12 and 9.3.0 READMEs and nuspecs name neither [69] |
 | no 8.x release after 8.5.12 | confirmed | NuGet versions to 2026-12-07 [24] |
 | top author's share and bus factor | confirmed and extended | 92% of 12-month and 77% of 36-month commits on 8.x by one maintainer, one NuGet owner [61], [25] |
 | forks provide no own maintenance | confirmed | OpenTransit adds documentation only and merges upstream, PublicTransit renames packages and stopped 2025-07-31, neither has its own tag [62], [63] |
@@ -393,6 +438,7 @@ We cloned the repositories read-only, checked out the tags named in [61] to [68]
 | 8.5.12 targets .NET 10 | confirmed | `netstandard2.0;net8.0;net9.0;net10.0` plus `net472` in `MassTransit.csproj`, nuspec groups [61], [24] |
 | NServiceBus `LICENSE.md` | confirmed | text at `master` [64] |
 | NServiceBus enforces nothing at run time without a licence | confirmed in code | `LicenseReminder.cs`, `LicenseManager.cs` at 10.2.10 and `master` [64] |
+| NServiceBus logs an error per message on an expired licence | settled, only with a debugger attached | without a debugger, one error at start and the audit header `$.diagnostics.license.expired`. With a debugger, also an error per incoming message and after each audit. `LicenseReminder.cs` lines 26 to 36, `AuditInvalidLicenseBehavior.cs` lines 15 to 22, `LogErrorOnInvalidLicenseBehavior.cs` line 14, `EndpointConfiguration.cs` line 58, `Headers.cs` line 198 at tag 10.2.10, a reading of public source, re-read 2026-12-07 (section 1.2) [64] |
 | production and Community licence terms | still open | `/LicenseAgreement` redirects to the non-production agreement, other paths 404 [34] |
 | NServiceBus authors | confirmed and extended | 25 people in 12 months, 41 in 36, top person 49% and 42% [64] |
 | package signing | confirmed | signing step in `release.yml` [64] |
@@ -476,3 +522,5 @@ We cloned the repositories read-only, checked out the tags named in [61] to [68]
 67. NServiceBus.AmazonSQS repository, clone of https://github.com/Particular/NServiceBus.AmazonSQS at tag 9.1.1, commit `088892f`, `src/NServiceBus.Transport.SQS/`, read 2026-12-07.
 68. RabbitMQ Delayed Message Plugin repository, clone of https://github.com/rabbitmq/rabbitmq-delayed-message-exchange at `068b3fa` (2026-09-24), `README.md`, read 2026-12-07.
 69. Contents of the NuGet packages `masstransit` 8.5.12 and 9.3.0, `masstransit.rabbitmq` 8.5.12 and 9.3.0 and `masstransit.entityframeworkcore` 9.3.0, their `NuGet.README.md`, file listings, metadata names and user strings of the `net10.0` assemblies, downloaded from https://api.nuget.org/v3-flatcontainer/ and read without executing, 2026-12-07.
+70. MassTransit documentation in the history of https://github.com/MassTransit/MassTransit, `doc/content` at commit `e8ecd6de956a1ee47d00eaa4024ee3b5512c10ae` (2026-03-12), the parent of `87b5dc0c0` ("Removed old documentation", 2026-04-07), all 106 Markdown files searched for an end date, end of support, discount, revenue and non-profit terms, and `doc/content/1.introduction/v9-announcement.md`, last changed by `83b8a77d4` (2025-11-03), read 2026-12-07.
+71. Internet Archive, CDX index `https://web.archive.org/cdx/search/cdx` and availability API `https://archive.org/wayback/available` for the vendor's site, requested 2026-12-07. The first connection was reset and the second returned HTTP 429, so no capture was read.
