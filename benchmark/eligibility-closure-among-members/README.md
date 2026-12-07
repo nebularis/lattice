@@ -2,7 +2,7 @@
 
 # Closure among a scheme's members
 
-A benchmark under [ADR-A124](../../docs/architecture/decisions/ADR-A124-benchmark-root.md). It writes the closure among a scheme's members on dotNetRDF with a generated update, run when a scheme version is published, holds the closure to its law and decides an eligibility condition from it. It supports option (d) of the question ECC-Q18, where the closure among members lives, and the finding behind its use of `MINUS` is TSD-146 in the triple-stores domain.
+A benchmark under [ADR-A124](../../docs/architecture/decisions/ADR-A124-benchmark-root.md). It writes the closure among a scheme's members on dotNetRDF, Oxigraph and Jena ARQ with a generated update, run when a scheme version is published, holds the closure to its law and decides an eligibility condition from it. It supports option (d) of the question ECC-Q18, where the closure among members lives, and the finding behind its use of `MINUS` is TSD-146 in the triple-stores domain.
 
 ## What it measures
 
@@ -16,7 +16,7 @@ Four `ASK` queries state the law: reflexive, closed under a step among members, 
 
 ## Pass criterion
 
-For every scheme and its second version:
+On each engine, for every scheme and its second version:
 - the closure equals the walk among members, computed apart
 - no law is broken and no staging graph remains
 - every member's decision is the reference's
@@ -27,13 +27,13 @@ On the hand schemes, each law's `ASK` must also catch a pair taken out or put in
 ## Run it
 
 ```bash
-mise run check:eligibility-closure-among-members                       # the hand schemes and the 9,000-member tree, about 2 minutes
+mise run check:eligibility-closure-among-members                       # the hand schemes and the 9,000-member tree on three engines, about 6 minutes
 ECC_CLOSURE_QUICK=1 mise run check:eligibility-closure-among-members   # a tree of 900 members
 ```
 
-It is never a dependency of `check`. The task builds dotNetRDF's SPARQL testkit ([ADR-A157](../../docs/architecture/decisions/ADR-A157-dotnetrdf-conformance-engine.md)) and runs the check's own tests first. The timings go to `report.md` and `report.json` here, which are generated and git-ignored. The report's first line carries the date and the versions of Python, rdflib, dotNetRDF and the .NET runtime.
+It is never a dependency of `check`. The task builds the dotNetRDF and Jena testkits ([ADR-A157](../../docs/architecture/decisions/ADR-A157-dotnetrdf-conformance-engine.md), [ADR-A125](../../docs/architecture/decisions/ADR-A125-test-support-tooling.md)) and runs the check's own tests first, on every engine. rdflib is left out. The timings go to `report.md` and `report.json` here, which are generated and git-ignored. The report's first line carries the date and the versions of Python, rdflib, dotNetRDF, the .NET runtime, pyoxigraph and Jena ARQ.
 
-The kit copies the dataset at each update, so a publish time includes one copy a round, and a store that updates in place pays less. The relation `ex:withinAmongMembers` is a stand-in until ECC-Q18 names it.
+dotNetRDF's kit copies the dataset at each update, so its publish time includes one copy a round. The relation `ex:withinAmongMembers` is a stand-in until ECC-Q18 names it.
 
 | File | Role |
 |---|---|

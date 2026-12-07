@@ -3,7 +3,7 @@
 # An Eligibility conformance corpus another implementation runs as data - Status
 
 **Unit ID:** `eligibility-conformance`
-**Status:** building 2026-12-07
+**Status:** built 2026-12-07
 **Last updated:** 2026-12-06
 **Plan:** [eligibility-conformance.md](../plans/eligibility-conformance.md)
 **Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
@@ -12,7 +12,7 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** the maintainer's review of ECC-1d, ECC-1e and ECC-1f, and of ECC-1g, ECC-1h and ECC-1i, and the maintainer's answers to ECC-Q17, where we now lean to the closure among members, and ECC-Q18, where that closure lives. How the store SPI sends a query stays open in PDD-27. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison.
+**Next action:** the maintainer's review of ECC-1d, ECC-1e and ECC-1f, and of ECC-1g to ECC-1j, and the maintainer's answers to ECC-Q17, where we now lean to the closure among members, and ECC-Q18, where that closure lives. How the store SPI sends a query stays open in PDD-27. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison.
 
 ## Slices
 
@@ -28,7 +28,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1g | the two forms ECC-Q17 keeps, an unrolled walk among members and Surface's closure, measured against the `NOT IN` list on four engines | built 2026-12-06, building 2026-12-06 |  |
 | ECC-1h | ECC-Q18's option (d) on dotNetRDF, the closure among a scheme's members written by a generated update when a version is published, checked by its law and read by the decision | built 2026-12-07, building 2026-12-07 |  |
 | ECC-1i | the scripts behind ECC-1e to ECC-1h and the upstream reproductions kept as spikes, and ECC-1h's proof as a benchmark | built 2026-12-07, building 2026-12-07 |  |
-| ECC-1j | ECC-1h's benchmark run on Oxigraph and Jena as well as dotNetRDF | building 2026-12-07 |  |
+| ECC-1j | ECC-1h's benchmark run on Oxigraph and Jena as well as dotNetRDF | built 2026-12-07, building 2026-12-07 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -72,3 +72,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-07: ECC-1h committed and the branch pushed. The maintainer asked that the measuring scripts and the upstream reproductions be kept in the repository as spikes, and ECC-1h's proof as a benchmark, which is ECC-1i. ECC-1i marked building.
 - 2026-12-07: ECC-1i built. The scripts behind ECC-1e to ECC-1h are in `spikes/eligibility-walk-forms/`, the reproductions and patches behind TSD-143 to TSD-146 in `spikes/upstream-engine-faults/`, and ECC-1h's proof runs on demand as `mise run check:eligibility-closure-among-members`, which passed in 106 s.
 - 2026-12-07: ECC-1j marked building at the maintainer's word, the closure benchmark on Oxigraph and Jena as well as dotNetRDF, with rdflib left out.
+- 2026-12-07: ECC-1j built. The closure benchmark runs on dotNetRDF, Oxigraph and Jena ARQ and every scheme is right on each, in 349 s. Publishing the 9,000-member tree took about 0.4 s on Oxigraph, 10 s on dotNetRDF and 27 s on Jena. BL-32 holds a monthly run of the benchmarks on each engine's latest release.

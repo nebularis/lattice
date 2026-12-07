@@ -259,6 +259,8 @@ Our first leaning was (b), since it keeps one mechanism for a derived closure. I
 
 Each law's `ASK` caught a pair taken out or put in for it. Writing the rounds into a staging graph and then `MOVE` into the version's graph gave the same closure and left no staging graph, so a reader sees no closure or all of it, given TSD-135's isolation of one SPARQL request from another. The step written with `FILTER NOT EXISTS` instead of `MINUS` did not answer in 300 s, quadratic in the solutions on dotNetRDF (TSD-146), so the write path and its checks use `MINUS`, which gives the same pairs here since the exclusion's variables are both bound. The publish time includes a copy of the dataset by the test kit at each update, so a store that updates in place pays less. The proof now runs on demand as `mise run check:eligibility-closure-among-members` ([benchmark](../../../benchmark/eligibility-closure-among-members/README.md)).
 
+**Measured 2026-12-07, ECC-1j.** The same benchmark on pyoxigraph 0.5.13 and Jena ARQ 5.1.0, both in memory, gave the same closure, laws and decisions as on dotNetRDF for every scheme and version. Publishing the 9,000-member tree took 0.39 to 0.53 s on Oxigraph and 26.8 to 27.6 s on Jena, against 9.0 to 10.9 s on dotNetRDF in the same run, and a decision 0.09 to 0.11 s and 0.67 to 0.73 s. Jena's publish time was not broken down between the kit's transport and the `MINUS` step.
+
 **ECC-Q13. Whether a condition with exclusions only and no scheme contract is well formed.** The plan module refuses it, the reference evaluator admits every candidate not excluded, and the README describes the refusal only for hierarchical conditions.
 
 | Option | Consequences |

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # NB: This module has been produced using GenAI
 
-"""The closure among a scheme's members, written by a generated update when a scheme version is published, on dotNetRDF (ADR-A124, ECC-Q18's option (d), TSD-146).
+"""The closure among a scheme's members, written by a generated update when a scheme version is published, on dotNetRDF, Oxigraph and Jena ARQ (ADR-A124, ECC-Q18's option (d), TSD-146).
 
 Each scheme version's statements sit in a graph of the version. Publishing writes the closure among its members, `?m ex:withinAmongMembers ?a` where `?a` is `?m`
 or is reached from it by `skos:broader` steps through members only (L9), into a staging graph, by two updates in Core SPARQL 1.1. The first writes each member to
@@ -171,13 +171,11 @@ def tree_schemes(sizes=FULL_TREE, seed: int = 7) -> list:
 
 # ---- the engine ------------------------------------------------------------------------------------------------------------------
 
-class DotNetEngine:
-    """dotNetRDF through the SPARQL testkit (ADR-A157). The kit copies the dataset at each update, so a publish time includes those copies."""
-    name = "dotnetrdf"
+class KitEngine:
+    """An engine reached through a SPARQL testkit that speaks rdflib terms, dotNetRDF (ADR-A157) or Jena ARQ (ADR-A125)."""
 
     def __init__(self) -> None:
-        from lattice_testing_dotnetrdf import DotNetRdfStore
-        self.store = DotNetRdfStore()
+        self.store = self.store_class()
 
     def close(self) -> None:
         self.store.close()
@@ -195,9 +193,89 @@ class DotNetEngine:
         return self.store.ask(text)
 
 
-def engine_versions() -> dict:
-    import lattice_testing_dotnetrdf as kit
-    return {"dotNetRDF": kit.VERSION, ".NET runtime": kit.runtime_version()}
+class DotNetEngine(KitEngine):
+    """The kit copies the dataset at each update, so a publish time on dotNetRDF includes those copies."""
+    name = "dotnetrdf"
+
+    @property
+    def store_class(self):
+        from lattice_testing_dotnetrdf import DotNetRdfStore
+        return DotNetRdfStore
+
+    @staticmethod
+    def available() -> bool:
+        import lattice_testing_dotnetrdf as kit
+        return kit.available()
+
+    @staticmethod
+    def versions() -> dict:
+        import lattice_testing_dotnetrdf as kit
+        return {"dotNetRDF": kit.VERSION, ".NET runtime": kit.runtime_version()}
+
+
+class JenaEngine(KitEngine):
+    name = "jena"
+
+    @property
+    def store_class(self):
+        from lattice_testing_jena import JenaStore
+        return JenaStore
+
+    @staticmethod
+    def available() -> bool:
+        import lattice_testing_jena as kit
+        return kit.available()
+
+    @staticmethod
+    def versions() -> dict:
+        """The Jena ARQ the kit's jar was built with, read from the jar the JVM runs."""
+        import zipfile
+        import lattice_testing_jena as kit
+        with zipfile.ZipFile(kit.jar()) as z:
+            text = z.read("META-INF/maven/org.apache.jena/jena-arq/pom.properties").decode()
+        return {"Jena ARQ": next(line.split("=", 1)[1] for line in text.splitlines() if line.startswith("version="))}
+
+
+class OxigraphEngine:
+    """pyoxigraph in memory, with rdflib terms in and out so the checks compare one kind of term."""
+    name = "oxigraph"
+
+    def __init__(self) -> None:
+        import pyoxigraph as ox
+        self.ox = ox
+        self.store = ox.Store()
+
+    def close(self) -> None:
+        pass
+
+    def load(self, quads) -> None:
+        text = "".join(" ".join(term.n3() for term in quad) + " .\n" for quad in quads)
+        self.store.load(input=text.encode("utf-8"), format=self.ox.RdfFormat.N_QUADS)
+
+    def update(self, text: str) -> None:
+        self.store.update(text)
+
+    def select(self, text: str) -> list:
+        from sparql_probes.engines import _from_ox
+        solutions = self.store.query(text)
+        names = [v.value for v in solutions.variables]
+        return [{n: _from_ox(solution[n]) for n in names if solution[n] is not None} for solution in solutions]
+
+    def ask(self, text: str) -> bool:
+        return bool(self.store.query(text))
+
+    @staticmethod
+    def available() -> bool:
+        return True
+
+    @staticmethod
+    def versions() -> dict:
+        import pyoxigraph
+        return {"pyoxigraph": pyoxigraph.__version__}
+
+
+ENGINES = (DotNetEngine, OxigraphEngine, JenaEngine)
+"""rdflib is left out, as the maintainer asked. Its walk over a 9,000-member scheme is the slowest by far (ECC-1g)."""
 
 
 # ---- the write path, the law and the decision ------------------------------------------------------------------------------------
@@ -314,7 +392,7 @@ def check_version(engine, scheme: Scheme, version: int, repeats: int) -> dict:
     wrong = wrong_decisions(result, scheme.decisions())
     if wrong:
         raise WrongResult(f"{where}: {len(wrong)} wrong decisions, first {wrong[:3]}")
-    return {"scheme": scheme.name, "version": version, "members": len(scheme.members), "rounds": rounds,
+    return {"engine": engine.name, "scheme": scheme.name, "version": version, "members": len(scheme.members), "rounds": rounds,
             "publish_s": seconds, "closure_triples": len(want), "decide_s": statistics.median(times)}
 
 
@@ -369,32 +447,33 @@ def check_scheme(engine_class, scheme: Scheme, repeats: int = 1) -> list:
 def environment() -> dict:
     import rdflib
     return {"date": time.strftime("%Y-%m-%d"), "python": platform.python_version(), "machine": platform.machine(), "system": platform.system(),
-            "rdflib": rdflib.__version__, **engine_versions()}
+            "rdflib": rdflib.__version__, **{k: v for e in ENGINES for k, v in e.versions().items()}}
 
 
 def write_report(rows: list, directory: Path = HERE) -> None:
     env = environment()
     (directory / "report.json").write_text(json.dumps({"environment": env, "rows": rows}, indent=2), encoding="utf-8", newline="\n")
     lines = [", ".join(f"{k} {v}" for k, v in env.items()), "",
-             "| Scheme | Version | Members | Rounds | Publish (s) | Closure triples | Decision (s) |", "|---|---|---|---|---|---|---|"]
-    lines += [f"| {r['scheme']} | {r['version']} | {r['members']:,} | {r['rounds']} | {r['publish_s']:.3f} | {r['closure_triples']:,} | {r['decide_s']:.3f} |"
+             "| Engine | Scheme | Version | Members | Rounds | Publish (s) | Closure triples | Decision (s) |", "|---|---|---|---|---|---|---|---|"]
+    lines += [f"| {r['engine']} | {r['scheme']} | {r['version']} | {r['members']:,} | {r['rounds']} | {r['publish_s']:.3f} | {r['closure_triples']:,} | {r['decide_s']:.3f} |"
               for r in rows]
     (directory / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> int:
-    import lattice_testing_dotnetrdf as kit
-    if not kit.available():
-        print("dotNetRDF's SPARQL testkit is not built, run mise run bootstrap:testing-dotnetrdf", file=sys.stderr)
+    missing = [e.name for e in ENGINES if not e.available()]
+    if missing:
+        print(f"no kit for {missing}, run mise run bootstrap:testing-dotnetrdf and bootstrap:testing-jena", file=sys.stderr)
         return 2
     quick = os.environ.get("ECC_CLOSURE_QUICK") == "1"
     rows = []
     try:
-        for scheme in hand_schemes() + tree_schemes(QUICK_TREE if quick else FULL_TREE):
-            rows += check_scheme(DotNetEngine, scheme, repeats=3 if scheme.timed else 1)
-            print(f"{scheme.name}: right", flush=True)
+        for engine in ENGINES:
+            for scheme in hand_schemes() + tree_schemes(QUICK_TREE if quick else FULL_TREE):
+                rows += check_scheme(engine, scheme, repeats=3 if scheme.timed else 1)
+                print(f"{engine.name} {scheme.name}: right", flush=True)
     except WrongResult as error:
-        print(f"WRONG RESULT: {error}", file=sys.stderr)
+        print(f"WRONG RESULT on {engine.name}: {error}", file=sys.stderr)
         return 1
     write_report(rows)
     print((HERE / "report.md").read_text(encoding="utf-8"))

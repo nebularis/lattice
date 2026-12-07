@@ -9,8 +9,7 @@ import pytest
 
 import check
 
-kit = pytest.importorskip("lattice_testing_dotnetrdf")
-needs_kit = pytest.mark.skipif(not kit.available(), reason="dotNetRDF's SPARQL testkit is not built")
+ENGINES = [pytest.param(e, id=e.name, marks=pytest.mark.skipif(not e.available(), reason=f"no {e.name} kit")) for e in check.ENGINES]
 HAND = {s.name: s for s in check.hand_schemes()}
 
 
@@ -21,22 +20,22 @@ def test_bench_t1_the_reference_walk_stays_among_members():
     assert HAND["b_cycle_R"].closure() >= {(check.EX.r2, check.EX.r), (check.EX.k, check.EX.r)}
 
 
-@needs_kit
+@pytest.mark.parametrize("engine", ENGINES)
 @pytest.mark.parametrize("name", sorted(HAND))
-def test_bench_t2_every_hand_scheme_and_its_second_version_is_right(name):
-    rows = check.check_scheme(check.DotNetEngine, HAND[name])
+def test_bench_t2_every_hand_scheme_and_its_second_version_is_right(engine, name):
+    rows = check.check_scheme(engine, HAND[name])
     assert [r["version"] for r in rows] == [1, 2]
 
 
-@needs_kit
-def test_bench_t3_a_small_tree_is_right():
+@pytest.mark.parametrize("engine", ENGINES)
+def test_bench_t3_a_small_tree_is_right(engine):
     for scheme in check.tree_schemes(check.QUICK_TREE):
-        check.check_scheme(check.DotNetEngine, scheme)
+        check.check_scheme(engine, scheme)
 
 
-@needs_kit
-def test_bench_t4_a_write_path_that_stops_after_one_round_fails_the_check():
-    class OneRound(check.DotNetEngine):
+@pytest.mark.parametrize("engine", ENGINES)
+def test_bench_t4_a_write_path_that_stops_after_one_round_fails_the_check(engine):
+    class OneRound(engine):
         steps = 0
 
         def update(self, text):
@@ -50,9 +49,9 @@ def test_bench_t4_a_write_path_that_stops_after_one_round_fails_the_check():
         check.check_scheme(OneRound, HAND["d_members_only"])
 
 
-@needs_kit
-def test_bench_t5_a_publish_that_leaves_the_staging_graph_fails_the_check():
-    class NoMove(check.DotNetEngine):
+@pytest.mark.parametrize("engine", ENGINES)
+def test_bench_t5_a_publish_that_leaves_the_staging_graph_fails_the_check(engine):
+    class NoMove(engine):
         def update(self, text):
             if not text.startswith("MOVE"):
                 super().update(text)
@@ -61,9 +60,9 @@ def test_bench_t5_a_publish_that_leaves_the_staging_graph_fails_the_check():
         check.check_scheme(NoMove, HAND["a_stray_link"])
 
 
-@needs_kit
-def test_bench_t6_a_law_that_never_reports_fails_the_probe(monkeypatch):
+@pytest.mark.parametrize("engine", ENGINES)
+def test_bench_t6_a_law_that_never_reports_fails_the_probe(engine, monkeypatch):
     real = check.laws
     monkeypatch.setattr(check, "laws", lambda g, s: {k: "ASK { ?s <urn:nothing> ?o }" for k in real(g, s)})
     with pytest.raises(check.WrongResult, match="missed"):
-        check.check_scheme(check.DotNetEngine, HAND["d_members_only"])
+        check.check_scheme(engine, HAND["d_members_only"])
