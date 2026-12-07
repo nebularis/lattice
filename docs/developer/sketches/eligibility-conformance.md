@@ -249,6 +249,16 @@ Our leaning is now (c), the closure among members, for a walk above 100 exceptio
 
 Our first leaning was (b), since it keeps one mechanism for a derived closure. It makes Eligibility, a layer in the substrate's order, depend for its decisions on Surface, which sits outside that order and is imported by nothing in the substrate (ADR-A01, ADR-A16), so a second implementation of Eligibility would need Surface's generator to conform. Our leaning is now (d), the closure defined where schemes are, with Surface reading it rather than deriving its own. A conformance case then carries the scheme and the runner derives the closure, so a case stays data another implementation reads.
 
+**Measured 2026-12-07, ECC-1h.** Option (d)'s write path on dotNetRDF 3.5.2, the engine the .NET implementation reads with. Each scheme version's statements sit in a graph of the version, and its closure is written into a graph of its own by two generated updates in Core SPARQL 1.1. The first writes each member to itself, and the second adds one step up among members, `MINUS` the pairs already written, repeated until a round adds nothing. Four `ASK` queries state the law, one for each of reflexive, closed under a step among members, members only, and grounded, each pair beyond a member itself reached by a step from a pair already held. The closure was compared with a walk among members computed apart, and the decision read it.
+
+| Scheme | Rounds | Publish | Closure | Decision |
+|---|---|---|---|---|
+| eleven small schemes, cycles and stray links among them, two versions each | 2 to 5 | under 0.07 s | equal to the walk, laws held | right for every member |
+| 9,000 members, seven deep, eight variants with stray links and cycles through non-members | 8 | 8.2 to 9.2 s | 63,413 triples, equal | right, 0.44 to 0.56 s |
+| the same, version 2, a member removed and a link moved | 8 | 8.2 to 8.9 s | 57,023 triples, equal | right, and version 1's closure and decisions unchanged |
+
+Each law's `ASK` caught a pair taken out or put in for it. Writing the rounds into a staging graph and then `MOVE` into the version's graph gave the same closure and left no staging graph, so a reader sees no closure or all of it, given TSD-135's isolation of one SPARQL request from another. The step written with `FILTER NOT EXISTS` instead of `MINUS` did not answer in 300 s, quadratic in the solutions on dotNetRDF (TSD-146), so the write path and its checks use `MINUS`, which gives the same pairs here since the exclusion's variables are both bound. The publish time includes a copy of the dataset by the test kit at each update, so a store that updates in place pays less.
+
 **ECC-Q13. Whether a condition with exclusions only and no scheme contract is well formed.** The plan module refuses it, the reference evaluator admits every candidate not excluded, and the README describes the refusal only for hierarchical conditions.
 
 | Option | Consequences |
