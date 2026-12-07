@@ -3,8 +3,8 @@
 # An Eligibility conformance corpus another implementation runs as data - Status
 
 **Unit ID:** `eligibility-conformance`
-**Status:** built 2026-12-07
-**Last updated:** 2026-12-06
+**Status:** building 2026-12-07
+**Last updated:** 2026-12-07
 **Plan:** [eligibility-conformance.md](../plans/eligibility-conformance.md)
 **Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
 
@@ -29,6 +29,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1h | ECC-Q18's option (d) on dotNetRDF, the closure among a scheme's members written by a generated update when a version is published, checked by its law and read by the decision | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
 | ECC-1i | the scripts behind ECC-1e to ECC-1h and the upstream reproductions kept as spikes, and ECC-1h's proof as a benchmark | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
 | ECC-1j | ECC-1h's benchmark run on Oxigraph and Jena as well as dotNetRDF | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
+| ECC-1k | ECC-Q17 and ECC-Q18 put again around a graph of the links among a scheme's members, read by a path, with its measurement on three engines and the interval form's kept as a spike | building 2026-12-07 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -74,3 +75,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-07: ECC-1j marked building at the maintainer's word, the closure benchmark on Oxigraph and Jena as well as dotNetRDF, with rdflib left out.
 - 2026-12-07: ECC-1j built. The closure benchmark runs on dotNetRDF, Oxigraph and Jena ARQ and every scheme is right on each, in 349 s. Publishing the 9,000-member tree took about 0.4 s on Oxigraph, 10 s on dotNetRDF and 27 s on Jena. BL-32 holds a monthly run of the benchmarks on each engine's latest release.
 - 2026-12-07: the maintainer approved ECC-1d to ECC-1j as they are, so they are verified.
+- 2026-12-07: the maintainer asked whether any form gives the walk among members without the closure's triples, about seven for each member of the measured tree. A graph holding only the links among members, read by a path, was right on Oxigraph, Jena and dotNetRDF at one triple a link, and the maintainer asked that ECC-Q17 and ECC-Q18 be put again around it. ECC-1k marked building.
