@@ -3,7 +3,7 @@
 # An Eligibility conformance corpus another implementation runs as data - Status
 
 **Unit ID:** `eligibility-conformance`
-**Status:** built 2026-12-06
+**Status:** building 2026-12-07
 **Last updated:** 2026-12-06
 **Plan:** [eligibility-conformance.md](../plans/eligibility-conformance.md)
 **Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
@@ -26,6 +26,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1e | the places where the plan module, the reference evaluator and the compiled SPARQL disagree, verified, put to the maintainer, and each decided one a case and a fix | built 2026-12-06, building 2026-12-06 |  |
 | ECC-1f | the cost of long exception lists on four engines, and how the store SPI sends a query | built 2026-12-06, building 2026-12-06 |  |
 | ECC-1g | the two forms ECC-Q17 keeps, an unrolled walk among members and Surface's closure, measured against the `NOT IN` list on four engines | built 2026-12-06, building 2026-12-06 |  |
+| ECC-1h | ECC-Q18's option (d) on dotNetRDF, the closure among a scheme's members written by a generated update when a version is published, checked by its law and read by the decision | building 2026-12-07 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -64,3 +65,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-06: ECC-1g marked building at the maintainer's word.
 - 2026-12-06: ECC-1g built. The closure among members was right on every engine, and its time did not move with the exceptions, faster than the list on rdflib and Jena from about 1,200. The unrolled walk was slower than the closure where it was right, did not answer on dotNetRDF, and was wrong on rdflib, which drops an `OPTIONAL` match of a sub-select filtered on an outer variable (TSD-143). ECC-Q18 asks where the closure lives, and TD-276 records that Surface's rule form of a closure ignores its scope.
 - 2026-12-06: at the maintainer's word, the engine faults behind ECC-1g's failed runs are reported. rdflib drops an `OPTIONAL` match of a sub-select filtered on an outer variable (TSD-143) and orders a basic graph pattern by the bindings it starts with, so tests on a chain's nodes run as a cross product (TSD-144). dotNetRDF orders a `UNION`'s right branch without joins (TSD-145). The rdflib patches were tested on 7.6.0, and the dotNetRDF one was read from the source and not built.
+- 2026-12-07: the maintainer leans to ECC-Q18's option (d) and asked for proof that its derived relation and write path work on dotNetRDF, which is ECC-1h. ECC-1h marked building.
