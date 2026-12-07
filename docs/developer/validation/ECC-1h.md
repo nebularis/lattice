@@ -23,7 +23,7 @@ ECC-Q18's option (d) holds on dotNetRDF 3.5.2. A generated write path in Core SP
 
 ## One command
 
-None. The proof runs from scripts kept out of the repository, as ECC-1e's to ECC-1g's did, and its numbers are in the sketch under ECC-Q18.
+None. The proof runs from scripts kept out of the repository, as ECC-1e's to ECC-1g's did, and its numbers are in the sketch under ECC-Q18. Since ECC-1i it runs as `mise run check:eligibility-closure-among-members`, and the scripts are in `spikes/eligibility-walk-forms/`.
 
 ## Artefacts to inspect
 

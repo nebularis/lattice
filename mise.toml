@@ -401,6 +401,13 @@ depends = ["bootstrap:testing-oxigraph"]
 description = "Measure the composite replace on rdflib and Oxigraph (ADR-A124, TD-42). Run on demand, not part of check. Fails on a wrong result, never on time. COMPOSITE_COST_MAX caps the size"
 run = ["python -m pytest benchmark/persistence-composite-cost -q -p no:cacheprovider", "python benchmark/persistence-composite-cost/check.py"]
 
+[tasks."check:eligibility-closure-among-members"]
+depends = ["bootstrap:testing-dotnetrdf"]
+description = "Write the closure among a scheme's members by a generated update when a scheme version is published, check its law, and decide from it, on dotNetRDF (ADR-A124, ECC-Q18 option (d), TSD-146). Run on demand, not part of check. Fails on a wrong result, never on time. ECC_CLOSURE_QUICK=1 runs a tree of 900 members in place of 9,000"
+tools = { dotnet = "10.0" }
+env = { DOTNET_CLI_TELEMETRY_OPTOUT = "1", DOTNET_NOLOGO = "1" }
+run = ["python -m pytest benchmark/eligibility-closure-among-members -q -p no:cacheprovider", "python benchmark/eligibility-closure-among-members/check.py"]
+
 [tasks."check:persistence-graph-naming-cost"]
 depends = ["bootstrap:testing-oxigraph"]
 description = "Measure a GRAPH ?g inside an OPTIONAL, and the generated named-graph replace with the query and caller graph naming, on rdflib and Oxigraph (ADR-A124, TSD-04, TSD-42, PDD-17). Run on demand, not part of check. Fails on a wrong result, never on time. GRAPH_NAMING_MAX caps the ballast in quads, GRAPH_NAMING_QUICK=1 runs the smallest sizes"

@@ -1330,6 +1330,8 @@ def test_a_grouped_query_over_no_rows_returns_no_row():
 
 ### rdflib-optional-filter-over-a-sub-select
 
+The two tests, the timing script `scale.py` and the patch folder are in [spikes/upstream-engine-faults](../../../spikes/upstream-engine-faults/README.md).
+
 **A FILTER inside OPTIONAL cannot see the outer solution when the OPTIONAL's group is a sub-select**
 
 rdflib, TSD-143, not filed.
@@ -1381,6 +1383,8 @@ def test_optional_filter_sees_the_outer_solution():
 ```
 
 ### rdflib-bgp-order-ignores-earlier-bindings
+
+The test, the timing script `dn_min.py` and the patch folder are in [spikes/upstream-engine-faults](../../../spikes/upstream-engine-faults/README.md).
 
 **A basic graph pattern is ordered by the terms bound before it starts, so tests on a chain's nodes run as a cross product**
 
@@ -1444,6 +1448,8 @@ def test_tests_on_a_chain_are_joined_along_it():
 ```
 
 ### dotnetrdf-union-right-branch-unordered
+
+`Repro.cs` and the timing script `dn_min.py` are in [spikes/upstream-engine-faults](../../../spikes/upstream-engine-faults/README.md).
 
 **The optimiser orders the right branch of a UNION without joining each triple pattern to the one before**
 

@@ -1,0 +1,49 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
+# Spike: forms of a hierarchical eligibility decision
+
+**Status:** a spike, not production. It defines no interface and changes no tool. Nothing in `tools/`, `benchmark/` or `platform/` imports it.
+
+## Question
+
+A hierarchical eligibility decision keeps a walk among a scheme's members, so a link that passes through a non-member must not count. These scripts compare the forms of that decision on four SPARQL engines, rdflib, Oxigraph, Jena ARQ and dotNetRDF, reached through `mork_compilers.engines.run_query` and the test-support package in `tools/testing/dotnetrdf/src`. The numbers and the reading of them are in `docs/developer/sketches/eligibility-conformance.md`, sections ECC-Q17 and ECC-Q18. They came from the Eligibility conformance slices ECC-1e to ECC-1h.
+
+## Scripts
+
+| Script | Slice | What it measures |
+|---|---|---|
+| `measure.py` | ECC-1e | Today's query against the `NOT IN` exception form, on the small cases and a scale tree. Holds its own `Case` and cases |
+| `fullcheck.py` | ECC-1e | Today's query against an oracle that walks the full graph, per engine. It separates an engine's path fault (TSD-104) from the scheme-law gap |
+| `measure_long.py` | ECC-1f | The same two forms with long exception lists on a larger tree. Holds the `Case` class, the small cases and the scale cases that the scripts below import |
+| `measure_forms.py` | ECC-1g | The `NOT IN` list against an unrolled walk among members (`decide_sub`, built on `reached_set`) and against a derived closure among members |
+| `prove_d.py` | ECC-1h | ECC-Q18 option (d) on dotNetRDF. A generated update writes the closure among members into a graph of the scheme version, four laws check it, the decision reads it, and a second version leaves the first unchanged |
+| `move_check.py` | ECC-1h | The staged publish. The rounds write a staging graph and one `MOVE` makes the closure, which must equal the reference and leave no staging |
+
+## How to run
+
+Run from the repository root, through mise. Each measurement takes one engine per run. A run that uses dotNetRDF goes through `mise exec dotnet@10.0`.
+
+```bash
+mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/measure_forms.py --engine oxigraph --out <dir>/oxigraph.json
+mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/measure_forms.py --engine dotnetrdf --out <dir>/dotnetrdf.json
+mise exec -- python spikes/eligibility-walk-forms/measure_forms.py --report <dir>
+```
+
+`measure.py` and `measure_long.py` take the same three forms of the command, with `<dir>` holding one `<engine>.json` per engine. Each uses a case name as its key, so give each script its own `<dir>`. The engines are `rdflib`, `oxigraph`, `jena` and `dotnetrdf`. `measure_forms.py` reads the environment variable `SKIP_UNROLLED_TIMED` to leave the unrolled form out of the timed cases.
+
+```bash
+mise exec -- python spikes/eligibility-walk-forms/fullcheck.py oxigraph
+mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/prove_d.py --out <dir>/ecc1h.json
+mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/move_check.py
+```
+
+The scale cases hold about 9,000 members and take minutes to hours, depending on the engine and the form. Run one at a time, since the timings are of a single process.
+
+## Where the proof runs now
+
+The proof of ECC-1h now runs as a check in `benchmark/eligibility-closure-among-members/`. This folder keeps the earlier script and the other measurements it was compared with.
+
+## Notes
+
+- The IRIs are under `example.org` and are left as they were. `measure.py` and `measure_long.py` use different namespaces, and the timings depend on them.
+- `notexists_scale.py` in `../upstream-engine-faults/` imports `prove_d.py` for its step and seed.
