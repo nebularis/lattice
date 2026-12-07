@@ -6,7 +6,7 @@
 
 ## Question
 
-A hierarchical eligibility decision keeps a walk among a scheme's members, so a link that passes through a non-member must not count. These scripts compare the forms of that decision on four SPARQL engines, rdflib, Oxigraph, Jena ARQ and dotNetRDF, reached through `mork_compilers.engines.run_query` and the test-support package in `tools/testing/dotnetrdf/src`. The numbers and the reading of them are in `docs/developer/sketches/eligibility-conformance.md`, sections ECC-Q17 and ECC-Q18. They came from the Eligibility conformance slices ECC-1e to ECC-1h.
+A hierarchical eligibility decision keeps a walk among a scheme's members, so a link that passes through a non-member must not count. These scripts compare the forms of that decision on four SPARQL engines, rdflib, Oxigraph, Jena ARQ and dotNetRDF, reached through `mork_compilers.engines.run_query` and the test-support package in `tools/testing/dotnetrdf/src`. The numbers and the reading of them are in `docs/developer/sketches/eligibility-conformance.md`, sections ECC-Q17 and ECC-Q18. They came from the Eligibility conformance slices ECC-1e to ECC-1h and ECC-1k.
 
 ## Scripts
 
@@ -18,6 +18,7 @@ A hierarchical eligibility decision keeps a walk among a scheme's members, so a 
 | `measure_forms.py` | ECC-1g | The `NOT IN` list against an unrolled walk among members (`decide_sub`, built on `reached_set`) and against a derived closure among members |
 | `prove_d.py` | ECC-1h | ECC-Q18 option (d) on dotNetRDF. A generated update writes the closure among members into a graph of the scheme version, four laws check it, the decision reads it, and a second version leaves the first unchanged |
 | `move_check.py` | ECC-1h | The staged publish. The rounds write a staging graph and one `MOVE` makes the closure, which must equal the reference and leave no staging |
+| `member_links.py` | ECC-1k | Two forms that keep the walk among members without storing its closure, on the benchmark's schemes and both versions of each, on Oxigraph, Jena ARQ and dotNetRDF. A graph of only the links among members, read by a path in three spellings, and interval labels read by a range filter. It imports the schemes and engines of `benchmark/eligibility-closure-among-members/check.py` |
 
 ## How to run
 
@@ -35,6 +36,7 @@ mise exec -- python spikes/eligibility-walk-forms/measure_forms.py --report <dir
 mise exec -- python spikes/eligibility-walk-forms/fullcheck.py oxigraph
 mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/prove_d.py --out <dir>/ecc1h.json
 mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/move_check.py
+mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/member_links.py
 ```
 
 The scale cases hold about 9,000 members and take minutes to hours, depending on the engine and the form. Run one at a time, since the timings are of a single process.
