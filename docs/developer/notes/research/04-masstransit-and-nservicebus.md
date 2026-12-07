@@ -4,7 +4,7 @@
 
 2026-12-07
 
-We read the licence texts, vendor pages, documentation, NuGet metadata and source of MassTransit and NServiceBus, and queried OSV and NVD, to give the maintainer a research base for LATTICE's .NET runtime components. MassTransit 8.x is Apache-2.0 and targets .NET 10, but its vendor ends support for it on 2026-12-31, and 9.x, current since 2026-01-06, is a commercial product whose source we could not reach and whose licence forbids redistribution apart from the licensee's own application, with a 100% discount that organisations under USD 1 million revenue may apply for. NServiceBus is published under the Reciprocal Public License 1.5 or a commercial licence, priced per logical endpoint in production, and free in production only inside a three-endpoint, 10,000-messages-a-day Community tier or for organisations with financials under USD 1 million. Neither framework nor its transports has a recorded advisory in OSV or NVD. Both create broker topology by convention from .NET type names and keep their outbox in tables of their own. NServiceBus now offers source-generated registration and an ahead-of-time compatible core, and MassTransit offers a declarative saga state machine whose graph can be exported. Measured against the companion note [60], neither speaks LATTICE's existing wire without adaptation.
+We read the licence texts, vendor pages, documentation, NuGet metadata and source of MassTransit and NServiceBus, and queried OSV and NVD, to give the maintainer a research base for LATTICE's .NET runtime components. MassTransit 8.x is Apache-2.0 and targets .NET 10, but its vendor ends support for it on 2026-12-31, and 9.x, current since 2026-01-06, is a commercial product whose source we could not reach and whose licence forbids redistribution apart from the licensee's own application, with a 100% discount that organisations under USD 1 million revenue may apply for. NServiceBus is published under the Reciprocal Public License 1.5 or a commercial licence, priced per logical endpoint in production, and free in production only inside a three-endpoint, 10,000-messages-a-day Community tier or for organisations with financials under USD 1 million. Neither framework nor its transports has a recorded advisory in OSV or NVD. Both create broker topology by convention from .NET type names and keep their outbox in tables of their own. NServiceBus 10.2 offers source-generated registration, and its core is marked ahead-of-time compatible only from an unreleased 10.3 alpha. MassTransit 8.x delays on RabbitMQ through a plugin its maintainers no longer maintain, and MassTransit offers a declarative saga state machine whose graph can be exported. Measured against the companion note [60], neither speaks LATTICE's existing wire without adaptation.
 
 This is a research note. It decides nothing.
 
@@ -21,7 +21,7 @@ Every fact carries a numbered source, read on 2026-12-07 unless the reference sa
 | 8.x | 8.5.12, 2026-10-21 | Apache-2.0, SPDX expression in the package | [24], [3] |
 | 9.x | 9.3.0, 2026-11-18, first release 9.0.0 on 2026-01-06 | "MassTransit Commercial Software License Agreement", package licence URL `https://massient.com/license` | [24], [6] |
 
-The public repository `MassTransit/MassTransit` holds only the 8.x line. Its newest tag is `v8.5.12` and its last commit, 2026-10-09, reads "Ported RabbitMQ reconnect fixes from version 9" [3]. The 9.3.0 package names `https://github.com/Massient/MassTransit` as its repository, which we could not reach anonymously or through our session's GitHub access [24]. The licence agreement requires the licensee to "treat any source code, license keys, support materials, and related non-public information as confidential" [6]. Our hypothesis is that 9.x source is visible only to licensees, which contradicts the comparison article's description of 9.x as "source-available" [1] only if that phrase means public.
+The public repository `MassTransit/MassTransit` holds only the 8.x line. Its default branch `develop` and its `master` both stand at `d9f61f7`, the commit tagged `v8.5.12` on 2026-10-09, which reads "Ported RabbitMQ reconnect fixes from version 9". Of its 152 tags none is a 9.x tag, `LICENSE` is the Apache License 2.0, byte-identical at `v8.0.0`, `v8.5.12` and `develop`, and `NOTICE` and `README.md` still say "MassTransit is Apache 2.0 licensed". No licence or notice file for 9.x is in the repository. Its documentation folder was removed on 2026-04-07 in a commit titled "Removed old documentation", first absent at `v8.5.9` [3], [61]. The 9.3.0 nuspec names `https://github.com/Massient/MassTransit` at commit `ffb4d5b` as its repository [24]. An anonymous `git clone` of it asks for credentials, and the public repository refuses that commit as "not our ref" [61]. The licence agreement requires the licensee to "treat any source code, license keys, support materials, and related non-public information as confidential" [6]. 9.x source is therefore not available to the public, so the comparison article's "source-available" [1] does not hold in the sense of public source. Whether licensees are given read access is still open, since the agreement's confidentiality clause implies that some licensees see source but we read no grant of it.
 
 **The announcement.** The announcement was first published in early April 2025, with a Q&A updated 2025-04-03 and a header updated 2025-11-03 [4]. Its decisive sentences:
 
@@ -45,10 +45,10 @@ Its timeline gave "Q1 2026 MassTransit v9 official release under a commercial li
 - **Prices.** The pricing section renders its amounts through an embedded payment button, so the page source holds no figures and we could not read them [5]. The April 2025 targets, USD 4,000 a year for small and medium businesses and USD 12,000 a year for large organisations, are struck through in the announcement and superseded [4]. Current prices are not verified.
 - **Free tier.** "Organizations with less than $1 million USD in gross annual revenue may qualify for a 100% license discount. The discounted license includes the licensed software but does not include commercial support." Nonprofits with annual expenses under USD 1 million may qualify likewise [5]. The wording "may qualify" makes it a discount granted on application, not a licence anyone holds by default [5], [2]. No tier for open-source projects is offered [5].
 - **Expiry.** Subscriptions carry perpetual rights to versions released during the term. An expired subscription logs a warning and "does not disable running services". Validation is local, with no licence server [7], [6].
-- **Key at run time.** The key "must be accessible at runtime on any machine or container that executes MassTransit code", including developer laptops and CI agents [7]. The 9.3.0 assembly carries the message "must be specified with SetLicense/SetLicenseLocation or by setting the MT_LICENSE/MT_LICENSE_PATH environment variables" [59]. Whether 9.x refuses to start without a key is not verified, and our hypothesis from that string is that it does.
+- **Key at run time.** The key "must be accessible at runtime on any machine or container that executes MassTransit code", including developer laptops and CI agents [7]. The 9.3.0 assembly carries the message "must be specified with SetLicense/SetLicenseLocation or by setting the MT_LICENSE/MT_LICENSE_PATH environment variables" [59]. Its user strings also hold "The license was not valid", "The license format was not recognized", "The license file was not found", and, next to the message above, the names `Xunit`, `NUnit`, `TUnit`, `Microsoft.Testing.Platform`, `Microsoft.VisualStudio.TestPlatform` and `Microsoft.AspNetCore.Mvc.Testing` [69]. The 9.3.0 package ships no licence file, only a `NuGet.README.md` that says "MassTransit is a commercial product that must be licensed" [69]. Without the 9.x source, whether 9.x refuses to start without a key is still open. **Hypothesis** from the strings: a missing key raises an error outside test hosts, and test hosts are detected and treated differently.
 - **Contractors.** A contractor may deploy under its own licence while it maintains the application, and the client needs its own licence once it takes over [6].
 
-**Support window of the open line.** The vendor's FAQ ends v8 support on 2026-12-31 [5], which matches the announcement's "at least the end of 2026" [4]. The RabbitMQ tutorial says the vendor "publishes no end date" [2], which the FAQ contradicts. The repository's SECURITY.md still lists "8.x" as supported and asks for vulnerabilities to be reported "by submitting an issue" [3]. Whether any 8.x release follows 8.5.12 is not verified.
+**Support window of the open line.** The vendor's FAQ ends v8 support on 2026-12-31 [5], which matches the announcement's "at least the end of 2026" [4]. The RabbitMQ tutorial says the vendor "publishes no end date" [2], which the FAQ contradicts. The repository's SECURITY.md still lists "8.x" as supported and asks for vulnerabilities to be reported "by submitting an issue" [3]. No 8.x release follows 8.5.12 on NuGet as of 2026-12-07, and 8.5.12 was published on 2026-10-21, twelve days after its tag [24], [61]. The vendor's site returned 403 to our session on 2026-12-07 with a browser user agent, so the end date and the discount terms below rest on the earlier reading of [5], [6], [7] and were not read again. The announcement source in the repository, which we did read again, gives only "at least the end of 2026" and defers non-profit terms to the vendor's FAQ [4].
 
 **.NET 10.** 8.5.12 ships `lib/net10.0` and its build targets `netstandard2.0;net8.0;net9.0;net10.0` [24], [3]. 9.3.0 targets `netstandard2.0`, `net10.0`, `net11.0` and `net472`, and dropped the dedicated `net8.0` and `net9.0` builds [8].
 
@@ -56,10 +56,10 @@ Its timeline gave "Q1 2026 MassTransit v9 official release under a commercial li
 
 | Fork | State on 2026-12-07 | Source |
 |---|---|---|
-| OpenTransit (`OpenTransitLab/OpenTransit`) | announced 2025-12-05 as "a fully open-source, community-led fork of MassTransit v8", targeting .NET 10. Its `develop` branch merges upstream 8.x, latest merge 2026-10-29, and adds documentation commits. Its README is upstream's unchanged. No NuGet package under `OpenTransit` exists. The announcement promises a first production release when v8 support ends | [26] |
-| PublicTransit (`PublicTransitTeam/PublicTransit`) | NuGet package "A public, non-commercial fork of the excellent MassTransit framework", Apache-2.0, last version 8.5.2 on 2025-07-31, 8,388 downloads, package not author-verified | [27], [25] |
+| OpenTransit (`OpenTransitLab/OpenTransit`) | announced 2025-12-05 as "a fully open-source, community-led fork of MassTransit v8", targeting .NET 10. Its `develop` branch, at `c3414b4` of 2026-10-29, contains all of upstream's `develop` through `d9f61f7` by merge and is 51 commits ahead. Its 18 commits of its own touch only `documentation/` and `.github/workflows/`, the last on 2026-01-10, and leave `src/`, `README.md` and `LICENSE` identical to upstream. Its `master` stops at 2025-10-18, and it has no tag of its own. No NuGet package under `OpenTransit` exists. The announcement promises a first production release when v8 support ends | [26], [62], [25] |
+| PublicTransit (`PublicTransitTeam/PublicTransit`) | NuGet package "A public, non-commercial fork of the excellent MassTransit framework", Apache-2.0, last version 8.5.2 on 2025-07-31, 8,388 downloads, two owner accounts, ID prefix not reserved. Its `develop`, at `c35246a` of 2025-07-31, adds two commits to upstream that rename the package IDs and metadata, and is 72 commits behind upstream's `develop` from a merge base of 2025-07-29 | [27], [25], [63] |
 
-Neither fork has released a build of its own since upstream's 8.5.2. Our hypothesis is that neither yet provides maintenance beyond what upstream 8.x gives until its end date.
+Neither fork has released a build of its own since upstream's 8.5.2, and neither has changed code. OpenTransit tracks upstream, and PublicTransit stopped in July 2025. Our hypothesis is that neither yet provides maintenance beyond what upstream 8.x gives until its end date.
 
 **What "a non-commercial licence available" means for MassTransit today.** MassTransit 8.5.12 and earlier are available under Apache-2.0 permanently, and that licence permits LATTICE to depend on, modify and redistribute them [3]. That line receives no vendor fixes after 2026-12-31 [5], so it would become LATTICE's to maintain, or a fork's. MassTransit 9 has no non-commercial licence. It has a commercial licence with a discount, granted to small organisations and nonprofits that apply, which does not let LATTICE redistribute it and binds each adopter to its own licence and key [5], [6], [7].
 
@@ -73,7 +73,7 @@ It also says "By accessing code under the Particular Software GitHub Organizatio
 
 **What RPL-1.5 requires.** RPL-1.5 is OSI-approved, approved 2009-09-01 [29]. It defines "Deploy" to include "any and all internal use or distribution of Licensed Software within Your business or organization other than for Research and/or Personal Use" (1.2), and requires that "Any Extensions that You create or to which You contribute must be Deployed under the terms of this License" (6.0) and that "You must make available ... the Source Code of any Extensions that You Deploy, via an Electronic Distribution Mechanism ... within one (1) month of when you Deploy and must remain available for no less than twelve (12) months" (6.1) [29]. "Derivative Works" is defined under U.S. copyright law (1.3) [29]. The vendor reads this as applying to "software you build using" NServiceBus [28].
 
-**The commercial licence.** `https://particular.net/LicenseAgreement` now serves a "Non-Production License Agreement", last updated 2025-01-09. It grants a 14-day "Initial Evaluation Period" and a 90-day "Development Period", extendable on written request and approval, for use "solely to develop, analyse and test in non-production environments", and states "The Software is licensed for Licensee’s internal and non-commercial use, and neither the Software nor any derivative of the Software may be used by, sub-licensed, re-sold, transferred, rented or distributed to any other party" [34]. The production licence agreement itself is not published at a URL we found. Not verified.
+**The commercial licence.** `https://particular.net/LicenseAgreement` now serves a "Non-Production License Agreement", last updated 2025-01-09. It grants a 14-day "Initial Evaluation Period" and a 90-day "Development Period", extendable on written request and approval, for use "solely to develop, analyse and test in non-production environments", and states "The Software is licensed for Licensee’s internal and non-commercial use, and neither the Software nor any derivative of the Software may be used by, sub-licensed, re-sold, transferred, rented or distributed to any other party" [34]. The URL now redirects to `https://particular.net/eula/non-production`, and `/eula/production`, `/eula/community` and `/eula/commercial` return 404 [34]. The production licence agreement itself is not published at a URL we found, so it is still open. The repository's `LICENSE.md` is identical in meaning at `master` and links only this URL [28], [64].
 
 **Prices and free tiers.** The pricing page states "Free for development, only pay for production" [30]. Prices are per logical endpoint in production, from the plan data the page loads [30]:
 
@@ -87,7 +87,17 @@ It also says "By accessing code under the Particular Software GitHub Organizatio
 
 "ISV’s require the Ultimate tier" [30], [32]. Send-only endpoints "require a valid license but [are] free on all tiers", throughput counts only successfully processed user messages across "the entire organization", and a logical endpoint scaled over containers or tenants with the same code counts once [31], [32]. The Small Business Program gives 100% off below USD 1 million of "financials", defined as "The larger of the organization's income, expenses, or assets", falling to 20% off at USD 4 to 5 million, with forum support only [33]. Both free routes are applied for through a contact form [30], [33]. No tier for open-source projects is offered [30], [33]. The Community tier's licence terms are not published at a URL we found. Not verified.
 
-**Without a licence at run time.** "No technical limitations are enforced at runtime when either no license is found, invalid or corrupt license data is provided, or a license has expired." The endpoint logs that the licence is expired, and reads the licence once at startup [35]. The vendor's FAQ adds "Your production environment will never stop processing messages even if you exceed your license limits" [32]. ServicePulse, by contrast, disables all features except licence renewal when its licence is expired or missing [54].
+**Without a licence at run time.** "No technical limitations are enforced at runtime when either no license is found, invalid or corrupt license data is provided, or a license has expired." The endpoint logs that the licence is expired, and reads the licence once at startup [35]. The vendor's FAQ adds "Your production environment will never stop processing messages even if you exceed your license limits" [32]. The source agrees. `LicenseManager.InitializeLicense` only logs by status, warning on an expiring licence and logging an error on an expired one, and opens a browser to the trial-licence page only when a debugger is attached in an interactive session. The `LicenseReminder` feature, on an expired licence, adds a pipeline behaviour that sets the `NServiceBus.HasLicenseExpired` audit header to `true`, logs "Your license has expired" for each message only under a debugger, and wraps the whole check in a handler commented `//we only log here to prevent licensing issue to abort startup and cause production outages`, which logs a fatal message and lets startup continue [64]. This is a reading of the code at 10.2.10 and `master`, not an observed run.
+
+```csharp
+context.Pipeline.Register("LicenseReminder", new AuditInvalidLicenseBehavior(), "Audits that the message was processed by an endpoint with an expired license");
+if (Debugger.IsAttached)
+{
+    context.Pipeline.Register("LogErrorOnInvalidLicense", new LogErrorOnInvalidLicenseBehavior(), "Logs an error when running in debug mode with an expired license");
+}
+```
+
+ServicePulse, by contrast, disables all features except licence renewal when its licence is expired or missing [54].
 
 **May an open-source project build on it and ship?** Under RPL-1.5, yes, if the project's own code that is an Extension is itself Deployed under RPL-1.5 and its source kept available [29]. LATTICE's code is MPL-2.0 [60]. **Hypothesis**: a LATTICE .NET component that is a Derivative Work of NServiceBus would have to be offered under RPL-1.5, at least in addition to MPL-2.0, and every adopter that runs it inside its business, which RPL counts as Deploying, would take on RPL's source-publication duty for its own Extensions or need a commercial licence. Whether code that only calls NServiceBus's API is a Derivative Work is a legal question we cannot settle.
 
@@ -101,7 +111,7 @@ The vendor's documentation site now describes 9.x. Where a fact may differ for 8
 
 | Transport | Package, dependency on 8.5.12 | Topology and conventions | Ordering, sessions, delivery | Errors and delay |
 |---|---|---|---|---|
-| RabbitMQ | `MassTransit.RabbitMQ` → `RabbitMQ.Client` 7.2.2 [24] | durable fanout exchanges by default. A receive endpoint gets a queue and an exchange of the same name bound to it. Publishing goes to an exchange per message type named `Namespace:TypeName`, bound to the endpoint's exchange, with exchanges for every implemented interface and base type [14], [13]. Direct and topic exchanges with routing keys are opt-in [14] | publisher confirms on by default. Quorum queues per endpoint. Request client can use the connection's reply-to address [14]. Native stream consumption with single active consumer is only in 9.x, in `MassTransit.RabbitMQ.Stream`, which targets .NET 10, is described as "new", and is published only as prerelease `9.3.1-develop` builds [14], [24]. Super streams are not mentioned [14] | `_error` and `_skipped` queues per endpoint. Delayed delivery uses the delayed-message-exchange plugin, or a TTL and dead-letter scheme [14] |
+| RabbitMQ | `MassTransit.RabbitMQ` → `RabbitMQ.Client` 7.2.2 [24] | durable fanout exchanges by default. A receive endpoint gets a queue and an exchange of the same name bound to it. Publishing goes to an exchange per message type named `Namespace:TypeName`, bound to the endpoint's exchange, with exchanges for every implemented interface and base type [14], [13]. Direct and topic exchanges with routing keys are opt-in [14] | publisher confirms on by default (`PublisherConfirmation = true` in `ConfigurationHostSettings`). Quorum queues per endpoint. Request client can use the connection's reply-to address [14], [61]. In 8.5.12 a receive endpoint's `Stream()` declares a queue with `x-queue-type` `stream` and consumes it over AMQP 0-9-1 with `x-stream-offset` and `x-stream-filter` consume arguments, and `SingleActiveConsumer` sets the `x-single-active-consumer` queue argument [61]. Consumption through RabbitMQ's stream protocol is only in 9.x, in `MassTransit.RabbitMQ.Stream`, which targets .NET 10, is described as "new", and is published only as prerelease `9.3.1-develop` builds [14], [24]. Super streams are not mentioned [14] and not in 8.5.12 [61] | `_error` and `_skipped` queues per endpoint. In 8.5.12 every transport-level delay sends to an exchange `{name}_delay` of type `x-delayed-message` with an `x-delay` header, so it needs the delayed-message-exchange plugin [61]. 9.3.0 adds `UseQueueBasedDelayedRedelivery`, a TTL queue scheme limited to interval retry policies [69], [14] |
 | Azure Service Bus | `MassTransit.Azure.ServiceBus.Core` → `Azure.Messaging.ServiceBus` 7.21.0 and `Azure.Identity` 1.21.0 [24] | topic per message type, subscriptions that forward with `ForwardTo` to the endpoint queue [15] | sessions for ordered delivery, partition keys and session ids set by convention, lock renewal [15], [13] | `_error` and `_skipped` queues by default, or the built-in dead-letter queue by option. Native scheduled delivery [15] |
 | Amazon SQS and SNS | `MassTransit.AmazonSQS` → `AWSSDK.SQS`, `AWSSDK.SimpleNotificationService` 4.0.100.x [24] | SNS topic per published type subscribed to SQS queues, a `Scope` prefix per service. "Amazon SNS does not support polymorphic message dispatch" [16] | standard or FIFO queues, group and deduplication ids [16], [8] | `_error` queue, optional SQS redrive policy, delays capped by SQS at 15 minutes [16], [8] |
 | SQL (PostgreSQL, SQL Server) | `MassTransit.SqlTransport.*` | tables and stored functions in the database [12], [9] | delivery count, expiration, dead letter [9] | built-in |
@@ -112,11 +122,13 @@ The vendor's documentation site now describes 9.x. Where a fact may differ for 8
 
 **Retries and redelivery.** In-process retry (`UseMessageRetry`) and broker redelivery (`UseDelayedRedelivery`) are separate, and fault events `Fault<T>` are published on final failure [18], [1].
 
+**Delay on RabbitMQ.** The delayed-message-exchange plugin's README, updated 2026-09-24, opens with "This Project is No Longer Maintained" and "Team RabbitMQ no longer maintains this project", because the plugin is based on Mnesia, which RabbitMQ removed in its 4.3.0 development cycle. It names as alternatives the delivery delay that quorum queues support natively from RabbitMQ 4.4, and dead lettering with TTL [68]. MassTransit 8.5.12's RabbitMQ delays and delayed redelivery therefore rest on an unmaintained plugin, and 9.3.0's queue-based redelivery is the only alternative we found in either line [61], [69]. NServiceBus does not use the plugin (section 3.1).
+
 ### 2.2 Sagas, routing slips, outbox, request and job consumers
 
 - **Saga state machines** derive from `MassTransitStateMachine<TInstance>` and declare `State`, `Event<T>`, `Initially`, `During`, `TransitionTo` and `Finalize`. Correlation is by `CorrelationId` or by a query expression, and a query may match several instances [19]. Consumer sagas exist for migration [19]. Repositories include Entity Framework Core, MongoDB, Marten, NHibernate, Dapper, Redis, Cosmos DB, Azure Table, DynamoDB and Azure Service Bus sessions, with identity-only and query kinds [19], site navigation. `MassTransit.StateMachineVisualizer` exports a machine as Graphviz or Mermaid [3].
 - **Routing slips** (Courier) carry an itinerary of activities with compensation [12], [8].
-- **Outbox.** An in-memory outbox buffers sends until the consumer succeeds. The transactional outbox has a Bus Outbox for sends outside a consumer and a Consumer Outbox that is "a combination of an inbox and an outbox" for exactly-once consumer behaviour, stored in three tables, `InboxState`, `OutboxMessage` and `OutboxState`, for Entity Framework Core (PostgreSQL, SQL Server, MySQL, SQLite, Oracle) or MongoDB. Isolation defaults to Serializable [18].
+- **Outbox.** An in-memory outbox buffers sends until the consumer succeeds. The transactional outbox has a Bus Outbox for sends outside a consumer and a Consumer Outbox that is "a combination of an inbox and an outbox" for exactly-once consumer behaviour, stored in three tables, `InboxState`, `OutboxMessage` and `OutboxState`, for Entity Framework Core (PostgreSQL, SQL Server, MySQL, SQLite, Oracle) or MongoDB [18]. The 8.5.12 source defines the three entities in both integrations [61]. The 9.x documentation says isolation defaults to Serializable [18], but 8.5.12's `EntityFrameworkOutboxConfigurator` sets `_isolationLevel = IsolationLevel.RepeatableRead` in its constructor [61], so the default differs by line or the documentation is wrong for 8.x.
 - **Request and response** through a request client [12].
 - **Job consumers** run long work outside the broker lock, using saga state machines, a scheduler and a shared saga repository [20].
 
@@ -135,16 +147,25 @@ System.Text.Json is the default, with an envelope of content type `application/v
 - **Test harness.** `AddMassTransitTestHarness` runs the in-memory transport and asserts with awaited queries such as `harness.Consumed.Any<T>()`, bounded by test and inactivity timeouts [22], [8].
 - **OpenTelemetry.** An `ActivitySource` and a `Meter`. The direct Prometheus integration is deprecated [21].
 - **Performance.** The vendor reports a 20 to 25% throughput gain from `RabbitMQ.Client` 7 in 8.3.2 (late 2024) and about 20 to 25% from PostgreSQL notify throttling in 9.2 (2026) [9], [8]. No absolute figures were found.
-- **Native AOT and trimming.** The 8.x source carries no `IsAotCompatible` or trimming annotations and uses `System.Reflection.Emit` in `DynamicImplementationBuilder` [3]. 9.x is not verified.
+- **Native AOT and trimming.** The 8.5.12 source carries no `IsAotCompatible`, `IsTrimmable`, `RequiresDynamicCode` or `RequiresUnreferencedCode` and uses `System.Reflection.Emit` in `DynamicImplementationBuilder`, `ExpressionCompiler` and `BusInstanceBuilder` [3], [61]. The 9.3.0 `net10.0` assembly's metadata still names `System.Reflection.Emit`, `DefineDynamicAssembly` and `TypeBuilder`, and adds `RequiresUnreferencedCodeAttribute` and `DynamicallyAccessedMembersAttribute`, which 8.5.12's lacks [69]. That is a reading of metadata names, not an AOT publish, but it suggests 9.3.0 has begun trimming annotations and still emits types at run time.
 - **F#.** The serialiser detects F# types by `CompilationMappingAttribute` [3]. The documentation has no F# guidance.
 
 ### 2.6 Maintainers, governance, cadence, downloads, telemetry
 
-- **Maintainer.** The NuGet owner of every MassTransit package is one account, `phatboyg`, and the packages name Chris Patterson as author [25], [24]. On the public 8.x branch he wrote 229 of 267 commits since 2024-12-01 [3]. 9.x development is not visible.
+- **Maintainer.** The NuGet owner of every MassTransit package is one account, `phatboyg`, and the packages name Chris Patterson as author [25], [24]. On the public 8.x branch he wrote 229 of 267 commits since 2024-12-01 [3]. In the 12 months to 2026-12-07 the branch had 25 commits from 3 authors, 23 of them his (92%), and in the 36 months 632 commits from 94 authors, 486 of them his (77%) [61]. The last commit and the last tag, `v8.5.12`, are both of 2026-10-09 [61]. 9.x development is not visible.
 - **Governance.** A single company owns the product [6]. Support is by email for subscribers, with 72-hour and 48-hour response times by tier, and community help on Discord and GitHub Discussions [5], [11].
 - **Cadence.** Thirteen 9.x releases from 2026-01-06 to 2026-11-18, and five 8.x releases in 2026 [24].
 - **Downloads.** `MassTransit` 271.7 million, `MassTransit.RabbitMQ` 160.1 million, `MassTransit.Azure.ServiceBus.Core` 61.0 million, `MassTransit.EntityFrameworkCore` 33.1 million, `MassTransit.AmazonSQS` 26.9 million, all versions [25].
-- **Usage telemetry.** Since 8.4.0 MassTransit reports bus, endpoint and host data once, five minutes after start, to `usage-tracking.masstransit.io`, including time zone, cloud provider and region read from environment variables or the GCP metadata service, and a customer id taken from the licence key when present [10]. `UsageTelemetryOptions.Enabled` defaults to `true`, and the switch-offs are `DisableUsageTelemetry()` or `MASSTRANSIT_USAGE_TELEMETRY=false` [10]. In 8.x source the host name is assembled at run time with `string.Join(".", "usage-tracking", "masstransit", "io")` [10].
+- **Usage telemetry.** Since 8.4.0 MassTransit reports bus, endpoint and host data once, five minutes after start, to `usage-tracking.masstransit.io`, including time zone, cloud provider and region read from environment variables or the GCP metadata service, and a customer id taken from the licence key when present [10]. `UsageTelemetryOptions.Enabled` defaults to `true`, and the switch-offs are `DisableUsageTelemetry()` or `MASSTRANSIT_USAGE_TELEMETRY=false` [10]. In 8.x source the host name is assembled at run time with `string.Join(".", "usage-tracking", "masstransit", "io")` [10]. The 8.5.12 source confirms this. `UsageTelemetryOptions.cs` line 11 declares the auto-property `Enabled` with the initialiser `= true`, and the `UsageTracker` constructor reads the variable, accepting `true`, `false`, `1` or `0`, and also switches telemetry off when a debugger is attached [61]:
+
+```csharp
+var variable = Environment.GetEnvironmentVariable("MASSTRANSIT_USAGE_TELEMETRY");
+...
+if (Debugger.IsAttached)
+    _options.Enabled = false;
+```
+
+`UsageTracker.cs` was added on 2025-03-11 and first tagged in `v8.4.0`, and the report waits `ReportDelay`, five minutes by default and at most thirty [61]. This is a reading of the code, not an observation of traffic.
 
 ## 3. NServiceBus capabilities
 
@@ -156,9 +177,9 @@ Supported transports are Azure Service Bus, Azure Queue Storage, Amazon SQS, Rab
 
 | Transport | Topology | Transactions supported [42] |
 |---|---|---|
-| RabbitMQ | conventional topology, recommended. A fanout exchange and queue per endpoint, and a fanout exchange per event type named `Namespace:TypeName` with bindings that model the type hierarchy and interfaces. Direct topology through `amq.topic` for existing systems. Classic or quorum queues, durable by default. The `stream_queue` and `quorum_queue` feature flags must be on for its delay infrastructure [38], [37] | Receive Only |
-| Azure Service Bus | topic per concrete event type since 6.x, subscriptions with a match-all rule. Publishers create missing topics from 6.5 unless told not to, and "Azure Service Bus discards events published before a subscription exists" [39]. Sessions for ordered delivery [37] | Sends atomic with Receive, Receive Only, None |
-| Amazon SQS | SQS standard queues, SNS topics named from the full type name, created by subscribers. Inheritance at the subscriber needs an explicit `MapEvent`. Bodies above the SQS or SNS limits go to S3. "The SQS Transport never deletes any resource" [40] | Receive Only, None |
+| RabbitMQ | conventional topology, recommended. A fanout exchange and queue per endpoint, and a fanout exchange per event type named `Namespace:TypeName` with bindings that model the type hierarchy and interfaces. Direct topology through `amq.topic` for existing systems. Classic or quorum queues, durable by default [38], [37]. In 11.2.2 the conventional topology declares fanout exchanges named by `type.Namespace + ":" + type.Name`, and the direct topology publishes through `amq.topic` [65]. Delays use no plugin. `DelayInfrastructure` declares 28 levels of topic exchanges and quorum queues `nsb.v2.delay-level-NN`, each with `x-message-ttl` of 2^level seconds, `x-dead-letter-strategy` `at-least-once` and `x-overflow` `reject-publish`, dead-lettering down to `nsb.v2.delay-delivery`, for a maximum delay of 2^28 − 1 seconds [65]. `BrokerVerifier` reads the broker's feature flags through the management API and throws "An unsupported broker configuration was detected. The 'stream_queue' feature flag needs to be enabled." when `stream_queue` is off, unless that check is disabled. It checks no `quorum_queue` flag, which corrects our earlier reading [65] | Receive Only |
+| Azure Service Bus | topic per concrete event type since 6.x, subscriptions with a match-all rule. Publishers create missing topics from 6.5 unless told not to, and "Azure Service Bus discards events published before a subscription exists" [39]. Sessions for ordered delivery [37]. 6.6.2 implements this as `TopicPerEventTopology`, beside a `MigrationTopologySubscriptionManager`, on `Azure.Messaging.ServiceBus` 7.21.0 [66] | Sends atomic with Receive, Receive Only, None |
+| Amazon SQS | SQS standard queues, SNS topics named from the full type name, created by subscribers. Inheritance at the subscriber needs an explicit `MapEvent`. Bodies above the SQS or SNS limits go to S3. "The SQS Transport never deletes any resource" [40]. 9.1.1 references `AWSSDK.SQS` and `AWSSDK.SimpleNotificationService` 4.0.3.3, `AWSSDK.S3` 4.0.24.3 and `AWSSDK.SecurityToken` 4.0.7.3, and delays beyond SQS's 15 minutes through a `-delay.fifo` queue per endpoint that a pump re-sends from [67] | Receive Only, None |
 | SQL Server, PostgreSQL | tables | SQL Server all four modes, PostgreSQL all but distributed [42] |
 | Non-Durable | in-memory broker shared by endpoints in one process. No installers, scripting or native integration [52] | None, Receive Only, Sends atomic with Receive |
 
@@ -180,7 +201,8 @@ System.Text.Json is the recommended serialiser with content type `application/js
 
 - **Hosting.** Since 10.2 `AddNServiceBusEndpoint` on `IServiceCollection` is built in, and several logical endpoints may share one host, each keyed and each with assembly scanning disabled [49], [1].
 - **Registration.** 10.2 adds source-generated registration that is "trimming and AOT-friendly because it references handler and saga types directly from the composition root", and manual `AddHandler<T>`, `AddSaga<T>` and `EnableFeature<T>`. Assembly scanning is "optional starting in NServiceBus version 10.2" [48].
-- **AOT.** On `master` (2026-12-04) `NServiceBus.Core.csproj` sets `IsAotCompatible`, and a `TrimmedEndpoint` project publishes trimmed and, in a validation run, native AOT [28]. Which released version carries this is not verified. The serialiser is AOT-friendly with a source-generated `JsonSerializerContext` [47].
+- **Generators in the release.** The incremental generators `AddHandlerAndSagasRegistrationGenerator`, `AddHandlerGenerator` and `AddSagaGenerator` are in `src/NServiceBus.Core.Analyzer` at tags 10.2.0 and 10.2.10 and absent at 10.1.0, and the core package packs that analyzer [64].
+- **AOT.** On `master` (2026-12-04) `NServiceBus.Core.csproj` sets `IsAotCompatible`, and a `TrimmedEndpoint` project publishes trimmed and, in a validation run, native AOT [28]. No released version carries this. `IsAotCompatible` is absent from `NServiceBus.Core.csproj` at 9.2.13, 10.0.0, 10.1.0, 10.2.0 and 10.2.10, and first present at the tag `10.3.0-alpha.3` of 2026-09-11, which also first has `src/TrimmedEndpoint`. No 10.3 version is on NuGet, whose newest is 10.2.10 [64], [24]. The serialiser is AOT-friendly with a source-generated `JsonSerializerContext` [47].
 - **Testing.** `NServiceBus.Testing` invokes a handler with a `TestableMessageHandlerContext` and records sent, published and replied messages and timeouts. `TestableSaga` runs scenarios and advances time, and depends on `Microsoft.Extensions.TimeProvider.Testing` [50], [56].
 - **OpenTelemetry.** Traces, metrics and logs, on by default since version 10 [51].
 - **F#.** No guidance found. Not verified.
@@ -191,7 +213,7 @@ ServiceControl collects audit, error and monitoring data and runs in containers.
 
 ### 3.6 Vendor, support, cadence, downloads
 
-NServiceBus Ltd, doing business as Particular Software [34]. Support is tied to the tier, with paid support plans beside it [30]. A published support policy gives each minor version mainstream and extended dates [36]. Core had 31 releases in 2026 across its 9.x and 10.x lines [24]. The core repository had 324 commits from 28 authors in the year to 2026-12-07 [28]. Downloads are `NServiceBus` 92.9 million, `NServiceBus.Persistence.Sql` 16.9 million, `NServiceBus.Extensions.Hosting` 13.4 million, `NServiceBus.RabbitMQ` 13.1 million, `NServiceBus.Transport.AzureServiceBus` 12.3 million and `NServiceBus.AmazonSQS` 3.5 million [25]. All packages are owned by the `ParticularSoftware` account [25]. Performance figures were not found. Not verified.
+NServiceBus Ltd, doing business as Particular Software [34]. Support is tied to the tier, with paid support plans beside it [30]. A published support policy gives each minor version mainstream and extended dates [36]. Core had 31 releases in 2026 across its 9.x and 10.x lines [24]. The core repository had 324 commits from 28 authors in the year to 2026-12-07 [28]. Of these, 103 are from dependency bots, leaving 221 commits from 25 people, the most active with 108 (49%). Over 36 months `master` had 650 commits, 413 from 41 people, the most active with 172 (42%) [64]. The last commit on `master` is of 2026-12-04, and the last release tags are 10.2.10 and 9.2.13 of 2026-11-19 [64]. The release workflow signs packages with `Particular/sign-nuget-packages-action` using a certificate in Azure Key Vault before publishing [64]. Downloads are `NServiceBus` 92.9 million, `NServiceBus.Persistence.Sql` 16.9 million, `NServiceBus.Extensions.Hosting` 13.4 million, `NServiceBus.RabbitMQ` 13.1 million, `NServiceBus.Transport.AzureServiceBus` 12.3 million and `NServiceBus.AmazonSQS` 3.5 million [25]. All packages are owned by the `ParticularSoftware` account [25]. Performance figures were not found. Not verified.
 
 ## 4. Advisories
 
@@ -201,7 +223,7 @@ We queried OSV with `{"package":{"name":<id>,"ecosystem":"NuGet"}}` and NVD's ke
 
 | Date | Product | Issue | Affected | Fixed |
 |---|---|---|---|---|
-| 2026-10-09 | ServiceControl | GHSA-gqfq-8749-hgcf, API accepts requests without a valid token when authentication is on and role-based authorisation off (the default), and returns the stored SMTP password | 6.18.0 to 6.21.1 | 6.21.2. Severity not in OSV, not verified |
+| 2026-10-09 | ServiceControl | two issues in one advisory. GHSA-gqfq-8749-hgcf, the API accepts requests without a valid token when authentication is on and role-based authorisation off (the default). GHSA-vw2m-7w4j-7jj6, the email notification settings API returns the stored SMTP password | 6.18.0 to 6.21.1 for the first, any instance with a stored SMTP password for the second | 6.21.2. OSV returns "Vulnerability not found" for both identifiers, and the vendor's page states no severity score, so severity is still open [55], [57] |
 | 2022-12-06 | NServiceBus | CVE-2022-34716 through `System.Security.Cryptography.Xml` 4.7.0 | 7.7.x to 7.7.4, 7.8.0 | reference 4.7.1 or later |
 | 2020-03-11 | ServicePulse | directory traversal | 1.24, 1.24.1 | later release |
 | 2017-01-10 | NServiceBus | MSMQ queue permissions | up to 5.2.19 and 6.0.2 | hotfix |
@@ -239,7 +261,7 @@ Every third-party package above is from the cloud or broker vendor or the .NET t
 
 | | MassTransit | NServiceBus |
 |---|---|---|
-| Package signature | repository signature by NuGet.org only on 8.5.12 and 9.3.0 | author signature by NServiceBus Ltd and repository signature on 10.2.10 and `NServiceBus.RabbitMQ` 11.2.2 [59] |
+| Package signature | repository signature by NuGet.org only on 8.5.12 and 9.3.0 [59]. The 8.x workflows `build.yml` and `nightly-transports.yml` have no signing step [61] | author signature by NServiceBus Ltd and repository signature on 10.2.10 and `NServiceBus.RabbitMQ` 11.2.2 [59], applied by a signing step in `release.yml` [64] |
 | Strong naming | `MassTransit.snk` [3] | `NServiceBus.snk` [28] |
 | Source link | 8.x build sets embedded PDBs, `ContinuousIntegrationBuild`, `PublishRepositoryUrl` and `EmbedUntrackedSources`, and the nuspec names the commit [3], [24]. 9.x names a repository we could not reach [24] | nuspec names repository and commit, `ContinuousIntegrationBuild` under CI, NuGet audit at level low for all dependencies [56], [28]. Embedded or symbol-server PDBs not verified |
 | Owners | one account, `phatboyg` [25] | `ParticularSoftware` [25] |
@@ -275,7 +297,7 @@ Numbers refer to section 6 of [60]. A dash means not found.
 | Req. | MassTransit | NServiceBus |
 |---|---|---|
 | 1 AMQP 0-9-1 features | durable named queues, topic and direct exchanges opt-in, confirms, prefetch, quorum [14] | own topologies, quorum, non-persistent option [38], [37] |
-| 2 super stream, single active consumer, own offsets | 9.x prerelease only, single stream with SAC and an external offset store, no super stream [14], [24] | — |
+| 2 super stream, single active consumer, own offsets | 8.5.12 consumes a stream queue over AMQP 0-9-1 from an offset given at consume [61]. Stream protocol with SAC and an external offset store in 9.x prerelease only. No super stream in either [14], [24], [61] | — |
 | 3 direct reply-to | request client option [14] | — |
 | 6, 7 Azure, AWS | Service Bus, Event Hubs, SQS and SNS [12] | Service Bus, Queue Storage, SQS and SNS [37] |
 | 14 outbox in the authoritative store | library tables [18] | persister tables [43] |
@@ -283,7 +305,7 @@ Numbers refer to section 6 of [60]. A dash means not found.
 | 23 Python on one broker | envelope or raw JSON [17] | headers set by the sender [46] |
 | 26 explicit registration | `AddConsumer<T>` explicit, endpoints by convention [23] | source-generated or manual since 10.2 [48] |
 | 27 tests without a broker | in-memory harness [22] | testing package, Non-Durable transport [50], [52] |
-| 31 AOT | 8.x uses `Reflection.Emit` [3] | core marked AOT compatible on `master` [28] |
+| 31 AOT | 8.x uses `Reflection.Emit`, and 9.3.0's metadata still names it [3], [69] | core marked AOT compatible on `master` and from `10.3.0-alpha.3`, in no release [28], [64] |
 | 32 licence | see 1.1 | see 1.2 |
 | 33 advisories | none on the framework [57] | none on the framework, five vendor advisories on older or platform versions [55] |
 
@@ -297,12 +319,14 @@ Numbers refer to section 6 of [60]. A dash means not found.
 - Weakness. 8.x is not AOT-ready [3].
 - Risk. Vendor support of the open line ends 2026-12-31, the forks have no release of their own, and LATTICE would carry 8.x maintenance, including fixes now made only in 9.x [5], [26], [27], [3].
 - Risk. 9.x cannot be redistributed by LATTICE, needs a key on every machine including CI, and its source is not public [6], [7], [24].
-- Risk. Usage telemetry is on by default and calls an outside host [10].
+- Risk. Usage telemetry is on by default and calls an outside host [10], [61].
+- Risk. Delays on RabbitMQ in 8.x need the delayed-message-exchange plugin, which RabbitMQ's team no longer maintains [61], [68].
 - Risk. One maintainer account owns every package [25].
 
 **NServiceBus**
 
 - Strength. Explicit command routing, source-generated registration, an AOT-compatible core in progress, deterministic handler and saga test tools with virtual time [41], [48], [28], [50].
+- Strength. RabbitMQ delays use the transport's own TTL and dead-letter quorum queues, with no plugin [65].
 - Strength. Author-signed packages, a published support policy with dates, a vendor advisory process for its own code and dependencies, and a larger contributor base [59], [36], [55], [28].
 - Strength. No runtime enforcement without a licence [35].
 - Weakness. Sagas are not a declared state machine [45].
@@ -320,13 +344,13 @@ Numbers refer to section 6 of [60]. A dash means not found.
 
 ## 11. What we could not verify
 
-- MassTransit 9.x source, whether it is visible to licensees only, and how 9.x behaves at start without a key
-- MassTransit's current prices
-- whether any 8.x release follows 8.5.12, and the 8.x documentation as distinct from the 9.x site, which now serves only 9.x
+- MassTransit 9.x source and whether licensees may read it (the repository is not public, see section 14), and how 9.x behaves at start without a key
+- MassTransit's current prices, and a second reading of the vendor's end date and discount terms, since the vendor's site refused our session on 2026-12-07
+- the 8.x documentation as distinct from the 9.x site, beyond the copy in the repository up to `v8.5.8`
 - GitHub Security Advisories for both repositories through GitHub's API, and the GitHub Discussions of MassTransit, unreachable from our session
 - the NServiceBus production licence agreement and the Community tier's licence terms
-- the severity of GHSA-gqfq-8749-hgcf
-- which released NServiceBus version is AOT compatible, and whether NServiceBus sends any telemetry
+- the severity of GHSA-gqfq-8749-hgcf and GHSA-vw2m-7w4j-7jj6, which neither OSV nor the vendor states
+- whether NServiceBus sends any telemetry
 - absolute performance figures for either
 - custom serialisers for N-Quads, TriG and CloudEvents binary mode in either
 - the licence of `BitFaster.Caching`
@@ -344,6 +368,42 @@ Numbers refer to section 6 of [60]. A dash means not found.
 ## 13. Where the knowledge index answered weakly
 
 The index holds no entry on third-party .NET messaging libraries, their licences or a dependency licence policy. `find messaging broker MassTransit NServiceBus` scored under 0.69, and `find .NET messaging library licence commercial MassTransit` returned no strong match. A register column for a dependency's licence and an edge from requirement 32 of [60] to a licence-policy entry would have carried both answers.
+
+## 14. Verification from source, 2026-12-07
+
+We cloned the repositories read-only, checked out the tags named in [61] to [68], read files and history, and read package metadata and assembly strings without executing anything. A code reading says what the code does, not what a run did. The vendor sites `masstransit.io`, `massient.com` and `masstransit.massient.com` returned 403, so no claim resting only on them was read again.
+
+| Claim | Verdict | Evidence |
+|---|---|---|
+| MassTransit 8.x is Apache-2.0 | confirmed | `LICENSE` identical at `v8.0.0`, `v8.5.12` and `develop`, `<license type="expression">Apache-2.0</license>` in the 8.5.12 nuspec [61], [24] |
+| 9.x licence | confirmed | 9.3.0 nuspec has only `<licenseUrl>https://massient.com/license</licenseUrl>`, no licence file in the package, README says "a commercial product that must be licensed" [24], [69] |
+| 9.x source public or source-available | refuted for the public, open for licensees | no 9.x branch, tag or licence file in `MassTransit/MassTransit`, `Massient/MassTransit` not clonable anonymously, its 9.3.0 commit absent from the public repository [61] |
+| 8.x support ends 2026-12-31, 100% discount under USD 1 million | still open, not re-read | vendor site 403. Repository announcement gives only "at least the end of 2026" [4], [5] |
+| no 8.x release after 8.5.12 | confirmed | NuGet versions to 2026-12-07 [24] |
+| top author's share and bus factor | confirmed and extended | 92% of 12-month and 77% of 36-month commits on 8.x by one maintainer, one NuGet owner [61], [25] |
+| forks provide no own maintenance | confirmed | OpenTransit adds documentation only and merges upstream, PublicTransit renames packages and stopped 2025-07-31, neither has its own tag [62], [63] |
+| usage telemetry on by default since 8.4.0, `MASSTRANSIT_USAGE_TELEMETRY` | confirmed, and switched off under a debugger | `UsageTelemetryOptions.cs`, `UsageTracker.cs` at `v8.5.12`, first tag `v8.4.0` [61] |
+| `Reflection.Emit` in 8.x, no AOT annotations | confirmed | three source files at `v8.5.12` [61] |
+| 9.x AOT | open, metadata suggests not ready | 9.3.0 metadata names `DefineDynamicAssembly` and `TypeBuilder` [69] |
+| RabbitMQ streams only in 9.x prerelease | corrected | 8.5.12 consumes stream queues over AMQP 0-9-1. Stream-protocol package is 9.x prerelease only [61], [24] |
+| MassTransit RabbitMQ delays use the plugin | confirmed, plugin unmaintained | `x-delayed-message` exchange in 8.5.12, plugin README [61], [68] |
+| outbox tables, Serializable default | tables confirmed, default corrected for 8.5.12 | `RepeatableRead` in `EntityFrameworkOutboxConfigurator` [61] |
+| transport client versions in 8.5.12 | confirmed | `Directory.Packages.props` and nuspecs [61], [24] |
+| topology `Namespace:TypeName`, fanout default | confirmed | `RabbitMqMessageNameFormatter`, `FanoutExchangeTypeSelector` [61] |
+| 8.5.12 targets .NET 10 | confirmed | `netstandard2.0;net8.0;net9.0;net10.0` plus `net472` in `MassTransit.csproj`, nuspec groups [61], [24] |
+| NServiceBus `LICENSE.md` | confirmed | text at `master` [64] |
+| NServiceBus enforces nothing at run time without a licence | confirmed in code | `LicenseReminder.cs`, `LicenseManager.cs` at 10.2.10 and `master` [64] |
+| production and Community licence terms | still open | `/LicenseAgreement` redirects to the non-production agreement, other paths 404 [34] |
+| NServiceBus authors | confirmed and extended | 25 people in 12 months, 41 in 36, top person 49% and 42% [64] |
+| package signing | confirmed | signing step in `release.yml` [64] |
+| released AOT-compatible NServiceBus | refuted | `IsAotCompatible` first at `10.3.0-alpha.3`, not on NuGet [64] |
+| source-generated registration in 10.2 | confirmed | generators present at 10.2.0, absent at 10.1.0 [64] |
+| RabbitMQ needs `stream_queue` and `quorum_queue` flags | corrected | only `stream_queue` is checked [65] |
+| NServiceBus RabbitMQ, Azure Service Bus and SQS client versions and topology | confirmed | [65], [66], [67] |
+| GHSA-gqfq-8749-hgcf severity | still open, and corrected | not in OSV, a second advisory GHSA-vw2m-7w4j-7jj6 covers the SMTP password [55], [57] |
+| ServiceInsight deprecated 2027-02-10 | confirmed | vendor documentation [54] |
+
+**The delay question from the synthesis.** On RabbitMQ, NServiceBus 11.2.2 uses its own TTL and dead-letter cascade on quorum queues and depends on no plugin [65]. MassTransit 8.5.12 uses the delayed-message-exchange plugin for every delay [61], and that plugin is no longer maintained by RabbitMQ's team, which points to quorum-queue delivery delay from RabbitMQ 4.4 or dead lettering instead [68]. MassTransit 9.3.0 adds a queue-based alternative for redelivery only [69]. So NServiceBus has a maintained delay mechanism as it uses it, and MassTransit 8.x does not.
 
 ## References
 
@@ -380,7 +440,7 @@ The index holds no entry on third-party .NET messaging libraries, their licences
 31. Particular Software, "Licensing definitions", https://particular.net/pricing/definitions, accessed 2026-12-07.
 32. Particular Software, "Frequently asked questions", https://particular.net/pricing/faq, accessed 2026-12-07.
 33. Particular Software, "Small Business Program", https://particular.net/pricing/small-business-program, accessed 2026-12-07.
-34. Particular Software, "Non-Production License Agreement", last updated 2025-01-09, https://particular.net/LicenseAgreement, accessed 2026-12-07.
+34. Particular Software, "Non-Production License Agreement", last updated 2025-01-09, https://particular.net/LicenseAgreement, which redirects to https://particular.net/eula/non-production, and probes of `/eula/production`, `/eula/community` and `/eula/commercial`, accessed 2026-12-07.
 35. Particular documentation, "License file information", https://docs.particular.net/nservicebus/licensing/, accessed 2026-12-07.
 36. Particular documentation, "NServiceBus Packages Supported Versions", https://docs.particular.net/nservicebus/upgrades/supported-versions, accessed 2026-12-07.
 37. Particular documentation, "Transports", https://docs.particular.net/transports/, and "RabbitMQ transport", https://docs.particular.net/transports/rabbitmq/, accessed 2026-12-07.
@@ -403,7 +463,16 @@ The index holds no entry on third-party .NET messaging libraries, their licences
 54. Particular documentation, "Licensing ServiceControl", https://docs.particular.net/servicecontrol/license, "Licensing ServicePulse", https://docs.particular.net/servicepulse/license, and "ServiceInsight", https://docs.particular.net/serviceinsight/, accessed 2026-12-07.
 55. Particular documentation, "Security Advisories", https://docs.particular.net/security-advisories/, "Published Advisories", https://docs.particular.net/security-advisories/published-advisories/, "Dependency Vulnerabilities", https://docs.particular.net/security-advisories/dependency-vulnerabilities/, and "Security Advisory 2026-10-09", https://docs.particular.net/security-advisories/published-advisories/servicecontrol-api-authentication, accessed 2026-12-07.
 56. NuGet package metadata (`.nuspec`) for `NServiceBus` 10.2.10, `NServiceBus.RabbitMQ` 11.2.2, `.Transport.AzureServiceBus` 6.6.2, `.AmazonSQS` 9.1.1, `.Persistence.Sql` 9.1.1, `.Transport.SqlServer` 9.3.0, `.Transport.PostgreSql` 9.3.0, `.Transport.AzureStorageQueues` 14.1.0, `.Testing` 11.0.0, `.TransactionalSession` 4.1.0, `.Extensions.Hosting` 4.1.0, `.Newtonsoft.Json` 5.0.2, and for `RabbitMQ.Client` 7.2.2, `Azure.Messaging.ServiceBus` 7.21.0, `Azure.Identity` 1.21.0, `Azure.Core`, `Microsoft.Identity.Client`, `AWSSDK.SQS`, `AWSSDK.SimpleNotificationService`, `AWSSDK.Core`, `BitFaster.Caching` 2.6.1, https://api.nuget.org/v3-flatcontainer/, accessed 2026-12-07.
-57. OSV, `POST https://api.osv.dev/v1/query` with `{"package":{"name":<id>,"ecosystem":"NuGet"}}` for every package named in section 4, queried 2026-12-07.
+57. OSV, `POST https://api.osv.dev/v1/query` with `{"package":{"name":<id>,"ecosystem":"NuGet"}}` for every package named in section 4, and `GET https://api.osv.dev/v1/vulns/<id>` for GHSA-gqfq-8749-hgcf and GHSA-vw2m-7w4j-7jj6, queried 2026-12-07.
 58. NVD CVE API 2.0, keyword searches "MassTransit", "NServiceBus" and "ServiceControl Particular", https://services.nvd.nist.gov/rest/json/cves/2.0, queried 2026-12-07.
 59. Package signatures (`.signature.p7s`) and assembly strings of `masstransit` 8.5.12 and 9.3.0, `nservicebus` 10.2.10 and `nservicebus.rabbitmq` 11.2.2, downloaded from https://api.nuget.org/v3-flatcontainer/ and read without executing, 2026-12-07.
 60. [What LATTICE's runtime needs from a .NET messaging and dependency injection library](01-lattice-runtime-requirements.md), 2026-12-07.
+61. MassTransit repository, clone of https://github.com/MassTransit/MassTransit at tag `v8.5.12`, commit `d9f61f7` (2026-10-09), also the head of `develop` and `master`, with `LICENSE` at `v8.0.0`, the tree at `v8.5.7` to `v8.5.12`, `.github/workflows/`, `src/MassTransit/UsageTracking/UsageTracker.cs`, `src/MassTransit.Abstractions/Configuration/UsageTelemetryOptions.cs`, `src/Transports/MassTransit.RabbitMqTransport/`, `src/Persistence/MassTransit.EntityFrameworkCoreIntegration/Configuration/Configuration/EntityFrameworkOutboxConfigurator.cs` and history to 2026-12-07, and an attempted clone of https://github.com/Massient/MassTransit, read 2026-12-07.
+62. OpenTransit repository, clone of https://github.com/OpenTransitLab/OpenTransit at `develop`, commit `c3414b4` (2026-10-29), compared with [61], read 2026-12-07.
+63. PublicTransit repository, clone of https://github.com/PublicTransitTeam/PublicTransit at `develop`, commit `c35246a` (2025-07-31), compared with upstream `develop`, read 2026-12-07.
+64. NServiceBus repository, clone of https://github.com/Particular/NServiceBus at `master` commit `341274c` (2026-12-04), tag 10.2.10 commit `7df39b7`, tag `10.3.0-alpha.3` commit `65ebb29`, and tags 9.2.13, 10.0.0, 10.1.0 and 10.2.0, files `LICENSE.md`, `src/NServiceBus.Core/Licensing/`, `src/NServiceBus.Core/NServiceBus.Core.csproj`, `src/NServiceBus.Core.Analyzer/`, `.github/workflows/release.yml` and history to 2026-12-07, read 2026-12-07.
+65. NServiceBus.RabbitMQ repository, clone of https://github.com/Particular/NServiceBus.RabbitMQ at tag 11.2.2, commit `477750e`, files `src/NServiceBus.Transport.RabbitMQ/DelayedDelivery/DelayInfrastructure.cs`, `Administration/BrokerVerifier.cs`, `Routing/ConventionalRoutingTopology.cs`, `Routing/DirectRoutingTopology.cs` and the project file, read 2026-12-07.
+66. NServiceBus.Transport.AzureServiceBus repository, clone of https://github.com/Particular/NServiceBus.Transport.AzureServiceBus at tag 6.6.2, commit `e105cc4`, `src/Transport/`, read 2026-12-07.
+67. NServiceBus.AmazonSQS repository, clone of https://github.com/Particular/NServiceBus.AmazonSQS at tag 9.1.1, commit `088892f`, `src/NServiceBus.Transport.SQS/`, read 2026-12-07.
+68. RabbitMQ Delayed Message Plugin repository, clone of https://github.com/rabbitmq/rabbitmq-delayed-message-exchange at `068b3fa` (2026-09-24), `README.md`, read 2026-12-07.
+69. Contents of the NuGet packages `masstransit` 8.5.12 and 9.3.0, `masstransit.rabbitmq` 8.5.12 and 9.3.0 and `masstransit.entityframeworkcore` 9.3.0, their `NuGet.README.md`, file listings, metadata names and user strings of the `net10.0` assemblies, downloaded from https://api.nuget.org/v3-flatcontainer/ and read without executing, 2026-12-07.
