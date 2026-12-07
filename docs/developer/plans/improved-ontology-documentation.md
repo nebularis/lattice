@@ -584,6 +584,20 @@ The order is OD-D61's. The three applied insurance modules are TD-145 and are no
 
 **MIG-Q4. Are the migrations built autonomously?** OD-D62 answered yes for OD-7 and its neighbours, with local commits and the choices listed for review. (a) The same for OD-8 onward, stopping for MIG-Q2's (b) cases. (b) Default mode, each slice handed off before it is run. Leaning (a).
 
+### Answers, 2026-12-07
+
+**MIG-Q1, (b).** The migrations run on one branch, a slice a layer, and merge once with one patch release of the substrate. Changes to `main` pause from the first migration's mark until that merge, so the branch meets no conflict from `main`.
+
+**MIG-Q2, the more mature of the two wins.** Where a README and its file disagree on a statement, the side whose statement changed more recently is right, by commit time across branches and by commit order within one. A slice reads the two histories for each difference and lists the winner in its Validation Pack. Where both changed in one commit, the slice stops for the maintainer.
+
+**MIG-Q2's precondition.** Before the first migration, every active branch is read for changes under `ontology/` that `main` does not hold, and the migrations wait where a layer in scope has one, until it is merged into `main` or into the migrations' branch. Read on 2026-12-07 by content, one unmerged unit changes layers in scope, the eligibility conformance work, in Foundation (74 lines in the README, the spec and the vocabulary), Quantification (89 lines in four files) and Surface (129 lines in five files). No branch holds an unmerged change to Party, Wording, Behaviour, Instrument or SPC. Unmerged changes to Ledger, Persistence, MORK, Vocabulary, Eligibility and the applied modules are outside these slices and inside the pause.
+
+**MIG-Q3, as leaned.** In a Design decisions section a citation of a superseded decision moves to the decision that superseded it. A superseded decision is published, marked superseded, only where the release note of a past release names it.
+
+**MIG-Q4** is not yet answered.
+
+**What the answers leave open.** One branch cannot merge while OD-13a and OD-15 wait on ADR-A82 and ADR-A62, so either both are settled before the branch starts or those two slices leave it.
+
 ## Validation
 
 - **No migration changes meaning.** Each migrated layer's generated graph is isomorphic to its current one

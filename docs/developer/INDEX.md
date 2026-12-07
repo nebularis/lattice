@@ -398,7 +398,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-5 | generated regions | improved-ontology-documentation | built 2026-10-18 | the maintainer's review of six decisions taken alone | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-6 | Eligibility pilot | improved-ontology-documentation | built 2026-10-20 | the maintainer's review of seven decisions, 32 definitions and two changed tests | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-7 | Vocabulary | improved-ontology-documentation | verified 2026-10-20 |  | docs/developer/status/improved-ontology-documentation.md#slices |
-| OD-8 | Foundation migrated | improved-ontology-documentation | briefed 2026-12-06 | MIG-Q1 to MIG-Q4 | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-8 | Foundation migrated | improved-ontology-documentation | briefed 2026-12-06 | MIG-Q4, the eligibility conformance unit's changes to Foundation, Quantification and Surface merged, and `main` paused | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-9 | Party migrated, closing TD-16 | improved-ontology-documentation | briefed 2026-12-06 | OD-8 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-10 | Quantification migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-9 | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-11 | Wording migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-10 | docs/developer/status/improved-ontology-documentation.md#slices |

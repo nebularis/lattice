@@ -42,7 +42,7 @@ and the versioning check passes against `main`.
 | OD-5 | generated regions | built 2026-10-18 autonomously 2026-10-18, committed locally, [Validation Pack](../validation/OD-5.md) | the maintainer's review of six decisions taken alone |
 | OD-6 | Eligibility pilot | built 2026-10-20 autonomously 2026-10-18, committed locally, [Validation Pack](../validation/OD-6.md) | the maintainer's review of seven decisions, 32 definitions and two changed tests |
 | OD-7 | Vocabulary | verified 2026-10-20, committed locally, [Validation Pack](../validation/OD-7.md) |  |
-| OD-8 | Foundation migrated | briefed 2026-12-06 | MIG-Q1 to MIG-Q4 |
+| OD-8 | Foundation migrated | briefed 2026-12-06 | MIG-Q4, the eligibility conformance unit's changes to Foundation, Quantification and Surface merged, and `main` paused |
 | OD-9 | Party migrated, closing TD-16 | briefed 2026-12-06 | OD-8 |
 | OD-10 | Quantification migrated | briefed 2026-12-06 | OD-9 |
 | OD-11 | Wording migrated | briefed 2026-12-06 | OD-10 |
@@ -286,3 +286,4 @@ and the versioning check passes against `main`.
 - 2026-12-06: OD-DOC4 built and run. `docs/architecture/layer-interactions.md` holds eight sections on how the layers work together, MEC-122 to MEC-128 point at sections 1 to 7, seven older entries moved their pointers from a sketch to it, and a test holds its import table to the catalogue. Section 8 names no slice, since the record is a site page, and six of its ten rows have no slice on any board.
 - 2026-12-06: `vyvid.toml` and CAP-09 name the catalogue reader at its package path, and the maintainer trusted the project again. `check:ontology-catalog` passed with the layer interactions check in it, 1401 passed.
 - 2026-12-07: TD-281 removed and TD-280 cut down, after reading every branch. The portability failures are TD-154's, and the calls and both tutorial excerpts are already corrected on branches not yet merged, so no branch is cut for them.
+- 2026-12-07: MIG-Q1 to MIG-Q3 answered and recorded in the plan. One branch and one release with `main` paused, the more mature of a README and its file wins, and a superseded citation moves to its successor. Every branch was read for ontology changes `main` lacks, and one unmerged unit changes Foundation, Quantification and Surface, so OD-8 waits on its merge.
