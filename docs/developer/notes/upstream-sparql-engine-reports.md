@@ -29,6 +29,9 @@ Each engine departure from the SPARQL 1.1 specification that the store-discovery
 | [rdflib-string-number-ordering](#rdflib-string-number-ordering) | rdflib | TSD-61 | not filed |
 | [rdflib-str-of-blank-node](#rdflib-str-of-blank-node) | rdflib | TSD-43 | not filed |
 | [rdflib-grouped-query-over-no-rows](#rdflib-grouped-query-over-no-rows) | rdflib | TSD-43 | covered by the open pull request [RDFLib/rdflib#3498](https://github.com/RDFLib/rdflib/pull/3498), to be checked against the constant-projection case before anything is filed |
+| [rdflib-optional-filter-over-a-sub-select](#rdflib-optional-filter-over-a-sub-select) | rdflib | TSD-143 | not filed. Drafted 2026-12-06 with a patch tested on 7.6.0, not built from source or run on `main` |
+| [rdflib-bgp-order-ignores-earlier-bindings](#rdflib-bgp-order-ignores-earlier-bindings) | rdflib | TSD-144 | not filed. Drafted 2026-12-06 with a patch tested on 7.6.0, not built from source or run on `main` |
+| [dotnetrdf-union-right-branch-unordered](#dotnetrdf-union-right-branch-unordered) | dotNetRDF | TSD-145 | not filed. Drafted 2026-12-06 from the source at v3.5.2, with no patch built |
 
 ### oxigraph-left-join-reads-every-graph
 
@@ -1323,4 +1326,183 @@ QUERY = "SELECT (COUNT(*) AS ?n) (1 AS ?k) WHERE { ?s a <urn:T> } GROUP BY ?s"
 def test_a_grouped_query_over_no_rows_returns_no_row():
     # SPARQL 1.1 section 18.2.4.1: with GROUP BY there is a group per distinct key, so no row gives no group
     assert list(Graph().query(QUERY)) == []
+```
+
+### rdflib-optional-filter-over-a-sub-select
+
+**A FILTER inside OPTIONAL cannot see the outer solution when the OPTIONAL's group is a sub-select**
+
+rdflib, TSD-143, not filed.
+
+rdflib 7.6.0. In `?c e:p e:x . OPTIONAL { { SELECT DISTINCT ?hit WHERE { ?hit e:q e:x } } FILTER (?hit = ?c) }` every `?c` comes back without `?hit`. With a triple pattern in place of the sub-select, `OPTIONAL { ?hit e:q e:x FILTER (?hit = ?c) }`, the match is kept. pyoxigraph 0.5.13 keeps it in both.
+
+Expected (SPARQL 1.1 section 18.5, `LeftJoin`): the filter is evaluated on the merged solution, `merge(μ1, μ2)`, so `?c` is bound and `(a, a)` is a row.
+
+Actual: `evalLeftJoin` in `rdflib/plugins/sparql/evaluate.py` (lines 183 to 205 at 7.6.0) evaluates the expression on `b.forget(ctx)`, the right-hand solution alone. A triple pattern still carries `?c` in from the thawed context, while a sub-select projects it away, so `?hit = ?c` is an error and the match is dropped. The same expression in the fallback check, line 202, has the same fault.
+
+Evaluating on the merged solution fixes both, below. With it loaded into 7.6.0, LATTICE's suites that run on rdflib passed, 205 MORK compiler tests, 1,789 engine probe subtests and the conformance corpus. It was not run against rdflib's own test suite or on `main`.
+
+The same query is also quadratic in the outer rows, 0.9, 3.6 and 14.1 seconds for 500, 1,000 and 2,000 with the patch, since the sub-select is evaluated again for every outer row, which TSD-79's departure makes necessary. That cost is not part of this report.
+
+#### Proposed patch
+
+```diff
+--- a/rdflib/plugins/sparql/evaluate.py
++++ b/rdflib/plugins/sparql/evaluate.py
+@@ def evalLeftJoin(
+         for b in evalPart(c, join.p2):
+-            if _ebv(join.expr, b.forget(ctx)):
++            if _ebv(join.expr, b.merge(a).forget(ctx)):
+                 ok = True
+                 yield b.merge(a)
+@@
+             if p1_vars is None or not any(
+-                _ebv(join.expr, b)
++                _ebv(join.expr, b.merge(a))
+                 for b in evalPart(ctx.thaw(a.remember(p1_vars)), join.p2)
+             ):
+```
+
+#### Reproduction, `test_issue.py`
+
+```python
+"""Standalone. Fails on rdflib 7.6.0. Run: python -m pytest test_issue.py"""
+from rdflib import Graph
+
+DATA = "@prefix e: <http://example.org/> . e:a e:p e:x . e:b e:p e:x . e:a e:q e:x ."
+QUERY = """PREFIX e: <http://example.org/>
+SELECT ?c ?hit WHERE { ?c e:p e:x . OPTIONAL { { SELECT DISTINCT ?hit WHERE { ?hit e:q e:x } } FILTER (?hit = ?c) } }"""
+
+
+def test_optional_filter_sees_the_outer_solution():
+    g = Graph().parse(data=DATA, format="turtle")
+    rows = sorted((str(r.c), r.hit and str(r.hit)) for r in g.query(QUERY))
+    assert rows == [("http://example.org/a", "http://example.org/a"), ("http://example.org/b", None)]
+```
+
+### rdflib-bgp-order-ignores-earlier-bindings
+
+**A basic graph pattern is ordered by the terms bound before it starts, so tests on a chain's nodes run as a cross product**
+
+rdflib, TSD-144, not filed.
+
+rdflib 7.6.0. A chain `?r <p> ?u1 . ?u1 <p> ?u2 . ?u2 <p> ?u3 . ?u3 <p> <n0>` with a test on each node between, `?u1 <m> <s> . ?u2 <m> <s> . ?u3 <m> <s>`, over a tree of fan-out 4 in which every node passes the test, takes 4.6 seconds for 100 nodes, 36 for 200 and 286 for 400, cubic in the nodes. Oxigraph 0.5.13 and Jena ARQ 5.1.0 answer a union of two such chains over 2,000 nodes in 0.01 and 0.04 seconds.
+
+The algebra's `reorderTriples` gives an order along the chain. `evalPart` (`rdflib/plugins/sparql/evaluate.py` lines 285 to 292 at 7.6.0) then sorts the pattern again by the number of unbound terms in the context the pattern starts in, `len([n for n in t if ctx[n] is None])`, and never counts a variable an earlier pattern binds. The three tests have one unbound term each and run first, each over every node.
+
+A greedy order that counts a variable bound once a pattern placed before it binds it, below, takes the same queries to 0.007 and 0.009 seconds for 100 and 200 nodes with the same counts. With it loaded into 7.6.0, the suites named in the report above passed. It was not run against rdflib's own test suite or on `main`.
+
+#### Proposed patch
+
+```diff
+--- a/rdflib/plugins/sparql/evaluate.py
++++ b/rdflib/plugins/sparql/evaluate.py
+@@ def evalPart(ctx: QueryContext, part: CompValue) -> Any:
+     if part.name == "BGP":
+-        # Reorder triples patterns by number of bound nodes in the current ctx
+-        # Do patterns with more bound nodes first
+-        triples = sorted(
+-            part.triples, key=lambda t: len([n for n in t if ctx[n] is None])
+-        )
+-
+-        return evalBGP(ctx, triples)
++        # Place first the pattern with the fewest unbound terms, counting a
++        # variable as bound once a pattern placed before it binds it
++        remaining, triples, known = list(part.triples), [], set()
++        while remaining:
++            best = min(remaining, key=lambda t: sum(1 for n in t if ctx[n] is None and n not in known))
++            remaining.remove(best)
++            triples.append(best)
++            known.update(n for n in best if ctx[n] is None)
++        return evalBGP(ctx, triples)
+```
+
+#### Reproduction, `test_issue.py`
+
+```python
+"""Standalone. Takes about 36 seconds and fails on rdflib 7.6.0. Run: python -m pytest test_issue.py"""
+import time
+from rdflib import Graph, URIRef
+
+E = "http://example.org/"
+P, M, S = URIRef(E + "p"), URIRef(E + "m"), URIRef(E + "s")
+QUERY = f"""SELECT (COUNT(*) AS ?n) WHERE {{
+  ?r <{P}> ?u1 . ?u1 <{P}> ?u2 . ?u2 <{P}> ?u3 . ?u3 <{P}> <{E}n0> .
+  ?u1 <{M}> <{S}> . ?u2 <{M}> <{S}> . ?u3 <{M}> <{S}> .
+}}"""
+
+
+def test_tests_on_a_chain_are_joined_along_it():
+    g = Graph()
+    for i in range(200):
+        g.add((URIRef(f"{E}n{i}"), M, S))
+        if i:
+            g.add((URIRef(f"{E}n{i}"), P, URIRef(f"{E}n{(i - 1) // 4}")))
+    start = time.perf_counter()
+    assert int(list(g.query(QUERY))[0].n) == 115
+    assert time.perf_counter() - start < 1.0
+```
+
+### dotnetrdf-union-right-branch-unordered
+
+**The optimiser orders the right branch of a UNION without joining each triple pattern to the one before**
+
+dotNetRDF, TSD-145, not filed.
+
+dotNetRDF 3.5.2, Leviathan, on .NET 10. The chain of the report above, alone or on the left of `{ BIND(1 AS ?z) }`, answers in 0.001 to 0.018 seconds for 100 to 800 nodes. On the right of the same `UNION` it takes 0.16, 0.35, 1.30 and 6.77 seconds. `ToAlgebra()` shows the cause, since the right branch places `?u2 <m> <s>` before the step that binds `?u2`.
+
+Read from the source at v3.5.2, `Libraries/dotNetRdf.Core/Query/Optimisation/BaseQueryOptimiser.cs`. `Optimise` passes the variables of each child graph pattern to the next, `ourVariables.AddRange(cgp.Variables)`, with no case for a union's branches, which are alternatives. The right branch receives a non-empty list, so it skips the branch that builds a connected order. A fix would give every branch of a union the variables known before it, as below. It was not built or run, and the reading did not account for every position in the observed order. A search of the tracker for the optimiser and unions found nothing.
+
+#### Proposed patch, not built
+
+```diff
+--- a/Libraries/dotNetRdf.Core/Query/Optimisation/BaseQueryOptimiser.cs
++++ b/Libraries/dotNetRdf.Core/Query/Optimisation/BaseQueryOptimiser.cs
+@@ public void Optimise(GraphPattern gp, IEnumerable<string> variables)
+-            foreach (GraphPattern cgp in gp.ChildGraphPatterns)
+-            {
+-                cgp.Optimise(this, ourVariables);
+-                ourVariables.AddRange(cgp.Variables);
+-            }
++            var before = ourVariables.ToList();
++            foreach (GraphPattern cgp in gp.ChildGraphPatterns)
++            {
++                cgp.Optimise(this, gp.IsUnion ? before : ourVariables);
++                if (!gp.IsUnion) ourVariables.AddRange(cgp.Variables);
++            }
+```
+
+#### Reproduction, `Repro.cs`
+
+Run with `dotnet run Repro.cs` on .NET 10, which fetches the package the first line names.
+
+```csharp
+#:package dotNetRdf.Core@3.5.2
+using System.Diagnostics;
+using VDS.RDF;
+using VDS.RDF.Parsing;
+using VDS.RDF.Query;
+using VDS.RDF.Query.Datasets;
+
+const string E = "http://example.org/";
+var g = new Graph();
+INode P = g.CreateUriNode(new Uri(E + "p")), M = g.CreateUriNode(new Uri(E + "m")), S = g.CreateUriNode(new Uri(E + "s"));
+for (int i = 0; i < 400; i++)
+{
+    var node = g.CreateUriNode(new Uri($"{E}n{i}"));
+    g.Assert(node, M, S);
+    if (i > 0) g.Assert(node, P, g.CreateUriNode(new Uri($"{E}n{(i - 1) / 4}")));
+}
+var chain = $"?r <{E}p> ?u1 . ?u1 <{E}p> ?u2 . ?u2 <{E}p> ?u3 . ?u3 <{E}p> <{E}n0> . ?u1 <{E}m> <{E}s> . ?u2 <{E}m> <{E}s> . ?u3 <{E}m> <{E}s> .";
+var store = new TripleStore();
+store.Add(g);
+var processor = new LeviathanQueryProcessor(new InMemoryDataset(store, g.Name));
+foreach (var text in new[] { $"SELECT (COUNT(*) AS ?c) WHERE {{ {{ {chain} }} UNION {{ BIND(1 AS ?z) }} }}", $"SELECT (COUNT(*) AS ?c) WHERE {{ {{ BIND(1 AS ?z) }} UNION {{ {chain} }} }}" })
+{
+    var q = new SparqlQueryParser().ParseFromString(text);
+    var sw = Stopwatch.StartNew();
+    var rs = (SparqlResultSet)processor.ProcessQuery(q);
+    Console.WriteLine($"{sw.Elapsed.TotalSeconds:F3}s {rs[0]["c"]} {q.ToAlgebra()}");
+}
+// Both print 257. The second took 1.7 seconds where the first took 0.03, which includes the first query's start-up.
 ```
