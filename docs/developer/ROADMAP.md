@@ -27,7 +27,7 @@
 
 <!-- BEGIN GENERATED work-board-glance. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Built from the status records on 33 branches, the units' own state from this tree, the newest board day 2026-12-06.
+Built from the status records on 34 branches, the units' own state from this tree, the newest board day 2026-12-07.
 
 | Unit | Kind | State | Next | Slices | Moved on |
 |---|---|---|---|---|---|
@@ -38,7 +38,7 @@ Built from the status records on 33 branches, the units' own state from this tre
 | [documentation-link-repair](plans/documentation-link-repair.md) | unit | planned |  | no board |  |
 | [dotnet-services](plans/dotnet-services.md) | multi-slice unit in phases | built 2026-12-04 | DN-0 | 33 planned, 2 built |  |
 | [eligibility-compiler](plans/eligibility-compiler.md) | unit | built 2026-09-25 |  | no board |  |
-| [eligibility-conformance](plans/eligibility-conformance.md) | multi-slice unit | built 2026-12-06 | ECC-0 | 10 planned, 6 built | eligibility/conformance-corpus |
+| [eligibility-conformance](plans/eligibility-conformance.md) | multi-slice unit | built 2026-12-07 | ECC-0 | 10 built, 10 planned | eligibility/conformance-corpus |
 | [ensemble](plans/ensemble.md) | unit | briefed | ES-0 | 8 planned, 2 briefed |  |
 | [formal-methods-track-b](plans/formal-methods-track-b.md) | phase | building 2026-10-09 · built 2026-10-09 on realign/config-authoring-studio | FMB-1 | 5 built, 1 planned, 1 building |  |
 | [formal-methods-track-c](plans/formal-methods-track-c.md) | phase | built 2026-10-27 | FMC-1 | 4 built, 3 planned |  |
@@ -47,7 +47,7 @@ Built from the status records on 33 branches, the units' own state from this tre
 | [formal-methods](plans/formal-methods.md) | epic | built 2026-11-02 | FM-D0 | 8 built, 1 merged, 1 planned | ccs-trunk, realign/config-authoring-studio |
 | [git-hooks](plans/git-hooks.md) | unit | built 2026-11-18 | GH-0 | 7 built |  |
 | [identity-minting](plans/identity-minting.md) | unit | built 2026-09-24 | IM-0 | 4 built, 1 planned |  |
-| [improved-ontology-documentation](plans/improved-ontology-documentation.md) | unit | built 2026-10-20 · verified 2026-10-17 on realign/config-authoring-studio · built 2026-11-02 on docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 | OD-0 | 17 merged, 6 planned, 1 built | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
+| [improved-ontology-documentation](plans/improved-ontology-documentation.md) | unit | built 2026-10-20 · verified 2026-10-17 on realign/config-authoring-studio · built 2026-11-02 on docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 · built 2026-12-06 on claude/literate-tools-for-projects | OD-0 | 17 merged, 12 built, 9 briefed, 1 planned | claude/literate-tools-for-projects, docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [insurml-alignment](plans/insurml-alignment.md) | epic | planned | IMA-0.1 | 24 planned |  |
 | knowledge-index | unit | building 2026-10-26 |  | no board |  |
 | [lattice-tutorial](plans/lattice-tutorial.md) | multi-slice unit | building 2026-11-06 | TUT-0 | 5 built, 4 briefed, 1 merged, 1 building | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
@@ -288,6 +288,10 @@ gantt
     ECC-1c Foundation law class :ecc1c, 2026-12-05, 2026-12-06
     ECC-1d Eligibility semantic laws :ecc1d, 2026-12-06, 2026-12-07
     ECC-1e the places where the plan :ecc1e, 2026-12-06, 2026-12-07
+    ECC-1f the cost of long exception :ecc1f, 2026-12-06, 2026-12-07
+    ECC-1g the two forms ECC-Q17 keeps :ecc1g, 2026-12-06, 2026-12-07
+    ECC-1h ECC-Q18 option d on :ecc1h, 2026-12-07, 2026-12-08
+    ECC-1i the scripts behind ECC-1e to :ecc1i, 2026-12-07, 2026-12-08
 ```
 
 ```mermaid
@@ -315,20 +319,40 @@ gantt
     section improved-ontology-documentation
     OD-0 ADRs the AGENTS.md rule :done, od0, 2026-10-17, 2026-11-02
     OD-1 scanner and markers :done, od1, 2026-10-17, 2026-11-02
+    OD-10 Quantification migrated :od10, 2026-12-06, 2026-12-07
+    OD-11 Wording migrated :od11, 2026-12-06, 2026-12-07
+    OD-12 Behaviour migrated :od12, 2026-12-06, 2026-12-07
+    OD-13a Instrument first spec :od13a, 2026-12-06, 2026-12-07
+    OD-13b Instrument second spec :od13b, 2026-12-06, 2026-12-07
+    OD-14 Surface migrated :od14, 2026-12-06, 2026-12-07
+    OD-15 SPC migrated :od15, 2026-12-06, 2026-12-07
     OD-2 sections 1 to 3 :done, od2, 2026-10-18, 2026-11-02
     OD-3 section 6 to OWL :done, od3, 2026-10-18, 2026-11-02
     OD-4 section 6 to SHACL :done, od4, 2026-10-18, 2026-11-02
     OD-5 generated regions :done, od5, 2026-10-18, 2026-11-02
     OD-6 Eligibility pilot :done, od6, 2026-10-20, 2026-11-02
     OD-7 Vocabulary :done, od7, 2026-10-20, 2026-11-02
+    OD-8 Foundation migrated :od8, 2026-12-06, 2026-12-07
+    OD-9 Party migrated closing TD-16 :od9, 2026-12-06, 2026-12-07
     OD-DOC1 published decisions :done, oddoc1, 2026-10-19, 2026-11-02
     OD-DOC2 site sections :done, oddoc2, 2026-10-20, 2026-10-21
     OD-DOC2b working documents out of :oddoc2b, 2026-10-20, 2026-10-21
+    OD-DOC4 the layer interactions record :oddoc4, 2026-12-06, 2026-12-07
     OD-ELC1 composition operation :done, odelc1, 2026-10-19, 2026-11-02
     OD-MC1 migration check labels :done, odmc1, 2026-10-20, 2026-11-02
     OD-RC1 catalogue and reader :done, odrc1, 2026-10-17, 2026-11-02
     OD-RC2 consumers use the reader :done, odrc2, 2026-10-18, 2026-11-02
     OD-RC3 roots AGENTS.md table :done, odrc3, 2026-10-19, 2026-11-02
+    OD-RC4 downstream extension :odrc4, 2026-12-06, 2026-12-07
+    OD-RC4a the sketch and plan for the :odrc4a, 2026-12-05, 2026-12-06
+    OD-RC4b a fixture project with its own :odrc4b, 2026-12-05, 2026-12-06
+    OD-RC4c every authoring error the :odrc4c, 2026-12-06, 2026-12-07
+    OD-RC4d the licence and the link base :odrc4d, 2026-12-06, 2026-12-07
+    OD-RC4e the root passed through to the :odrc4e, 2026-12-06, 2026-12-07
+    OD-RC4f the debt rows closed :odrc4f, 2026-12-06, 2026-12-07
+    OD-RC4g the version check reads the :odrc4g, 2026-12-06, 2026-12-07
+    OD-RC5 package promotion :odrc5, 2026-12-06, 2026-12-07
+    OD-RC6 XML catalogue folded in :odrc6, 2026-12-06, 2026-12-07
     OD-REL1 first release 0.18.0 :done, odrel1, 2026-10-20, 2026-11-02
     OD-VER1 one release for the substrate :done, odver1, 2026-10-20, 2026-10-21
 ```
@@ -1061,9 +1085,10 @@ Branches with a commit `main` lacks, from the same reading.
 | `ccs-trunk` | 2026-11-04 | 54 | pushed | FM-4 |
 | `claude/dotnet-services-plan` | 2026-12-02 | 218 | pushed | no mark |
 | `claude/extractor-debt-and-upstream-backlog` | 2026-12-05 | 2 | pushed | no mark |
+| `claude/literate-tools-for-projects` | 2026-12-06 | 41 | pushed | OD-10, OD-11, OD-12, OD-13a, OD-13b, OD-14, OD-15, OD-8, OD-9, OD-DOC4, OD-RC4, OD-RC4a, OD-RC4b, OD-RC4c, OD-RC4d, OD-RC4e, OD-RC4f, OD-RC4g, OD-RC5, OD-RC6 |
 | `claude/modest-ramanujan-cgvs0p` | 2026-12-02 | 224 | pushed | no mark |
 | `docs/placement-vehicles-structure` | 2026-12-03 | 155 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-36, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, SVA-X3, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8, VR-10, VR-11, VR-12, VR-8, VR-9 |
-| `eligibility/conformance-corpus` | 2026-12-06 | 13 | pushed | ECC-0, ECC-1a, ECC-1b, ECC-1c, ECC-1d, ECC-1e, ECC-2, ECC-3a, ECC-3b, ECC-3c, ECC-3d, ECC-3e, ECC-3f, ECC-4, ECC-5, ECC-6 |
+| `eligibility/conformance-corpus` | 2026-12-07 | 24 | pushed | ECC-0, ECC-1a, ECC-1b, ECC-1c, ECC-1d, ECC-1e, ECC-1f, ECC-1g, ECC-1h, ECC-1i, ECC-2, ECC-3a, ECC-3b, ECC-3c, ECC-3d, ECC-3e, ECC-3f, ECC-4, ECC-5, ECC-6 |
 | `fix/vm-answers-promoted` | 2026-12-06 | 1 | pushed | no mark |
 | `fm/ledger-proofs-on-the-target-kernel` | 2026-11-16 | 11 | pushed | no mark |
 | `fml/isabelle-layers` | 2026-11-04 | 33 | pushed | no mark |
@@ -1133,7 +1158,7 @@ flowchart LR
 
 <!-- BEGIN GENERATED work-board-decisions. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Read from the registers in this tree: 36 Proposed decisions, 22 pending design decisions, 131 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
+Read from the registers in this tree: 36 Proposed decisions, 23 pending design decisions, 132 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
 
 ### 9.1 Proposed decisions
 
@@ -1204,6 +1229,7 @@ Every row of [pending-design-decisions.md](pending-design-decisions.md), which l
 | PDD-21 | Whether the Configuration Studio guide's worked sample, a loan feed in JSON and XML mapped into the lending baseline, joins the studio's samples. |
 | PDD-25 | Whether the studio harness should leave Erlang's port mapper daemon, `epmd`, running after a suite. |
 | PDD-26 | Whether an exact share kept as two integers serves payments. |
+| PDD-27 | How the store SPI sends a query, and whether a generated query's size is bounded. |
 
 <!-- END GENERATED work-board-decisions -->
 
