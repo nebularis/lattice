@@ -3,7 +3,7 @@
 # An Eligibility conformance corpus another implementation runs as data - Status
 
 **Unit ID:** `eligibility-conformance`
-**Status:** building 2026-12-08
+**Status:** built 2026-12-08
 **Last updated:** 2026-12-07
 **Plan:** [eligibility-conformance.md](../plans/eligibility-conformance.md)
 **Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
@@ -12,7 +12,7 @@
 
 The maintainer asked on 2026-12-05 for this work as a unit of its own, on a branch from `main`. A project built on LATTICE evaluates Eligibility in .NET with no Python and needs cases it can run as data. The corpus under `test/conformance/` holds four Eligibility cases and eight decisions today, and the breadth is in Python tests.
 
-**Next action:** the maintainer's answers to ECC-Q17, where we now lean to (e), a graph of the links among members read by a path, ECC-Q18, where we lean to Vocabulary defining that graph, and ECC-Q19, where we lean to reading it for every hierarchical condition. How the store SPI sends a query stays open in PDD-27. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison, which the same graph may answer.
+**Next action:** the maintainer's review of ECC-1k and ECC-1l, whose two measured reads are now TD-277 and TD-278 for the persistence and MORK units to decide. ECC-Q17, ECC-Q18 and ECC-Q19 are answered (e), (d) and (c), so every hierarchical condition reads a graph of the links among members that Vocabulary defines. Before a slice builds that, the form is measured beside the plain walk and on rdflib, and the slice writes the answers into ADR-A158 as an addendum. How the store SPI sends a query stays open in PDD-27. Then ECC-2, ECC-3a to ECC-3f and ECC-4, which ECC-1b and ECC-1a unblock, with ECC-3c and ECC-3d writing the cases L15 to L18 await, and TD-275's walk of a hierarchical set comparison, which the same graph may answer.
 
 ## Slices
 
@@ -30,7 +30,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1i | the scripts behind ECC-1e to ECC-1h and the upstream reproductions kept as spikes, and ECC-1h's proof as a benchmark | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
 | ECC-1j | ECC-1h's benchmark run on Oxigraph and Jena as well as dotNetRDF | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
 | ECC-1k | ECC-Q17 and ECC-Q18 put again around a graph of the links among a scheme's members, read by a path, with its measurement on three engines and the interval form's kept as a spike | built 2026-12-07, building 2026-12-07 |  |
-| ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size of the reference | building 2026-12-08 |  |
+| ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size of the reference | built 2026-12-08, building 2026-12-08 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -80,3 +80,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-07: ECC-1k built. The links graph equalled the links among members in all 84 runs, 8,999 triples for the tree against the closure's 63,413, written by one update. A path ending at a variable tested by `IN` decided every member rightly on Oxigraph, Jena and dotNetRDF. `skos:broader*` to a constant is wrong on Oxigraph for a member with no link (TSD-08), and one step then any number takes 13 times as long on Jena, recorded as TSD-148. dotNetRDF refuses a `;` inside an `EXISTS` in a function's argument, TSD-147. ECC-Q17 gains (e) and (f), ECC-Q18 is put again, and ECC-Q19 asks from how many exceptions the graph is read. rdflib was not run.
 - 2026-12-07: at the maintainer's word, every query LATTICE writes or generates was read for the same kind of gain. Three candidates are worth a measured spike, the set comparison's walk, which is TD-275, the member read under `dal:DeltaMembership`, and the lexical lookups of `mork_rdf`. None is built or measured at scale, and they are put to the maintainer in chat.
 - 2026-12-08: the maintainer took the leanings of ECC-Q17, ECC-Q18 and ECC-Q19, and asked that the audit's two candidates outside Eligibility be measured, which is ECC-1l. ECC-1l marked building.
+- 2026-12-08: ECC-1l built. The generated `members` read grows with the whole history, 6.8 s at 3,199 versions on Oxigraph, and rdflib cannot evaluate it past about 990 (TSD-149), where a read over a nearest checkpoint and a position on each version stays at 2 ms with no fork. `mork_rdf`'s text lookups grow with the square of N, 11 to 16 s at 8,000 on Oxigraph, where a join on a derived key gave the same rows in 2.5 s. TD-277 and TD-278 hold them for their units. rdflib does not give a filter inside a `GRAPH` block inside `NOT EXISTS` its outer variables (TSD-150).

@@ -30,7 +30,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | documentation-link-repair | unit |  | planned |  | [plan](plans/documentation-link-repair.md), [status](status/documentation-link-repair.md) |
 | dotnet-services | multi-slice unit in phases | DN | built 2026-12-04 | DN-0 | [plan](plans/dotnet-services.md), [status](status/dotnet-services.md), 2 Validation Packs |
 | eligibility-compiler | unit |  | built 2026-09-25 |  | [plan](plans/eligibility-compiler.md), [status](status/eligibility-compiler.md) |
-| eligibility-conformance | multi-slice unit | ECC | building 2026-12-08 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 11 Validation Packs |
+| eligibility-conformance | multi-slice unit | ECC | built 2026-12-08 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 12 Validation Packs |
 | ensemble | unit | ES | briefed | ES-0 | [plan](plans/ensemble.md), [status](status/ensemble.md), 2 Validation Packs |
 | formal-methods-track-b | phase | FMB | building 2026-10-09 | FMB-1 | [plan](plans/formal-methods-track-b.md), [status](status/formal-methods-track-b.md) |
 | formal-methods-track-c | phase | FMC | built 2026-10-27 | FMC-1 | [plan](plans/formal-methods-track-c.md), [status](status/formal-methods-track-c.md), 1 Validation Packs |
@@ -291,7 +291,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | ECC-1i | the scripts behind ECC-1e to ECC-1h and the upstream reproductions kept as spikes, and ECC-1h's proof as a benchmark | eligibility-conformance | verified 2026-12-07 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-1j | ECC-1h's benchmark run on Oxigraph and Jena as well as dotNetRDF | eligibility-conformance | verified 2026-12-07 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-1k | ECC-Q17 and ECC-Q18 put again around a graph of the links among a scheme's members, read by a path, with its measurement on three engines and the interval form's kept as a spike | eligibility-conformance | built 2026-12-07 |  | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size  | eligibility-conformance | building 2026-12-08 |  | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size  | eligibility-conformance | built 2026-12-08 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3a | hand cases for admission profiles | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3b | hand cases for evidence bindings and their steps | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |

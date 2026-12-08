@@ -1,0 +1,32 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
+# Spike: derived structures for two reads the query audit named
+
+**Status:** a spike, not production. It defines no interface and changes no tool. Nothing in `tools/`, `benchmark/` or `platform/` imports it. `member_read.py` imports `benchmark/persistence-membership/check.py` for its history and its writes.
+
+## Question
+
+A read of every query LATTICE writes or generates (eligibility-conformance, 2026-12-07) named two reads outside Eligibility whose cost might grow with data they do not need, and which a small structure written once might bound. These scripts measure each read as it is generated today beside the read over the structure, on Oxigraph and rdflib, and check that both give the same rows.
+
+## Scripts
+
+| Script | Slice | What it measures |
+|---|---|---|
+| `member_read.py` | ECC-1l | The generated `members` read of a family under `dal:DeltaMembership`, on a history of 111 to 3,199 versions with a checkpoint every 16, each read 15 versions after a checkpoint. Beside it, a read that takes the version's nearest checkpoint from one triple a version and keeps a path, and a read that takes a position in the chain as well and has no path, right only on a history with no fork |
+| `lexical_lookup.py` | ECC-1l | The two `FILTER` forms `tools/mork_rdf` compiles for a lookup that compares text, on a code and on a reference node's name, with N records against N reference members. Beside each, a join on a key triple that one `INSERT` derives from the reference |
+
+## How to run
+
+Run from the repository root, through mise.
+
+```bash
+mise exec -- python spikes/audit-derived-structures/member_read.py 3199 oxigraph
+mise exec -- python spikes/audit-derived-structures/member_read.py 1599 rdflib
+mise exec -- python spikes/audit-derived-structures/lexical_lookup.py 8000
+```
+
+Each exits 1 on a wrong row. The rdflib run of `member_read.py` takes about four minutes and `lexical_lookup.py` about five, most of it rdflib's filters at 2,000.
+
+## Findings
+
+The figures and what they do not cover are in the slice's Validation Pack, [ECC-1l](../../docs/developer/validation/ECC-1l.md). The two rdflib behaviours the runs met are TSD-149 and TSD-150 in the triple-stores domain.
