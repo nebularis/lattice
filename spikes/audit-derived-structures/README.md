@@ -13,6 +13,7 @@ A read of every query LATTICE writes or generates (eligibility-conformance, 2026
 | Script | Slice | What it measures |
 |---|---|---|
 | `member_read.py` | ECC-1l | The generated `members` read of a family under `dal:DeltaMembership`, on a history of 111 to 3,199 versions with a checkpoint every 16, each read 15 versions after a checkpoint. Beside it, a read that takes the version's nearest checkpoint from one triple a version and keeps a path, and a read that takes a position in the chain as well and has no path, right only on a history with no fork |
+| `append_forms.py` | FMH-2.13's brief | What `member_read.py` left open. The derived triples written by the generated append with text added to it, where the append reads the prior version's triples, and the cost of a stretch of appends. A history with a fork, read by every form. Two forms that are right at a fork with no closure, one copying each version's ancestors back to its checkpoint and one that stores nothing and reaches back by fixed-length paths |
 | `lexical_lookup.py` | ECC-1l | The two `FILTER` forms `tools/mork_rdf` compiles for a lookup that compares text, on a code and on a reference node's name, with N records against N reference members. Beside each, a join on a key triple that one `INSERT` derives from the reference |
 
 ## How to run
@@ -23,10 +24,13 @@ Run from the repository root, through mise.
 mise exec -- python spikes/audit-derived-structures/member_read.py 3199 oxigraph
 mise exec -- python spikes/audit-derived-structures/member_read.py 1599 rdflib
 mise exec -- python spikes/audit-derived-structures/lexical_lookup.py 8000
+mise exec -- python spikes/audit-derived-structures/append_forms.py 3199 oxigraph
+mise exec -- python spikes/audit-derived-structures/append_forms.py 399 rdflib
+CHECKPOINT_EVERY=64 mise exec -- python spikes/audit-derived-structures/append_forms.py 3199 oxigraph
 ```
 
-Each exits 1 on a wrong row. The rdflib run of `member_read.py` takes about four minutes and `lexical_lookup.py` about five, most of it rdflib's filters at 2,000.
+Each exits 1 on a wrong row. The rdflib run of `member_read.py` takes about four minutes and `lexical_lookup.py` about five, most of it rdflib's filters at 2,000. `append_forms.py` takes 22 s on Oxigraph and about two minutes on rdflib.
 
 ## Findings
 
-The figures and what they do not cover are in the slice's Validation Pack, [ECC-1l](../../docs/developer/validation/ECC-1l.md). The two rdflib behaviours the runs met are TSD-149 and TSD-150 in the triple-stores domain.
+The figures and what they do not cover are in the slice's Validation Pack, [ECC-1l](../../docs/developer/validation/ECC-1l.md). The two rdflib behaviours the runs met are TSD-149 and TSD-150 in the triple-stores domain. What `append_forms.py` found is in the [members read sketch](../../docs/developer/sketches/persistence-members-read.md).

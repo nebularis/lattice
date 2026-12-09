@@ -4,7 +4,7 @@
 
 **Unit ID:** `formal-methods-track-h` (phase, within the `formal-methods` epic)
 **Status:** built 2026-11-01. In progress. H1 (FMH-1.1 to FMH-1.5, with FMH-1.4c), the aggregate-ownership slices FMH-HO0 to FMH-HO9 and FMH-2.0 to FMH-2.3 are merged to `main` and signed off (H1 and HO 2026-10-10, FMH-2.0 to FMH-2.3 2026-10-12). FMH-2.4a and FMH-2.4b are built and reviewed, and every decision in their Validation Packs is taken (2026-10-13), awaiting the maintainer's merge with the triple-store record. ADR-A123 is accepted with five addenda, ADR-A124 and ADR-A125 are accepted. FMH-2.5 and FMH-2.6 are built (2026-10-13). Every decision of FMH-2.5 is taken, and the maintainer approved FMH-2.6 on 2026-10-13 with three design questions open (RQ4 to RQ6), awaiting the merge. FMH-2.6b's event half is built, approved and merged to `main` (2026-10-14), with its six regenerated expected profiles re-approved and the change to `test_ho6_t14` countersigned. Its ADR-A123 addendum is a draft. Its patch-log half is held (H-D33).
-**Last updated:** 2026-12-09 (FMH-2.13 raised from TD-277, its brief being written)
+**Last updated:** 2026-12-09 (FMH-2.13 briefed, FMH-Q1 to FMH-Q8 open)
 **Plan:** [formal-methods-track-h.md](../plans/formal-methods-track-h.md)
 **Sketches:** [formal-methods-track-h.md](../sketches/formal-methods-track-h.md) (main),
 [formal-methods-track-h-protocols.md](../sketches/formal-methods-track-h-protocols.md),
@@ -98,7 +98,7 @@ Left for the maintainer:
 | Slice | Deliverable | State | Blocked on |
 |---|---|---|---|
 | FMH-2.12 | the rows replace, selected by capability, LR-Q1 to LR-Q4 | built 2026-11-01, awaiting the maintainer's review. [Validation Pack](../validation/FMH-2.12.md), [plan §4.20](../plans/formal-methods-track-h.md#420-h212-the-rows-replace-selected-by-capability-planned-2026-11-01) |  |
-| FMH-2.13 | the members read bounded by a checkpoint's stretch, TD-277 | planned | FMH-Q1 to FMH-Q5, the brief being written |
+| FMH-2.13 | the members read bounded by a checkpoint's stretch, TD-277 | briefed 2026-12-09, [sketch](../sketches/persistence-members-read.md), [plan §4.21](../plans/formal-methods-track-h.md#421-h213-the-members-read-bounded-by-a-checkpoints-stretch-briefed-2026-12-09-td-277) | FMH-Q1 to FMH-Q8 |
 | FMH-1.1 | prefix antichain and overlap check | verified 2026-10-09, [Validation Pack](../validation/FMH-1.1.md) |  |
 | FMH-1.2a | witness harness, audit witnesses, measured gap list | verified 2026-10-09, [Validation Pack](../validation/FMH-1.2.md) |  |
 | FMH-1.2b | witnesses for the refusals and warnings | verified 2026-10-09, [Validation Pack](../validation/FMH-1.2b.md) |  |
@@ -921,3 +921,4 @@ Left for the maintainer:
 - 2026-11-02: `main` merged in, with the work board. H2.12 is FMH-2.12 on the board and its pack is FMH-2.12.md.
 - 2026-11-04: the code-generation spike on `fml/isabelle-layers`, called H3.1 there, is homed on the formal-methods epic's board as FM-CG1, since this plan's H3 is the specification registry (plan work-board, WB-7).
 - 2026-12-09: FMH-2.13 raised from TD-277 and picked up for its brief, on a branch cut from the eligibility-conformance unit's, which measured the read in ECC-1l. The slice is this unit's since the code is `tools/persistence`, and its row is here (STD-300). The brief settles the facts, measures a history with a fork and the append's own write, and puts the form to the maintainer. No production code changes before the answers.
+- 2026-12-09, later: FMH-2.13 briefed in the [members read sketch](../sketches/persistence-members-read.md). A root's versions are one chain unless isolation is broken, and the append does nothing special at a fork. A read with the lost writer's version beside the chain was run by five forms on Oxigraph and rdflib, and only the form that compares positions is wrong there, from the fork to the next checkpoint. A read bounded by fixed-length paths stores nothing, needs no change to the append and stays at 0.012 s on Oxigraph at an interval of 16, and costs 0.13 s at 32 and 1.9 s at 64. The two derived forms were written by the append's own update, at 2 and 8.5 triples a version. Nothing checks a caller's checkpoint against the interval (TD-280). FMH-Q1 to FMH-Q8 wait for the maintainer, with leanings to the bounded read at the default interval. Jena and dotNetRDF were not run.

@@ -337,7 +337,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | FME-4 | to FME-5 | formal-methods-track-e | planned | E1 | docs/developer/status/formal-methods-track-e.md#slices |
 | FME-5 | to FME-5 | formal-methods-track-e | planned | E1 | docs/developer/status/formal-methods-track-e.md#slices |
 | FMH-2.12 | the rows replace, selected by capability, LR-Q1 to LR-Q4 | formal-methods-track-h | built 2026-11-01 |  | docs/developer/status/formal-methods-track-h.md#slices |
-| FMH-2.13 | the members read bounded by a checkpoint's stretch, TD-277 | formal-methods-track-h | planned | FMH-Q1 to FMH-Q5, the brief being written | docs/developer/status/formal-methods-track-h.md#slices |
+| FMH-2.13 | the members read bounded by a checkpoint's stretch, TD-277 | formal-methods-track-h | briefed 2026-12-09 | FMH-Q1 to FMH-Q8 | docs/developer/status/formal-methods-track-h.md#slices |
 | FMH-1.1 | prefix antichain and overlap check | formal-methods-track-h | verified 2026-10-09 |  | docs/developer/status/formal-methods-track-h.md#slices |
 | FMH-1.2a | witness harness, audit witnesses, measured gap list | formal-methods-track-h | verified 2026-10-09 |  | docs/developer/status/formal-methods-track-h.md#slices |
 | FMH-1.2b | witnesses for the refusals and warnings | formal-methods-track-h | verified 2026-10-09 |  | docs/developer/status/formal-methods-track-h.md#slices |

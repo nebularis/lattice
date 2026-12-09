@@ -1689,6 +1689,37 @@ R1′ (LR-Q5, H5). The studio's writer (TD-136). RDF4J (TSD-Q36). A probe of the
 
 About 400k tokens.
 
+### 4.21 H2.13: the members read bounded by a checkpoint's stretch (briefed 2026-12-09, TD-277)
+
+#### The scene
+
+The generated `members` read of a family under `dal:DeltaMembership` finds its checkpoint and its chain with `pat:previousVersion*`, which reaches the whole history though a read needs at most `dal:checkpointEvery` versions. One read took 6.98 s at 3,199 versions on Oxigraph, and rdflib cannot evaluate it past about 990 (TSD-149, TD-277). The [members read sketch](../sketches/persistence-members-read.md) holds the facts read from source, the forms measured on both engines, a history with a fork, and the questions.
+
+#### Waiting on
+
+FMH-Q1 to FMH-Q8 of the sketch's §6. FMH-Q1 asks whether a read must be right at a fork, FMH-Q2 which form the read takes, FMH-Q3 to FMH-Q5 what a read bounded by the interval needs around it, and FMH-Q6 to FMH-Q8 apply only if the append writes derived triples. No production code changes before the answers, and the steps below are the sketch's §7, on its leanings.
+
+#### Steps, on the leanings
+
+1. `_members` at builder version 3 generates the bounded form from the family's interval. Parameters, column and kind are unchanged.
+2. The IR is checked for the constructs the form needs, and extended only where it refuses one.
+3. Tests on every engine, with the fork, a member added again, a version that adds and drops one member, a version with no checkpoint in reach, and more than 990 versions on rdflib.
+4. `benchmark/persistence-membership` gains a long history.
+5. The caller check that holds a checkpoint to the interval, which closes TD-280.
+6. Documents: the Persistence README §5.6.11, the compiler README, an ADR-A123 addendum drafted as Proposed, MEC-66, TD-277.
+
+#### Planned validation
+
+`FMH-2.13`. One command, `mise run check:persistence`, then `mise run check:persistence-conformance` on every engine.
+
+#### Deliberate non-coverage
+
+A form that writes derived triples, unless FMH-Q2 or FMH-Q3 asks for one. A backfill of stored histories, which the bounded form does not need.
+
+#### Estimate
+
+About 250k tokens on the leanings, about 600k if the append writes derived triples.
+
 ### 4.16 Order, from 2026-10-20
 
 FMH-2.6d, then H2.6e, then H2.6f, one at a time since they touch the same code. W-65 and AIR-66 touch other modules and may run beside them.
