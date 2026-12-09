@@ -234,9 +234,9 @@ The reference nodes are read only from the reference graph, which the runner kee
 
 | Comparison | The match | Cost |
 |---|---|---|
-| `mork:CastComparison`, the default | the source value is cast to `mork:lookupDatatype` with `STRDT`, then joined as the same RDF term. An IRI is joined as it is | one index probe per source value |
-| `mork:LexicalComparison` | the lexical forms are equal, `STR(a) = STR(b)`, whatever the datatypes | every source value against every reference value, so 10,000 against 250 codes is 2.5 million comparisons |
-| `mork:TermComparison` | the same RDF term with no cast, so a string never matches an integer and is reported unresolved, as the author chose | one index probe |
+| `mork:CastComparison`, the default | the source value is cast to `mork:lookupDatatype` with `STRDT`, then joined as the same RDF term. An IRI is joined as it is | the records and the reference nodes are each read once and joined on the cast term (§14.1) |
+| `mork:LexicalComparison` | the lexical forms are equal, `STR(a) = STR(b)`, whatever the datatypes | each side's lexical form is read once and the two are joined on it (§14.1) |
+| `mork:TermComparison` | the same RDF term with no cast, so a string never matches an integer and is reported unresolved, as the author chose | each side is read once and joined on the term (§14.1) |
 
 Name the reference data's own datatype. Oxigraph joins any integer-derived types alike and rdflib does not, and both join numbers by value, so `"007"` cast to `xsd:integer` finds 7 (TSD-64). A cast comparison with no `mork:lookupDatatype` falls back to the lexical comparison, reported as info (`LookupLexical`), since the compiler never sees the reference data and cannot guess its type. A match on the reference node's name always compares text. A value no reference node matches is not asserted (`LookupUnresolved`), and a value several match is asserted with each and reported (`LookupAmbiguous`).
 
@@ -724,7 +724,7 @@ So a tree node's IRI does not depend on the order of the triples or on anything 
 
 ## 14. Cost
 
-Costs are in solutions, per query, and have not been measured on any engine (STD-020).
+Costs are in solutions, per query (STD-020). A lookup's are measured on Oxigraph 0.5.13, the runner's engine, in §14.1. No other query's cost has been measured on any engine.
 
 | Query | Solutions | Rules relied on |
 |---|---|---|
@@ -732,14 +732,55 @@ Costs are in solutions, per query, and have not been measured on any engine (STD
 | a contextual construct | its parent's solutions times the focus nodes its path reaches from each | a forward path is one index lookup per step. `*` and `+` walk the graph |
 | an assertion | its parent's solutions times its values | as above |
 | correspondences | the same, joined with a table of k rows | a `VALUES` join |
-| a lookup | its parent's solutions times, per value, the reference nodes of its class | `STR()` equality cannot use an index, so each value scans the class's reference nodes. Reference schemes are small. A large one wants an exact-term lookup instead (§18) |
-| a join | its parent's solutions times the nodes of the second class that share the compared value, one index probe for each parent value under a term or cast comparison and every node of the class under a lexical one | the join variable the two patterns share (§7.10) |
+| a lookup | its parent's solutions plus the reference nodes of its class, each read once | a join on one term both sides hold, which a comparison of text and a cast bind for it (§14.1) |
+| a join | its parent's solutions times the nodes of the second class that share the compared value, one index probe for each parent value under a term or cast comparison and every node of the class under a lexical one. Not measured. A cast condition is bound and a lexical one filtered in the forms §14.1 measured at the product of the two sides for a lookup (TD-278) | the join variable the two patterns share (§7.10) |
 | an expansion | its parent's solutions times the nodes its path reaches | a forward path is one index lookup per step. `*` and `+` walk the graph, so a closure over a deep hierarchy costs its depth for each node (§7.11) |
 | `IdentityAmbiguous`, `LookupAmbiguous` | one grouping pass over the construct's solutions | |
 | `JoinAmbiguous`, `JoinManyMatches`, and the limits of `mork:AtMostOneMatch` | one grouping pass over the join for each limit, which the construct repeats | |
 | absence checks | one `FILTER NOT EXISTS` per solution | STD-029 |
+| `LookupUnresolved` | the lookup's records less the reference nodes, one `MINUS` on the term the lookup joins on | §14.1 |
 
 A mapping of n writing nodes is n constructs and at most two checks per node. Each query repeats its ancestors' patterns, so a deep DAG reads the same focus nodes once per descendant. That is the price of one independent query per mapping. A single combined query would read them once and lose the per-mapping traceability that §11 relies on.
+
+### 14.1 A lookup, measured
+
+A lookup compiles to a construct, `LookupUnresolved` and `LookupAmbiguous`, and each reads the records' values and the reference nodes once and joins them on one term.
+
+| Comparison | The record's side | The reference nodes' side |
+|---|---|---|
+| lexical, a cast with no datatype, a lookup expression | `BIND (COALESCE(STR(?key), false) AS ?text)` | `{ SELECT DISTINCT ?found ?text WHERE { GRAPH <urn:mork-rdf:reference> { ?found <p> ?code . ?found a <C> } BIND (COALESCE(STR(?code), true) AS ?text) } }` |
+| a match on the reference node's name | the same | the same, with `REPLACE(STR(?found), "^.*[/#]", "")` for the text and no `<p>` |
+| a cast with a datatype | `BIND (COALESCE(IF(isIRI(?key), ?key, STRDT(STR(?key), <D>)), ?key) AS ?cast)` | `GRAPH <urn:mork-rdf:reference> { ?found <p> ?cast . ?found a <C> }` |
+| a term comparison | the value as it is read | `GRAPH <urn:mork-rdf:reference> { ?found <p> ?key . ?found a <C> }` |
+
+`LookupUnresolved` is the record's side followed by `MINUS { ... }` over the reference nodes' side, which shares the one term with it.
+
+**The form is written for Oxigraph 0.5.13 and rests on one rule of its optimiser.** That version types the result of `STR`, `IF`, `STRDT` or `REPLACE` as possibly unbound, and leaves a possibly unbound variable out of a join's keys, so a join through a variable that `BIND` gave such a value pairs every row of one side with every row of the other. It types a `COALESCE` as bound once one of its arguments is, and then joins on the variable (`lib/sparopt/src/type_inference.rs` and `join_key_variables` in `lib/sparopt/src/optimizer.rs` at tag `v0.5.13`). The second argument is never the value on what a run reads, since `STR` of an IRI or a literal has a value and the runner names every blank node of the source (§12.2). The two sides of a comparison of text take `false` and `true`, which no text equals, so a reference value with no text, a blank node, matches nothing. A join inside `EXISTS` or `NOT EXISTS` has no keys on that version, so two patterns inside one cost their product for each outer row, and a `MINUS` joins on the variables its sides share. The members of a comparison of text are a `DISTINCT` sub-select because rdflib hands a group the outer row and lets a `BIND` inside it overwrite the shared term, and evaluates such a sub-select on its own.
+
+Seconds for one query on Oxigraph 0.5.13 in memory, through pyoxigraph on Python 3.14.7, on a laptop running macOS, 2026-12-09, one run each, with R records and M reference members. `mise run check:mork-rdf-lookup-cost` prints them and fails where a query's rows differ from the rows of the filter forms below the table.
+
+| Lookup | Query | R 500, M 500 | R 2,000, M 2,000 | R 8,000, M 8,000 | R 8,000, M 5 | R 32,000, M 50 |
+|---|---|---|---|---|---|---|
+| lexical comparison | construct | 0.0017 | 0.0119 | 0.0344 | 0.0363 | 0.0997 |
+| | `LookupUnresolved` | 0.0021 | 0.0064 | 0.0273 | 0.0247 | 0.1009 |
+| | `LookupAmbiguous` | 0.0015 | 0.0066 | 0.0436 | 0.0214 | 0.0719 |
+| the reference node's name | construct | 0.0020 | 0.0092 | 0.0393 | 0.0176 | 0.0817 |
+| | `LookupUnresolved` | 0.0015 | 0.0069 | 0.0260 | 0.0184 | 0.0824 |
+| | `LookupAmbiguous` | 0.0015 | 0.0124 | 0.0285 | 0.0245 | 0.0682 |
+| lookup expression | construct | 0.0013 | 0.0054 | 0.0298 | not run | not run |
+| | `IdentityAmbiguous` | 0.0012 | 0.0043 | 0.0331 | not run | not run |
+| cast to `xsd:string` | construct | 0.0033 | 0.0055 | 0.0334 | 0.0194 | 0.0699 |
+| | `LookupUnresolved` | 0.0016 | 0.0064 | 0.0391 | 0.0202 | 0.0915 |
+| | `LookupAmbiguous` | 0.0014 | 0.0053 | 0.0323 | 0.0153 | 0.0704 |
+| term comparison | construct | 0.0013 | 0.0047 | 0.0262 | 0.0198 | 0.0911 |
+| | `LookupUnresolved` | 0.0016 | 0.0062 | 0.0374 | 0.0202 | 0.0848 |
+| | `LookupAmbiguous` | 0.0011 | 0.0044 | 0.0195 | 0.0186 | 0.0873 |
+
+A lookup's three queries together take 0.08 to 0.11 s at 8,000 by 8,000, for every comparison, and grow with the sum of the two sides. A cast with no datatype is the lexical comparison's text. A lookup beneath a contextual datum, one under a guard and an inverse match were measured at the same sizes and cost the same within a run's noise.
+
+Forms that compare in a `FILTER` give the same rows, which the tests and the benchmark hold, and cost more on this engine. A `FILTER (STR(?code) = STR(?key))` over the two patterns took 14.5 s for the construct at 8,000 by 8,000 and 0.90 s at 2,000, the product of the two sides. The same filter inside `FILTER NOT EXISTS`, with the reference node's two patterns, took 6.9 s at 500 by 500, 1.3 s at 8,000 by 50 and 0.07 s at 8,000 by 5, the records times the square of the reference nodes. A cast bound by a bare `BIND` took 2.8 s for the construct at 8,000 by 8,000, and a term comparison's check as `FILTER NOT EXISTS` over its two patterns 2.1 s.
+
+**What the figures do not cover.** Any Oxigraph version but 0.5.13, and any other engine. On rdflib 7.6.0 the queries give Oxigraph's rows on the tests' data (§16) and their time was not measured. A join's conditions (§7.10), a lookup expression inside a concatenation, and memory were not measured. Nothing in MORK's meaning depends on the form, so a backend for another engine writes its own.
 
 ## 15. Worked example
 
@@ -783,7 +824,7 @@ The run reports three focus nodes. `ex:dune-2` has no ISBN (`IdentityUnbound`). 
 - **Engines.** The constructs give the same triples on rdflib as on Oxigraph.
 - **Time and governance.** In 2025 the superseded mapping is in force. A confidence floor drops a mapping and its descendants. A production scheme with an error does not compile. `at` without a timezone is refused.
 - **Refusals.** One small graph per refusal code, each refused by name, and the run-time checks for term kinds, an ambiguous lookup and a source that tries to answer its own lookup.
-- **Lookup comparisons.** A string and an integer code against an integer reference value, under each comparison and the lexical fallback.
+- **Lookup comparisons.** A string and an integer code against an integer reference value, under each comparison and the lexical fallback. [`tests/test_lookup_rows.py`](tests/test_lookup_rows.py) runs a scheme of each kind of lookup, an inverse match, a lookup under a guard, beneath a contextual datum and into an earlier mapping's output among them, over values that resolve, do not, match several reference nodes, match a node of another class only, and are a blank node, an IRI and an ill-typed literal. Each run writes and reports what the filter forms of §14.1 do, whose text `tests/fixtures/lookup-before.json` holds, and gives the same on rdflib.
 - **Deferred references.** A class made from data typing a node made from the same record, a lookup over the classes a creation made two strata earlier, and a context yielding its own name.
 - **Axioms.** Each form and combination over named classes, and a union at the closure and per-class restrictions over classes made from data.
 - **Derivations.** A subscription scheme compiles to the query of §7.8, and a sample of four gives each product as an exact decimal on Oxigraph and on rdflib, with the subscription missing its price and the one whose price is no number each reported and written nothing for. Each operation, rounding at a positive and a negative scale, each comparison of a choice either way, typed literals, promotion between integer, decimal and double, and a quotient by zero of each datatype give their expected value or write nothing on both engines. A literal with a quote and a brace in it reaches the query escaped. The two differences of §7.8 are pinned, so an engine that changes fails there.

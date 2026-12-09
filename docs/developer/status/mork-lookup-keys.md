@@ -1,0 +1,38 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
+# What a MORK lookup costs in `mork_rdf` - Status
+
+**Unit ID:** `mork-lookup-keys`
+**Status:** built 2026-12-09
+**Last updated:** 2026-12-09
+**Plan:** [mork-lookup-keys.md](../plans/mork-lookup-keys.md)
+**Sketch:** [mork-lookup-keys.md](../sketches/mork-lookup-keys.md)
+
+## Current position
+
+TD-278 measured that a lookup compiled by `tools/mork_rdf` costs the product of its records and its reference members in each query on Oxigraph 0.5.13, and that the unresolved check of a lexical comparison costs the records times the square of the members. The sketch put MLK-Q1 to MLK-Q6 to the maintainer. On 2026-12-09 the maintainer answered MLK-Q1 with a new unit, this one, and MLK-Q2 with its leaning, so MLK-1 reshapes the unresolved check and corrects the README's cost statements, and MLK-2, keys the run derives, is designed and held.
+
+The maintainer also said on 2026-12-09 that the cubic check and the cast comparison's product "need fixing" and that a lookup's queries should run at the keyed form's time. Which of that and MLK-Q2's leaning governs has been asked. Until it is answered MLK-1 is built and MLK-2 is briefed only.
+
+MLK-1 was built on 2026-12-09. The cause of the product join was read from Oxigraph's source at tag `v0.5.13`. Its optimiser leaves a variable that `BIND` gave the value of `STR`, `IF` or `STRDT` out of a join's keys, and keeps one bound through `COALESCE`. So no key is needed. Every comparison of text binds each side's text that way and joins on it, the cast binds its cast value that way, and `LookupUnresolved` subtracts the reference nodes with a `MINUS` on the shared term. A lookup's three queries at 8,000 records and 8,000 members take 0.08 to 0.11 s for every comparison, where they took 2.1 s for a term comparison, 7.8 s for a cast, 28 to 54 s for a comparison of text and hours extrapolated for its unresolved check. The rows are held equal to the earlier text's by `tools/mork_rdf/tests/test_lookup_rows.py`, on Oxigraph and on rdflib, and by `mise run check:mork-rdf-lookup-cost`, which prints the before and after. `tools/mork_rdf`'s README states the measured costs in §7.3 and §14.1. The [Validation Pack](../validation/MLK-1.md) has the figures and the probes.
+
+MLK-2 was briefed the same day in the plan's section 4, on the leanings of MLK-Q3 to MLK-Q6, which stay open. On what MLK-1 measured, keys give no gain on Oxigraph 0.5.13. MLK-3 was added to the board for a join's conditions, which MLK-1 did not change or measure.
+
+**Deviations from the plan.** MLK-1 was to reshape the unresolved check and look for a join with no key. It found one for every comparison, so the construct and the ambiguity check of each comparison of text and of the cast changed too, and the lookup expression's pattern in an identity.
+
+**Adversarial probe, 2026-12-09.** The member's type test was taken out of the lexical comparison's reference pattern. `test_lookup_rows.py` failed four cases, each on a value only a node of another class matches, and passed again with the pattern restored.
+
+**Next action:** for the maintainer, the answer on whether keys are still wanted now that a lookup runs at the keyed form's time with none, MLK-Q3 to MLK-Q6, and the four candidate findings for the triple-stores domain in the Validation Pack.
+
+## Slices
+
+| Slice | Deliverable | State | Blocked on |
+|---|---|---|---|
+| MLK-1 | the unresolved check reshaped, any join a comparison can take with no key, the README's measured costs, a benchmark | built 2026-12-09, building 2026-12-09 |  |
+| MLK-2 | keys the run derives for a lookup | briefed 2026-12-09 |  |
+| MLK-3 | a join's conditions measured and given MLK-1's forms | planned |  |
+
+## Log
+
+- 2026-12-09: MLK-Q1 answered with a new unit and MLK-Q2 with its leaning. The unit opened with its plan and this record. MLK-1 picked up.
+- 2026-12-09: MLK-1 built. A lookup joins on a bound term with no key, and its unresolved check is a `MINUS`. MLK-2 briefed and held. MLK-3 planned for a join's conditions.
