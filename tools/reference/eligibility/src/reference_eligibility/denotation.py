@@ -24,11 +24,46 @@ in ``decide_condition`` below -- a different reason for the same absence here.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import reduce
 from typing import AbstractSet, FrozenSet, Hashable, Iterable, Mapping, Optional, Sequence, Tuple
 
-from .kernel import DENIED, PERMITTED, UNDETERMINED, Decision, every_value, neg3, some_value
+from .kernel import DENIED, PERMITTED, UNDETERMINED, Decision, and3, every_value, neg3, or3, some_value
 
 Concept = Hashable
+
+# The reasons an Undetermined decision gives (``elg:UndeterminedReason``, and Quantification's
+# ``qnt:NoBoundInUnit``), by local name, in the order ``ontology/eligibility/README.md`` 5.1 states
+# beside its decision table (ADR-A158 decision 11): the resolution of the scheme, the candidates
+# offered, the value read, the candidate's membership of the scheme, its place in it, and last the
+# closure a set reading lacks. Written from that list and from each reason's definition (README 6.4),
+# never from the compilers' ``?diagnostic`` column, so the two are independent readings of a reason.
+NO_APPLICABLE_BINDING = "NoApplicableBinding"
+MISSING_CANDIDATE = "MissingCandidate"
+SEVERAL_CANDIDATES = "SeveralCandidates"
+VALUE_SPACE_MISMATCH = "ValueSpaceMismatch"  # for the value read, which this module does not decide
+NO_BOUND_IN_UNIT = "NoBoundInUnit"  # likewise
+OUTSIDE_SCHEME = "OutsideScheme"
+NO_HIERARCHY = "NoHierarchy"
+ABOVE_EXCLUSION = "AboveExclusion"
+NO_CLOSURE_LICENCE = "NoClosureLicence"
+REASON_ORDER = (
+    NO_APPLICABLE_BINDING,
+    MISSING_CANDIDATE,
+    SEVERAL_CANDIDATES,
+    VALUE_SPACE_MISMATCH,
+    NO_BOUND_IN_UNIT,
+    OUTSIDE_SCHEME,
+    NO_HIERARCHY,
+    ABOVE_EXCLUSION,
+    NO_CLOSURE_LICENCE,
+)
+
+
+def first_reason(reasons: Iterable[Optional[str]]) -> Optional[str]:
+    """The one reason a decision gives where several hold, the first of ``REASON_ORDER`` among
+    ``reasons``, or ``None`` where none of them is a reason."""
+    held = set(reasons)
+    return next((reason for reason in REASON_ORDER if reason in held), None)
 
 
 class Refused(ValueError):
@@ -106,6 +141,26 @@ def decide_concept_match(
     applies at the resolution time, which differs from a condition bound to no
     contract at all.
     """
+    return decide_concept_match_with_reason(
+        candidate, hierarchical=hierarchical, required=required, excluded=excluded, scheme=scheme, unresolved=unresolved
+    )[0]
+
+
+def decide_concept_match_with_reason(
+    candidate: Concept,
+    *,
+    hierarchical: bool,
+    required: AbstractSet[Concept],
+    excluded: AbstractSet[Concept],
+    scheme: Optional[Scheme] = None,
+    unresolved: bool = False,
+) -> Tuple[Decision, Optional[str]]:
+    """``decide_concept_match``'s decision, and the reason an Undetermined one gives, ``None`` for
+    Permitted and Denied. Where several reasons hold the decision gives the first of
+    ``REASON_ORDER``, so the tests below run in that order. A hierarchical condition bound to no
+    contract at all is Undetermined with no reason, since the layer names none for it and every
+    compiler refuses it.
+    """
 
     # L9: the closure is "restricted to that scheme's members" -- a candidate
     # outside the resolved scheme entirely is Undetermined (elg:OutsideScheme
@@ -121,8 +176,15 @@ def decide_concept_match(
     if hierarchical and scheme is not None and scheme.is_cyclic():
         raise Refused("L9", "a condition under hierarchical match over a scheme with a cycle")
 
+    # First in the order of README 5.1, since a candidate cannot be judged against a scheme that did
+    # not resolve. L9 for hierarchical match, and L12 for exclusions only, where the empty scheme that
+    # could have resolved leaves every candidate Undetermined, an excluded one included
+    # (Resolution.thy, TR4). A condition with a required concept under exact match needs no scheme.
+    if unresolved and (hierarchical or not required):
+        return UNDETERMINED, NO_APPLICABLE_BINDING
+
     if scheme is not None and candidate not in scheme.members:
-        return UNDETERMINED
+        return UNDETERMINED, OUTSIDE_SCHEME
 
     # L9: a hierarchical condition's closure is a relation *within the bound
     # scheme*. With no resolved scheme at all there is no closure to test a
@@ -133,16 +195,7 @@ def decide_concept_match(
     # every hierarchical candidate fell through to the unmatched-required
     # branch below and was wrongly Denied.
     if hierarchical and scheme is None:
-        return UNDETERMINED
-
-    # L12: a condition with exclusions only admits every member of its bound
-    # scheme. When its contract's bindings resolve to no scheme there are no
-    # members to admit, and the empty scheme that could have resolved leaves
-    # every candidate Undetermined, so no other answer holds under every
-    # resolution, an excluded candidate included (Resolution.thy, TR4). A
-    # condition bound to no contract keeps its open reading below.
-    if not required and unresolved:
-        return UNDETERMINED
+        return UNDETERMINED, None
 
     def matches(concept: Concept) -> bool:
         if not hierarchical:
@@ -152,13 +205,13 @@ def decide_concept_match(
     # L10: an excluded match is Denied, whether or not it also matches a
     # required concept.
     if any(matches(concept) for concept in excluded):
-        return DENIED
+        return DENIED, None
 
     # L14: a flat scheme (no member has a broader member within it) leaves an
     # otherwise-undecided member Undetermined, before L12's default
     # inclusion applies.
     if hierarchical and scheme is not None and not scheme.has_hierarchy():
-        return PERMITTED if candidate in required else UNDETERMINED
+        return (PERMITTED, None) if candidate in required else (UNDETERMINED, NO_HIERARCHY)
 
     # A declared required set the candidate matches none of: Denied. (ADR-A87's own
     # decision table, ``elg:AllRequired``; ``exe:NoMatchingRequiredConcept`` in the
@@ -166,7 +219,7 @@ def decide_concept_match(
     # no single law states it in isolation; it is the complement of L12's default
     # inclusion, under the same hierarchical-vs-flat conditions L14 and L12 state.
     if required and not any(matches(concept) for concept in required):
-        return DENIED
+        return DENIED, None
 
     # L11: under hierarchical match, standing strictly above an excluded
     # concept leaves Undetermined -- the candidate's true value may or may
@@ -178,11 +231,11 @@ def decide_concept_match(
                 and candidate in scheme.ancestors(concept)
                 and candidate != concept
             ):
-                return UNDETERMINED
+                return UNDETERMINED, ABOVE_EXCLUSION
 
     # L12: default inclusion -- a required match was found, or nothing is
     # required (only exclusions were declared, already checked above).
-    return PERMITTED
+    return PERMITTED, None
 
 
 def decide_condition(
@@ -195,9 +248,10 @@ def decide_condition(
     required: AbstractSet[Concept],
     excluded: AbstractSet[Concept],
     scheme: Optional[Scheme] = None,
+    unresolved: bool = False,
 ) -> Decision:
     """L15 (set readings) and L16 (negation), composed over L9-L12/L14's
-    single-candidate decision (``decide_concept_match``).
+    single-candidate decision (``decide_concept_match``). ``unresolved`` is that function's.
 
     ``reading`` is one of ``"SingleValue"``, ``"SomeValue"`` or ``"EveryValue"``
     (``elg:valueReading``, ADR-A103). ``closed`` is whether the binding names a
@@ -213,17 +267,40 @@ def decide_condition(
     version took ``values[0]`` regardless of length, which agreed with the
     compiler only by accident, on fixtures with exactly one candidate.
     """
-    decision, _ = decide_condition_with_reliance(
-        values,
-        reading=reading,
-        negated=negated,
-        closed=closed,
-        hierarchical=hierarchical,
-        required=required,
-        excluded=excluded,
-        scheme=scheme,
+    return _decide_condition(
+        values, reading=reading, negated=negated, closed=closed, hierarchical=hierarchical,
+        required=required, excluded=excluded, scheme=scheme, unresolved=unresolved,
+    )[0]
+
+
+def decide_condition_with_reason(
+    values: Sequence[Concept],
+    *,
+    reading: str,
+    negated: bool,
+    closed: bool = False,
+    hierarchical: bool,
+    required: AbstractSet[Concept],
+    excluded: AbstractSet[Concept],
+    scheme: Optional[Scheme] = None,
+    unresolved: bool = False,
+) -> Tuple[Decision, Optional[str]]:
+    """``decide_condition``'s decision, and the one reason an Undetermined one gives (README 5.1,
+    ADR-A158 decision 11), ``None`` for Permitted and Denied.
+
+    A condition that needs its scheme, under hierarchical match or with exclusions only, whose
+    contract's bindings resolve to none gives ``NoApplicableBinding`` before its values are looked
+    at, whatever its reading, a question with no candidate and a closed reading of no value
+    included. A single-value reading of no value gives ``MissingCandidate`` and of several
+    ``SeveralCandidates`` (L25), and of one value that value's reason. A set reading gives the reason
+    of an Undetermined value it read, the first of ``REASON_ORDER`` where the values give several,
+    else ``MissingCandidate`` where it read none, else ``NoClosureLicence`` (L15, L17). Negation
+    keeps the reason (L16)."""
+    decision, reason, _ = _decide_condition(
+        values, reading=reading, negated=negated, closed=closed, hierarchical=hierarchical,
+        required=required, excluded=excluded, scheme=scheme, unresolved=unresolved,
     )
-    return decision
+    return decision, reason
 
 
 def decide_condition_with_reliance(
@@ -236,6 +313,7 @@ def decide_condition_with_reliance(
     required: AbstractSet[Concept],
     excluded: AbstractSet[Concept],
     scheme: Optional[Scheme] = None,
+    unresolved: bool = False,
 ) -> Tuple[Decision, bool]:
     """``decide_condition``'s decision, and whether it relied on the closure (ADR-A105's
     2026-10-12 addendum, HQ6a2-Q3).
@@ -245,29 +323,67 @@ def decide_condition_with_reliance(
     decided before negation, so a negated condition relies on what it negates relied on. Without
     a closure those outcomes are Undetermined, and nothing relies on one. The differential
     harness checks the compilers' ``?closure`` column against this."""
+    decision, _, relied = _decide_condition(
+        values, reading=reading, negated=negated, closed=closed, hierarchical=hierarchical,
+        required=required, excluded=excluded, scheme=scheme, unresolved=unresolved,
+    )
+    return decision, relied
 
-    def decide_one(candidate: Concept) -> Decision:
-        return decide_concept_match(
-            candidate,
-            hierarchical=hierarchical,
-            required=required,
-            excluded=excluded,
-            scheme=scheme,
-        )
 
-    if reading == "SingleValue":
-        decision = decide_one(values[0]) if len(values) == 1 else UNDETERMINED
-        relied = False
-    elif reading == "SomeValue":
-        decision = some_value(closed, [decide_one(v) for v in values])
-        relied = closed and decision is DENIED
-    elif reading == "EveryValue":
-        decision = every_value(closed, [decide_one(v) for v in values])
-        relied = closed and decision is PERMITTED
-    else:
+def _set_reason(outcomes: Sequence[Tuple[Decision, Optional[str]]]) -> Optional[str]:
+    """The reason a set reading left Undetermined gives (README 5.1), the reason of an Undetermined
+    value it read, else ``MissingCandidate`` where it read none, else ``NoClosureLicence``."""
+    reasons = [reason for decision, reason in outcomes if decision is UNDETERMINED]
+    if reasons:
+        return first_reason(reasons)
+    return NO_CLOSURE_LICENCE if outcomes else MISSING_CANDIDATE
+
+
+def _decide_condition(
+    values: Sequence[Concept],
+    *,
+    reading: str,
+    negated: bool,
+    closed: bool,
+    hierarchical: bool,
+    required: AbstractSet[Concept],
+    excluded: AbstractSet[Concept],
+    scheme: Optional[Scheme],
+    unresolved: bool,
+) -> Tuple[Decision, Optional[str], bool]:
+    """The decision, the reason an Undetermined one gives, and whether it relied on the closure."""
+    if reading not in ("SingleValue", "SomeValue", "EveryValue"):
         raise ValueError(f"unknown value reading {reading!r}")
 
-    return (neg3(decision) if negated else decision), relied
+    def decide_one(candidate: Concept) -> Tuple[Decision, Optional[str]]:
+        return decide_concept_match_with_reason(
+            candidate, hierarchical=hierarchical, required=required, excluded=excluded, scheme=scheme, unresolved=unresolved
+        )
+
+    reason: Optional[str] = None
+    relied = False
+    if unresolved and (hierarchical or not required):
+        # The scheme before the candidates (README 5.1). Nothing is judged against a scheme that did
+        # not resolve, so no reading of the values decides, an empty closed one included.
+        decision, reason = UNDETERMINED, NO_APPLICABLE_BINDING
+    elif reading == "SingleValue":
+        if len(values) == 1:
+            decision, reason = decide_one(values[0])
+        else:
+            decision, reason = UNDETERMINED, (SEVERAL_CANDIDATES if values else MISSING_CANDIDATE)
+    else:
+        outcomes = [decide_one(v) for v in values]
+        decided = [outcome for outcome, _ in outcomes]
+        if reading == "SomeValue":
+            decision = some_value(closed, decided)
+            relied = closed and decision is DENIED
+        else:
+            decision = every_value(closed, decided)
+            relied = closed and decision is PERMITTED
+        if decision is UNDETERMINED:
+            reason = _set_reason(outcomes)
+
+    return (neg3(decision) if negated else decision), reason, relied
 
 
 SUBSET, INTERSECTS, DISJOINT = "Subset", "Intersects", "Disjoint"
@@ -296,18 +412,34 @@ def decide_member(
     scheme: Optional[Scheme],
     reference_closed: bool,
 ) -> Decision:
+    """``decide_member_with_reason``'s decision."""
+    return decide_member_with_reason(
+        value, reference, hierarchical=hierarchical, scheme=scheme, reference_closed=reference_closed
+    )[0]
+
+
+def decide_member_with_reason(
+    value: Concept,
+    reference: AbstractSet[Concept],
+    *,
+    hierarchical: bool,
+    scheme: Optional[Scheme],
+    reference_closed: bool,
+) -> Tuple[Decision, Optional[str]]:
     """One tested value's decision (L18): Permitted when found among the reference values, Denied
     when found in none and the reference binding names a closure in force, otherwise Undetermined.
     Under hierarchical match a value outside the scheme is Undetermined, as a single candidate is
     (L9), and over a scheme in which no member has a link of the relation a value that is not found
-    is Undetermined whatever the closure (L14)."""
+    is Undetermined whatever the closure (L14). With it, the reason an Undetermined value gives, by
+    each reason's definition, ``OutsideScheme``, ``NoHierarchy``, and ``NoClosureLicence`` where the
+    value is found in no reference value and the reference values are not licensed as all there are."""
     if hierarchical and scheme is not None and value not in scheme.members:
-        return UNDETERMINED
+        return UNDETERMINED, OUTSIDE_SCHEME
     if _found(value, reference, hierarchical=hierarchical, scheme=scheme):
-        return PERMITTED
+        return PERMITTED, None
     if hierarchical and scheme is not None and not scheme.has_hierarchy():
-        return UNDETERMINED
-    return DENIED if reference_closed else UNDETERMINED
+        return UNDETERMINED, NO_HIERARCHY
+    return (DENIED, None) if reference_closed else (UNDETERMINED, NO_CLOSURE_LICENCE)
 
 
 def decide_set_comparison_with_reliance(
@@ -329,21 +461,66 @@ def decide_set_comparison_with_reliance(
     Permitted, or Intersects Denied. The reference set's closure is relied on when a value was
     Denied and that decided (a Denied value needs a closed reference set and a scheme with a hierarchy): Subset Denied, or Intersects Denied with a tested value. Disjoint
     relies on what Intersects relied on (L16)."""
+    decision, _, relied = _decide_set_comparison(
+        tested, reference, comparison=comparison, hierarchical=hierarchical, scheme=scheme,
+        tested_closed=tested_closed, reference_closed=reference_closed, negated=negated, unresolved=unresolved,
+    )
+    return decision, relied
+
+
+def decide_set_comparison_with_reason(
+    tested: Sequence[Concept],
+    reference: AbstractSet[Concept],
+    *,
+    comparison: str,
+    hierarchical: bool,
+    scheme: Optional[Scheme] = None,
+    tested_closed: bool = False,
+    reference_closed: bool = False,
+    negated: bool = False,
+    unresolved: bool = False,
+) -> Tuple[Decision, Optional[str]]:
+    """L18, ``decide_set_comparison``'s decision, and the one reason an Undetermined one gives.
+    ``NoApplicableBinding`` where no binding of the contract applies, else the reason of the reading
+    of the tested values, as ``decide_condition_with_reason`` gives a set reading's."""
+    decision, reason, _ = _decide_set_comparison(
+        tested, reference, comparison=comparison, hierarchical=hierarchical, scheme=scheme,
+        tested_closed=tested_closed, reference_closed=reference_closed, negated=negated, unresolved=unresolved,
+    )
+    return decision, reason
+
+
+def _decide_set_comparison(
+    tested: Sequence[Concept],
+    reference: AbstractSet[Concept],
+    *,
+    comparison: str,
+    hierarchical: bool,
+    scheme: Optional[Scheme],
+    tested_closed: bool,
+    reference_closed: bool,
+    negated: bool,
+    unresolved: bool,
+) -> Tuple[Decision, Optional[str], FrozenSet[str]]:
+    """The decision, the reason an Undetermined one gives, and the closures it relied on."""
     if unresolved or (hierarchical and scheme is None):
-        return UNDETERMINED, frozenset()  # L9: there is no scheme to decide a value against
+        # L9 leaves no scheme to decide a value against. A comparison bound to no contract at all
+        # gives no reason, as a hierarchical condition does.
+        return UNDETERMINED, (NO_APPLICABLE_BINDING if unresolved else None), frozenset()
     if hierarchical and scheme.is_cyclic():
         raise Refused("L9", "a set comparison under hierarchical match over a scheme with a cycle")
     outcomes = [
-        decide_member(v, reference, hierarchical=hierarchical, scheme=scheme, reference_closed=reference_closed)
+        decide_member_with_reason(v, reference, hierarchical=hierarchical, scheme=scheme, reference_closed=reference_closed)
         for v in tested
     ]
+    decided = [outcome for outcome, _ in outcomes]
     if comparison == SUBSET:
-        decision = every_value(tested_closed, outcomes)
+        decision = every_value(tested_closed, decided)
         relied = {"tested"} if tested_closed and decision is PERMITTED else set()
         if decision is DENIED:
             relied.add("reference")
     elif comparison in (INTERSECTS, DISJOINT):
-        decision = some_value(tested_closed, outcomes)
+        decision = some_value(tested_closed, decided)
         relied = {"tested"} if tested_closed and decision is DENIED else set()
         if decision is DENIED and outcomes:
             relied.add("reference")
@@ -351,7 +528,8 @@ def decide_set_comparison_with_reliance(
             decision = neg3(decision)
     else:
         raise ValueError(f"unknown comparison {comparison!r}")
-    return (neg3(decision) if negated else decision), frozenset(relied)
+    reason = _set_reason(outcomes) if decision is UNDETERMINED else None
+    return (neg3(decision) if negated else decision), reason, frozenset(relied)
 
 
 def decide_set_comparison(
@@ -381,3 +559,30 @@ def decide_set_comparison(
         negated=negated,
         unresolved=unresolved,
     )[0]
+
+
+ALL_REQUIRED, ANY_SUFFICIENT = "AllRequired", "AnySufficient"
+
+
+def decide_profile(
+    outcomes: Sequence[Tuple[Decision, Optional[str]]], *, operation: str
+) -> Tuple[Decision, Optional[str]]:
+    """L24, an admission profile's decision, its conditions' decisions combined by strong Kleene
+    conjunction under ``AllRequired`` and disjunction under ``AnySufficient``, and the one reason an
+    Undetermined one gives. ``outcomes`` pairs each condition's decision with its reason, as
+    ``decide_condition_with_reason`` gives them, a condition no question answers being decided over
+    no value (L25).
+
+    The layer states the order of reasons for one condition. For a profile this takes the first of
+    ``REASON_ORDER`` among the reasons of its Undetermined conditions, which ADR-A158 decision 11
+    implies and no law states (ECC-Q20)."""
+    decided = [decision for decision, _ in outcomes]
+    if operation == ALL_REQUIRED:
+        decision = reduce(and3, decided, PERMITTED)
+    elif operation == ANY_SUFFICIENT:
+        decision = reduce(or3, decided, DENIED)
+    else:
+        raise ValueError(f"unknown composition operation {operation!r}")
+    if decision is not UNDETERMINED:
+        return decision, None
+    return decision, first_reason(reason for outcome, reason in outcomes if outcome is UNDETERMINED)
