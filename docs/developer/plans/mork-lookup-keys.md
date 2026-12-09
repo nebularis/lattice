@@ -27,6 +27,7 @@ The sketch's section 4. MLK-Q1 was answered on 2026-12-09 with a new unit, this 
 | MLK-1 | the compiled `LookupUnresolved` check in a shape that costs no more than the lookup's own join, any comparison that needs no key and no stored triple to join on an index, `mork_rdf`'s README with measured costs, and a benchmark of the before and after | the rows of every lookup kind equal the earlier text's on unresolved, resolved and ambiguous records, `mise run check:mork-rdf` passes, and the benchmark prints both at 500, 2,000 and 8,000 | 60k tokens |
 | MLK-2 | keys the run derives, the sketch's option C, on the leanings of MLK-Q3 to MLK-Q6 | held until the maintainer says so. Briefed in section 4 | 130k tokens |
 | MLK-3 | a join's conditions (`tools/mork_rdf` README §7.10) measured, and written in the forms MLK-1 gave a lookup where the rows stay equal | the join's cases in the benchmark at 500, 2,000 and 8,000, and `test_join.py` unchanged and passing | 50k tokens |
+| MLK-4 | a lookup's three forms measured on Jena ARQ and dotNetRDF, Oxigraph as the control | the benchmark's engines script prints rows, times and versions for six cases at three sizes, and its README holds the table | 60k tokens |
 
 ## 4. MLK-2, the brief
 
@@ -88,3 +89,7 @@ A Proposed addendum to ADR-A23 records the kind and the graph's name.
 ## 5. MLK-3, a join's conditions
 
 A join datum's conditions compare as a lookup's do, and `_join_sides` writes a cast with a bare `BIND` and a lexical comparison as a `FILTER`, the two forms MLK-1 measured at the product of a lookup's two sides. Its unmatched check is a `FILTER NOT EXISTS` over the second class's patterns. None was measured. The slice measures them first, through the benchmark, and gives them MLK-1's forms where `test_join.py` and a fixture of the earlier text hold the rows equal. A join can hold several conditions and counts its matches in sub-selects that share only what they project (TSD-79), so the forms are measured in those shapes before any is written.
+
+## 6. MLK-4, the three forms on the other engines
+
+MLK-1's gain rests on one rule of Oxigraph's optimiser. MLK-2 stays held until the two other supported engines are measured. The slice adds `benchmark/mork-rdf-lookup-cost/engines.py`, which runs each query of six lookup cases in three forms, the earlier text, the text compiled now and the earlier text joined on key triples, on Oxigraph, Jena ARQ and dotNetRDF, at 500, 2,000 and 8,000 records and members and at 8,000 records under 50 members. Each query is stopped at 60 s. Rows are compared with Oxigraph's compiled-now rows, and a difference or a refused query fails the run. Time never does. Nothing under `tools/` changes. The figures are in the benchmark's README.
