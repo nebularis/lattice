@@ -41,7 +41,13 @@ from mork_compilers.test_hierarchical_conditions import HEADER as HIER_HEADER
 from mork_compilers.test_hierarchical_conditions import graph as hier_graph
 from rdflib import RDF, Graph, URIRef
 
-from reference_eligibility.denotation import Scheme, decide_concept_match, decide_set_comparison
+from reference_eligibility.denotation import (
+    Scheme,
+    decide_concept_match,
+    decide_condition_with_reason,
+    decide_set_comparison,
+    decide_set_comparison_with_reason,
+)
 from reference_eligibility.kernel import DENIED, PERMITTED, UNDETERMINED
 
 DECISION_NAME = {PERMITTED: "Permitted", DENIED: "Denied", UNDETERMINED: "Undetermined"}
@@ -536,3 +542,69 @@ class TestSetComparisonSweep:
         rows = self._case("Subset", True, True, True, False)
         assert rows["s-part"]["reference"] == "Permitted"
         assert rows["s-part"]["sparql"] == "Denied"
+
+
+def _reference_reading(plan: ConceptPlan, offered: Sequence[URIRef]) -> tuple:
+    """The reference's decision for a question offering ``offered``, and the reason as the
+    Eligibility IRI the compiled query's ``?diagnostic`` names, ``None`` where it gives none."""
+    decision, reason = decide_condition_with_reason(
+        list(offered), reading="SingleValue", negated=False, hierarchical=plan.hierarchical,
+        required=set(plan.required), excluded=set(plan.excluded), scheme=_scheme_from_plan(plan), unresolved=plan.unresolved,
+    )
+    return DECISION_NAME[decision], (ELG[reason] if reason else None)
+
+
+class TestReasonsAgree:
+    """ECC-4: the reason the reference gives for an Undetermined decision is the one the compiled
+    SPARQL's ``?diagnostic`` names, for every question of the fixtures and sweeps above, with a
+    question offering no candidate and one offering two added. The reference's order is written from
+    the layer's list (README 5.1) and the compiled query's from its own nested tests, so an agreement
+    is between two readings."""
+
+    def _agree(self, data: Graph, plan: ConceptPlan, offered: Dict[str, tuple], case) -> set:
+        rows = sparql(plan, with_questions(data, plan.condition, offered))
+        for name, concepts in offered.items():
+            assert rows[HIER_EX[f"q-{name}"]] == _reference_reading(plan, concepts), (case, name)
+        return {reason for _, reason in rows.values()}
+
+    def test_ecc4_11_the_fixture_with_an_exclusion(self) -> None:
+        data = hier_graph(DIAGNOSES)
+        plan = compile_concept_condition(data, HIER_EX["solid-tumour-arm"])
+        offered = {name: (HIER_EX[name],) for name in ("lung-tumour", "glioma", "cns-tumour", "solid-tumour", "neoplasm", "unlisted")}
+        offered.update({"none": (), "two": (HIER_EX["lung-tumour"], HIER_EX.glioma), "two-outside": (HIER_EX.unlisted, HIER_EX.glioma)})
+        seen = self._agree(data, plan, offered, "diagnoses")
+        assert seen == {None, ELG.AboveExclusion, ELG.OutsideScheme, ELG.MissingCandidate, ELG.SeveralCandidates}
+
+    def test_ecc4_12_every_generated_scheme_and_condition(self) -> None:
+        seen = set()
+        for chained, hierarchical, required, excluded in TestBoundedExhaustiveConceptMatching.CASES:
+            data = graph_from(_generated_turtle(chained=chained, hierarchical=hierarchical, required=required, excluded=excluded))
+            plan = compile_concept_condition(data, HIER_EX["gen-condition"])
+            offered = {name: (HIER_EX[name],) for name in (*_GEN_CONCEPTS, "outsider")}
+            offered.update({"none": (), "two": (HIER_EX.c0, HIER_EX.outsider)})
+            seen |= self._agree(data, plan, offered, (chained, hierarchical, sorted(required), sorted(excluded)))
+        assert seen == {None, ELG.AboveExclusion, ELG.NoHierarchy, ELG.OutsideScheme, ELG.MissingCandidate, ELG.SeveralCandidates}
+
+    def test_ecc4_13_every_set_comparison_of_the_sweep(self) -> None:
+        from mork_compilers.eligibility_ir import compile_any_condition as compile_any
+        from mork_compilers.test_set_comparisons import EX as CMP
+        from mork_compilers.test_set_comparisons import SUBJECTS, fixture
+        from mork_compilers.test_set_readings import sparql as run_sparql
+
+        seen = set()
+        for comparison in ("Subset", "Intersects", "Disjoint"):
+            for tc in (False, True):
+                for rc in (False, True):
+                    for hierarchical, links, negated in ((False, True, False), (True, True, False), (True, False, False), (False, True, True)):
+                        data = fixture(comparison, tc, rc, negated=negated, hierarchical=hierarchical, links=links)
+                        rows = run_sparql(compile_any(data, CMP.comparison), data)
+                        scheme = TestSetComparisonSweep._scheme(data) if hierarchical else None
+                        for name, (tested, reference) in SUBJECTS.items():
+                            decision, reason = decide_set_comparison_with_reason(
+                                [CMP[v] for v in tested], {CMP[v] for v in reference}, comparison=comparison,
+                                hierarchical=hierarchical, scheme=scheme, tested_closed=tc, reference_closed=rc, negated=negated,
+                            )
+                            expected = (DECISION_NAME[decision], ELG[reason] if reason else None)
+                            assert rows[name] == expected, (comparison, tc, rc, hierarchical, links, negated, name)
+                            seen.add(expected[1])
+        assert {ELG.NoClosureLicence, ELG.MissingCandidate, ELG.NoHierarchy} <= seen

@@ -33,7 +33,7 @@ Three facts of the layers constrain the answer. Quantification, Eligibility and 
 
 - One law class serves every layer, and a layer that gains laws, Vocabulary first, declares individuals and no classes. `tools/check_formal_freshness.py` reads Foundation's class. The substrate's version moves at the merge into `main`, and Surface's and MORK's move with it.
 - A consumer reads a reason from the layer that defines the decision, never from the compiler's vocabulary. The compiled SPARQL's diagnostics change IRI for nine reasons, and the studio's fixtures follow.
-- A runner may conform on decisions before it gives reasons. The reference evaluator gives reasons in a later slice, until when level 2 compares only the compiled SPARQL.
+- A runner may conform on decisions before it gives reasons. The reference evaluator gives reasons too, so level 2 compares two readings, the compiled SPARQL and the reference evaluator, for the conditions the reference evaluator reads.
 - The corpus vocabulary is a contract a consumer depends on, so a change to it is a change of the corpus, released with the tag that carries it.
 - Adding a law states meaning the layer already has. It changes no outcome.
 

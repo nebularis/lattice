@@ -4,7 +4,7 @@
 
 **Slice:** ECC-2
 **Unit:** [eligibility-conformance](../status/eligibility-conformance.md)
-**Decision:** [ADR-A158](../../architecture/decisions/ADR-A158-eligibility-conformance-corpus.md) decisions 5, 6 and 8, Proposed. The slice's own choices are ECC2-Q1 to ECC2-Q5 in the status record, taken and waiting on the maintainer
+**Decision:** [ADR-A158](../../architecture/decisions/ADR-A158-eligibility-conformance-corpus.md) decisions 5, 6 and 8, Proposed. The slice's own choices are ECC-Q24 to ECC-Q28 in the sketch, taken and waiting on the maintainer
 **Design:** [sketch](../sketches/eligibility-conformance.md), section 5 and ECC-Q5, ECC-Q6 and ECC-Q11
 
 ## Invariant
@@ -59,9 +59,9 @@ No input was left out, since no two readings disagreed on any of the 460 decisio
 
 ## Deliberate non-coverage
 
-- Reasons for Undetermined. No generated case states one, which waits on ECC-4.
+- Reasons for Undetermined. No generated case states one. ECC-4 compares the reasons the hand cases state.
 - The laws a sweep does not reach: L15, L20, L21, L23, L24 and L25 are named by no generated case, and ECC-3a to ECC-3f write the hand cases.
-- `elg:aboutSubject` is not declared by Eligibility (ECC2-Q2), so no shape checks it.
+- `elg:aboutSubject` is not declared by Eligibility (ECC-Q25), so no shape checks it.
 - The compiled readings on Jena and dotNetRDF. The sweeps run there on demand, by `mise run check:reference-eligibility-conformance`, and the generator does not.
 - A new version of rdflib that lays Turtle out differently changes the bytes with no change of meaning. The check then fails and the cases are written again.
 

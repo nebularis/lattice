@@ -29,8 +29,8 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1h | ECC-Q18's option (d) on dotNetRDF, the closure among a scheme's members written by a generated update when a version is published, checked by its law and read by the decision | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
 | ECC-1i | the scripts behind ECC-1e to ECC-1h and the upstream reproductions kept as spikes, and ECC-1h's proof as a benchmark | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
 | ECC-1j | ECC-1h's benchmark run on Oxigraph and Jena as well as dotNetRDF | verified 2026-12-07, built 2026-12-07, building 2026-12-07 |  |
-| ECC-1k | ECC-Q17 and ECC-Q18 put again around a graph of the links among a scheme's members, read by a path, with its measurement on three engines and the interval form's kept as a spike | built 2026-12-07, building 2026-12-07 |  |
-| ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size of the reference | built 2026-12-08, building 2026-12-08 |  |
+| ECC-1k | ECC-Q17 and ECC-Q18 put again around a graph of the links among a scheme's members, read by a path, with its measurement on three engines and the interval form's kept as a spike | verified 2026-12-09, built 2026-12-07, building 2026-12-07 |  |
+| ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size of the reference | verified 2026-12-09, built 2026-12-08, building 2026-12-08 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | built 2026-12-09, building 2026-12-09 |  |
 | ECC-3a | hand cases for admission profiles | planned | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | planned | ECC-1b |
@@ -38,61 +38,13 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-3d | hand cases for intervals and set comparison | planned | ECC-1b |
 | ECC-3e | hand cases for scheme bindings resolved by time and scope | planned | ECC-1b |
 | ECC-3f | hand cases for refusals | planned | ECC-1b |
-| ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | planned | ECC-1a |
+| ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | built 2026-12-09, building 2026-12-09 |  |
 | ECC-5 | the corpus run through the compiled SPARQL by the .NET kit, with the Python runner's totals | planned | ECC-1b |
 | ECC-6 | the index's records for the corpus and the laws it covers | planned | ECC-3a |
 
 ## Choices taken in ECC-2
 
-The sketch's answers and ADR-A158 did not settle these. Each was taken as the answers imply so the slice could be built, and each waits on the maintainer. The cases are generated, so another answer is a change to `tools/conformance_cases.py` and one run of `mise run build:conformance-cases`.
-
-**ECC2-Q1. Where the generated cases live and how the manifest lists them.** ECC-Q6 makes the manifest the corpus's only index, and its format has no way for one manifest to include another.
-
-| Option | Consequences |
-|---|---|
-| (a) the same two folders, each file named `eligibility-g<sweep>-...`, and one block at the end of `manifest.ttl` between two comments, written by the generator | no change to the format and no new kind of directory. The manifest grows by 724 lines, and a hand case may not take a name that starts `eligibility-g` |
-| (b) a `generated/` folder under `cases/` and `expected/` | the hand cases stay easy to list, and a new kind of directory needs a decision record |
-| (c) a second manifest that the first includes | the hand manifest stays short, and the format gains an include every consumer must follow, which changes ADR-A158 decision 4's contract |
-
-Taken 2026-12-09, (a).
-
-**ECC2-Q2. How a case states the expected decision of a bound subject.** A set comparison reads its values through two evidence bindings, so the compiled readings decide each instance of the subject class and key their rows by the subject, with no question and no decision node. ADR-A158 decision 5 has an input hold decision nodes, each with its profile and question. ADR-A91 decision 3 has questions and decisions produced through a binding name their subject with `elg:aboutSubject`, and its implementation notes say the term has no producer and is not declared.
-
-| Option | Consequences |
-|---|---|
-| (a) the input holds a question and a decision node for each subject, each naming it with `elg:aboutSubject`, and the runner keys a bound reading by the decision node that names the subject | the expected file reads as it does for a question, and ADR-A91's own term is used. 48 cases and the runner use a term Eligibility does not declare, so no shape checks it until the layer declares it |
-| (b) the expected file states `elg:decisionValue` on the subject | nothing new, and a subject is then typed a decision by the property's domain |
-| (c) a property of the corpus vocabulary | declared and checked now, and a second name for what ADR-A91 already names |
-| (d) the set comparison sweep waits until the layer declares the term | 55 cases now, and L16 to L18 keep waiting for cases |
-
-Taken 2026-12-09, (a). Declaring `elg:aboutSubject` is a change to Eligibility that no slice holds yet, and this slice edits no ontology. No debt row was added for it, since three other branches of this unit add register rows now and the numbers would collide.
-
-**ECC2-Q3. Whether a generated case keeps the sweep's IRIs.** The 28 concept matching inputs all name their condition `ex:gen-condition`, with a different meaning in each.
-
-| Option | Consequences |
-|---|---|
-| (a) each case's nodes move into a namespace of its own, `https://example.org/lattice/test/conformance/<name>/` | two cases loaded into one graph share no node, as the hand cases already ensure by their names. Every compiled query text differs between cases |
-| (b) the sweep's IRIs as they are | a consumer that loads the corpus into one graph gets 28 conditions merged into one |
-
-Taken 2026-12-09, (a).
-
-**ECC2-Q4. Which laws a set comparison case names.** L18's text cites L15 for its readings, L16 for disjoint and L17 for the closures.
-
-| Option | Consequences |
-|---|---|
-| (a) L18, and a cited law only where the input states that law's own subject, L16 for a negated condition and L17 for a closure a binding names, and L9 under hierarchical match | L15 keeps awaiting ECC-3c, since no comparison holds a binding with a value reading. L16, L17 and L18 leave `AWAITING_CASES` |
-| (b) every law L18 cites, on every case | L15 leaves `AWAITING_CASES` with no case that states a value reading, so the coverage check stops asking for one |
-
-Taken 2026-12-09, (a).
-
-**ECC2-Q5. What the regeneration check runs.** Generating with every reading takes 37 s, most of it rdflib parsing each case's queries, and the runner runs the same compiled readings over the same cases in the same task.
-
-| Option | Consequences |
-|---|---|
-| (a) the check generates from the sweeps, the plan module and the reference evaluator and compares bytes, and the runner compares the compiled readings with the same expected files | under a second. A compiled reading that comes to disagree fails the runner, not the regeneration check, and `mise run build:conformance-cases` then drops the case and lists it |
-| (b) the check runs every reading again | one check says everything, at 37 s more a run |
-
-Taken 2026-12-09, (a).
+The five choices ECC-2 took are ECC-Q24 to ECC-Q28 in the [sketch](../sketches/eligibility-conformance.md), section 3, each open with the option taken.
 
 ## History
 
@@ -134,5 +86,9 @@ Taken 2026-12-09, (a).
 - 2026-12-08: the maintainer took the leanings of ECC-Q17, ECC-Q18 and ECC-Q19, and asked that the audit's two candidates outside Eligibility be measured, which is ECC-1l. ECC-1l marked building.
 - 2026-12-08: ECC-1l built. The generated `members` read grows with the whole history, 6.8 s at 3,199 versions on Oxigraph, and rdflib cannot evaluate it past about 990 (TSD-149), where a read over a nearest checkpoint and a position on each version stays at 2 ms with no fork. `mork_rdf`'s text lookups grow with the square of N, 11 to 16 s at 8,000 on Oxigraph, where a join on a derived key gave the same rows in 2.5 s. TD-277 and TD-278 hold them for their units. rdflib does not give a filter inside a `GRAPH` block inside `NOT EXISTS` its outer variables (TSD-150).
 - 2026-12-09: the two reads ECC-1l measured were briefed on branches cut from this one and merged back, at the maintainer's word, since this branch reaches `main` first. TD-277 is FMH-2.13 of `formal-methods-track-h`, briefed in the [members read sketch](../sketches/persistence-members-read.md) with FMH-Q1 to FMH-Q8 open, and it raised TD-280. TD-278 has no home unit, so it is the sketch [mork-lookup-keys](../sketches/mork-lookup-keys.md) with MLK-Q1 to MLK-Q6 open, a placeholder prefix until MLK-Q1 names the unit. Neither changed a tool.
+- 2026-12-09: ECC-1k and ECC-1l verified at the maintainer's word, neither holding a decision beyond ECC-Q17 to ECC-Q19, which the maintainer answered. The maintainer asked that the compiler generate only the path spelling ECC-1k found right on every engine, which the slice that builds the links graph holds by test. MLK-Q1 is answered (d), a new unit, and MLK-Q2 with the leaning.
+- 2026-12-09: ECC-4 marked building at the maintainer's word. ECC-1a, which it waited on, is built.
+- 2026-12-09: ECC-4 built. The reference evaluator gives the one reason of an Undetermined decision, in the layer's order, for a single candidate, a reading, a set comparison and a profile, and `decide_condition` can be told a scheme is unresolved, which mends ECC-1e's row 3b. The runner reads each case's concept conditions from the case's own statements for the reference evaluator and compares its reason at level 2 beside the compiled SPARQL's. The two readings agree on all twelve Undetermined decisions of e1 to e10b, so e1, e3 and e4 now state theirs. Four points the order does not settle are ECC-Q20 to ECC-Q23 in the sketch, each open, with (a) taken in each. A profile gives the first reason of the order among its Undetermined conditions, where the compiled SPARQL gave another on two profiles run through both (ECC-Q20). A condition no question answers gives `elg:MissingCandidate` (ECC-Q21). A set reading gives the first of the order among its values' reasons (ECC-Q22). No reading decides over an unresolved scheme (ECC-Q23). The cycle check and L19's refusal were ECC-1e's, so this slice adds none. Two probes, each restored. With the scheme tested after the candidates, three reason tests failed and the runner failed on e8 by the reference evaluator alone. With the order reversed, four reason tests failed.
 - 2026-12-09: ECC-2 marked building at the maintainer's word, the cases generated from the three differential sweeps.
 - 2026-12-09: ECC-2 built. `tools/conformance_cases.py` turns the 28, 27 and 48 inputs of the three differential sweeps into 103 cases and 460 decisions at level 1, none left out, since the plan module's table, the reference evaluator, the compiled SPARQL on rdflib and on Oxigraph and the compiled SHACL agreed on every decision. `mise run check:conformance-corpus` fails where a committed case differs from the generated one, and takes about 77 s where it took seven, after the SHACL reading was made to parse each query once. L16, L17 and L18 have cases, and L15 still awaits ECC-3c. ECC2-Q1 to ECC2-Q5 record the choices taken, above all that a bound subject's decision names it with `elg:aboutSubject`, which Eligibility does not declare yet.
+- 2026-12-09: the unit branch with ECC-4 merged into ECC-2's branch. The runner compares level 2 on three readings over every case, the 103 generated cases state no reason, and they regenerate to the same bytes. ECC2-Q1 to ECC2-Q5 moved to the sketch as ECC-Q24 to ECC-Q28.
