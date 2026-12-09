@@ -39,7 +39,7 @@ mise run check:conformance-corpus
 
 ## Findings kept out of the corpus
 
-Each input below breaks a static constraint, and the compiler admits it and both readings record a decision. Run on 2026-12-09 through the runner's two readings. Whether each is a refusal case depends on who refuses it (ECC-Q25), so none is a case.
+Each input below breaks a static constraint, and the compiler admits it and both readings record a decision. Run on 2026-12-09 through the runner's two readings. Whether each is a refusal case depends on who refuses it (ECC-Q32), so none is a case.
 
 | Input | Constraint | Compiled SPARQL and SHACL |
 |---|---|---|
@@ -54,16 +54,16 @@ Each input below breaks a static constraint, and the compiler admits it and both
 
 ## Deliberate non-coverage
 
-- **A refusal under a law of Vocabulary has no case.** A conflict between two bindings (V3) and a contract with nothing to resolve to are refused by the compiler, and the coverage check accepts only a law of Eligibility (ECC-Q21). The slice's row stays at building with that question in its Blocked on cell.
-- **A refusal that breaks no law has no case.** The compiler refuses more than the laws name, for example a wildcard policy other than no wildcard, a range with no bound, or a range set on no value space (ECC-Q26).
-- **A refusal on a bound subject's condition has no case.** Several evidence bindings for one condition, a gap in a binding's step indexes, a reading on another value space and a closure with no licence all need an evidence binding (ECC-Q20).
+- **A refusal under a law of Vocabulary has no case.** A conflict between two bindings (V3) and a contract with nothing to resolve to are refused by the compiler, and the coverage check accepts only a law of Eligibility (ECC-Q30). The slice's row stays at building with that question in its Blocked on cell.
+- **A refusal that breaks no law has no case.** The compiler refuses more than the laws name, for example a wildcard policy other than no wildcard, a range with no bound, or a range set on no value space (ECC-Q33).
+- **A refusal on a bound subject's condition has no case.** Several evidence bindings for one condition, a gap in a binding's step indexes, a reading on another value space and a closure with no licence all need an evidence binding (ECC-Q29).
 - **Static constraints the compiler does not refuse**, the table above, and those about a decision record, L6, L7 and L8, which a case could break only in a decision node.
 - **The diagnostic is not compared.** A refusal is level 1 by its law alone, and the compiler's message is not part of the expectation.
 - **A refusal has no reason for ECC-4 to add.**
 
 ## Handoff
 
-Eligibility-law refusals delivered 2026-12-09. The row stays at building until ECC-Q21 is answered.
+Eligibility-law refusals delivered 2026-12-09. The row stays at building until ECC-Q30 is answered.
 
 | Check | Result |
 |---|---|
@@ -77,3 +77,7 @@ Not run: the whole `mise run check`, and every other suite. The slice changes no
 ## Results
 
 Filled at verification.
+
+## After ECC-4
+
+Added 2026-12-09, when this slice's branch was merged with ECC-2's and ECC-4's. The questions this pack cites were renumbered then, ECC-Q29 to ECC-Q35. A refusal states no reason, so nothing was added. The shape for L13 is a warning and walks `skos:broader` whatever relation a condition names (TD-282), which bears on ECC-Q32.

@@ -44,15 +44,15 @@ A first count by test name, to be verified case by case in ECC-3a to ECC-3f. "Co
 | L14, no hierarchy | Undetermined, `NoHierarchy` | | relation | 5 |
 | `elg:hierarchyRelation` with a sub-property | the relation is the condition's | | relation | 19 by "relation" |
 | no candidate, several candidates, outside the scheme | Undetermined with each reason | e1 | concept matching | 1, 2, 7 |
-| L15, set readings Single, Some, Every | strong Kleene over the values | none, every one reads a bound subject (ECC-Q20) | | 29 by "reading" or a reading's name, verified in ECC-3c, 12 in the compilers' tests, each over a binding, and 17 in the reference evaluator's and the closure tests, from values |
+| L15, set readings Single, Some, Every | strong Kleene over the values | none, every one reads a bound subject (ECC-Q29) | | 29 by "reading" or a reading's name, verified in ECC-3c, 12 in the compilers' tests, each over a binding, and 17 in the reference evaluator's and the closure tests, from values |
 | L16, negation | the outcome swapped, Undetermined kept | three negation cases of ECC-3c | | 14 by "negat", verified in ECC-3c. One decides a negated condition asked by a question, five a negated condition read through a binding or a negated set comparison, and eight are the reference evaluator's, from values |
-| L17, closures | completeness licensed in force | none, a closure is named by a binding (ECC-Q20) | set comparison columns | 33 by "closure" or "closed", verified in ECC-3c, two of them no closure, a scheme binding's end and a closed bound. Every other one reads a bound subject or decides from values |
-| L18, set comparison | tested values against reference values | none, a comparison reads a subject through two bindings (ECC-Q20) | set comparison | 21 by "comparison" or a comparison's name, verified in ECC-3d, each over two bindings or from values |
+| L17, closures | completeness licensed in force | no hand case, a closure is named by a binding (ECC-Q29). ECC-2's generated set comparison cases name L17 | set comparison columns | 33 by "closure" or "closed", verified in ECC-3c, two of them no closure, a scheme binding's end and a closed bound. Every other one reads a bound subject or decides from values |
+| L18, set comparison | tested values against reference values | no hand case, a comparison reads a subject through two bindings (ECC-Q29). ECC-2's generated set comparison cases name L18 | set comparison | 21 by "comparison" or a comparison's name, verified in ECC-3d, each over two bindings or from values |
 | IntervalContainment | a value within the required ranges | e2, and six interval cases of ECC-3d | | verified in ECC-3d. Asked by a question: the units table and its SHACL agreement in `test_alternative_bounds.py`, one profile over the interval example, and two tests of the comparison written for a closed and an open bound, which decide nothing. Read through a binding: four |
 | evidence bindings, forward and inverse steps | the value reached from the subject | | | 5 |
 | AllRequired, AnySufficient | profiles over several conditions | e4, e3, and four profile cases of ECC-3a | | 16 by "profile", verified in ECC-3a. Two are asked by questions (an interval example, and a condition that does not resolve, where only the plan is tested), seven decide a profile whose conditions are bound by evidence bindings, two are refusals and five test an artefact and no decision. The table of all required and any sufficient is in three tests of `test_profiles.py` the name does not match |
-| ADR-A85, binding by scope and period | the most specific binding in force | five binding cases of ECC-3e | | 7 in the resolver's tests, verified in ECC-3e, five of them now a case and two refusals, the conflict and no binding with no fallback (ECC-Q21). None in Eligibility's |
-| refusals: binding conflict, cyclic scheme, no contract | compile time | e6 and e7b, and four refusal cases of ECC-3f under L1, L2, L4 and L5 | | 40 test functions of the compilers name a refusal, counted in ECC-3f and not read one by one. The binding conflict and the contract with nothing to resolve to wait on ECC-Q21 |
+| ADR-A85, binding by scope and period | the most specific binding in force | five binding cases of ECC-3e | | 7 in the resolver's tests, verified in ECC-3e, five of them now a case and two refusals, the conflict and no binding with no fallback (ECC-Q30). None in Eligibility's |
+| refusals: binding conflict, cyclic scheme, no contract | compile time | e6 and e7b, and four refusal cases of ECC-3f under L1, L2, L4 and L5 | | 40 test functions of the compilers name a refusal, counted in ECC-3f and not read one by one. The binding conflict and the contract with nothing to resolve to wait on ECC-Q30 |
 
 So the corpus touches seven rows and covers none of them fully, the sweeps cover the concept rows well, and readings, negation, closures, evidence paths, scoped bindings and refusals exist only inline.
 
@@ -373,6 +373,8 @@ Our leaning is (a). ECC-2 took (a).
 
 Our leaning is (a). ECC-2 took (a). Declaring `elg:aboutSubject` is a change to Eligibility that no slice holds yet, and this slice edits no ontology. No debt row was added for it, since three other branches of this unit add register rows now and the numbers would collide.
 
+ECC-3a to ECC-3f met the same question from the runner's side and put it as ECC-Q29. For a bound profile the compiled SPARQL returns the subject as the record and the runner's SHACL reading listed none, so no hand case could state a bound subject's decision. It put three options, which fall on those above. Its first, a decision node for each bound subject related to the subject by a term of Eligibility, is (a), and adds that the layer then declares the term and restates L7 as at least one question or one subject, a minor version, and that a second implementation reads the graph a running system writes. Its second, an expected outcome keyed by profile and subject with two or three corpus terms and a shape, is (c), from which a second implementation learns nothing about how such a decision is recorded. Its third is (b), which also cannot hold two profiles over one subject class in one case. the hand cases\x27 leaning was (a) as a hypothesis, with (c) the fallback if the layer is not to grow now. ECC-3a to ECC-3f wrote no case for a bound subject.
+
 **ECC-Q26. Whether a generated case keeps the sweep's IRIs.** The 28 concept matching inputs all name their condition `ex:gen-condition`, with a different meaning in each.
 
 | Option | Consequences |
@@ -399,6 +401,67 @@ Our leaning is (a). ECC-2 took (a).
 | (b) the check runs every reading again | one check says everything, at 37 s more a run |
 
 Our leaning is (a). ECC-2 took (a).
+
+ECC-3a to ECC-3f wrote the hand cases, and seven points arose that the answers above and ADR-A158 do not settle. Each is open, and each says what the slices took. They were first numbered ECC-Q20 to ECC-Q26 in the status record, on a branch cut before ECC-4 and ECC-2 took those numbers.
+
+**ECC-Q29. How an expected file states a decision for a subject bound by an evidence binding.** The same question as ECC-Q25, which states it once and holds the options and the leaning ECC-3a to ECC-3f brought. Not taken by ECC-3a to ECC-3f.
+
+**ECC-Q30. How a case expects a refusal under a law of another layer.** The runner's coverage check fails a refusal whose `ecc:expectsRefusal` is no law of Eligibility. A binding conflict breaks `voc:V3`, and the compiler refuses it.
+
+| Option | Consequences |
+|---|---|
+| (a) the coverage check accepts a law of any layer Eligibility imports, reading that layer's register as it reads Eligibility's | a few lines in the runner, and Vocabulary's laws gain cases as ECC-Q10 meant them to |
+| (b) the case names the Eligibility law nearest to it | L9 speaks of a scheme that does not resolve as Undetermined, so naming it for a refusal says the wrong thing |
+| (c) no such case | an implementation can pick one of two conflicting bindings and still pass |
+
+Our leaning is (a). Not taken, since it changes the runner. The cases that wait are a binding conflict (V3), and a contract with no binding and no bound scheme, which the compiler refuses while a contract whose bindings do not apply is Undetermined, so V4 needs the maintainer's reading first.
+
+**ECC-Q31. Whether more than one case may name L25.** `test_ecc1d_03` takes L25 out of e1 and expects exactly one failure, so it holds only while e1 is the one case naming L25.
+
+| Option | Consequences |
+|---|---|
+| (a) the test proves the same thing on a law of its own, as `test_ecc1d_05` now does with its own list | further cases can rest on L25: a question with several candidates, an interval question with no candidate, a negated condition with no candidate |
+| (b) the test stays, and L25 keeps one case | the three outcomes above stay out of the corpus |
+
+Our leaning is (a). Not taken, since it changes an earlier slice's test beyond what ECC-3c needed.
+
+**ECC-Q32. Who refuses an input that breaks a static constraint the compiler admits.** The compiler decides inputs that break L1 with two match strategies, L2 with two composition operations or one on a condition, L3 with no wildcard policy or two, and L13, and both readings record a decision for each, listed in ECC-3f's Validation Pack. The layer's shapes may report each at authoring, which this slice did not run.
+
+| Option | Consequences |
+|---|---|
+| (a) the runner validates each input against the layer's shapes before compiling, and a violation of a law's shape is the refusal | a refusal at load conforms as ADR-A158 has it, each static constraint with a shape gains a case, and the runner's time grows by one validation for each case |
+| (b) the compiler refuses each | every reading refuses alike with no shapes at hand, and `eligibility_ir.py` gains a check for each constraint |
+| (c) no such case | an implementation may decide such an input any way and still pass |
+
+Our leaning is (a), as a hypothesis, since a second implementation validates what it receives anyway. Not taken.
+
+**ECC-Q33. Whether a refusal that breaks no law is a case.** The compiler refuses inputs no law of Eligibility names, by its messages a wildcard policy other than no wildcard, an unknown composition operation, a hierarchy relation that is neither `skos:broader` nor a sub-property of it, a range with no bound, a range set with no ranges or on no value space, a bound with no value, and a profile that mixes asked and bound conditions.
+
+| Option | Consequences |
+|---|---|
+| (a) each is given a law, or placed under one that exists, before it is a case | the register says what is refused, and decision 8's coverage check keeps its meaning |
+| (b) a case may expect a refusal with no law | the corpus records what one compiler does, and a refusal becomes conformance by accident |
+| (c) no such case, and what one compiler cannot compile stays its own business | an implementation that supports more, such as another wildcard policy, still conforms |
+
+Our leaning is (c) for what the compiler cannot yet do and (a) for what is malformed, such as a range with no bound, which is Quantification's to say. Not taken.
+
+**ECC-Q34. What a record that answers no condition is in the corpus.** The inline table of `test_profiles.py` holds a record with no question at all, Undetermined under both operations. L7 gives every decision at least one question, and ADR-A158 decision 5 has an input hold each decision node with its question.
+
+| Option | Consequences |
+|---|---|
+| (a) no such case. A record answers at least one condition, and the unanswered one counts as Undetermined | every input satisfies the static constraints, as ECC-Q11 assumes. The record with no question is left to L7's shape |
+| (b) a decision node with no question | an input that breaks L7 would expect a decision, against ECC-Q11 |
+
+Taken 2026-12-09, (a), as ECC-Q11 implies. For the maintainer to confirm.
+
+**ECC-Q35. How a case asks one condition at two resolution times.** The runner resolves a profile once, at the time and scopes the first of its questions states, and compiles the profile's conditions at that context.
+
+| Option | Consequences |
+|---|---|
+| (a) a case declares the condition once for each time, each in its own profile, over the same contract | no change to the runner. A case is a little longer, and an implementation that resolves each question apart reads it the same way |
+| (b) the runner resolves each question at its own context | one condition serves both times, and the runner, the plan and both readings change |
+
+Taken 2026-12-09, (a), as case e8 already does. For the maintainer to confirm.
 
 **ECC-Q15. How far the refusal of a cyclic scheme reaches.** The plan module refuses a cyclic scheme for every condition that needs the scheme, an exact condition with exclusions only included, while L9 and the well-foundedness shape speak of hierarchical match only. The reference evaluator has no cycle check at all, and its walk only stops safely on one. A cycle that passes through a concept outside the scheme is refused by no source, which L9 supports, since the walk restricted to members never closes it.
 

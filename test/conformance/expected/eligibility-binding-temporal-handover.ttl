@@ -4,8 +4,8 @@
 @prefix ex:  <https://example.org/lattice/test/conformance/> .
 
 ex:decision-bh-before-pager elg:forProfile ex:profile-bh-before ; elg:hasQuestion ex:q-bh-before-pager ; elg:decisionValue elg:Permitted .
-ex:decision-bh-before-tablet elg:forProfile ex:profile-bh-before ; elg:hasQuestion ex:q-bh-before-tablet ; elg:decisionValue elg:Undetermined .
-ex:decision-bh-at-handover-pager elg:forProfile ex:profile-bh-at-handover ; elg:hasQuestion ex:q-bh-at-handover-pager ; elg:decisionValue elg:Undetermined .
+ex:decision-bh-before-tablet elg:forProfile ex:profile-bh-before ; elg:hasQuestion ex:q-bh-before-tablet ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .
+ex:decision-bh-at-handover-pager elg:forProfile ex:profile-bh-at-handover ; elg:hasQuestion ex:q-bh-at-handover-pager ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .
 ex:decision-bh-at-handover-tablet elg:forProfile ex:profile-bh-at-handover ; elg:hasQuestion ex:q-bh-at-handover-tablet ; elg:decisionValue elg:Permitted .
-ex:decision-bh-after-pager elg:forProfile ex:profile-bh-after ; elg:hasQuestion ex:q-bh-after-pager ; elg:decisionValue elg:Undetermined .
+ex:decision-bh-after-pager elg:forProfile ex:profile-bh-after ; elg:hasQuestion ex:q-bh-after-pager ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .
 ex:decision-bh-after-tablet elg:forProfile ex:profile-bh-after ; elg:hasQuestion ex:q-bh-after-tablet ; elg:decisionValue elg:Permitted .

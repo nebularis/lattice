@@ -4,11 +4,11 @@
 @prefix ex:  <https://example.org/lattice/test/conformance/> .
 
 ex:decision-bf-no-scope-general elg:forProfile ex:profile-bf-no-scope ; elg:hasQuestion ex:q-bf-no-scope-general ; elg:decisionValue elg:Permitted .
-ex:decision-bf-no-scope-northern elg:forProfile ex:profile-bf-no-scope ; elg:hasQuestion ex:q-bf-no-scope-northern ; elg:decisionValue elg:Undetermined .
-ex:decision-bf-no-scope-northern-gold elg:forProfile ex:profile-bf-no-scope ; elg:hasQuestion ex:q-bf-no-scope-northern-gold ; elg:decisionValue elg:Undetermined .
+ex:decision-bf-no-scope-northern elg:forProfile ex:profile-bf-no-scope ; elg:hasQuestion ex:q-bf-no-scope-northern ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .
+ex:decision-bf-no-scope-northern-gold elg:forProfile ex:profile-bf-no-scope ; elg:hasQuestion ex:q-bf-no-scope-northern-gold ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .
 ex:decision-bf-gold-only-general elg:forProfile ex:profile-bf-gold-only ; elg:hasQuestion ex:q-bf-gold-only-general ; elg:decisionValue elg:Permitted .
-ex:decision-bf-gold-only-northern elg:forProfile ex:profile-bf-gold-only ; elg:hasQuestion ex:q-bf-gold-only-northern ; elg:decisionValue elg:Undetermined .
-ex:decision-bf-gold-only-northern-gold elg:forProfile ex:profile-bf-gold-only ; elg:hasQuestion ex:q-bf-gold-only-northern-gold ; elg:decisionValue elg:Undetermined .
+ex:decision-bf-gold-only-northern elg:forProfile ex:profile-bf-gold-only ; elg:hasQuestion ex:q-bf-gold-only-northern ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .
+ex:decision-bf-gold-only-northern-gold elg:forProfile ex:profile-bf-gold-only ; elg:hasQuestion ex:q-bf-gold-only-northern-gold ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .
 ex:decision-bf-too-early-general elg:forProfile ex:profile-bf-too-early ; elg:hasQuestion ex:q-bf-too-early-general ; elg:decisionValue elg:Permitted .
-ex:decision-bf-too-early-northern elg:forProfile ex:profile-bf-too-early ; elg:hasQuestion ex:q-bf-too-early-northern ; elg:decisionValue elg:Undetermined .
-ex:decision-bf-too-early-northern-gold elg:forProfile ex:profile-bf-too-early ; elg:hasQuestion ex:q-bf-too-early-northern-gold ; elg:decisionValue elg:Undetermined .
+ex:decision-bf-too-early-northern elg:forProfile ex:profile-bf-too-early ; elg:hasQuestion ex:q-bf-too-early-northern ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .
+ex:decision-bf-too-early-northern-gold elg:forProfile ex:profile-bf-too-early ; elg:hasQuestion ex:q-bf-too-early-northern-gold ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:OutsideScheme .

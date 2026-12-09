@@ -6,10 +6,10 @@
 ex:decision-pb-r1 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r1-membership , ex:q-pb-r1-card ; elg:decisionValue elg:Permitted .
 ex:decision-pb-r2 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r2-membership , ex:q-pb-r2-card ; elg:decisionValue elg:Permitted .
 ex:decision-pb-r3 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r3-membership , ex:q-pb-r3-card ; elg:decisionValue elg:Permitted .
-ex:decision-pb-r4 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r4-membership , ex:q-pb-r4-card ; elg:decisionValue elg:Undetermined .
+ex:decision-pb-r4 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r4-membership , ex:q-pb-r4-card ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:AboveExclusion .
 ex:decision-pb-r5 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r5-membership , ex:q-pb-r5-card ; elg:decisionValue elg:Denied .
 ex:decision-pb-r6 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r6-membership ; elg:decisionValue elg:Permitted .
 ex:decision-pb-r7 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r7-membership ; elg:decisionValue elg:Undetermined .
-ex:decision-pb-r8 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r8-membership ; elg:decisionValue elg:Undetermined .
+ex:decision-pb-r8 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r8-membership ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:MissingCandidate .
 ex:decision-pb-r9 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r9-card ; elg:decisionValue elg:Permitted .
-ex:decision-pb-r10 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r10-card ; elg:decisionValue elg:Undetermined .
+ex:decision-pb-r10 elg:forProfile ex:profile-pb ; elg:hasQuestion ex:q-pb-r10-card ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:MissingCandidate .

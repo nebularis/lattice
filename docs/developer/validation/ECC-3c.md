@@ -8,7 +8,7 @@
 
 ## Invariant
 
-A negated condition is evaluated as it stands and its outcome is then swapped, Permitted to Denied and Denied to Permitted, while Undetermined stays Undetermined (L16). The corpus states that as data for a condition asked by a question, under set membership, under hierarchical match with an exclusion, and inside a profile. L16 has a case, so the runner no longer awaits it. The slice's name also covers set readings and closures, L15 and L17, which have no case and stay awaited, since both need a subject bound by an evidence binding (ECC-Q20).
+A negated condition is evaluated as it stands and its outcome is then swapped, Permitted to Denied and Denied to Permitted, while Undetermined stays Undetermined (L16). The corpus states that as data for a condition asked by a question, under set membership, under hierarchical match with an exclusion, and inside a profile. L16 has a case, so the runner no longer awaits it. The slice's name also covers set readings and closures, L15 and L17, which have no case and stay awaited, since both need a subject bound by an evidence binding (ECC-Q29).
 
 ## Test cases
 
@@ -46,8 +46,8 @@ mise run check:conformance-corpus
 
 ## Deliberate non-coverage
 
-- **Set readings, L15, and closures, L17, have no case.** A value reading and a closure are stated on an evidence binding, and a bound subject has no decision the runner can compare (ECC-Q20). The inline tests wait there: nine reading tests, the closure tables of five examples, and the negated set readings of `test_set_readings.py`. L15 and L17 stay in `AWAITING_CASES`, and the slice's row keeps the question in its Blocked on cell for them.
-- **A negated condition with no candidate is not a case.** Its Undetermined rests on L25, which one case alone may name today (ECC-Q22). The inline witness asserts it, `q-absent` of `test_negated_question_condition_swaps_decided_outcomes`.
+- **Set readings, L15, and closures, L17, have no case.** A value reading and a closure are stated on an evidence binding, and a bound subject has no decision the runner can compare (ECC-Q29). The inline tests wait there: nine reading tests, the closure tables of five examples, and the negated set readings of `test_set_readings.py`. L15 and L17 stay in `AWAITING_CASES`, and the slice's row keeps the question in its Blocked on cell for them.
+- **A negated condition with no candidate is not a case.** Its Undetermined rests on L25, which one case alone may name today (ECC-Q31). The inline witness asserts it, `q-absent` of `test_negated_question_condition_swaps_decided_outcomes`.
 - **A negated interval condition, and a negated condition with exclusions only, have no inline witness and no case.**
 - **No reason is stated.** Once ECC-4 lands, ECC3C-02's two Undetermined decisions gain `elg:AboveExclusion` and `elg:OutsideScheme`, the reasons L16 says a negated condition keeps, and ECC3C-03's unanswered record gains the reason ECC-4 gives a profile for a condition with no question.
 - **The reference evaluator does not run these cases**, as in ECC-3a. Its own tests of negation are named as witnesses above.
@@ -66,3 +66,7 @@ Not run: the whole `mise run check`, and every other suite. The slice changes on
 ## Results
 
 Filled at verification.
+
+## After ECC-4
+
+Added 2026-12-09, when this slice's branch was merged with ECC-2's and ECC-4's. The questions this pack cites were renumbered then, ECC-Q29 to ECC-Q35. The expected files now state the three reasons this pack named, `elg:AboveExclusion` and `elg:OutsideScheme` in `eligibility-negation-hierarchical` and `elg:MissingCandidate` in `eligibility-negation-in-a-profile`, each given alike by the compiled SPARQL and the reference evaluator. The merged runner awaits L15 only. L17 has cases among ECC-2's generated set comparisons, which state a bound subject's decision by the option ECC-2 took for ECC-Q25, and no hand case for L15 or L17 is written yet.

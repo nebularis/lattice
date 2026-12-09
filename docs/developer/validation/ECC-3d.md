@@ -8,7 +8,7 @@
 
 ## Invariant
 
-Under interval containment a candidate satisfies a condition when a range of the required range set contains it and does not when none does, and a candidate with no required range in its unit leaves the condition Undetermined (L23). The corpus states that as data for a condition asked by a question: at and around closed and open bounds, for a range with one bound, for a range set of two ranges, for a candidate that is itself a range, and for a limit stated in two units. The slice's name also covers set comparison, L18, which has no case and stays awaited, since a comparison reads a subject through two evidence bindings (ECC-Q20).
+Under interval containment a candidate satisfies a condition when a range of the required range set contains it and does not when none does, and a candidate with no required range in its unit leaves the condition Undetermined (L23). The corpus states that as data for a condition asked by a question: at and around closed and open bounds, for a range with one bound, for a range set of two ranges, for a candidate that is itself a range, and for a limit stated in two units. The slice's name also covers set comparison, L18, which has no case and stays awaited, since a comparison reads a subject through two evidence bindings (ECC-Q29).
 
 ## Test cases
 
@@ -52,9 +52,9 @@ Both readings gave the same answer for each input below, so the runner would pas
 
 ## Deliberate non-coverage
 
-- **Set comparison, L18, has no case.** A comparison relates the values two evidence bindings read from one subject, and a bound subject has no decision the runner can compare (ECC-Q20). L18 stays in `AWAITING_CASES`, and the slice's row keeps the question in its Blocked on cell. The inline tests that wait are those of `test_set_comparisons.py` and the reference evaluator's.
+- **Set comparison, L18, has no case.** A comparison relates the values two evidence bindings read from one subject, and a bound subject has no decision the runner can compare (ECC-Q29). L18 stays in `AWAITING_CASES`, and the slice's row keeps the question in its Blocked on cell. The inline tests that wait are those of `test_set_comparisons.py` and the reference evaluator's.
 - **An interval condition read through an evidence binding is not covered**, for the same reason: a literal or a quantity read from a subject, a value on another space, several values.
-- **An interval question with no candidate is not a case.** Its Undetermined rests on L25 (ECC-Q22).
+- **An interval question with no candidate is not a case.** Its Undetermined rests on L25 (ECC-Q31).
 - **No reason is stated.** Once ECC-4 lands, ECC3D-06's two Undetermined decisions gain `qnt:NoBoundInUnit`.
 - **The reference evaluator does not run these cases.** It decides concept conditions and has no interval containment.
 - **Bounds are compared as decimals.** No case holds a value of another datatype, or a bound and a candidate of different datatypes.
@@ -74,3 +74,7 @@ The two commands above are the two `mise run check:conformance-corpus` runs, the
 ## Results
 
 Filled at verification.
+
+## After ECC-4
+
+Added 2026-12-09, when this slice's branch was merged with ECC-2's and ECC-4's. The questions this pack cites were renumbered then, ECC-Q29 to ECC-Q35. No reason is stated for the two Undetermined decisions of `eligibility-interval-units`. The compiled SPARQL gives `qnt:NoBoundInUnit` for both, and the reference evaluator reads no interval condition, so the two readings do not agree and the corpus README's rule keeps the reason out. Were it stated, the runner would count it held by the compiled SPARQL and not compared by the reference evaluator. L18 is no longer awaited, since ECC-2's generated set comparisons name it. No hand case for it is written yet.

@@ -12,7 +12,7 @@ A condition constrained by a scheme contract is decided against the scheme the c
 
 ## Test cases
 
-Each case is an entry of `test/conformance/manifest.ttl` under the comment `ECC-3e`. A condition is declared once for each resolution context, in a profile of its own (ECC-Q24).
+Each case is an entry of `test/conformance/manifest.ttl` under the comment `ECC-3e`. A condition is declared once for each resolution context, in a profile of its own (ECC-Q35).
 
 | ID | Given / When / Then | Level | Invariant | Pass criterion | Kind |
 |---|---|---|---|---|---|
@@ -40,11 +40,11 @@ The resolution time of the two questions asked at the handover in `eligibility-b
 
 ## Deliberate non-coverage
 
-- **A conflict between two bindings of equal specificity, V3, has no case.** The compiler refuses it, and the coverage check accepts a refusal only under a law of Eligibility (ECC-Q21). The inline witness is `test_equal_specificity_conflict_raises`.
-- **A contract with no binding and no bound scheme has no case.** The compiler refuses it, while a contract whose bindings do not apply is Undetermined, as ECC3E-02 states. Which of the two V4 means for the first is part of ECC-Q21.
+- **A conflict between two bindings of equal specificity, V3, has no case.** The compiler refuses it, and the coverage check accepts a refusal only under a law of Eligibility (ECC-Q30). The inline witness is `test_equal_specificity_conflict_raises`.
+- **A contract with no binding and no bound scheme has no case.** The compiler refuses it, while a contract whose bindings do not apply is Undetermined, as ECC3E-02 states. Which of the two V4 means for the first is part of ECC-Q30.
 - **Resolution under a named context, V6, has no case.** Neither reading reads `voc:resolvedUnder`, so a case would test nothing.
 - **A case names a Vocabulary law with `ecc:tests` beside the Eligibility law.** The coverage check counts only Eligibility's laws, so nothing yet fails when a Vocabulary law has no case.
-- **One resolution context for each profile.** The runner takes a profile's time and scopes from its first question that states a time, so a case never asks one profile at two times (ECC-Q24).
+- **One resolution context for each profile.** The runner takes a profile's time and scopes from its first question that states a time, so a case never asks one profile at two times (ECC-Q35).
 - **No reason is stated.** Once ECC-4 lands, a candidate outside the scheme in force gains `elg:OutsideScheme`, in ECC3E-01, ECC3E-03 and ECC3E-04, and a decision under a contract that does not resolve gains `elg:NoApplicableBinding`, in ECC3E-02 and ECC3E-05, by the names the readings give today.
 - **The reference evaluator does not run these cases.** It has no reader of a case graph, and the resolver's own tests are named as witnesses above.
 
@@ -63,3 +63,7 @@ The two commands are the two halves of `mise run check:conformance-corpus`, the 
 ## Results
 
 Filled at verification.
+
+## After ECC-4
+
+Added 2026-12-09, when this slice's branch was merged with ECC-2's and ECC-4's. The questions this pack cites were renumbered then, ECC-Q29 to ECC-Q35. The expected files now state a reason for all sixteen Undetermined decisions, each given alike by the compiled SPARQL and the reference evaluator: `elg:OutsideScheme` three times in the handover, four in scope specificity and six in the fallback, and `elg:NoApplicableBinding` once in `eligibility-binding-open-ended` and twice in `eligibility-binding-none-applies-exclusions-only`.

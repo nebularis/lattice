@@ -5,5 +5,5 @@
 
 ex:decision-bx-in-force-ground elg:forProfile ex:profile-bx-in-force ; elg:hasQuestion ex:q-bx-in-force-ground ; elg:decisionValue elg:Permitted .
 ex:decision-bx-in-force-basement elg:forProfile ex:profile-bx-in-force ; elg:hasQuestion ex:q-bx-in-force-basement ; elg:decisionValue elg:Denied .
-ex:decision-bx-before-ground elg:forProfile ex:profile-bx-before ; elg:hasQuestion ex:q-bx-before-ground ; elg:decisionValue elg:Undetermined .
-ex:decision-bx-before-basement elg:forProfile ex:profile-bx-before ; elg:hasQuestion ex:q-bx-before-basement ; elg:decisionValue elg:Undetermined .
+ex:decision-bx-before-ground elg:forProfile ex:profile-bx-before ; elg:hasQuestion ex:q-bx-before-ground ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:NoApplicableBinding .
+ex:decision-bx-before-basement elg:forProfile ex:profile-bx-before ; elg:hasQuestion ex:q-bx-before-basement ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:NoApplicableBinding .

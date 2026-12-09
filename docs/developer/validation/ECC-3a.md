@@ -42,9 +42,9 @@ A pass prints the count of Eligibility cases and of level 1 comparisons, then th
 
 ## Deliberate non-coverage
 
-- **A profile whose conditions are bound by evidence bindings is not covered.** A bound subject has no question and no decision node, and the runner's SHACL reading lists no record for one. How an expected file states such a decision is ECC-Q20 in the status record, and ECC-3b waits on it. Seven of the sixteen inline tests the sketch counted for this row are of that kind.
-- **A record that answers no condition is not a case.** L7 gives every decision at least one question, so the witness's record with no question at all has no valid input. Record r7 offers a concept outside the scheme instead (ECC-Q23).
-- **A question that offers no candidate is not used.** Its outcome rests on L25, and the runner's test `test_ecc1d_03` needs e1 to be the only case naming L25 (ECC-Q22).
+- **A profile whose conditions are bound by evidence bindings is not covered.** A bound subject has no question and no decision node, and the runner's SHACL reading lists no record for one. How an expected file states such a decision is ECC-Q29 in the status record, and ECC-3b waits on it. Seven of the sixteen inline tests the sketch counted for this row are of that kind.
+- **A record that answers no condition is not a case.** L7 gives every decision at least one question, so the witness's record with no question at all has no valid input. Record r7 offers a concept outside the scheme instead (ECC-Q34).
+- **A question that offers no candidate is not used.** Its outcome rests on L25, and the runner's test `test_ecc1d_03` needs e1 to be the only case naming L25 (ECC-Q31).
 - **No reason is stated.** Decisions are stated at level 1 only. Once ECC-4 lands, the Undetermined decisions of ECC3A-01 and ECC3A-02 gain a reason where one condition gives it, r3 `elg:AboveExclusion` and r7 `elg:OutsideScheme` under all required, and ECC3A-03's two gain `elg:NoApplicableBinding`. Which reason a profile gives when one condition is Undetermined and another unanswered is for ECC-4 to say before a case states it.
 - **The reference evaluator does not run these cases.** It decides one condition from Python values and has no profile and no reader of a case graph. The readings compared are the compiled SPARQL and the compiled SHACL, on rdflib, as the runner has them.
 - **Profiles of three or more conditions, and a record with two questions for one condition, have no inline witness and no case.**
@@ -64,3 +64,7 @@ Not run: the whole `mise run check`, and every other suite, since the slice chan
 ## Results
 
 Filled at verification.
+
+## After ECC-4
+
+Added 2026-12-09, when this slice's branch was merged with ECC-2's and ECC-4's. The questions this pack cites were renumbered then, ECC-Q29 to ECC-Q35. The expected files now state a reason for eight of the eleven Undetermined decisions, where the compiled SPARQL and the reference evaluator give the same one: `elg:AboveExclusion` once and `elg:MissingCandidate` twice in each of the two tables, and `elg:NoApplicableBinding` twice in `eligibility-profile-unresolved-condition`. Three state none. `decision-pa-r7` and `decision-pb-r7` have two Undetermined conditions, and the layer states no order for a profile yet (ECC-Q20). Both readings give `elg:MissingCandidate` there, which is not relied on. `decision-pi-light-only` sits in a profile with an interval condition, which the reference evaluator does not read, so only the compiled SPARQL gives its reason, `elg:MissingCandidate`. The `elg:MissingCandidate` reasons stated are for a condition no question of the decision answers, which rests on the option ECC-4 took for ECC-Q21.
