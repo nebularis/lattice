@@ -48,7 +48,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | lattice-tutorial | multi-slice unit |  | building 2026-11-06 | TUT-0 | [plan](plans/lattice-tutorial.md), [status](status/lattice-tutorial.md) |
 | ledger | unit | LG | built 2026-11-17 | LG-2 | [plan](plans/ledger.md), [status](status/ledger.md), 18 Validation Packs |
 | llm-training-mtp | unit |  | merged 2026-09-20 |  | [status](status/llm-training-mtp.md) |
-| mork-lookup-keys | multi-slice unit | MLK | built 2026-12-09 | MLK-1 | [plan](plans/mork-lookup-keys.md), [status](status/mork-lookup-keys.md), 1 Validation Packs |
+| mork-lookup-keys | multi-slice unit | MLK | built 2026-12-09 | MLK-1 | [plan](plans/mork-lookup-keys.md), [status](status/mork-lookup-keys.md), 2 Validation Packs |
 | mork-package-split | unit |  | merged 2026-09-20 |  | [status](status/mork-package-split.md) |
 | mork-transforms | multi-slice unit |  | built 2026-10-30 |  | [plan](plans/mork-transforms.md), [status](status/mork-transforms.md) |
 | mtp-execution | unit |  | merged 2026-09-20 |  | [status](status/mtp-execution.md) |
@@ -500,7 +500,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | LG-24 | the merge policy node, what an account declares for a merge moved to a policy the account definition refers to | ledger | verified 2026-11-17 |  | docs/developer/status/ledger.md#board |
 | MLK-1 | the unresolved check reshaped, any join a comparison can take with no key, the README's measured costs, a benchmark | mork-lookup-keys | built 2026-12-09 |  | docs/developer/status/mork-lookup-keys.md#slices |
 | MLK-2 | keys the run derives for a lookup | mork-lookup-keys | briefed 2026-12-09 |  | docs/developer/status/mork-lookup-keys.md#slices |
-| MLK-3 | a join's conditions measured and given MLK-1's forms | mork-lookup-keys | planned |  | docs/developer/status/mork-lookup-keys.md#slices |
+| MLK-3 | a join's conditions measured and given MLK-1's forms | mork-lookup-keys | built 2026-12-09 |  | docs/developer/status/mork-lookup-keys.md#slices |
 | MSA-I1 | `spikes/multi-store-shape-census`. 505 node shapes, none closed and bounded, so 0% of sample subjects against the proposed 80%. 134 fail only on closure and reach 43.4% of subjects. Validati | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |
 | MSA-I2 | the read-set census | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
 | MSA-I3 | the classification. 27 of 30 dimensions stable as they stand, 3 split by value, and resolution's reasoning filter makes semantic selection read a capability. Validation Pack | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |

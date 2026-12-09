@@ -12,8 +12,8 @@ in its named graph, with R records and M reference members, in its earlier text 
 many queries as it did. Unequal rows fail the run. **Time never does.** A query's earlier text is not run at a size
 where its last times say it would take longer than `MORK_LOOKUP_COST_LIMIT` seconds, 20 by default, and the line says so.
 
-Run `mise run check:mork-rdf-lookup-cost`, with `-- <part of a case's name>` to keep the cases whose name holds the text.
-The sizes are 500, 2,000 and 8,000 of each. `MORK_LOOKUP_COST_QUICK=1` runs 500 alone, and `MORK_LOOKUP_COST_SMALL=1` runs
+Run `mise run check:mork-rdf-lookup-cost`, with `-- <part of a case's name>` to keep the cases whose name holds the text. A join's cases, from `tools/mork_rdf/tests/fixtures/join-before.json` (MLK-3), are named `join, ` and the comparison, and an argument that starts with `join` selects them.
+The sizes are 500, 2,000 and 8,000 of each. `MORK_LOOKUP_COST_QUICK=1` runs 500 alone, and 200 for a join, and `MORK_LOOKUP_COST_SMALL=1` runs
 many records under a small reference instead, 8,000 under 5 and under 50 and 32,000 under 50, every text at every size."""
 
 from __future__ import annotations
@@ -41,10 +41,10 @@ def sizes() -> list[tuple[int, int]]:
     return [(500, 500)] if os.environ.get("MORK_LOOKUP_COST_QUICK") else [(500, 500), (2000, 2000), (8000, 8000)]
 
 
-def cases() -> dict:
+def cases(fixture: str = "lookup-before.json") -> dict:
     import lattice_repo_catalogue as reader
 
-    return json.loads((reader.load().root / "tools/mork_rdf/tests/fixtures/lookup-before.json").read_text(encoding="utf-8"))["cases"]
+    return json.loads((reader.load().root / "tools/mork_rdf/tests/fixtures" / fixture).read_text(encoding="utf-8"))["cases"]
 
 
 def compiled_texts(scheme: str) -> list[str]:
@@ -86,6 +86,31 @@ def store_of(records: int, members: int):
     return store
 
 
+def join_store_of(records: int, members: int):
+    """The store a join reads, in the default graph. M customers, a third with a language-tagged code, a third a plain one
+    and a third an integer, one in fifty with a second node of the same code, each with an integer number and a region. R
+    orders, each with a code that is an integer, a token or a plain string, about one in eleven naming no customer, a number
+    that is an integer or a string, the region of the customer its code names, and one part with a code of its own."""
+    import pyoxigraph as ox
+
+    store, quads = ox.Store(), []
+    a, integer, token = ox.NamedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type"), ox.NamedNode(XSD + "integer"), ox.NamedNode(XSD + "token")
+    code, number, region, part = (ox.NamedNode(SRC + n) for n in ("code", "number", "region", "part"))
+    for m in range(members):
+        value = ox.Literal(f"K{m}", language="en") if m % 3 == 0 else ox.Literal(f"K{m}") if m % 3 == 1 else ox.Literal(str(m), datatype=integer)
+        for c in [ox.NamedNode(f"{REC}c{m}")] + ([ox.NamedNode(f"{REC}c{m}b")] if m % 50 == 7 else []):
+            quads += [ox.Quad(c, a, ox.NamedNode(SRC + "Customer")), ox.Quad(c, code, value), ox.Quad(c, number, ox.Literal(str(m), datatype=integer)),
+                      ox.Quad(c, region, ox.Literal(f"r{m % 5}"))]
+    for r in range(records):
+        j = (r * 7) % (members + members // 10)
+        value = ox.Literal(str(j), datatype=integer) if r % 4 == 0 else ox.Literal(str(j), datatype=token) if r % 4 == 1 else ox.Literal(f"K{j}")
+        record, p = ox.NamedNode(f"{REC}{r}"), ox.NamedNode(f"{REC}{r}/part")
+        quads += [ox.Quad(record, a, ox.NamedNode(SRC + "Order")), ox.Quad(record, code, value), ox.Quad(record, region, ox.Literal(f"r{j % 5}")),
+                  ox.Quad(record, number, ox.Literal(str(j), datatype=integer) if r % 2 else ox.Literal(str(j))), ox.Quad(record, part, p), ox.Quad(p, code, value)]
+    store.extend(quads)
+    return store
+
+
 def rows(store, text: str) -> tuple[set, float]:
     start = time.perf_counter()
     found = {str(row) for row in store.query(text.split("\n", 1)[1])}
@@ -102,18 +127,23 @@ def verify(case: str, query: str, n: tuple, before: set | None, after: set) -> l
 def measure(only: list[str], limit: float) -> tuple[list[dict], list[str]]:
     out, wrong = [], []
     past: dict = {}
-    for case, held in cases().items():
-        if case in OUTSIDE or (only and not any(o in case for o in only)):
+    # A lookup's queries read the reference graph, and a join's read the customers in the default graph. A join's case is
+    # named "join, " and the kind of comparison, and an argument selects joins only where it starts with "join".
+    kinds = [("", cases(), store_of, REFERENCE), ("join, ", cases("join-before.json"), join_store_of, f"{SRC}Customer>")]
+    for prefix, make, marker, case, held in ((k[0], k[2], k[3], k[0] + name, h) for k in kinds for name, h in k[1].items()):
+        if case in OUTSIDE or (only and not any(o in case for o in only)) or (prefix and only and not any(o.startswith("join") for o in only)):
             continue
         before_texts = [f"{now.split(chr(10), 1)[0]}\n{text}" for now, text in zip(compiled_texts(held["scheme"]), held["queries"])]
         after_texts = compiled_texts(held["scheme"])
         if len(after_texts) != len(held["queries"]):
             wrong.append(f"{case}: {len(after_texts)} queries where there were {len(held['queries'])}")
             continue
-        for n in sizes():
-            store = store_of(*n)
+        # The quick run reads a join's earlier text at 200 of each, where its unmatched check under a comparison of text takes
+        # about a second, so the run stays under two minutes.
+        for n in ([(200, 200)] if prefix and os.environ.get("MORK_LOOKUP_COST_QUICK") else sizes()):
+            store = make(*n)
             for before, after in zip(before_texts, after_texts):
-                if REFERENCE not in after:
+                if marker not in after or after.startswith("Uncovered"):
                     continue
                 name = after.split("\n", 1)[0]
                 times = past.setdefault((case, name), [])

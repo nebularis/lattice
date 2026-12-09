@@ -565,12 +565,13 @@ class _Compiler:
 
     def _join_sides(self, spec: Spec, parent_focus: str, focus: str, comparisons: list, left: Optional[list] = None) -> tuple:
         """The patterns a join reads, each condition's value from the parent's node and the node found, and what makes them
-        equal. A term or cast comparison joins on a variable the two patterns share, so an engine can serve it from an index,
-        the cast one by binding the parent's value cast to the datatype first (§7.3). A lexical comparison cannot be served
-        by an index and is a filter. Each condition is compared as it says, so one key may mix them. The parent's variables
-        are made once, and `left` passes them on, so a query that asks whether a second node matches the same parent's values
-        makes only the second node's own."""
-        reads, pairs, own, tests = [], [], [], []
+        equal. Each comparison joins on a variable the two patterns share, so an engine can serve it from an index, the
+        term one on the value itself, the cast one on the parent's value cast to the datatype first (§7.3), and the lexical one
+        on the text of each value, which each side binds through `_always`, the node's side in a sub-select of its own
+        (MLK-3, README §14.1). Each condition is compared as it says, so one key may mix them. The parent's variables are
+        made once, and `left` passes them on, so a query that asks whether a second node matches the same parent's values
+        makes only the second node's own. The patterns that make the node an instance of the class come with `own`. A pair is the parent's value and the variable the two sides share."""
+        reads, pairs, own = [], [], []
         for index, (condition, (kind, datatype)) in enumerate(zip(spec.joins, comparisons)):
             parent_path, own_path = condition[0], condition[2]
             if left is None:
@@ -579,17 +580,24 @@ class _Compiler:
                 key = value
                 if kind == MORK.CastComparison:
                     key = self.var("key")
-                    reads.append(f"BIND (IF(isIRI({value}), {value}, STRDT(STR({value}), {_term(datatype)})) AS {key})")
+                    reads.append(_always(f"IF(isIRI({value}), {value}, STRDT(STR({value}), {_term(datatype)}))", value, key))
+                elif kind == MORK.LexicalComparison:
+                    key = self.var("text")
+                    reads.append(_always(f"STR({value})", "false", key))
             else:
                 value, key = left[index]
             pairs.append((value, key))
             if kind == MORK.LexicalComparison:
                 other = self.var("v")
-                own.append(f"{focus} {paths.write(own_path)} {other} .")
-                tests.append(f"STR({key}) = STR({other})")
+                # The node's class is read inside the sub-select. Beside it the optimiser has nothing to join the class's pattern
+                # on until the sub-select is read, and reads a key that two conditions share, a region say, before the text.
+                own.append(f"{{ SELECT DISTINCT {focus} {key} WHERE {{ {' '.join(self.instances(spec.sources, focus))} {focus} {paths.write(own_path)} {other} . "
+                           + _always(f"STR({other})", "true", key) + " } }")
             else:
                 own.append(f"{focus} {paths.write(own_path)} {key} .")
-        return reads, pairs, own, tests
+        if not any(kind == MORK.LexicalComparison for kind, _ in comparisons):
+            own = self.instances(spec.sources, focus) + own
+        return reads, pairs, own
 
     def join_frame(self, spec: Spec, parent: _Frame) -> _Frame:
         """A join datum's frame. Its focus is a node of the second class, which is also its target, and it matches the
@@ -597,9 +605,9 @@ class _Compiler:
         focus = self.var("f")
         frame = _Frame(spec, focus, focus)
         comparisons = self._comparisons(spec)
-        reads, pairs, own, tests = self._join_sides(spec, parent.focus, focus, comparisons)
+        reads, pairs, own = self._join_sides(spec, parent.focus, focus, comparisons)
         frame.join = (reads, pairs, comparisons)
-        frame.match = reads + self.guard(spec, parent.focus) + self.instances(spec.sources, focus) + own + [f"FILTER ({t})" for t in tests]
+        frame.match = reads + self.guard(spec, parent.focus) + own
         # A value that finds several writes no link and a parent whose values together find several writes none either,
         # each where the join says so, and the checks below name each match.
         if spec.join_cardinality == MORK.AtMostOneMatch:
@@ -618,13 +626,13 @@ class _Compiler:
         has two values and each is counted once."""
         focus = self.var("f")
         if outer is None:
-            reads, _, own, tests = self._join_sides(spec, parent_focus, focus, comparisons)
+            reads, _, own = self._join_sides(spec, parent_focus, focus, comparisons)
             group = parent_focus
         else:
             reads, pairs = outer
-            _, _, own, tests = self._join_sides(spec, parent_focus, focus, comparisons, pairs)
+            _, _, own = self._join_sides(spec, parent_focus, focus, comparisons, pairs)
             group = parent_focus + "".join(f" {key}" for _, key in pairs)
-        patterns = reads + self.guard(spec, parent_focus) + self.instances(spec.sources, focus) + own + [f"FILTER ({t})" for t in tests]
+        patterns = reads + self.guard(spec, parent_focus) + own
         return (f"{{ SELECT {group} WHERE {{ {' '.join(patterns)} }} "
                 f"GROUP BY {group} HAVING (COUNT(DISTINCT {focus}) {relation} 1) }}")
 
@@ -650,8 +658,9 @@ class _Compiler:
         self.findings.append(Finding("MappingReview", str(spec.node), "it relates each instance to the node whose values equal the instance's, so a reviewer should confirm the condition and the number of matches it allows", Severity.WARNING))
         if spec.reports_unmatched:
             other = self.var("f")
-            _, _, own, tests = self._join_sides(spec, parent.focus, other, comparisons, pairs)
-            absent = f"FILTER NOT EXISTS {{ {' '.join(self.instances(spec.sources, other) + own + [f'FILTER ({t})' for t in tests])} }}"
+            _, _, own = self._join_sides(spec, parent.focus, other, comparisons, pairs)
+            # A MINUS on the variables each condition's two sides share, never a FILTER NOT EXISTS over the join (README §14).
+            absent = f"MINUS {{ {' '.join(own)} }}"
             values = [value for value, _ in pairs]
             value = values[0] if len(values) == 1 else "CONCAT(" + ', "/", '.join(f"STR({v})" for v in values) + ")"
             severity = Severity.INFO if spec.unmatched_severity == MORK.InfoFinding else Severity.WARNING
