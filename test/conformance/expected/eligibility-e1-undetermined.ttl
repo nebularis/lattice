@@ -6,4 +6,5 @@
 ex:decision-e1
     elg:forProfile ex:profile-e1 ;
     elg:hasQuestion ex:question-e1 ;
-    elg:decisionValue elg:Undetermined .
+    elg:decisionValue elg:Undetermined ;
+    elg:undeterminedReason elg:MissingCandidate .

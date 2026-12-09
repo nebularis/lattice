@@ -33,7 +33,7 @@ Three facts of the layers constrain the answer. Quantification, Eligibility and 
 
 - One law class serves every layer, and a layer that gains laws, Vocabulary first, declares individuals and no classes. `tools/check_formal_freshness.py` reads Foundation's class. The substrate's version moves at the merge into `main`, and Surface's and MORK's move with it.
 - A consumer reads a reason from the layer that defines the decision, never from the compiler's vocabulary. The compiled SPARQL's diagnostics change IRI for nine reasons, and the studio's fixtures follow.
-- A runner may conform on decisions before it gives reasons. The reference evaluator gives reasons in a later slice, until when level 2 compares only the compiled SPARQL.
+- A runner may conform on decisions before it gives reasons. The reference evaluator gives reasons too, so level 2 compares two readings, the compiled SPARQL and the reference evaluator, for the conditions the reference evaluator reads.
 - The corpus vocabulary is a contract a consumer depends on, so a change to it is a change of the corpus, released with the tag that carries it.
 - Adding a law states meaning the layer already has. It changes no outcome.
 
@@ -57,7 +57,7 @@ Three facts of the layers constrain the answer. Quantification, Eligibility and 
 
 Measured before the build on rdflib 7.6.0, pyoxigraph 0.5.13, Jena ARQ 5.1.0 and dotNetRDF 3.5.2, beside the plain walk and the `NOT IN` list in one harness. The figures are in the [sketch](../../developer/sketches/eligibility-conformance.md) under ECC-Q19, "Measured 2026-12-09, ECC-1m".
 
-What the answers left open was built at one option each and awaits the maintainer, as ECC-Q20 to ECC-Q28 in the unit's [status record](../../developer/status/eligibility-conformance.md): what Vocabulary gains, the law's register, the relations held, who names the graph, where the update is generated, how a runner gets the graph, the update's spelling, what a reader gets before the graph is written, and the SHACL reading.
+What the answers left open was built at one option each and awaits the maintainer, as ECC-Q36 to ECC-Q44 in the [sketch](../../developer/sketches/eligibility-conformance.md): what Vocabulary gains, the law's register, the relations held, who names the graph, where the update is generated, how a runner gets the graph, the update's spelling, what a reader gets before the graph is written, and the SHACL reading.
 
 Consequences. A hierarchical decision cannot be made before the graph is written, and a query run against a store whose scheme version has no links graph finds no link and answers Denied below a required concept. Nothing yet runs the update where a store publishes a vocabulary (TD-281). A hierarchical set comparison still walks the whole graph (TD-275). Eligibility's queries no longer bear on the size of a query that PDD-27 asks about.
 

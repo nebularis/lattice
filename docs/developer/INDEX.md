@@ -30,7 +30,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | documentation-link-repair | unit |  | planned |  | [plan](plans/documentation-link-repair.md), [status](status/documentation-link-repair.md) |
 | dotnet-services | multi-slice unit in phases | DN | built 2026-12-04 | DN-0 | [plan](plans/dotnet-services.md), [status](status/dotnet-services.md), 2 Validation Packs |
 | eligibility-compiler | unit |  | built 2026-09-25 |  | [plan](plans/eligibility-compiler.md), [status](status/eligibility-compiler.md) |
-| eligibility-conformance | multi-slice unit | ECC | built 2026-12-09 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 13 Validation Packs |
+| eligibility-conformance | multi-slice unit | ECC | built 2026-12-09 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 14 Validation Packs |
 | ensemble | unit | ES | briefed | ES-0 | [plan](plans/ensemble.md), [status](status/ensemble.md), 2 Validation Packs |
 | formal-methods-track-b | phase | FMB | building 2026-10-09 | FMB-1 | [plan](plans/formal-methods-track-b.md), [status](status/formal-methods-track-b.md) |
 | formal-methods-track-c | phase | FMC | built 2026-10-27 | FMC-1 | [plan](plans/formal-methods-track-c.md), [status](status/formal-methods-track-c.md), 1 Validation Packs |
@@ -48,6 +48,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | lattice-tutorial | multi-slice unit |  | building 2026-11-06 | TUT-0 | [plan](plans/lattice-tutorial.md), [status](status/lattice-tutorial.md) |
 | ledger | unit | LG | built 2026-11-17 | LG-2 | [plan](plans/ledger.md), [status](status/ledger.md), 18 Validation Packs |
 | llm-training-mtp | unit |  | merged 2026-09-20 |  | [status](status/llm-training-mtp.md) |
+| mork-lookup-keys | multi-slice unit | MLK | built 2026-12-09 | MLK-1 | [plan](plans/mork-lookup-keys.md), [status](status/mork-lookup-keys.md), 1 Validation Packs |
 | mork-package-split | unit |  | merged 2026-09-20 |  | [status](status/mork-package-split.md) |
 | mork-transforms | multi-slice unit |  | built 2026-10-30 |  | [plan](plans/mork-transforms.md), [status](status/mork-transforms.md) |
 | mtp-execution | unit |  | merged 2026-09-20 |  | [status](status/mtp-execution.md) |
@@ -290,8 +291,8 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | ECC-1h | ECC-Q18's option (d) on dotNetRDF, the closure among a scheme's members written by a generated update when a version is published, checked by its law and read by the decision | eligibility-conformance | verified 2026-12-07 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-1i | the scripts behind ECC-1e to ECC-1h and the upstream reproductions kept as spikes, and ECC-1h's proof as a benchmark | eligibility-conformance | verified 2026-12-07 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-1j | ECC-1h's benchmark run on Oxigraph and Jena as well as dotNetRDF | eligibility-conformance | verified 2026-12-07 |  | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-1k | ECC-Q17 and ECC-Q18 put again around a graph of the links among a scheme's members, read by a path, with its measurement on three engines and the interval form's kept as a spike | eligibility-conformance | built 2026-12-07 |  | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size  | eligibility-conformance | built 2026-12-08 |  | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-1k | ECC-Q17 and ECC-Q18 put again around a graph of the links among a scheme's members, read by a path, with its measurement on three engines and the interval form's kept as a spike | eligibility-conformance | verified 2026-12-09 |  | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size  | eligibility-conformance | verified 2026-12-09 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-1m | ECC-Q17 (e), ECC-Q18 (d) and ECC-Q19 (c) built, the graph of the links among a scheme version's members as Vocabulary's with its law, the generated update that writes it at publication, and  | eligibility-conformance | built 2026-12-09 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3a | hand cases for admission profiles | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
@@ -300,7 +301,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | ECC-3d | hand cases for intervals and set comparison | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3e | hand cases for scheme bindings resolved by time and scope | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3f | hand cases for refusals | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | eligibility-conformance | planned | ECC-1a | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | eligibility-conformance | built 2026-12-09 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-5 | the corpus run through the compiled SPARQL by the .NET kit, with the Python runner's totals | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-6 | the index's records for the corpus and the laws it covers | eligibility-conformance | planned | ECC-3a | docs/developer/status/eligibility-conformance.md#slices |
 | ES-0 | examples first, as data the model must accept or refuse | ensemble | briefed 2026-10-21 | ADR-A130 accepted | docs/developer/status/ensemble.md#board |
@@ -497,6 +498,9 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | LG-22 | LG-19's follow-ups: rows named by the share they hold, request lists that continue the preload's stream, a refused request measured, two probes for the unexplained results, and current figur | ledger | merged 2026-11-16 | LG-19 | docs/developer/status/ledger.md#board |
 | LG-23 | the rounding difference declared, its mapping to the kernel stated once, each way of giving and taking a unit proved to settle to the nearest, and cases that hold it | ledger | built 2026-11-17 |  | docs/developer/status/ledger.md#board |
 | LG-24 | the merge policy node, what an account declares for a merge moved to a policy the account definition refers to | ledger | verified 2026-11-17 |  | docs/developer/status/ledger.md#board |
+| MLK-1 | the unresolved check reshaped, any join a comparison can take with no key, the README's measured costs, a benchmark | mork-lookup-keys | built 2026-12-09 |  | docs/developer/status/mork-lookup-keys.md#slices |
+| MLK-2 | keys the run derives for a lookup | mork-lookup-keys | briefed 2026-12-09 |  | docs/developer/status/mork-lookup-keys.md#slices |
+| MLK-3 | a join's conditions measured and given MLK-1's forms | mork-lookup-keys | planned |  | docs/developer/status/mork-lookup-keys.md#slices |
 | MSA-I1 | `spikes/multi-store-shape-census`. 505 node shapes, none closed and bounded, so 0% of sample subjects against the proposed 80%. 134 fail only on closure and reach 43.4% of subjects. Validati | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |
 | MSA-I2 | the read-set census | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
 | MSA-I3 | the classification. 27 of 30 dimensions stable as they stand, 3 split by value, and resolution's reasoning filter makes semantic selection read a capability. Validation Pack | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |

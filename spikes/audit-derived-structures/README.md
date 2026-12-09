@@ -33,6 +33,8 @@ CHECKPOINT_EVERY=64 mise exec -- python spikes/audit-derived-structures/append_f
 
 Each exits 1 on a wrong row. The rdflib run of `member_read.py` takes about four minutes and `lexical_lookup.py` about five, most of it rdflib's filters at 2,000. `append_forms.py` takes 22 s on Oxigraph and about two minutes on rdflib.
 
+`compiled_lookup.py` reads the text `tools/mork_rdf` compiled before MLK-1, so its figures are those of the commit before that slice. On the compiler since, it finds no comparison to replace with a key, and `unresolved` stops. The before and after are `mise run check:mork-rdf-lookup-cost` ([benchmark](../../benchmark/mork-rdf-lookup-cost/README.md)).
+
 The two scripts for TD-278 run on Oxigraph alone. `only=` keeps one kind of lookup, so each run stays under two minutes, where all six together take about five.
 
 ```bash

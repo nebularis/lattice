@@ -303,6 +303,101 @@ Answered 2026-12-08, (c), now ADR-A158's addendum of 2026-12-09, decision 14, bu
 
 The table is the range over the six versions of the tree of 9,000 members, each decision one query over every member. Reading the links graph costs about what the plain walk costs on rdflib, Oxigraph and dotNetRDF and about 1.4 times it on Jena, so rdflib is neither wrong nor slow on the generated spelling. The `NOT IN` list is faster on rdflib and dotNetRDF at these one to five exceptions, and ECC-1g measured where it stops being so. Two costs showed in the update and the law. The same update with three triple patterns in its `WHERE` took 524 s on rdflib for 9,000 members, a cross product (TSD-144), where the generated one, with each end's membership an `EXISTS` filter, took 0.83 s and wrote the same graph. The `too-many` check written with `NOT EXISTS` took 5.1 s on dotNetRDF at 900 members (TSD-146) and 0.08 s with `MINUS`, which is what is generated. On rdflib `MINUS` is the slower of the two, 0.46 s against 0.10 s at 900 members, and the two checks together take 43 to 54 s at 9,000, which a check run once a publication bears and a test over a large scheme would not.
 
+**ECC-1m's nine questions, 2026-12-09.** The answers to ECC-Q17, ECC-Q18 and ECC-Q19 leave ECC-Q36 to ECC-Q44 open. ECC-1m built each at our leaning, which the maintainer has not ratified, and ADR-A158's addendum of 2026-12-09 states them as built.
+
+**ECC-Q36. What Vocabulary gains for the graph.**
+
+- (a) Law V7 and a section that defines the member links graph of a scheme version, with no class and no property
+- (b) A property from a scheme version to its links graph, stated in data
+- (c) A class of such graphs and that property
+
+Our leaning is (a), which ECC-1m built. ECC-Q18's answer says Vocabulary defines no new property. Nothing would read (b)'s statement, since a compiled query names the graph as a constant, so it would be a term no query answers differently for. The cost is that a dataset does not say which graph is a version's links graph (PDD-12).
+
+**ECC-Q37. Which register V7 is in.**
+
+- (a) `fnd:StaticConstraint`, discharged by two `ASK` queries over a published version
+- (b) `fnd:RuntimeConformance`, discharged by an executed run
+- (c) `fnd:SemanticLaw`
+
+Our leaning is (a), which ECC-1m built. The law compares a derived graph with the statements it is derived from, which a query checks with no run of a decision. As a semantic law it would need a proof and a corpus case, and it states no meaning of a decision.
+
+**ECC-Q38. Which links the graph holds, since a condition may walk a declared sub-property of `skos:broader`.** The condition names it with `elg:hierarchyRelation` (L9).
+
+- (a) `skos:broader` and every declared sub-property of it, each link keeping its predicate, in one graph a scheme version
+- (b) `skos:broader` only, as the answers word it
+- (c) One graph for each scheme version and relation
+
+Our leaning is (a), which ECC-1m built. Under (b) a condition that names a relation would find no link, which breaks L9 and the tests of `test_hierarchy_relation.py`. (c) writes as many triples as (a) in more graphs. The update takes its relations as an argument, and `relations(graph)` reads the declared ones.
+
+**ECC-Q39. How the graph is named.**
+
+- (a) By a rule of the tool, `urn:lattice:vocabulary:member-links:` and the scheme's IRI percent-encoded, the form ADR-A122 decision 8 gives a named graph's IRI
+- (b) By a statement in the data
+- (c) By the caller, passed to the compiler and to the publication
+
+Our leaning is (a), which ECC-1m built. It is in `vocabulary.member_links.links_graph`, the one place both the update and the compiled query take it from. Vocabulary's README says the publisher names the graph, so the rule is the tool's and no part of the layer. A deployment that names graphs otherwise needs (c), which waits on PDD-12.
+
+**ECC-Q40. Where the update is generated.**
+
+- (a) `tools/vocabulary`, beside the resolver, as text
+- (b) `tools/mork_compilers`
+- (c) The persistence compiler, under a profile (PRI-60)
+
+Our leaning is (a), which ECC-1m built. The graph is Vocabulary's and MORK's compilers already depend on the resolver. No persistence profile governs a vocabulary's graphs today, so (c) is a design of its own, and TD-281 records that nothing runs the update where a store publishes a scheme. It reads the statements from the default graph, where the compiled queries read them.
+
+**ECC-Q41. How the runner and the tests get the graph.**
+
+- (a) `mork_compilers.engines.run_query` runs the publication update of each scheme version whose links graph the query names, before the query
+- (b) Each caller passes the updates
+- (c) A case carries the graph
+
+Our leaning is (a), which ECC-1m built. ECC-Q18's answer has the runner derive the graph and a case carry only the scheme. One place serves the tests, the corpus runner, the studio's runs and the wording assembler, which all pass a graph in memory. `published=False` leaves the updates out.
+
+**ECC-Q42. How the update's `WHERE` is spelled, and whether it clears the graph first.**
+
+- (a) The link, with each end's membership an `EXISTS` filter, and `INSERT` only
+- (b) Three triple patterns
+- (c) Either, after a `DROP` of the graph
+
+Our leaning is (a), which ECC-1m built. Both spellings wrote the same graph on every engine. (b) is a cross product on rdflib (TSD-144) and took minutes for 9,000 members. No `DROP`, since a later edition is another version with a graph of its own, and V7's checks catch a graph that no longer matches its version's statements (ECC-Q43).
+
+**ECC-Q43. What a reader gets before the graph is written.**
+
+- (a) Nothing in the query. A decision below a required concept is Denied, and V7's `too-few` check says the graph is missing
+- (b) The query tests that the graph exists and answers Undetermined with a new reason
+
+Our leaning is (a), which ECC-1m built. (b) adds a reason to Eligibility's closed scheme, which changes the layer's published meaning beyond the graph and its law, so it is put to the maintainer and not built. The risk is a wrong decision, Denied or Permitted, on a store that publishes a scheme without the update or changes a version after it (TD-281), as measured below.
+
+Measured 2026-12-09 on pyoxigraph 0.5.13 with `mise exec -- python spikes/eligibility-walk-forms/links_missing_or_stale.py`, what a caller sees today. A scheme version holds `t`, `r` below it, `k` and `x` below `r`, `m` below `k` and `y` below `x`, and a hierarchical condition requires `r` and excludes `x`. The compiled query was run as compiled, and beside it the same query with its walks outside the links graph, the decision a plain walk gives. `n` is no member until the third case adds it.
+
+| Case | Reading | k | m | n | r | V7 `too-many` | V7 `too-few` |
+|---|---|---|---|---|---|---|---|
+| the links graph never written | reference evaluator | Permitted | Permitted | Undetermined | Undetermined | false | true |
+| | compiled, from the links graph | **Denied** | **Denied** | Undetermined | **Permitted** | | |
+| | plain walk | Permitted | Permitted | Undetermined | Undetermined | | |
+| written, nothing changed since | all three | Permitted | Permitted | Undetermined | Undetermined | false | false |
+| stale, a member `n` added below `k` | reference evaluator | Permitted | Permitted | Permitted | Undetermined | false | true |
+| | compiled, from the links graph | Permitted | Permitted | **Denied** | Undetermined | | |
+| | plain walk | Permitted | Permitted | Permitted | Undetermined | | |
+| stale, `m` moved from below `k` to below the excluded `x` | reference evaluator | Permitted | Denied | Undetermined | Undetermined | true | true |
+| | compiled, from the links graph | Permitted | **Permitted** | Undetermined | Undetermined | | |
+| | plain walk | Permitted | Denied | Undetermined | Undetermined | | |
+| stale, `k` no longer a member | reference evaluator | Undetermined | Denied | Undetermined | Undetermined | true | false |
+| | compiled, from the links graph | Undetermined | **Permitted** | Undetermined | Undetermined | | |
+| | plain walk | Undetermined | **Permitted** | Undetermined | Undetermined | | |
+
+A cell in bold differs from the reference evaluator. `t`, `x`, `y` and a concept outside the scheme were decided rightly in every case and are left out. With no graph the query denies every member below the required concept, and it permits the required concept itself where the reference evaluator finds it above an exclusion and Undetermined, since the walk up from the exclusion finds no link either. A stale graph errs both ways. It denies a member added since, and it permits a member that has since moved below an exclusion, the error that admits what the contract excludes. The plain walk reads the statements, so it is right wherever no link runs through a non-member, and wrong in the last case with the stale graph, which is L9's own failure. The query raises nothing in any of these cases and returns a decision for every question.
+
+V7's two checks catch each case, at least one of them true wherever a decision was wrong. Nothing runs them today outside the tests and the measurement. Vocabulary treats a later edition of a scheme as another version with a graph of its own, and we found no shape or check that refuses an edit of a version's statements in place, so a stale graph needs only such an edit with no update after it. A graph never written needs only a publication that skips the update, which is what a store does today (TD-281). We expect the publisher of a scheme version to run the update and both checks in the publication's own transaction, and a deployment that cannot trust its publisher to run the checks before it decides.
+
+**ECC-Q44. How a SHACL reading decides a hierarchical condition inside a profile, or under a set reading or negation.** There the shape wraps the SPARQL decision. A SHACL-SPARQL constraint reads one data graph and cannot name another.
+
+- (a) The wrapped decision enumerates the plan's expansion, as the concept shapes already do
+- (b) pySHACL validates a dataset
+- (c) The wrapped decision keeps the plain walk and its `NOT IN` lists
+
+Our leaning is (a), which ECC-1m built. It is exact under L9 with no walk and no list of exceptions, and the SHACL backend already never walks a hierarchy. Its text grows with the scheme's members, the cost ECC-Q17 ruled out for the query, in shapes only. (c) keeps the form the answers remove.
+
 **ECC-Q13. Whether a condition with exclusions only and no scheme contract is well formed.** The plan module refuses it, the reference evaluator admits every candidate not excluded, and the README describes the refusal only for hierarchical conditions.
 
 | Option | Consequences |
@@ -320,6 +415,46 @@ Answered 2026-12-06, (a), now ADR-A158. L12 defines default inclusion over "ever
 | (b) every reason that applies, compared as a set | no order to state, and every implementation must test every check, even after one has decided the outcome |
 
 Answered 2026-12-06, (a), now ADR-A158. A candidate cannot be judged against a scheme that did not resolve, so the order follows the dependency. The reference evaluator gains reasons and the unresolved case in ECC-4.
+
+ECC-4 gave the reference evaluator its reasons from the order above and from each reason's definition, and four points arose that the order does not settle. Each is open. ECC-4 took the option marked, so that the reference evaluator gives one reason everywhere, and no corpus case states a reason that rests on ECC-Q20.
+
+**ECC-Q20. Which reason a profile's decision gives when several of its conditions are Undetermined.** The layer states the order for one condition, and ADR-A158 decision 11 speaks of a decision, which is made for a profile. Two profiles were run through both readings on 2026-12-09. With one condition Undetermined for a candidate outside its scheme and another whose question offers no candidate, the compiled SPARQL gave `elg:OutsideScheme` and the reference evaluator `elg:MissingCandidate`. With one condition whose contract has no binding in force and another that no question answers, the compiled SPARQL gave `elg:MissingCandidate` and the reference evaluator `elg:NoApplicableBinding`.
+
+| Option | Consequences |
+|---|---|
+| (a) the first of the stated order among the reasons of the profile's Undetermined conditions | one order for a condition and a profile, as decision 11 reads. The compiled profile query changes, since it gives `elg:MissingCandidate` wherever a condition has no question and otherwise the reason whose IRI sorts last |
+| (b) no reason unless the Undetermined conditions give the same one | nothing to state, and a profile over several conditions often gives no reason, which a consumer showing the decision then lacks |
+| (c) the compiled query's rule as it stands | no code changes, and the rule rests on the spelling of the reasons' IRIs, so a renamed reason changes an outcome |
+
+Our leaning is (a). ECC-4 took (a) in the reference evaluator's `decide_profile`, and changed no compiled query. Every case from e1 to e10b has at most one Undetermined condition a decision, where the options agree.
+
+**ECC-Q21. Which reason a condition gives that no question of the decision answers.** A decision names at least one question, and a profile's other conditions may have none, as in case e4. The compiled query counts such a condition as Undetermined with `elg:MissingCandidate`.
+
+| Option | Consequences |
+|---|---|
+| (a) `elg:MissingCandidate`, the condition being decided over no candidate as L25 decides a question that offers none | no new term. The reason's definition speaks of a question that offers no candidate, so it is stretched to a condition with no question |
+| (b) a reason of its own | a consumer can tell an unasked condition from an empty answer, at the cost of a ninth reason in Eligibility |
+| (c) no reason | a profile left Undetermined by an unasked condition alone gives none |
+
+Our leaning is (a). ECC-4 took (a), and case e4 states `elg:MissingCandidate` on it, where both readings agree.
+
+**ECC-Q22. Which value's reason a set reading gives when its values give different reasons.** The layer says a set reading gives the reason of an Undetermined value it read.
+
+| Option | Consequences |
+|---|---|
+| (a) the first of the stated order among its values' reasons | one order again. The compiled query takes the reason whose IRI sorts last, which is the same reason for every pair a concept condition's values can give, `elg:OutsideScheme` with `elg:NoHierarchy`, `elg:AboveExclusion` or `elg:NoClosureLicence`, and would differ for an interval's `elg:ValueSpaceMismatch` and `qnt:NoBoundInUnit` |
+| (b) any one of them | no order to keep, and two implementations may differ on a case |
+
+Our leaning is (a). ECC-4 took (a). The reference evaluator decides no interval, so no run shows the difference yet.
+
+**ECC-Q23. Whether a closed reading of no value decides when the scheme did not resolve.** L15 lets a closed reading decide the empty case, and L9 and L12 leave a condition that needs its scheme undetermined for every candidate when no binding applies, as L18 says of every subject of a set comparison.
+
+| Option | Consequences |
+|---|---|
+| (a) Undetermined with `elg:NoApplicableBinding`, whatever the reading and the values | the scheme comes before the candidates in every case, as the compiled query already answers |
+| (b) the empty case decides, Denied under some value and Permitted under every value | L15 read alone. A subject with no value would be admitted or refused under a contract that names no scheme |
+
+Our leaning is (a). ECC-4 took (a) in `decide_condition`, which until then could not be told that a scheme was unresolved.
 
 **ECC-Q15. How far the refusal of a cyclic scheme reaches.** The plan module refuses a cyclic scheme for every condition that needs the scheme, an exact condition with exclusions only included, while L9 and the well-foundedness shape speak of hierarchical match only. The reference evaluator has no cycle check at all, and its walk only stops safely on one. A cycle that passes through a concept outside the scheme is refused by no source, which L9 supports, since the walk restricted to members never closes it.
 

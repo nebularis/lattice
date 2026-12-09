@@ -2,8 +2,8 @@
 
 # Sketch: what a MORK lookup costs on Oxigraph, and whether a run derives keys for it
 
-**Unit:** none yet, which is MLK-Q1. `MLK` is a placeholder prefix for the questions here, to be replaced by the prefix of the unit that takes the slice
-**Status:** sketch, 2026-12-09. MLK-Q1 to MLK-Q6 are open, for the maintainer. Nothing in `tools/mork_rdf` or in MORK is changed
+**Unit:** [`mork-lookup-keys`](../plans/mork-lookup-keys.md), prefix MLK, opened 2026-12-09 by the answer to MLK-Q1. [Status record](../status/mork-lookup-keys.md)
+**Status:** sketch, 2026-12-09. MLK-Q1 and MLK-Q2 are answered, MLK-Q3 to MLK-Q6 are open, for the maintainer. MLK-1 is built, and section 7 says what it found, which changes what sections 2 to 5 say a key is needed for
 **Takes on:** TD-278, raised by ECC-1l ([Validation Pack](../validation/ECC-1l.md))
 **Builds on:** ADR-A23 with its addenda (Accepted), CAP-99 and MEC-92 (Proposed), [`tools/mork_rdf`](../../../tools/mork_rdf/README.md) sections 7.3, 12, 13 and 14, and the [run planner sketch](mork-run-planner.md), whose option D this is
 **Measured by:** [`spikes/audit-derived-structures`](../../../spikes/audit-derived-structures/README.md), `keyed_join_shapes.py` and `compiled_lookup.py`, on pyoxigraph 0.5.13 and Python 3.14.7, on a laptop running macOS, 2026-12-09
@@ -234,9 +234,9 @@ B's figures for the lexical lookup are put together from section 2.3's shapes an
 
 ## 4. Questions for the maintainer
 
-**MLK-Q1. Which unit takes this slice?** No unit on the board is named for MORK's RDF backend. `tools/mork_rdf` was built in `config-studio`'s CB5, which is merged and has no prefix. (a) The run planner sketch becomes a unit, with a plan, a status record and its prefix `MP`, and this is its option D, already ruled "later". (b) `studio-visual-authoring`, whose slices SVA-S2f to SVA-S2j and SVA-M2a last changed `tools/mork_rdf`, as the next `SVA-M` slice. (c) `mork-transforms`, which reads through `mork_rdf`'s reader and compiles nothing to SPARQL. (d) A new unit for `mork_rdf`'s costs. Leaning (a), since the question is what a run derives and keeps, which that sketch owns, and its MP-Q3 already places SPARQL rewrites. (b) is the unit that knows the code best, and its subject is the studio.
+**MLK-Q1. Which unit takes this slice?** No unit on the board is named for MORK's RDF backend. `tools/mork_rdf` was built in `config-studio`'s CB5, which is merged and has no prefix. (a) The run planner sketch becomes a unit, with a plan, a status record and its prefix `MP`, and this is its option D, already ruled "later". (b) `studio-visual-authoring`, whose slices SVA-S2f to SVA-S2j and SVA-M2a last changed `tools/mork_rdf`, as the next `SVA-M` slice. (c) `mork-transforms`, which reads through `mork_rdf`'s reader and compiles nothing to SPARQL. (d) A new unit for `mork_rdf`'s costs. Leaning (a), since the question is what a run derives and keeps, which that sketch owns, and its MP-Q3 already places SPARQL rewrites. (b) is the unit that knows the code best, and its subject is the studio. Answered 2026-12-09, (d), a new unit, `mork-lookup-keys` with the prefix MLK.
 
-**MLK-Q2. What is built?** The options of section 3. Leaning B now, with the READMEs' cost statements corrected to the measured ones, and C designed here and held until a mapping with a reference of more than a few tens of members, or a lookup into an earlier mapping's output at scale, is real. B removes the one cost that stops a run at a thousand members, needs no decision about keys, and touches no promise. C is some hundreds of times faster at 8,000 and is the only option that makes a text comparison scale, at the price of section 3.1's overheads for a case no tracked mapping has. If the maintainer has such a mapping in view, C with B is the answer, and A alone is the answer only if `mork_rdf` is not meant for references above a few hundred members.
+**MLK-Q2. What is built?** The options of section 3. Leaning B now, with the READMEs' cost statements corrected to the measured ones, and C designed here and held until a mapping with a reference of more than a few tens of members, or a lookup into an earlier mapping's output at scale, is real. B removes the one cost that stops a run at a thousand members, needs no decision about keys, and touches no promise. C is some hundreds of times faster at 8,000 and is the only option that makes a text comparison scale, at the price of section 3.1's overheads for a case no tracked mapping has. If the maintainer has such a mapping in view, C with B is the answer, and A alone is the answer only if `mork_rdf` is not meant for references above a few hundred members. Answered 2026-12-09, the leaning, so B is built now as MLK-1 with the README's cost statements corrected, and C is designed and held as MLK-2. The maintainer said the same day that the cubic check and the cast comparison's product need fixing and that a lookup's queries should run at the keyed form's time, and which of the two governs has been asked.
 
 **MLK-Q3. If keys, which comparisons take them?** (a) The four that compare text. (b) Those and the cast with a datatype, by a key for each record's cast value, since section 2.2 shows the default comparison pays R x M on Oxigraph. (c) Every lookup. Leaning (b). The term comparison needs none once B reshapes its check. Without (b) the comparison the READMEs recommend for scale stays at 2 to 3 s a query at 8,000.
 
@@ -248,7 +248,7 @@ B's figures for the lexical lookup are put together from section 2.3's shapes an
 
 ## 5. The slice, once the questions are answered
 
-Not briefed as a board row until MLK-Q1 names the unit, since a slice is defined by its row on its home unit's board.
+Part 1 is MLK-1 and part 2 is MLK-2 on the unit's board, and the [plan](../plans/mork-lookup-keys.md) holds each.
 
 | Part | If | Delivers | Held by | Estimate |
 |---|---|---|---|---|
@@ -264,3 +264,31 @@ For the triple-stores domain, which this branch does not write to.
 **On Oxigraph 0.5.13 a join through a variable bound by `BIND` to an expression's value costs the product of its two sides, where a join of two stored patterns, a constant from `VALUES`, an `EXISTS` or a `LATERAL` over one pattern costs their sum.** Observed 2026-12-09 on pyoxigraph 0.5.13, Python 3.14.7, a laptop running macOS, with `mise exec -- python spikes/audit-derived-structures/keyed_join_shapes.py 8000`, which exits 0 with every shape's rows equal to the model's. The smallest form is `SELECT ?r ?c WHERE { GRAPH <s> { ?r ex:ref ?k } BIND (STR(?k) AS ?s) GRAPH <k> { ?c ex:codeKey ?s } }` beside `SELECT ?r ?c WHERE { GRAPH <s> { ?r ex:refKey ?s } GRAPH <k> { ?c ex:codeKey ?s } }`, 2.50 s against 0.010 s for 8,000 records and 8,000 keys. Not read from Oxigraph's source. Not run on another version or engine, and rdflib 7.6.0 joined the first form linearly in ECC-1l.
 
 A second, from `mise exec -- python spikes/audit-derived-structures/compiled_lookup.py unresolved`. **On Oxigraph 0.5.13 a `FILTER NOT EXISTS` that holds two triple patterns and a `FILTER` on an outer variable costs the outer solutions times the square of the inner pattern's matches, and with one pattern, or as a `MINUS`, their product.** 44.7 s against 0.19 to 0.25 s at 1,000 by 1,000.
+
+## 7. What MLK-1 found, 2026-12-09
+
+**A lookup needs no key to join at the cost of the sum on Oxigraph 0.5.13.** Section 2.1 found that a join through a variable `BIND` gave an expression's value costs the product, with no cause. The cause is in the optimiser's source at tag `v0.5.13`. It types the result of `STR`, `IF`, `STRDT`, `CONCAT` or `REPLACE` as possibly unbound (`lib/sparopt/src/type_inference.rs`), and `join_key_variables` (`lib/sparopt/src/optimizer.rs`) leaves a possibly unbound variable out of a join's keys, so the join has no keys and pairs every row with every row. It types a `COALESCE` as bound once one argument is. So `BIND (COALESCE(STR(?key), false) AS ?text)` on the record's side and `BIND (COALESCE(STR(?code), true) AS ?text)` on the members' side, in a group of its own, are joined on `?text`, both sides computed and nothing stored. None of the nineteen shapes of section 2.1 wraps the expression in a `COALESCE`. A one-argument `COALESCE` and a `FILTER (BOUND(?s))` do not clear the flag.
+
+**The same source explains section 2.3.** A join inside `EXISTS` or `NOT EXISTS` is never reordered on that version and keeps no keys, so two patterns inside one cost their product for each outer row. A `MINUS` is a hash join on the variables its two sides share.
+
+MLK-1 compiles every comparison of text and the cast in that form, and `LookupUnresolved` as a `MINUS` on the shared term, with the rows held equal to the earlier text's by test. Seconds for a lookup's three queries together at 8,000 records and 8,000 members, one run each, from `mise run check:mork-rdf-lookup-cost`.
+
+| Lookup | Compiled before | Keyed, section 2.2, with its writes | Compiled by MLK-1 |
+|---|---|---|---|
+| lexical comparison | 27.5 and the unresolved check, hours extrapolated | 0.088 | 0.105 |
+| reference node's name | 54.3 by section 2.2 | 0.090 | 0.094 |
+| lookup expression, two queries | 28.6 | 0.055 | 0.063 |
+| cast to `xsd:string` | 7.78 | 1.31, its unresolved check left as compiled | 0.105 |
+| term comparison | 2.10 | no key | 0.083 |
+
+With 8,000 records under 5 members the new text takes 0.082 s where the earlier took 0.159 s, so there is no small reference at which it costs more, where section 2.4 found keys cost what they saved.
+
+**What this changes in the questions.** Option C's gain over what is compiled now is not measurable on Oxigraph 0.5.13, and it would cost a stratum, R + M triples and a second form to hold equal. MLK-Q3 to MLK-Q6 stay open, since the maintainer has not answered them, and the reason to answer them is now an engine or a version where a join on a bound term is not served, which nothing here has measured. The plan's brief of MLK-2 says what would be built. Three things MLK-1 met bear on it.
+
+1. **A key for a record must be a key for one value of it.** A record with two values, one that resolves and one that does not, is reported for the second alone. A key triple from the record to its text, as section 2.2's keyed form wrote, loses which value the text came from, and section 2.2's data gave each record one value. MLK-2's key is a node for each record and value.
+2. **rdflib overwrites a shared term a group binds.** It hands a group the outer row and lets a `BIND` inside it replace the value, so a group joined on a term both sides bind gave wrong rows on rdflib 7.6.0 in `mork_rdf`'s own engine test. A `DISTINCT` sub-select is evaluated on its own, and the compiled members are one. The neighbour is TSD-79.
+3. **A `FILTER NOT EXISTS` over a group whose `BIND` assigns a variable the outer row holds returns no row on Oxigraph 0.5.13.** The unresolved check written that way reported nothing at all, where the `MINUS` reported 271 of 500. It was a shape tried and is not compiled.
+
+What MLK-1 did not change is a join's conditions (`compile.py`, `_join_sides`), which bind a cast with a bare `BIND` and compare text in a `FILTER`, and were not measured. It is MLK-3 on the board.
+
+For the triple-stores domain, which this branch does not write to, the two findings of section 6 stand with their cause now read from source, and the two behaviours of points 2 and 3 are candidates with their probes in the handoff of MLK-1.

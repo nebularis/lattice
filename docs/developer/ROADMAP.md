@@ -52,6 +52,7 @@ Built from the status records on 35 branches, the units' own state from this tre
 | knowledge-index | unit | building 2026-10-26 |  | no board |  |
 | [lattice-tutorial](plans/lattice-tutorial.md) | multi-slice unit | building 2026-11-06 | TUT-0 | 5 built, 4 briefed, 1 merged, 1 building | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [ledger](plans/ledger.md) | unit | built 2026-11-17 · merged 2026-10-27 on fml/isabelle-layers, vyd-win, vyd-win2, vyvid-migration · merged 2026-11-18 on spi/worktree-s · verified 2026-11-16 on spi/sql-backend · built 2026-11-23 on spi/multi-store-architecture, spi/worktree-s2 | LG-2 | 19 merged, 8 verified, 5 planned, 2 built, 1 briefed, 1 building, 1 blocked | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
+| [mork-lookup-keys](plans/mork-lookup-keys.md) | multi-slice unit | built 2026-12-09 | MLK-1 | 1 built, 1 briefed, 1 planned | eligibility/conformance-corpus |
 | [mork-transforms](plans/mork-transforms.md) | multi-slice unit | built 2026-10-30 |  | no board |  |
 | [multi-store-architecture](plans/multi-store-architecture.md) | unit | built 2026-11-17 · built 2026-11-18 on spi/worktree-s · built 2026-11-20 on docs/placement-vehicles-structure, spi/worktree-s2 · built 2026-12-05 on spi/multi-store-architecture | MSA-I1 | 16 verified, 10 planned, 9 built, 6 merged, 1 briefed | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [normative-rule-substrate](plans/normative-rule-substrate.md) | multi-slice unit | blocked | NRS-2 | 7 blocked, 4 planned, 2 dropped |  |
@@ -783,6 +784,9 @@ gantt
     IM-1 Vocabulary :im1, 2026-09-24, 2026-09-25
     IM-2 Pinned Unicode 16.0 tables :im2, 2026-09-24, 2026-09-25
     IM-3 Java library :im3, 2026-09-24, 2026-09-25
+    section mork-lookup-keys
+    MLK-1 the unresolved check reshaped :mlk1, 2026-12-09, 2026-12-10
+    MLK-2 keys the run derives for a :mlk2, 2026-12-09, 2026-12-10
     section normative-rule-substrate
     NRS-4 Deontic extension of :done, nrs4, 2026-09-30, 2026-10-01
     NRS-5 Closure declarations A-105 :done, nrs5, 2026-10-10, 2026-10-11
@@ -1259,6 +1263,7 @@ In the order that unblocks the most work, proposed by the agent at each handoff 
 13. **Answer the multi-store architecture's questions**, added 2026-11-17 on `spi/sql-backend` ([status](status/multi-store-architecture.md)). Synchronise the ledger branch for MSA-I2 and MSA-I5, confirm MSA-Q14 and MSA-I1's threshold, choose TLA+ or Quint for MSA-I6, and decide MSA-I4's three choices before MSA-I5. Triage the findings about running code, of which MSAI9-06, the studio writer storing offsets it has not applied, can leave confirmed writes unapplied after a writer stops.
 14. **Read the `dotnet-services` proposal and answer DN-Q1 to DN-Q16**, added 2026-12-02 and revised the same day after a full read of the Java ([sketch](sketches/dotnet-services.md), [plan](plans/dotnet-services.md), [status](status/dotnet-services.md)). It proposes .NET versions of the studio's service, writer and caller libraries, held to a closed contract and one kit of cases, and its first slice spikes the .NET engines, SaxonCS-HE, a port of JOLT, and a simulation on Jena through a server against dotNetRDF's own engine. Nothing is built. Its first four phases change no .NET file and are worth having for the Java studio alone. The sketch's section 8 lists findings about the Java as it stands, a probable unread PATCH body among them. It is placed last, since it unblocks no work in flight.
 15. **Answer FMH-Q1 to FMH-Q8 on the members read**, added 2026-12-09 ([sketch](sketches/persistence-members-read.md), [plan §4.21](plans/formal-methods-track-h.md#421-h213-the-members-read-bounded-by-a-checkpoints-stretch-briefed-2026-12-09-td-277)). FMH-Q1, whether a read must be right at a fork, and FMH-Q2, the form, decide the rest. The leaning is a read that reaches back by fixed-length paths and stores nothing, which unblocks FMH-2.13 and closes TD-277 at the default interval.
+16. **Say whether a lookup's keys are still wanted, and verify MLK-1**, added 2026-12-09 ([pack](validation/MLK-1.md), [plan §4](plans/mork-lookup-keys.md#4-mlk-2-the-brief), [sketch §7](sketches/mork-lookup-keys.md#7-what-mlk-1-found-2026-12-09)). MLK-1 gives every query of a lookup the keyed form's time with no key on Oxigraph 0.5.13, so MLK-2 is briefed and held with no measured gain, and MLK-Q3 to MLK-Q6 stay open. MLK-3, a join's conditions, is planned and closes what TD-278 still holds. The pack lists four candidate findings for the triple-stores domain.
 
 ## 11. Completed units
 

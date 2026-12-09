@@ -19,6 +19,7 @@ A hierarchical eligibility decision keeps a walk among a scheme's members, so a 
 | `prove_d.py` | ECC-1h | ECC-Q18 option (d) on dotNetRDF. A generated update writes the closure among members into a graph of the scheme version, four laws check it, the decision reads it, and a second version leaves the first unchanged |
 | `move_check.py` | ECC-1h | The staged publish. The rounds write a staging graph and one `MOVE` makes the closure, which must equal the reference and leave no staging |
 | `links_beside_walk.py` | ECC-1m | What ECC-1k left out. The links graph beside today's plain walk and the `NOT IN` list in one harness, on rdflib and Oxigraph, and on Jena ARQ and dotNetRDF when they are named, with the scheme in the default graph as the compiled query reads it. It runs the generated update of `vocabulary.member_links`, times the same update written as three triple patterns, and runs the two `ASK` queries of law V7, which must catch a triple put in and a link taken out |
+| `links_missing_or_stale.py` | ECC-1m | What a caller sees on Oxigraph where a scheme version's links graph was never written, or is stale after a member or a link changed, the compiled decision beside the reference evaluator's and a plain walk's, with what law V7's two checks say |
 | `member_links.py` | ECC-1k | Two forms that keep the walk among members without storing its closure, on the benchmark's schemes and both versions of each, on Oxigraph, Jena ARQ and dotNetRDF. A graph of only the links among members, read by a path in three spellings, and interval labels read by a range filter. It imports the schemes and engines of `benchmark/eligibility-closure-among-members/check.py` |
 
 ## How to run
@@ -39,6 +40,7 @@ mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/prove_d.py --out <
 mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/move_check.py
 mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/member_links.py
 mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/links_beside_walk.py oxigraph jena dotnetrdf rdflib
+mise exec -- python spikes/eligibility-walk-forms/links_missing_or_stale.py
 ```
 
 The scale cases hold about 9,000 members and take minutes to hours, depending on the engine and the form. Run one at a time, since the timings are of a single process.

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pyshacl import validate
 from rdflib import Graph, Namespace, URIRef
-from rdflib.namespace import RDF
+from rdflib.namespace import RDF, SKOS
 
 from mork_compilers.common import mint
 from mork_compilers.eligibility_ir import IRCompileError, ResolutionContext, compile_condition, compile_profile
@@ -16,7 +16,10 @@ from mork_compilers.engines import run_query
 from mork_compilers.namespaces import ELG, FND, QNT, SH, VOC
 from mork_compilers.shacl_backend import compile_shapes
 from mork_compilers.sparql_backend import render_profile_query
+from reference_eligibility import denotation
+from reference_eligibility.kernel import UNDETERMINED
 from surface.parity import run_shared_surface_parity
+from vocabulary import NoApplicableBindingError, resolve
 
 ECC = Namespace("https://www.nebularis.org/neuro-semantic/lattice/test/conformance#")
 
@@ -91,6 +94,81 @@ def _reasons(case: Graph, plan, backend) -> dict:
     }
 
 
+CONCEPT_STRATEGIES = (ELG.ExactMatch, ELG.SetMembership, ELG.HierarchicalMatch)
+
+
+def _reference_condition(case: Graph, condition: URIRef, context) -> dict | None:
+    """What the reference evaluator decides one condition from, read from the case's own statements
+    and never from a compiled plan, or None for a condition it does not read: one that is not a
+    concept condition with no wildcard, a profile, a set comparison, one bound to evidence, or one
+    whose scheme cannot be looked for. The scheme is looked for only where the decision needs it,
+    under hierarchical match or with exclusions only (Eligibility README 5.1), and resolved by
+    Vocabulary's reference resolver (ADR-A85)."""
+    strategy = case.value(condition, ELG.matchStrategy)
+    if (
+        strategy not in CONCEPT_STRATEGIES
+        or case.value(condition, ELG.wildcardSemantics) != ELG.NoWildcard
+        or (condition, ELG.hasCondition, None) in case
+        or (None, ELG.bindsCondition, condition) in case
+    ):
+        return None
+    hierarchical = strategy == ELG.HierarchicalMatch
+    required = frozenset(case.objects(condition, ELG.requiredConcept))
+    read = {
+        "hierarchical": hierarchical,
+        "required": required,
+        "excluded": frozenset(case.objects(condition, ELG.excludedConcept)),
+        "negated": (condition, ELG.negated, None) in case and bool(case.value(condition, ELG.negated).toPython()),
+        "scheme": None,
+        "unresolved": False,
+    }
+    contract = case.value(condition, ELG.constrainedByContract)
+    if contract is None or not (hierarchical or not required):
+        return read
+    scheme = case.value(contract, VOC.boundScheme)
+    if (None, VOC.forContract, contract) in case:
+        if context is None:
+            return None
+        try:
+            scheme = resolve(case, contract, context.scope, context.at).scheme
+        except NoApplicableBindingError:
+            read["unresolved"] = True
+            return read
+    if scheme is None:
+        return None
+    relation = case.value(condition, ELG.hierarchyRelation) or SKOS.broader
+    read["scheme"] = denotation.Scheme.over(frozenset(case.subjects(SKOS.inScheme, scheme)), case.subject_objects(relation))
+    return read
+
+
+def _reference_outcomes(case: Graph, profile: URIRef, context) -> dict:
+    """The reference evaluator's reading of each decision node of the profile, its decision and the
+    reason an Undetermined one gives, as an Eligibility IRI. Empty for a profile holding a condition
+    the reference evaluator does not read, and a decision node with two questions for one condition
+    is left out, so the runner counts those as not compared. A condition no question of the decision
+    answers is decided over no candidate (L25, ECC-Q21)."""
+    conditions = sorted(case.objects(profile, ELG.hasCondition))
+    read = {condition: _reference_condition(case, condition, context) for condition in conditions}
+    operation = str(case.value(profile, ELG.compositionOperation)).rsplit("#", 1)[-1]
+    if not conditions or any(value is None for value in read.values()):
+        return {}
+    outcomes = {}
+    for record in case.subjects(ELG.forProfile, profile):
+        offered = {condition: [] for condition in conditions}
+        questions = [(case.value(question, ELG.forCondition), question) for question in case.objects(record, ELG.hasQuestion)]
+        if len({condition for condition, _ in questions}) != len(questions):
+            continue
+        for condition, question in questions:
+            if condition in offered:
+                offered[condition] = sorted(case.objects(question, ELG.candidateConcept))
+        decision, reason = denotation.decide_profile(
+            [denotation.decide_condition_with_reason(offered[c], reading="SingleValue", **read[c]) for c in conditions],
+            operation=operation,
+        )
+        outcomes[record] = (decision, ELG[reason] if reason else None)
+    return outcomes
+
+
 def _context(case: Graph, profile: URIRef):
     """The resolution time and active scopes a question of the profile states, or None where none does."""
     conditions = set(case.objects(profile, ELG.hasCondition))
@@ -133,12 +211,17 @@ def law_coverage(manifest_path: Path, laws_path: Path = LAWS, awaiting: dict = A
 def run_eligibility_cases(manifest_path: Path, root: Path) -> dict:
     """Compile every admission profile in each Eligibility case and require both its SPARQL and
     SHACL artefacts to reach the expected decision for every record (level 1, ADR-A28 parity).
-    Where an expected decision states ``elg:undeterminedReason``, compare the reason the reading
-    gives (level 2), and count it as not compared where the reading gives none. A case that
+    Where an expected decision states ``elg:undeterminedReason``, compare the reason each reading
+    gives (level 2), the compiled SPARQL, the compiled SHACL and the reference evaluator, and count
+    it as not compared where the reading gives none. The reference evaluator fails level 2 too where
+    it reads the decision and does not find it Undetermined, or refuses the condition. A case that
     expects a refusal passes when the compiler refuses it with IRCompileError. Returns the totals."""
     validate_manifest(manifest_path)
     manifest = Graph().parse(manifest_path)
-    totals = {"cases": 0, "refusals": 0, "level1": 0, "level2": 0, "level2_not_compared": 0, "refusal_laws_not_compared": 0}
+    totals = {
+        "cases": 0, "refusals": 0, "level1": 0, "level2": 0, "level2_sparql": 0, "level2_reference": 0,
+        "level2_not_compared": 0, "refusal_laws_not_compared": 0,
+    }
     failures = []
     for case_node in sorted(manifest.subjects(RDF.type, ECC.ConformanceCase)):
         if not str(manifest.value(case_node, ECC.usesProfile)).startswith(str(ELG)):
@@ -179,6 +262,23 @@ def run_eligibility_cases(manifest_path: Path, root: Path) -> dict:
                     failures.append(f"{case_node} ({backend.__name__}) level 2: {record} expected {reason}, got {reasons[record]}")
                 else:
                     totals["level2"] += 1
+                    totals["level2_sparql"] += 1  # the compiled SHACL gives no reason
+        try:
+            reference = {}
+            for profile in profiles:
+                reference.update(_reference_outcomes(case, profile, _context(case, profile)))
+        except denotation.Refused as refused:
+            failures.append(f"{case_node} (reference) level 2: the reference evaluator refused the case, {refused}")
+            continue
+        for record, reason in wanted.items():
+            if record not in reference:
+                totals["level2_not_compared"] += 1
+            elif reference[record] != (UNDETERMINED, reason):
+                decision, given = reference[record]
+                failures.append(f"{case_node} (reference) level 2: {record} expected {reason}, got {decision.value} with {given}")
+            else:
+                totals["level2"] += 1
+                totals["level2_reference"] += 1
     if failures:
         raise RuntimeError("Eligibility conformance failed:\n" + "\n".join(failures))
     return totals
@@ -229,12 +329,13 @@ def main() -> int:
 
     print(
         f"Phase 8 conformance passed: {len(reports)} Surface parity cases, "
-        f"{eligibility_cases['cases']} Eligibility cases (SPARQL and SHACL), "
+        f"{eligibility_cases['cases']} Eligibility cases (SPARQL and SHACL, and the reference evaluator for reasons), "
         f"{eligibility_cases['refusals']} of them refusals"
     )
     print(
         f"Level 1 (decision values and refusals): {eligibility_cases['level1']} compared and held. "
         f"Level 2 (reasons): {eligibility_cases['level2']} compared and held, "
+        f"{eligibility_cases['level2_sparql']} by the compiled SPARQL and {eligibility_cases['level2_reference']} by the reference evaluator, "
         f"{eligibility_cases['level2_not_compared']} not compared, the reading gives none. "
         f"Refusal laws and diagnostics not compared: {eligibility_cases['refusal_laws_not_compared']}"
     )

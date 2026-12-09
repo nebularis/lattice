@@ -41,6 +41,18 @@ def _string(text: str) -> str:
     return Literal(text).n3()
 
 
+def _always(expression: str, otherwise: str, var: str) -> str:
+    """A BIND of an expression's value that Oxigraph can see is always bound, so a pattern or a group that shares `var` is
+    joined on it. This rests on one optimiser's rule. Oxigraph 0.5.13 types the result of `STR`, `IF`, `STRDT` or `REPLACE`
+    as possibly unbound and leaves such a variable out of a join's keys, so the join pairs every row of one side with
+    every row of the other, and it types a `COALESCE` as bound once one argument is (`lib/sparopt/src/type_inference.rs`
+    and `join_key_variables` in `optimizer.rs`, README §14.1). On another engine the wrap changes no row and may change
+    no cost. `otherwise` is what the variable holds where the expression has no value, which no value a run reads gives.
+    The two sides of a comparison of text take different ones, `false` and `true`, which no text equals, so two values
+    with no text never match, as they never did. A cast takes the value itself."""
+    return f"BIND (COALESCE({expression}, {otherwise}) AS {var})"
+
+
 def _blank(member: str) -> str:
     """Whether a member is a blank node. The run names a source's blank nodes by the skolem rule (README §12.2), so a blank
     node reaches a query as a skolem IRI there and as itself on an engine that was given the source as it is."""
@@ -222,7 +234,10 @@ class _Compiler:
                 raise _Refusal("ExpressionIncomplete", f"{node.n3()} is a lookup missing its scheme, property or source")
             key = self.expression(source, focus, patterns, refs, False)
             concept, code = self.var("lookup"), self.var("code")
-            patterns.append(f"GRAPH <{REFERENCE_GRAPH}> {{ {concept} {_term(SKOS.inScheme)} {_term(scheme)} ; {_term(prop)} {code} . }} FILTER (STR({code}) = {key})")
+            text = self.var("text")
+            patterns.append(_always(key, "false", text))
+            patterns.append(f"{{ SELECT DISTINCT {concept} {text} WHERE {{ GRAPH <{REFERENCE_GRAPH}> {{ {concept} {_term(SKOS.inScheme)} {_term(scheme)} ; {_term(prop)} {code} . }} "
+                            + _always(f"STR({code})", "true", text) + " } }")
             return f"STR({concept})"
         raise _Refusal("ExpressionUnknown", f"{node.n3()} is not a template expression the compiler knows")
 
@@ -1021,26 +1036,35 @@ class _Compiler:
         elif comparison == MORK.CastComparison and spec.lookup_datatype is None:
             self.findings.append(Finding("LookupLexical", str(spec.node), "compared lexically, since no mork:lookupDatatype names the type to cast to", Severity.INFO))
             comparison = MORK.LexicalComparison
+        # `members` reads the reference nodes and shares one variable with the record's side, the term the two are equal
+        # in. The construct and the ambiguity check join on it, and the unresolved check subtracts by it with a MINUS, which
+        # shares no other variable. A comparison of text binds that term on both sides, the members' in a group of its own.
+        # A FILTER over the two values, and a FILTER NOT EXISTS over the join, cost the product of the two sides or more on
+        # Oxigraph (README §14).
+        text = self.var("text") if comparison == MORK.LexicalComparison else None
         if name:
             # dataInline "" matches on the reference node's name, its IRI after the last / or #
-            match = f"GRAPH {graph} {{ {typed} }} FILTER (REPLACE(STR({found}), \"^.*[/#]\", \"\") = STR({key}))"
+            follow.append(_always(f"STR({key})", "false", text))
+            members = f"GRAPH {graph} {{ {typed} }} " + _always(f"REPLACE(STR({found}), \"^.*[/#]\", \"\")", "true", text)
         else:
             # on the predicate mork:referenceDataPath names, or else on the reference node's own mork:dataInline
             predicate = _term(spec.lookup_path if spec.lookup_path is not None else MORK.dataInline)
             if comparison == MORK.LexicalComparison:
-                match = f"GRAPH {graph} {{ {found} {predicate} {code} . {typed} }} FILTER (STR({code}) = STR({key}))"
+                follow.append(_always(f"STR({key})", "false", text))
+                members = f"GRAPH {graph} {{ {found} {predicate} {code} . {typed} }} " + _always(f"STR({code})", "true", text)
             elif comparison == MORK.TermComparison:
-                match = f"GRAPH {graph} {{ {found} {predicate} {key} . {typed} }}"
+                members = f"GRAPH {graph} {{ {found} {predicate} {key} . {typed} }}"
             elif comparison == MORK.CastComparison:
                 cast = self.var("cast")
-                follow.append(f"BIND (IF(isIRI({key}), {key}, STRDT(STR({key}), {_term(spec.lookup_datatype)})) AS {cast})")
-                match = f"GRAPH {graph} {{ {found} {predicate} {cast} . {typed} }}"
+                follow.append(_always(f"IF(isIRI({key}), {key}, STRDT(STR({key}), {_term(spec.lookup_datatype)}))", key, cast))
+                members = f"GRAPH {graph} {{ {found} {predicate} {cast} . {typed} }}"
             else:
                 raise _Refusal("LookupComparisonUnknown", f"{comparison.n3()} is not a lookup comparison")
+        match = members if text is None else f"{{ SELECT DISTINCT {found} {text} WHERE {{ {members} }} }}"
         triple = f"{found} {prop} {parent.target} ." if inverse else f"{parent.target} {prop} {found} ."
         self.construct(chain, [triple], follow + [match], node=spec, reads=reads)
         self.check(chain, "LookupUnresolved", f"({parent.focus} AS ?focus) ({key} AS ?value)",
-                   self.where(chain, follow + [f"FILTER NOT EXISTS {{ {match} }}"]), node=spec, reads=reads)
+                   self.where(chain, follow + [f"MINUS {{ {members} }}"]), node=spec, reads=reads)
         self.check(chain, "LookupAmbiguous", f"({parent.focus} AS ?focus) ({key} AS ?value)", self.where(chain, follow + [match]),
                    f"\nGROUP BY {parent.focus} {key}\nHAVING (COUNT(DISTINCT {found}) > 1)", node=spec, reads=reads)
 

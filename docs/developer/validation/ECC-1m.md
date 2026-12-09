@@ -19,7 +19,7 @@ A hierarchical decision walks among a scheme's members (L9). Every compiled hier
 | ECC1M-03 | Given `b_cycle_R v2` and `c_above_X_via_nonmember v2`, whose required concept has no link among members, when the compiled query runs on Oxigraph and rdflib, then each decision is the reference evaluator's. When the same query is respelled `<r>*` to the constant, Oxigraph denies the required concept itself | L4 | the spelling is right where the wrong one fails | `RequiredConceptWithNoLinkTests`, two tests | positive and negative |
 | ECC1M-04 | Given a scheme and the same scheme with a link through a non-member, when each is compiled, then the two query texts are equal | L1 | no list grows with the data | `test_a_stray_link_leaves_the_query_as_it_was` | positive |
 | ECC1M-05 | Given a member below a required or excluded concept only through a non-member, above an excluded one only through a non-member, and a cycle through a non-member, when the compiled query decides, then it agrees with the reference evaluator | L4 | L9 | `StrayLinkTests`, four tests | negative |
-| ECC1M-06 | Given a scheme version whose links graph is not written, when the compiled query runs, then a member below the required concept is Denied | L4 | what ECC-Q27 records | `test_before_publication_a_member_below_is_not_found` | negative |
+| ECC1M-06 | Given a scheme version whose links graph is not written, when the compiled query runs, then a member below the required concept is Denied | L4 | what ECC-Q43 records | `test_before_publication_a_member_below_is_not_found` | negative |
 | ECC1M-07 | Given a scheme with members, non-members, a declared sub-property and a second version, when the generated update runs on rdflib, then the graph equals the links among members, only the relations asked for are written, and the other version's graph is as it was | L4 | V7, one graph a version | `tools/vocabulary/tests/test_member_links.py`, its first three tests and `test_publishing_one_version_leaves_another_as_it_was` | positive |
 | ECC1M-08 | Given a published version, then both checks of V7 are false. Given a triple through a non-member, of another predicate or absent from the statements, then `too-many` is true. Given a link taken out, or no publication, then `too-few` is true | L4 | the law can fail | the five law tests of the same file | positive and negative |
 | ECC1M-09 | Given two scheme IRIs, then their graph names differ. Given text that would end an IRI, then it is refused | L1 | the generated text is safe (PRI-55) | `test_the_graph_name_is_injective_in_the_scheme`, `test_text_that_would_end_an_iri_is_refused` | negative |
@@ -46,13 +46,13 @@ mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/links_beside_walk.
 - `_walk` and `_hierarchical_decision` in `tools/mork_compilers/src/mork_compilers/sparql_backend.py`, the one place a path over a hierarchy is written, and `_expanded_decision` for the shapes
 - `run_query` in `tools/mork_compilers/src/mork_compilers/engines.py`, which publishes each scheme version a query reads
 - section 5.3 and law V7 in `ontology/vocabulary/README.md`
-- ECC-Q20 to ECC-Q28 in the status record, the choices built and not yet ratified
+- ECC-Q36 to ECC-Q44 in the sketch, the choices built and not yet ratified
 
 ## Deliberate non-coverage
 
 - A hierarchical set comparison's walk, which still reads the whole graph with `<r>*` between two variables (TD-275).
 - Surface's closure rule, which walks `<basis>*` to a variable (TD-276), and the class tests `rdf:type/rdfs:subClassOf*` to a constant in `mork_rdf` and in the evidence path of this compiler. None is a walk over a scheme, and none was changed.
-- Running the update where a store publishes a vocabulary (TD-281), and a guard for a graph not yet written (ECC-Q27).
+- Running the update where a store publishes a vocabulary (TD-281), and a guard for a graph not yet written (ECC-Q43).
 - V7's checks on Jena ARQ and dotNetRDF in a test suite. The measurement runs them there, and the suites run them on rdflib and Oxigraph.
 - A corpus case that names V7. The corpus's cases name semantic laws, and V7 is a static constraint.
 - The reasoner tests, which skip where the reasoning testkit is not built.
@@ -66,7 +66,7 @@ ECC1M-13 ran in full and exited 0. All 112 rows, 28 scheme versions on four engi
 
 Two checks do not pass, neither from this slice's files. `mise run check:ontology-versioning -- --base-ref main` asks for a release, since release members changed on this branch before this slice and Vocabulary's spec changes here, and the release moves at the merge. `mise run check:knowledge` fails one test on four questions of other units, VR-Q1, VR-Q3, VR-Q6 and WPG-Q1, answered more than thirty days ago with a rule and not promoted.
 
-The choices the answers did not settle are ECC-Q20 to ECC-Q28 in the status record, for the maintainer.
+The choices the answers did not settle are ECC-Q36 to ECC-Q44 in the sketch, for the maintainer.
 
 ## Results
 
