@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Interval containment where the maximum is stated in two units (L23). A bag may weigh up to 23 kilograms,
+# stated also as 50 pounds. A candidate is compared with the statement in its own unit and never converted,
+# so 20 kilograms and 50 pounds are within, and a candidate in a unit with no statement, or in none, is
+# Undetermined.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:space-un a qnt:ValueSpace ;
+    qnt:spaceKey "bag-weight" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Dense ;
+    qnt:spaceHash "bag-weight-v1" .
+ex:kilogram-un a qnt:Unit .
+ex:pound-un a qnt:Unit .
+ex:stone-un a qnt:Unit .
+ex:ceiling-value-un a qnt:Quantity ; qnt:onSpace ex:space-un ; qnt:numericValue "23"^^xsd:decimal ; qnt:inUnit ex:kilogram-un .
+ex:ceiling-un a qnt:Bound ; qnt:onSpace ex:space-un ; qnt:boundValue ex:ceiling-value-un ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed ; qnt:alternativeBound ex:ceiling-pounds-un .
+ex:ceiling-pounds-value-un a qnt:Quantity ; qnt:onSpace ex:space-un ; qnt:numericValue "50"^^xsd:decimal ; qnt:inUnit ex:pound-un .
+ex:ceiling-pounds-un a qnt:Bound ; qnt:onSpace ex:space-un ; qnt:boundValue ex:ceiling-pounds-value-un ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:up-to-limit-un a qnt:Range ; qnt:onSpace ex:space-un ; qnt:upperBound ex:ceiling-un ; qnt:hasBound ex:ceiling-un .
+ex:required-un a qnt:RangeSet ; qnt:onSpace ex:space-un ; qnt:hasRange ex:up-to-limit-un .
+
+ex:condition-un a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalContainment ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredRangeSet ex:required-un .
+
+ex:profile-un a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-un ;
+    elg:compositionOperation elg:AllRequired .
+
+# Within the statement in kilograms.
+ex:c-kilograms-within-low-value-un a qnt:Quantity ; qnt:onSpace ex:space-un ; qnt:numericValue "20"^^xsd:decimal ; qnt:inUnit ex:kilogram-un .
+ex:c-kilograms-within-low-un a qnt:Bound ; qnt:onSpace ex:space-un ; qnt:boundValue ex:c-kilograms-within-low-value-un .
+ex:c-kilograms-within-range-un a qnt:Range ; qnt:onSpace ex:space-un ; qnt:lowerBound ex:c-kilograms-within-low-un ; qnt:upperBound ex:c-kilograms-within-low-un .
+ex:c-kilograms-within-set-un a qnt:RangeSet ; qnt:onSpace ex:space-un ; qnt:hasRange ex:c-kilograms-within-range-un .
+ex:q-un-kilograms-within a elg:Question ; elg:forCondition ex:condition-un ; elg:candidateRangeSet ex:c-kilograms-within-set-un .
+ex:decision-un-kilograms-within a elg:EligibilityDecision ; elg:forProfile ex:profile-un ;
+    elg:hasQuestion ex:q-un-kilograms-within ; elg:usesOperationalProfile elg:E2 .
+
+# Over the statement in kilograms, though under 50.
+ex:c-kilograms-over-low-value-un a qnt:Quantity ; qnt:onSpace ex:space-un ; qnt:numericValue "24"^^xsd:decimal ; qnt:inUnit ex:kilogram-un .
+ex:c-kilograms-over-low-un a qnt:Bound ; qnt:onSpace ex:space-un ; qnt:boundValue ex:c-kilograms-over-low-value-un .
+ex:c-kilograms-over-range-un a qnt:Range ; qnt:onSpace ex:space-un ; qnt:lowerBound ex:c-kilograms-over-low-un ; qnt:upperBound ex:c-kilograms-over-low-un .
+ex:c-kilograms-over-set-un a qnt:RangeSet ; qnt:onSpace ex:space-un ; qnt:hasRange ex:c-kilograms-over-range-un .
+ex:q-un-kilograms-over a elg:Question ; elg:forCondition ex:condition-un ; elg:candidateRangeSet ex:c-kilograms-over-set-un .
+ex:decision-un-kilograms-over a elg:EligibilityDecision ; elg:forProfile ex:profile-un ;
+    elg:hasQuestion ex:q-un-kilograms-over ; elg:usesOperationalProfile elg:E2 .
+
+# At the statement in pounds, though over 23.
+ex:c-pounds-within-low-value-un a qnt:Quantity ; qnt:onSpace ex:space-un ; qnt:numericValue "50"^^xsd:decimal ; qnt:inUnit ex:pound-un .
+ex:c-pounds-within-low-un a qnt:Bound ; qnt:onSpace ex:space-un ; qnt:boundValue ex:c-pounds-within-low-value-un .
+ex:c-pounds-within-range-un a qnt:Range ; qnt:onSpace ex:space-un ; qnt:lowerBound ex:c-pounds-within-low-un ; qnt:upperBound ex:c-pounds-within-low-un .
+ex:c-pounds-within-set-un a qnt:RangeSet ; qnt:onSpace ex:space-un ; qnt:hasRange ex:c-pounds-within-range-un .
+ex:q-un-pounds-within a elg:Question ; elg:forCondition ex:condition-un ; elg:candidateRangeSet ex:c-pounds-within-set-un .
+ex:decision-un-pounds-within a elg:EligibilityDecision ; elg:forProfile ex:profile-un ;
+    elg:hasQuestion ex:q-un-pounds-within ; elg:usesOperationalProfile elg:E2 .
+
+# Over the statement in pounds.
+ex:c-pounds-over-low-value-un a qnt:Quantity ; qnt:onSpace ex:space-un ; qnt:numericValue "51"^^xsd:decimal ; qnt:inUnit ex:pound-un .
+ex:c-pounds-over-low-un a qnt:Bound ; qnt:onSpace ex:space-un ; qnt:boundValue ex:c-pounds-over-low-value-un .
+ex:c-pounds-over-range-un a qnt:Range ; qnt:onSpace ex:space-un ; qnt:lowerBound ex:c-pounds-over-low-un ; qnt:upperBound ex:c-pounds-over-low-un .
+ex:c-pounds-over-set-un a qnt:RangeSet ; qnt:onSpace ex:space-un ; qnt:hasRange ex:c-pounds-over-range-un .
+ex:q-un-pounds-over a elg:Question ; elg:forCondition ex:condition-un ; elg:candidateRangeSet ex:c-pounds-over-set-un .
+ex:decision-un-pounds-over a elg:EligibilityDecision ; elg:forProfile ex:profile-un ;
+    elg:hasQuestion ex:q-un-pounds-over ; elg:usesOperationalProfile elg:E2 .
+
+# In a unit the limit is not stated in.
+ex:c-stones-low-value-un a qnt:Quantity ; qnt:onSpace ex:space-un ; qnt:numericValue "2"^^xsd:decimal ; qnt:inUnit ex:stone-un .
+ex:c-stones-low-un a qnt:Bound ; qnt:onSpace ex:space-un ; qnt:boundValue ex:c-stones-low-value-un .
+ex:c-stones-range-un a qnt:Range ; qnt:onSpace ex:space-un ; qnt:lowerBound ex:c-stones-low-un ; qnt:upperBound ex:c-stones-low-un .
+ex:c-stones-set-un a qnt:RangeSet ; qnt:onSpace ex:space-un ; qnt:hasRange ex:c-stones-range-un .
+ex:q-un-stones a elg:Question ; elg:forCondition ex:condition-un ; elg:candidateRangeSet ex:c-stones-set-un .
+ex:decision-un-stones a elg:EligibilityDecision ; elg:forProfile ex:profile-un ;
+    elg:hasQuestion ex:q-un-stones ; elg:usesOperationalProfile elg:E2 .
+
+# In no unit.
+ex:c-no-unit-low-value-un a qnt:Quantity ; qnt:onSpace ex:space-un ; qnt:numericValue "2"^^xsd:decimal .
+ex:c-no-unit-low-un a qnt:Bound ; qnt:onSpace ex:space-un ; qnt:boundValue ex:c-no-unit-low-value-un .
+ex:c-no-unit-range-un a qnt:Range ; qnt:onSpace ex:space-un ; qnt:lowerBound ex:c-no-unit-low-un ; qnt:upperBound ex:c-no-unit-low-un .
+ex:c-no-unit-set-un a qnt:RangeSet ; qnt:onSpace ex:space-un ; qnt:hasRange ex:c-no-unit-range-un .
+ex:q-un-no-unit a elg:Question ; elg:forCondition ex:condition-un ; elg:candidateRangeSet ex:c-no-unit-set-un .
+ex:decision-un-no-unit a elg:EligibilityDecision ; elg:forProfile ex:profile-un ;
+    elg:hasQuestion ex:q-un-no-unit ; elg:usesOperationalProfile elg:E2 .

@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Interval containment with two open bounds (L23). A storage room is fit for a sample when its temperature
+# is above 2 and below 8, neither end included. An open bound does not contain the value at it.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:space-io a qnt:ValueSpace ;
+    qnt:spaceKey "temperature" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Dense ;
+    qnt:spaceHash "temperature-v1" .
+ex:floor-value-io a qnt:Quantity ; qnt:onSpace ex:space-io ; qnt:numericValue "2"^^xsd:decimal .
+ex:floor-io a qnt:Bound ; qnt:onSpace ex:space-io ; qnt:boundValue ex:floor-value-io ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Open .
+ex:ceiling-value-io a qnt:Quantity ; qnt:onSpace ex:space-io ; qnt:numericValue "8"^^xsd:decimal .
+ex:ceiling-io a qnt:Bound ; qnt:onSpace ex:space-io ; qnt:boundValue ex:ceiling-value-io ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Open .
+ex:band-io a qnt:Range ; qnt:onSpace ex:space-io ; qnt:lowerBound ex:floor-io ; qnt:upperBound ex:ceiling-io ; qnt:hasBound ex:floor-io , ex:ceiling-io .
+ex:required-io a qnt:RangeSet ; qnt:onSpace ex:space-io ; qnt:hasRange ex:band-io .
+
+ex:condition-io a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalContainment ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredRangeSet ex:required-io .
+
+ex:profile-io a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-io ;
+    elg:compositionOperation elg:AllRequired .
+
+# At the open lower bound.
+ex:c-at-lower-low-value-io a qnt:Quantity ; qnt:onSpace ex:space-io ; qnt:numericValue "2"^^xsd:decimal .
+ex:c-at-lower-low-io a qnt:Bound ; qnt:onSpace ex:space-io ; qnt:boundValue ex:c-at-lower-low-value-io .
+ex:c-at-lower-range-io a qnt:Range ; qnt:onSpace ex:space-io ; qnt:lowerBound ex:c-at-lower-low-io ; qnt:upperBound ex:c-at-lower-low-io .
+ex:c-at-lower-set-io a qnt:RangeSet ; qnt:onSpace ex:space-io ; qnt:hasRange ex:c-at-lower-range-io .
+ex:q-io-at-lower a elg:Question ; elg:forCondition ex:condition-io ; elg:candidateRangeSet ex:c-at-lower-set-io .
+ex:decision-io-at-lower a elg:EligibilityDecision ; elg:forProfile ex:profile-io ;
+    elg:hasQuestion ex:q-io-at-lower ; elg:usesOperationalProfile elg:E2 .
+
+# Just above the open lower bound.
+ex:c-just-above-lower-low-value-io a qnt:Quantity ; qnt:onSpace ex:space-io ; qnt:numericValue "2.1"^^xsd:decimal .
+ex:c-just-above-lower-low-io a qnt:Bound ; qnt:onSpace ex:space-io ; qnt:boundValue ex:c-just-above-lower-low-value-io .
+ex:c-just-above-lower-range-io a qnt:Range ; qnt:onSpace ex:space-io ; qnt:lowerBound ex:c-just-above-lower-low-io ; qnt:upperBound ex:c-just-above-lower-low-io .
+ex:c-just-above-lower-set-io a qnt:RangeSet ; qnt:onSpace ex:space-io ; qnt:hasRange ex:c-just-above-lower-range-io .
+ex:q-io-just-above-lower a elg:Question ; elg:forCondition ex:condition-io ; elg:candidateRangeSet ex:c-just-above-lower-set-io .
+ex:decision-io-just-above-lower a elg:EligibilityDecision ; elg:forProfile ex:profile-io ;
+    elg:hasQuestion ex:q-io-just-above-lower ; elg:usesOperationalProfile elg:E2 .
+
+# Just below the open upper bound.
+ex:c-just-below-upper-low-value-io a qnt:Quantity ; qnt:onSpace ex:space-io ; qnt:numericValue "7.9"^^xsd:decimal .
+ex:c-just-below-upper-low-io a qnt:Bound ; qnt:onSpace ex:space-io ; qnt:boundValue ex:c-just-below-upper-low-value-io .
+ex:c-just-below-upper-range-io a qnt:Range ; qnt:onSpace ex:space-io ; qnt:lowerBound ex:c-just-below-upper-low-io ; qnt:upperBound ex:c-just-below-upper-low-io .
+ex:c-just-below-upper-set-io a qnt:RangeSet ; qnt:onSpace ex:space-io ; qnt:hasRange ex:c-just-below-upper-range-io .
+ex:q-io-just-below-upper a elg:Question ; elg:forCondition ex:condition-io ; elg:candidateRangeSet ex:c-just-below-upper-set-io .
+ex:decision-io-just-below-upper a elg:EligibilityDecision ; elg:forProfile ex:profile-io ;
+    elg:hasQuestion ex:q-io-just-below-upper ; elg:usesOperationalProfile elg:E2 .
+
+# At the open upper bound.
+ex:c-at-upper-low-value-io a qnt:Quantity ; qnt:onSpace ex:space-io ; qnt:numericValue "8"^^xsd:decimal .
+ex:c-at-upper-low-io a qnt:Bound ; qnt:onSpace ex:space-io ; qnt:boundValue ex:c-at-upper-low-value-io .
+ex:c-at-upper-range-io a qnt:Range ; qnt:onSpace ex:space-io ; qnt:lowerBound ex:c-at-upper-low-io ; qnt:upperBound ex:c-at-upper-low-io .
+ex:c-at-upper-set-io a qnt:RangeSet ; qnt:onSpace ex:space-io ; qnt:hasRange ex:c-at-upper-range-io .
+ex:q-io-at-upper a elg:Question ; elg:forCondition ex:condition-io ; elg:candidateRangeSet ex:c-at-upper-set-io .
+ex:decision-io-at-upper a elg:EligibilityDecision ; elg:forProfile ex:profile-io ;
+    elg:hasQuestion ex:q-io-at-upper ; elg:usesOperationalProfile elg:E2 .

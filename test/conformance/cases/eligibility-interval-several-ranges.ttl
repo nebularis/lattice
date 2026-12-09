@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Interval containment over a range set of two ranges (L23). A pool lane is open from hour 6 to 9 and from
+# hour 17 to 21. A candidate satisfies the condition when one of the ranges contains it, and a candidate
+# range that spans the gap is contained by neither.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:space-is a qnt:ValueSpace ;
+    qnt:spaceKey "hour-of-day" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Dense ;
+    qnt:spaceHash "hour-of-day-v1" .
+ex:morning-from-value-is a qnt:Quantity ; qnt:onSpace ex:space-is ; qnt:numericValue "6"^^xsd:decimal .
+ex:morning-from-is a qnt:Bound ; qnt:onSpace ex:space-is ; qnt:boundValue ex:morning-from-value-is ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:morning-to-value-is a qnt:Quantity ; qnt:onSpace ex:space-is ; qnt:numericValue "9"^^xsd:decimal .
+ex:morning-to-is a qnt:Bound ; qnt:onSpace ex:space-is ; qnt:boundValue ex:morning-to-value-is ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:evening-from-value-is a qnt:Quantity ; qnt:onSpace ex:space-is ; qnt:numericValue "17"^^xsd:decimal .
+ex:evening-from-is a qnt:Bound ; qnt:onSpace ex:space-is ; qnt:boundValue ex:evening-from-value-is ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:evening-to-value-is a qnt:Quantity ; qnt:onSpace ex:space-is ; qnt:numericValue "21"^^xsd:decimal .
+ex:evening-to-is a qnt:Bound ; qnt:onSpace ex:space-is ; qnt:boundValue ex:evening-to-value-is ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:morning-is a qnt:Range ; qnt:onSpace ex:space-is ; qnt:lowerBound ex:morning-from-is ; qnt:upperBound ex:morning-to-is ; qnt:hasBound ex:morning-from-is , ex:morning-to-is .
+ex:evening-is a qnt:Range ; qnt:onSpace ex:space-is ; qnt:lowerBound ex:evening-from-is ; qnt:upperBound ex:evening-to-is ; qnt:hasBound ex:evening-from-is , ex:evening-to-is .
+ex:required-is a qnt:RangeSet ; qnt:onSpace ex:space-is ; qnt:hasRange ex:morning-is , ex:evening-is .
+
+ex:condition-is a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalContainment ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredRangeSet ex:required-is .
+
+ex:profile-is a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-is ;
+    elg:compositionOperation elg:AllRequired .
+
+# In the first range.
+ex:c-morning-low-value-is a qnt:Quantity ; qnt:onSpace ex:space-is ; qnt:numericValue "7"^^xsd:decimal .
+ex:c-morning-low-is a qnt:Bound ; qnt:onSpace ex:space-is ; qnt:boundValue ex:c-morning-low-value-is .
+ex:c-morning-range-is a qnt:Range ; qnt:onSpace ex:space-is ; qnt:lowerBound ex:c-morning-low-is ; qnt:upperBound ex:c-morning-low-is .
+ex:c-morning-set-is a qnt:RangeSet ; qnt:onSpace ex:space-is ; qnt:hasRange ex:c-morning-range-is .
+ex:q-is-morning a elg:Question ; elg:forCondition ex:condition-is ; elg:candidateRangeSet ex:c-morning-set-is .
+ex:decision-is-morning a elg:EligibilityDecision ; elg:forProfile ex:profile-is ;
+    elg:hasQuestion ex:q-is-morning ; elg:usesOperationalProfile elg:E2 .
+
+# Between the two ranges.
+ex:c-gap-low-value-is a qnt:Quantity ; qnt:onSpace ex:space-is ; qnt:numericValue "12"^^xsd:decimal .
+ex:c-gap-low-is a qnt:Bound ; qnt:onSpace ex:space-is ; qnt:boundValue ex:c-gap-low-value-is .
+ex:c-gap-range-is a qnt:Range ; qnt:onSpace ex:space-is ; qnt:lowerBound ex:c-gap-low-is ; qnt:upperBound ex:c-gap-low-is .
+ex:c-gap-set-is a qnt:RangeSet ; qnt:onSpace ex:space-is ; qnt:hasRange ex:c-gap-range-is .
+ex:q-is-gap a elg:Question ; elg:forCondition ex:condition-is ; elg:candidateRangeSet ex:c-gap-set-is .
+ex:decision-is-gap a elg:EligibilityDecision ; elg:forProfile ex:profile-is ;
+    elg:hasQuestion ex:q-is-gap ; elg:usesOperationalProfile elg:E2 .
+
+# In the second range.
+ex:c-evening-low-value-is a qnt:Quantity ; qnt:onSpace ex:space-is ; qnt:numericValue "18"^^xsd:decimal .
+ex:c-evening-low-is a qnt:Bound ; qnt:onSpace ex:space-is ; qnt:boundValue ex:c-evening-low-value-is .
+ex:c-evening-range-is a qnt:Range ; qnt:onSpace ex:space-is ; qnt:lowerBound ex:c-evening-low-is ; qnt:upperBound ex:c-evening-low-is .
+ex:c-evening-set-is a qnt:RangeSet ; qnt:onSpace ex:space-is ; qnt:hasRange ex:c-evening-range-is .
+ex:q-is-evening a elg:Question ; elg:forCondition ex:condition-is ; elg:candidateRangeSet ex:c-evening-set-is .
+ex:decision-is-evening a elg:EligibilityDecision ; elg:forProfile ex:profile-is ;
+    elg:hasQuestion ex:q-is-evening ; elg:usesOperationalProfile elg:E2 .
+
+# A range from the first required range to the second, which neither contains.
+ex:c-across-the-gap-low-value-is a qnt:Quantity ; qnt:onSpace ex:space-is ; qnt:numericValue "8"^^xsd:decimal .
+ex:c-across-the-gap-low-is a qnt:Bound ; qnt:onSpace ex:space-is ; qnt:boundValue ex:c-across-the-gap-low-value-is ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:c-across-the-gap-high-value-is a qnt:Quantity ; qnt:onSpace ex:space-is ; qnt:numericValue "18"^^xsd:decimal .
+ex:c-across-the-gap-high-is a qnt:Bound ; qnt:onSpace ex:space-is ; qnt:boundValue ex:c-across-the-gap-high-value-is ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:c-across-the-gap-range-is a qnt:Range ; qnt:onSpace ex:space-is ; qnt:lowerBound ex:c-across-the-gap-low-is ; qnt:upperBound ex:c-across-the-gap-high-is .
+ex:c-across-the-gap-set-is a qnt:RangeSet ; qnt:onSpace ex:space-is ; qnt:hasRange ex:c-across-the-gap-range-is .
+ex:q-is-across-the-gap a elg:Question ; elg:forCondition ex:condition-is ; elg:candidateRangeSet ex:c-across-the-gap-set-is .
+ex:decision-is-across-the-gap a elg:EligibilityDecision ; elg:forProfile ex:profile-is ;
+    elg:hasQuestion ex:q-is-across-the-gap ; elg:usesOperationalProfile elg:E2 .

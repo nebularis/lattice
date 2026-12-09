@@ -183,3 +183,47 @@ ex:eligibility-negation-in-a-profile a ecc:ConformanceCase ;
     ecc:tests elg:L16, elg:L24, elg:L22 ;
     ecc:caseFile "cases/eligibility-negation-in-a-profile.ttl" ;
     ecc:expectedFile "expected/eligibility-negation-in-a-profile.ttl" .
+
+# ECC-3d, intervals.
+
+ex:eligibility-interval-closed-bounds a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment with closed bounds" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-closed-bounds.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-closed-bounds.ttl" .
+
+ex:eligibility-interval-open-bounds a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment with open bounds" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-open-bounds.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-open-bounds.ttl" .
+
+ex:eligibility-interval-one-bound a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment in a range with one bound" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-one-bound.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-one-bound.ttl" .
+
+ex:eligibility-interval-several-ranges a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment in a range set of two ranges" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-several-ranges.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-several-ranges.ttl" .
+
+ex:eligibility-interval-candidate-range a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment of a candidate range" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-candidate-range.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-candidate-range.ttl" .
+
+ex:eligibility-interval-units a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment with a limit stated in two units" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-units.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-units.ttl" .

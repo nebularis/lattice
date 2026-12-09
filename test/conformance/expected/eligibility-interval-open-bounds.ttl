@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-io-at-lower elg:forProfile ex:profile-io ; elg:hasQuestion ex:q-io-at-lower ; elg:decisionValue elg:Denied .
+ex:decision-io-just-above-lower elg:forProfile ex:profile-io ; elg:hasQuestion ex:q-io-just-above-lower ; elg:decisionValue elg:Permitted .
+ex:decision-io-just-below-upper elg:forProfile ex:profile-io ; elg:hasQuestion ex:q-io-just-below-upper ; elg:decisionValue elg:Permitted .
+ex:decision-io-at-upper elg:forProfile ex:profile-io ; elg:hasQuestion ex:q-io-at-upper ; elg:decisionValue elg:Denied .

@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Interval containment of a candidate that is a range with two closed ends (L23). A booking is accepted
+# when the whole of it falls within days 10 to 20. A range is contained when both its ends are.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:space-ir a qnt:ValueSpace ;
+    qnt:spaceKey "day-of-season" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Discrete ;
+    qnt:spaceHash "day-of-season-v1" .
+ex:floor-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "10"^^xsd:decimal .
+ex:floor-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:floor-value-ir ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:ceiling-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "20"^^xsd:decimal .
+ex:ceiling-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:ceiling-value-ir ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:window-ir a qnt:Range ; qnt:onSpace ex:space-ir ; qnt:lowerBound ex:floor-ir ; qnt:upperBound ex:ceiling-ir ; qnt:hasBound ex:floor-ir , ex:ceiling-ir .
+ex:required-ir a qnt:RangeSet ; qnt:onSpace ex:space-ir ; qnt:hasRange ex:window-ir .
+
+ex:condition-ir a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalContainment ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredRangeSet ex:required-ir .
+
+ex:profile-ir a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-ir ;
+    elg:compositionOperation elg:AllRequired .
+
+# Wholly within the required range.
+ex:c-within-low-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "12"^^xsd:decimal .
+ex:c-within-low-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-within-low-value-ir ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:c-within-high-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "15"^^xsd:decimal .
+ex:c-within-high-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-within-high-value-ir ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:c-within-range-ir a qnt:Range ; qnt:onSpace ex:space-ir ; qnt:lowerBound ex:c-within-low-ir ; qnt:upperBound ex:c-within-high-ir .
+ex:c-within-set-ir a qnt:RangeSet ; qnt:onSpace ex:space-ir ; qnt:hasRange ex:c-within-range-ir .
+ex:q-ir-within a elg:Question ; elg:forCondition ex:condition-ir ; elg:candidateRangeSet ex:c-within-set-ir .
+ex:decision-ir-within a elg:EligibilityDecision ; elg:forProfile ex:profile-ir ;
+    elg:hasQuestion ex:q-ir-within ; elg:usesOperationalProfile elg:E2 .
+
+# The required range itself.
+ex:c-whole-window-low-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "10"^^xsd:decimal .
+ex:c-whole-window-low-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-whole-window-low-value-ir ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:c-whole-window-high-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "20"^^xsd:decimal .
+ex:c-whole-window-high-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-whole-window-high-value-ir ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:c-whole-window-range-ir a qnt:Range ; qnt:onSpace ex:space-ir ; qnt:lowerBound ex:c-whole-window-low-ir ; qnt:upperBound ex:c-whole-window-high-ir .
+ex:c-whole-window-set-ir a qnt:RangeSet ; qnt:onSpace ex:space-ir ; qnt:hasRange ex:c-whole-window-range-ir .
+ex:q-ir-whole-window a elg:Question ; elg:forCondition ex:condition-ir ; elg:candidateRangeSet ex:c-whole-window-set-ir .
+ex:decision-ir-whole-window a elg:EligibilityDecision ; elg:forProfile ex:profile-ir ;
+    elg:hasQuestion ex:q-ir-whole-window ; elg:usesOperationalProfile elg:E2 .
+
+# Starts within and ends after the upper bound.
+ex:c-over-the-end-low-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "18"^^xsd:decimal .
+ex:c-over-the-end-low-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-over-the-end-low-value-ir ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:c-over-the-end-high-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "23"^^xsd:decimal .
+ex:c-over-the-end-high-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-over-the-end-high-value-ir ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:c-over-the-end-range-ir a qnt:Range ; qnt:onSpace ex:space-ir ; qnt:lowerBound ex:c-over-the-end-low-ir ; qnt:upperBound ex:c-over-the-end-high-ir .
+ex:c-over-the-end-set-ir a qnt:RangeSet ; qnt:onSpace ex:space-ir ; qnt:hasRange ex:c-over-the-end-range-ir .
+ex:q-ir-over-the-end a elg:Question ; elg:forCondition ex:condition-ir ; elg:candidateRangeSet ex:c-over-the-end-set-ir .
+ex:decision-ir-over-the-end a elg:EligibilityDecision ; elg:forProfile ex:profile-ir ;
+    elg:hasQuestion ex:q-ir-over-the-end ; elg:usesOperationalProfile elg:E2 .
+
+# Starts before the lower bound and ends within.
+ex:c-before-the-start-low-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "7"^^xsd:decimal .
+ex:c-before-the-start-low-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-before-the-start-low-value-ir ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:c-before-the-start-high-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "12"^^xsd:decimal .
+ex:c-before-the-start-high-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-before-the-start-high-value-ir ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:c-before-the-start-range-ir a qnt:Range ; qnt:onSpace ex:space-ir ; qnt:lowerBound ex:c-before-the-start-low-ir ; qnt:upperBound ex:c-before-the-start-high-ir .
+ex:c-before-the-start-set-ir a qnt:RangeSet ; qnt:onSpace ex:space-ir ; qnt:hasRange ex:c-before-the-start-range-ir .
+ex:q-ir-before-the-start a elg:Question ; elg:forCondition ex:condition-ir ; elg:candidateRangeSet ex:c-before-the-start-set-ir .
+ex:decision-ir-before-the-start a elg:EligibilityDecision ; elg:forProfile ex:profile-ir ;
+    elg:hasQuestion ex:q-ir-before-the-start ; elg:usesOperationalProfile elg:E2 .
+
+# Contains the required range, and is not contained by it.
+ex:c-around-low-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "5"^^xsd:decimal .
+ex:c-around-low-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-around-low-value-ir ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:c-around-high-value-ir a qnt:Quantity ; qnt:onSpace ex:space-ir ; qnt:numericValue "25"^^xsd:decimal .
+ex:c-around-high-ir a qnt:Bound ; qnt:onSpace ex:space-ir ; qnt:boundValue ex:c-around-high-value-ir ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:c-around-range-ir a qnt:Range ; qnt:onSpace ex:space-ir ; qnt:lowerBound ex:c-around-low-ir ; qnt:upperBound ex:c-around-high-ir .
+ex:c-around-set-ir a qnt:RangeSet ; qnt:onSpace ex:space-ir ; qnt:hasRange ex:c-around-range-ir .
+ex:q-ir-around a elg:Question ; elg:forCondition ex:condition-ir ; elg:candidateRangeSet ex:c-around-set-ir .
+ex:decision-ir-around a elg:EligibilityDecision ; elg:forProfile ex:profile-ir ;
+    elg:hasQuestion ex:q-ir-around ; elg:usesOperationalProfile elg:E2 .

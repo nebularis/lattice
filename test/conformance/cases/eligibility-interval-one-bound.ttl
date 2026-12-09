@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Interval containment where each required range states one bound (L23). One condition states a minimum of
+# 10 and no maximum, and a second a maximum of 100 and no minimum. The side with no bound is unlimited.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:space-il a qnt:ValueSpace ;
+    qnt:spaceKey "score" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Discrete ;
+    qnt:spaceHash "score-v1" .
+ex:floor-value-il a qnt:Quantity ; qnt:onSpace ex:space-il ; qnt:numericValue "10"^^xsd:decimal .
+ex:floor-il a qnt:Bound ; qnt:onSpace ex:space-il ; qnt:boundValue ex:floor-value-il ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:at-least-il a qnt:Range ; qnt:onSpace ex:space-il ; qnt:lowerBound ex:floor-il ; qnt:hasBound ex:floor-il .
+ex:required-il a qnt:RangeSet ; qnt:onSpace ex:space-il ; qnt:hasRange ex:at-least-il .
+
+ex:condition-il a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalContainment ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredRangeSet ex:required-il .
+
+ex:profile-il a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-il ;
+    elg:compositionOperation elg:AllRequired .
+
+# Far above the minimum, with no maximum to exceed.
+ex:c-far-above-low-value-il a qnt:Quantity ; qnt:onSpace ex:space-il ; qnt:numericValue "5000"^^xsd:decimal .
+ex:c-far-above-low-il a qnt:Bound ; qnt:onSpace ex:space-il ; qnt:boundValue ex:c-far-above-low-value-il .
+ex:c-far-above-range-il a qnt:Range ; qnt:onSpace ex:space-il ; qnt:lowerBound ex:c-far-above-low-il ; qnt:upperBound ex:c-far-above-low-il .
+ex:c-far-above-set-il a qnt:RangeSet ; qnt:onSpace ex:space-il ; qnt:hasRange ex:c-far-above-range-il .
+ex:q-il-far-above a elg:Question ; elg:forCondition ex:condition-il ; elg:candidateRangeSet ex:c-far-above-set-il .
+ex:decision-il-far-above a elg:EligibilityDecision ; elg:forProfile ex:profile-il ;
+    elg:hasQuestion ex:q-il-far-above ; elg:usesOperationalProfile elg:E2 .
+
+# At the minimum.
+ex:c-at-minimum-low-value-il a qnt:Quantity ; qnt:onSpace ex:space-il ; qnt:numericValue "10"^^xsd:decimal .
+ex:c-at-minimum-low-il a qnt:Bound ; qnt:onSpace ex:space-il ; qnt:boundValue ex:c-at-minimum-low-value-il .
+ex:c-at-minimum-range-il a qnt:Range ; qnt:onSpace ex:space-il ; qnt:lowerBound ex:c-at-minimum-low-il ; qnt:upperBound ex:c-at-minimum-low-il .
+ex:c-at-minimum-set-il a qnt:RangeSet ; qnt:onSpace ex:space-il ; qnt:hasRange ex:c-at-minimum-range-il .
+ex:q-il-at-minimum a elg:Question ; elg:forCondition ex:condition-il ; elg:candidateRangeSet ex:c-at-minimum-set-il .
+ex:decision-il-at-minimum a elg:EligibilityDecision ; elg:forProfile ex:profile-il ;
+    elg:hasQuestion ex:q-il-at-minimum ; elg:usesOperationalProfile elg:E2 .
+
+# Below the minimum.
+ex:c-below-minimum-low-value-il a qnt:Quantity ; qnt:onSpace ex:space-il ; qnt:numericValue "9"^^xsd:decimal .
+ex:c-below-minimum-low-il a qnt:Bound ; qnt:onSpace ex:space-il ; qnt:boundValue ex:c-below-minimum-low-value-il .
+ex:c-below-minimum-range-il a qnt:Range ; qnt:onSpace ex:space-il ; qnt:lowerBound ex:c-below-minimum-low-il ; qnt:upperBound ex:c-below-minimum-low-il .
+ex:c-below-minimum-set-il a qnt:RangeSet ; qnt:onSpace ex:space-il ; qnt:hasRange ex:c-below-minimum-range-il .
+ex:q-il-below-minimum a elg:Question ; elg:forCondition ex:condition-il ; elg:candidateRangeSet ex:c-below-minimum-set-il .
+ex:decision-il-below-minimum a elg:EligibilityDecision ; elg:forProfile ex:profile-il ;
+    elg:hasQuestion ex:q-il-below-minimum ; elg:usesOperationalProfile elg:E2 .
+
+ex:space-iu a qnt:ValueSpace ;
+    qnt:spaceKey "count" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Discrete ;
+    qnt:spaceHash "count-v1" .
+ex:ceiling-value-iu a qnt:Quantity ; qnt:onSpace ex:space-iu ; qnt:numericValue "100"^^xsd:decimal .
+ex:ceiling-iu a qnt:Bound ; qnt:onSpace ex:space-iu ; qnt:boundValue ex:ceiling-value-iu ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:at-most-iu a qnt:Range ; qnt:onSpace ex:space-iu ; qnt:upperBound ex:ceiling-iu ; qnt:hasBound ex:ceiling-iu .
+ex:required-iu a qnt:RangeSet ; qnt:onSpace ex:space-iu ; qnt:hasRange ex:at-most-iu .
+
+ex:condition-iu a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalContainment ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredRangeSet ex:required-iu .
+
+ex:profile-iu a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-iu ;
+    elg:compositionOperation elg:AllRequired .
+
+# Far below the maximum, with no minimum to fall short of.
+ex:c-far-below-low-value-iu a qnt:Quantity ; qnt:onSpace ex:space-iu ; qnt:numericValue "-5000"^^xsd:decimal .
+ex:c-far-below-low-iu a qnt:Bound ; qnt:onSpace ex:space-iu ; qnt:boundValue ex:c-far-below-low-value-iu .
+ex:c-far-below-range-iu a qnt:Range ; qnt:onSpace ex:space-iu ; qnt:lowerBound ex:c-far-below-low-iu ; qnt:upperBound ex:c-far-below-low-iu .
+ex:c-far-below-set-iu a qnt:RangeSet ; qnt:onSpace ex:space-iu ; qnt:hasRange ex:c-far-below-range-iu .
+ex:q-iu-far-below a elg:Question ; elg:forCondition ex:condition-iu ; elg:candidateRangeSet ex:c-far-below-set-iu .
+ex:decision-iu-far-below a elg:EligibilityDecision ; elg:forProfile ex:profile-iu ;
+    elg:hasQuestion ex:q-iu-far-below ; elg:usesOperationalProfile elg:E2 .
+
+# At the maximum.
+ex:c-at-maximum-low-value-iu a qnt:Quantity ; qnt:onSpace ex:space-iu ; qnt:numericValue "100"^^xsd:decimal .
+ex:c-at-maximum-low-iu a qnt:Bound ; qnt:onSpace ex:space-iu ; qnt:boundValue ex:c-at-maximum-low-value-iu .
+ex:c-at-maximum-range-iu a qnt:Range ; qnt:onSpace ex:space-iu ; qnt:lowerBound ex:c-at-maximum-low-iu ; qnt:upperBound ex:c-at-maximum-low-iu .
+ex:c-at-maximum-set-iu a qnt:RangeSet ; qnt:onSpace ex:space-iu ; qnt:hasRange ex:c-at-maximum-range-iu .
+ex:q-iu-at-maximum a elg:Question ; elg:forCondition ex:condition-iu ; elg:candidateRangeSet ex:c-at-maximum-set-iu .
+ex:decision-iu-at-maximum a elg:EligibilityDecision ; elg:forProfile ex:profile-iu ;
+    elg:hasQuestion ex:q-iu-at-maximum ; elg:usesOperationalProfile elg:E2 .
+
+# Above the maximum.
+ex:c-above-maximum-low-value-iu a qnt:Quantity ; qnt:onSpace ex:space-iu ; qnt:numericValue "101"^^xsd:decimal .
+ex:c-above-maximum-low-iu a qnt:Bound ; qnt:onSpace ex:space-iu ; qnt:boundValue ex:c-above-maximum-low-value-iu .
+ex:c-above-maximum-range-iu a qnt:Range ; qnt:onSpace ex:space-iu ; qnt:lowerBound ex:c-above-maximum-low-iu ; qnt:upperBound ex:c-above-maximum-low-iu .
+ex:c-above-maximum-set-iu a qnt:RangeSet ; qnt:onSpace ex:space-iu ; qnt:hasRange ex:c-above-maximum-range-iu .
+ex:q-iu-above-maximum a elg:Question ; elg:forCondition ex:condition-iu ; elg:candidateRangeSet ex:c-above-maximum-set-iu .
+ex:decision-iu-above-maximum a elg:EligibilityDecision ; elg:forProfile ex:profile-iu ;
+    elg:hasQuestion ex:q-iu-above-maximum ; elg:usesOperationalProfile elg:E2 .
