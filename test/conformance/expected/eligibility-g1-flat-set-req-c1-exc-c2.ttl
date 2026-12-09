@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Generated from the concept matching sweep by mise run build:conformance-cases, a flat scheme under set membership, requiring c1 and excluding c2. Never edited by hand.
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex: <https://example.org/lattice/test/conformance/g1-flat-set-req-c1-exc-c2/> .
+
+ex:d-c0 elg:decisionValue elg:Denied ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-c0 .
+
+ex:d-c1 elg:decisionValue elg:Permitted ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-c1 .
+
+ex:d-c2 elg:decisionValue elg:Denied ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-c2 .
+
+ex:d-outsider elg:decisionValue elg:Denied ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-outsider .

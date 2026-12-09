@@ -310,6 +310,96 @@ Answered 2026-12-06, (a), now ADR-A158. L12 defines default inclusion over "ever
 
 Answered 2026-12-06, (a), now ADR-A158. A candidate cannot be judged against a scheme that did not resolve, so the order follows the dependency. The reference evaluator gains reasons and the unresolved case in ECC-4.
 
+ECC-4 gave the reference evaluator its reasons from the order above and from each reason's definition, and four points arose that the order does not settle. Each is open. ECC-4 took the option marked, so that the reference evaluator gives one reason everywhere, and no corpus case states a reason that rests on ECC-Q20.
+
+**ECC-Q20. Which reason a profile's decision gives when several of its conditions are Undetermined.** The layer states the order for one condition, and ADR-A158 decision 11 speaks of a decision, which is made for a profile. Two profiles were run through both readings on 2026-12-09. With one condition Undetermined for a candidate outside its scheme and another whose question offers no candidate, the compiled SPARQL gave `elg:OutsideScheme` and the reference evaluator `elg:MissingCandidate`. With one condition whose contract has no binding in force and another that no question answers, the compiled SPARQL gave `elg:MissingCandidate` and the reference evaluator `elg:NoApplicableBinding`.
+
+| Option | Consequences |
+|---|---|
+| (a) the first of the stated order among the reasons of the profile's Undetermined conditions | one order for a condition and a profile, as decision 11 reads. The compiled profile query changes, since it gives `elg:MissingCandidate` wherever a condition has no question and otherwise the reason whose IRI sorts last |
+| (b) no reason unless the Undetermined conditions give the same one | nothing to state, and a profile over several conditions often gives no reason, which a consumer showing the decision then lacks |
+| (c) the compiled query's rule as it stands | no code changes, and the rule rests on the spelling of the reasons' IRIs, so a renamed reason changes an outcome |
+
+Our leaning is (a). ECC-4 took (a) in the reference evaluator's `decide_profile`, and changed no compiled query. Every case from e1 to e10b has at most one Undetermined condition a decision, where the options agree.
+
+**ECC-Q21. Which reason a condition gives that no question of the decision answers.** A decision names at least one question, and a profile's other conditions may have none, as in case e4. The compiled query counts such a condition as Undetermined with `elg:MissingCandidate`.
+
+| Option | Consequences |
+|---|---|
+| (a) `elg:MissingCandidate`, the condition being decided over no candidate as L25 decides a question that offers none | no new term. The reason's definition speaks of a question that offers no candidate, so it is stretched to a condition with no question |
+| (b) a reason of its own | a consumer can tell an unasked condition from an empty answer, at the cost of a ninth reason in Eligibility |
+| (c) no reason | a profile left Undetermined by an unasked condition alone gives none |
+
+Our leaning is (a). ECC-4 took (a), and case e4 states `elg:MissingCandidate` on it, where both readings agree.
+
+**ECC-Q22. Which value's reason a set reading gives when its values give different reasons.** The layer says a set reading gives the reason of an Undetermined value it read.
+
+| Option | Consequences |
+|---|---|
+| (a) the first of the stated order among its values' reasons | one order again. The compiled query takes the reason whose IRI sorts last, which is the same reason for every pair a concept condition's values can give, `elg:OutsideScheme` with `elg:NoHierarchy`, `elg:AboveExclusion` or `elg:NoClosureLicence`, and would differ for an interval's `elg:ValueSpaceMismatch` and `qnt:NoBoundInUnit` |
+| (b) any one of them | no order to keep, and two implementations may differ on a case |
+
+Our leaning is (a). ECC-4 took (a). The reference evaluator decides no interval, so no run shows the difference yet.
+
+**ECC-Q23. Whether a closed reading of no value decides when the scheme did not resolve.** L15 lets a closed reading decide the empty case, and L9 and L12 leave a condition that needs its scheme undetermined for every candidate when no binding applies, as L18 says of every subject of a set comparison.
+
+| Option | Consequences |
+|---|---|
+| (a) Undetermined with `elg:NoApplicableBinding`, whatever the reading and the values | the scheme comes before the candidates in every case, as the compiled query already answers |
+| (b) the empty case decides, Denied under some value and Permitted under every value | L15 read alone. A subject with no value would be admitted or refused under a contract that names no scheme |
+
+Our leaning is (a). ECC-4 took (a) in `decide_condition`, which until then could not be told that a scheme was unresolved.
+
+ECC-2 generated cases from the three differential sweeps, and five points arose that the answers above and ADR-A158 do not settle. Each is open. ECC-2 took the option marked so the slice could be built. The cases are generated, so another answer is a change to `tools/conformance_cases.py` and one run of `mise run build:conformance-cases`.
+
+**ECC-Q24. Where the generated cases live and how the manifest lists them.** ECC-Q6 makes the manifest the corpus's only index, and its format has no way for one manifest to include another.
+
+| Option | Consequences |
+|---|---|
+| (a) the same two folders, each file named `eligibility-g<sweep>-...`, and one block at the end of `manifest.ttl` between two comments, written by the generator | no change to the format and no new kind of directory. The manifest grows by 724 lines, and a hand case may not take a name that starts `eligibility-g` |
+| (b) a `generated/` folder under `cases/` and `expected/` | the hand cases stay easy to list, and a new kind of directory needs a decision record |
+| (c) a second manifest that the first includes | the hand manifest stays short, and the format gains an include every consumer must follow, which changes ADR-A158 decision 4's contract |
+
+Our leaning is (a). ECC-2 took (a).
+
+**ECC-Q25. How a case states the expected decision of a bound subject.** A set comparison reads its values through two evidence bindings, so the compiled readings decide each instance of the subject class and key their rows by the subject, with no question and no decision node. ADR-A158 decision 5 has an input hold decision nodes, each with its profile and question. ADR-A91 decision 3 has questions and decisions produced through a binding name their subject with `elg:aboutSubject`, and its implementation notes say the term has no producer and is not declared.
+
+| Option | Consequences |
+|---|---|
+| (a) the input holds a question and a decision node for each subject, each naming it with `elg:aboutSubject`, and the runner keys a bound reading by the decision node that names the subject | the expected file reads as it does for a question, and ADR-A91's own term is used. 48 cases and the runner use a term Eligibility does not declare, so no shape checks it until the layer declares it |
+| (b) the expected file states `elg:decisionValue` on the subject | nothing new, and a subject is then typed a decision by the property's domain |
+| (c) a property of the corpus vocabulary | declared and checked now, and a second name for what ADR-A91 already names |
+| (d) the set comparison sweep waits until the layer declares the term | 55 cases now, and L16 to L18 keep waiting for cases |
+
+Our leaning is (a). ECC-2 took (a). Declaring `elg:aboutSubject` is a change to Eligibility that no slice holds yet, and this slice edits no ontology. No debt row was added for it, since three other branches of this unit add register rows now and the numbers would collide.
+
+**ECC-Q26. Whether a generated case keeps the sweep's IRIs.** The 28 concept matching inputs all name their condition `ex:gen-condition`, with a different meaning in each.
+
+| Option | Consequences |
+|---|---|
+| (a) each case's nodes move into a namespace of its own, `https://example.org/lattice/test/conformance/<name>/` | two cases loaded into one graph share no node, as the hand cases already ensure by their names. Every compiled query text differs between cases |
+| (b) the sweep's IRIs as they are | a consumer that loads the corpus into one graph gets 28 conditions merged into one |
+
+Our leaning is (a). ECC-2 took (a).
+
+**ECC-Q27. Which laws a set comparison case names.** L18's text cites L15 for its readings, L16 for disjoint and L17 for the closures.
+
+| Option | Consequences |
+|---|---|
+| (a) L18, and a cited law only where the input states that law's own subject, L16 for a negated condition and L17 for a closure a binding names, and L9 under hierarchical match | L15 keeps awaiting ECC-3c, since no comparison holds a binding with a value reading. L16, L17 and L18 leave `AWAITING_CASES` |
+| (b) every law L18 cites, on every case | L15 leaves `AWAITING_CASES` with no case that states a value reading, so the coverage check stops asking for one |
+
+Our leaning is (a). ECC-2 took (a).
+
+**ECC-Q28. What the regeneration check runs.** Generating with every reading takes 37 s, most of it rdflib parsing each case's queries, and the runner runs the same compiled readings over the same cases in the same task.
+
+| Option | Consequences |
+|---|---|
+| (a) the check generates from the sweeps, the plan module and the reference evaluator and compares bytes, and the runner compares the compiled readings with the same expected files | under a second. A compiled reading that comes to disagree fails the runner, not the regeneration check, and `mise run build:conformance-cases` then drops the case and lists it |
+| (b) the check runs every reading again | one check says everything, at 37 s more a run |
+
+Our leaning is (a). ECC-2 took (a).
+
 **ECC-Q15. How far the refusal of a cyclic scheme reaches.** The plan module refuses a cyclic scheme for every condition that needs the scheme, an exact condition with exclusions only included, while L9 and the well-foundedness shape speak of hierarchical match only. The reference evaluator has no cycle check at all, and its walk only stops safely on one. A cycle that passes through a concept outside the scheme is refused by no source, which L9 supports, since the walk restricted to members never closes it.
 
 | Option | Consequences |

@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Generated from the hierarchy relation sweep by mise run build:conformance-cases, hierarchical match walking broader, requiring carcinoma and excluding tumour-margin. Never edited by hand.
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex: <https://example.org/lattice/test/conformance/g2-broader-req-carcinoma-exc-tumour-margin/> .
+@prefix fnd: <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix voc: <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+
+ex:d-carcinoma a elg:EligibilityDecision ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-carcinoma ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-lung-carcinoma a elg:EligibilityDecision ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-lung-carcinoma ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-tumour a elg:EligibilityDecision ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-tumour ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-tumour-margin a elg:EligibilityDecision ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-tumour-margin ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:kind-of rdfs:subPropertyOf skos:broader ;
+    skos:prefLabel "is a kind of"@en .
+
+ex:part-of rdfs:subPropertyOf skos:broader ;
+    skos:prefLabel "is part of"@en .
+
+ex:diagnosis-contract a voc:SchemeContract ;
+    fnd:hasGovernanceState fnd:Active ;
+    fnd:hasIdentity ex:diagnosis-contract-identity ;
+    voc:boundScheme ex:diagnoses ;
+    voc:constrainsProperty ex:hasDiagnosis .
+
+ex:lung-carcinoma a skos:Concept ;
+    skos:broader ex:carcinoma ;
+    skos:inScheme ex:diagnoses ;
+    skos:prefLabel "Lung carcinoma"@en ;
+    ex:kind-of ex:carcinoma .
+
+ex:q-carcinoma a elg:Question ;
+    elg:candidateConcept ex:carcinoma ;
+    elg:forCondition ex:swept .
+
+ex:q-lung-carcinoma a elg:Question ;
+    elg:candidateConcept ex:lung-carcinoma ;
+    elg:forCondition ex:swept .
+
+ex:q-tumour a elg:Question ;
+    elg:candidateConcept ex:tumour ;
+    elg:forCondition ex:swept .
+
+ex:q-tumour-margin a elg:Question ;
+    elg:candidateConcept ex:tumour-margin ;
+    elg:forCondition ex:swept .
+
+ex:tumour-margin a skos:Concept ;
+    skos:broader ex:tumour ;
+    skos:inScheme ex:diagnoses ;
+    skos:prefLabel "Tumour margin"@en ;
+    ex:part-of ex:tumour .
+
+ex:carcinoma a skos:Concept ;
+    skos:broader ex:tumour ;
+    skos:inScheme ex:diagnoses ;
+    skos:prefLabel "Carcinoma"@en ;
+    ex:kind-of ex:tumour .
+
+ex:profile a elg:AdmissionProfile ;
+    elg:compositionOperation elg:AllRequired ;
+    elg:hasCondition ex:swept .
+
+ex:diagnoses a voc:ConceptScheme ;
+    skos:prefLabel "Diagnosis scheme"@en ;
+    fnd:hasGovernanceState fnd:Active ;
+    fnd:hasIdentity ex:diagnoses-identity .
+
+ex:swept a elg:Condition ;
+    elg:constrainedByContract ex:diagnosis-contract ;
+    elg:excludedConcept ex:tumour-margin ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:requiredConcept ex:carcinoma ;
+    elg:wildcardSemantics elg:NoWildcard .
+
+ex:tumour a skos:Concept ;
+    skos:inScheme ex:diagnoses ;
+    skos:prefLabel "Tumour"@en .
