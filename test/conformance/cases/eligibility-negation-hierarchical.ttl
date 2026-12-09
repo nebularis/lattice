@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A negated hierarchical condition with an exclusion (L16). As it stands the condition admits any powered
+# tool except a cordless one. Negated, it swaps each decided outcome and keeps each Undetermined one: a
+# candidate above the exclusion (L11) and a candidate outside the scheme (L9) stay Undetermined.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:tools-nh a voc:ConceptScheme .
+ex:tool-nh a skos:Concept ; skos:inScheme ex:tools-nh .
+ex:powered-tool-nh a skos:Concept ; skos:inScheme ex:tools-nh ; skos:broader ex:tool-nh .
+ex:corded-tool-nh a skos:Concept ; skos:inScheme ex:tools-nh ; skos:broader ex:powered-tool-nh .
+ex:cordless-tool-nh a skos:Concept ; skos:inScheme ex:tools-nh ; skos:broader ex:powered-tool-nh .
+ex:hand-tool-nh a skos:Concept ; skos:inScheme ex:tools-nh ; skos:broader ex:tool-nh .
+ex:ladder-nh a skos:Concept .
+ex:tool-contract-nh a voc:SchemeContract ; voc:boundScheme ex:tools-nh .
+
+ex:not-powered-nh a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:tool-contract-nh ;
+    elg:requiredConcept ex:powered-tool-nh ;
+    elg:excludedConcept ex:cordless-tool-nh ;
+    elg:negated true .
+
+ex:profile-nh a elg:AdmissionProfile ;
+    elg:hasCondition ex:not-powered-nh ;
+    elg:compositionOperation elg:AllRequired .
+
+# Below the required concept and not excluded. Permitted as it stands, so Denied.
+ex:q-nh-corded a elg:Question ; elg:forCondition ex:not-powered-nh ; elg:candidateConcept ex:corded-tool-nh .
+ex:decision-nh-corded a elg:EligibilityDecision ; elg:forProfile ex:profile-nh ;
+    elg:hasQuestion ex:q-nh-corded ; elg:usesOperationalProfile elg:E5 .
+
+# The excluded concept. Denied as it stands (L10), so Permitted.
+ex:q-nh-cordless a elg:Question ; elg:forCondition ex:not-powered-nh ; elg:candidateConcept ex:cordless-tool-nh .
+ex:decision-nh-cordless a elg:EligibilityDecision ; elg:forProfile ex:profile-nh ;
+    elg:hasQuestion ex:q-nh-cordless ; elg:usesOperationalProfile elg:E5 .
+
+# A member below no required concept. Denied as it stands, so Permitted.
+ex:q-nh-hand a elg:Question ; elg:forCondition ex:not-powered-nh ; elg:candidateConcept ex:hand-tool-nh .
+ex:decision-nh-hand a elg:EligibilityDecision ; elg:forProfile ex:profile-nh ;
+    elg:hasQuestion ex:q-nh-hand ; elg:usesOperationalProfile elg:E5 .
+
+# The required concept itself, above the exclusion. Undetermined as it stands (L11), and it stays so.
+ex:q-nh-powered a elg:Question ; elg:forCondition ex:not-powered-nh ; elg:candidateConcept ex:powered-tool-nh .
+ex:decision-nh-powered a elg:EligibilityDecision ; elg:forProfile ex:profile-nh ;
+    elg:hasQuestion ex:q-nh-powered ; elg:usesOperationalProfile elg:E5 .
+
+# A concept outside the scheme. Undetermined as it stands (L9), and it stays so.
+ex:q-nh-ladder a elg:Question ; elg:forCondition ex:not-powered-nh ; elg:candidateConcept ex:ladder-nh .
+ex:decision-nh-ladder a elg:EligibilityDecision ; elg:forProfile ex:profile-nh ;
+    elg:hasQuestion ex:q-nh-ladder ; elg:usesOperationalProfile elg:E5 .

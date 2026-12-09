@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LAWS = ROOT / "ontology/eligibility/vocab/eligibility-vocab.ttl"
 # Semantic laws whose cases a planned slice writes. The coverage check fails once one has a case,
 # so this list only shrinks.
-AWAITING_CASES = {ELG.L15: "ECC-3c", ELG.L16: "ECC-3c", ELG.L17: "ECC-3c", ELG.L18: "ECC-3d"}
+AWAITING_CASES = {ELG.L15: "ECC-3c", ELG.L17: "ECC-3c", ELG.L18: "ECC-3d"}
 CONDITION = URIRef(
     "https://example.org/lattice/eligibility/minimum-credit-condition"
 )

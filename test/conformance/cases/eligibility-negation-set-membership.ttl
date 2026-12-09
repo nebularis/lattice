@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A negated set membership condition (L16). A locker is offered to anyone whose pass is not a day pass. The
+# condition is evaluated as it stands, so a day pass matches (L22) and any other pass does not, and the
+# outcome is then swapped.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:day-pass-ns a skos:Concept .
+ex:season-pass-ns a skos:Concept .
+
+ex:not-a-day-pass-ns a elg:SetMembershipCondition ;
+    elg:matchStrategy elg:SetMembership ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredConcept ex:day-pass-ns ;
+    elg:negated true .
+
+ex:profile-ns a elg:AdmissionProfile ;
+    elg:hasCondition ex:not-a-day-pass-ns ;
+    elg:compositionOperation elg:AllRequired .
+
+# The candidate is the required concept. Permitted as it stands, so Denied.
+ex:q-ns-day a elg:Question ; elg:forCondition ex:not-a-day-pass-ns ; elg:candidateConcept ex:day-pass-ns .
+ex:decision-ns-day a elg:EligibilityDecision ; elg:forProfile ex:profile-ns ;
+    elg:hasQuestion ex:q-ns-day ; elg:usesOperationalProfile elg:E5 .
+
+# The candidate is another concept. Denied as it stands, so Permitted.
+ex:q-ns-season a elg:Question ; elg:forCondition ex:not-a-day-pass-ns ; elg:candidateConcept ex:season-pass-ns .
+ex:decision-ns-season a elg:EligibilityDecision ; elg:forProfile ex:profile-ns ;
+    elg:hasQuestion ex:q-ns-season ; elg:usesOperationalProfile elg:E5 .

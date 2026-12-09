@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-nh-corded elg:forProfile ex:profile-nh ; elg:hasQuestion ex:q-nh-corded ; elg:decisionValue elg:Denied .
+ex:decision-nh-cordless elg:forProfile ex:profile-nh ; elg:hasQuestion ex:q-nh-cordless ; elg:decisionValue elg:Permitted .
+ex:decision-nh-hand elg:forProfile ex:profile-nh ; elg:hasQuestion ex:q-nh-hand ; elg:decisionValue elg:Permitted .
+ex:decision-nh-powered elg:forProfile ex:profile-nh ; elg:hasQuestion ex:q-nh-powered ; elg:decisionValue elg:Undetermined .
+ex:decision-nh-ladder elg:forProfile ex:profile-nh ; elg:hasQuestion ex:q-nh-ladder ; elg:decisionValue elg:Undetermined .

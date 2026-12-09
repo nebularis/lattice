@@ -44,9 +44,9 @@ A first count by test name, to be verified case by case in ECC-3a to ECC-3f. "Co
 | L14, no hierarchy | Undetermined, `NoHierarchy` | | relation | 5 |
 | `elg:hierarchyRelation` with a sub-property | the relation is the condition's | | relation | 19 by "relation" |
 | no candidate, several candidates, outside the scheme | Undetermined with each reason | e1 | concept matching | 1, 2, 7 |
-| L15, set readings Single, Some, Every | strong Kleene over the values | | | 43 by reading |
-| L16, negation | the outcome swapped, Undetermined kept | | | 13 |
-| L17, closures | completeness licensed in force | | set comparison columns | 24 |
+| L15, set readings Single, Some, Every | strong Kleene over the values | none, every one reads a bound subject (ECC-Q20) | | 29 by "reading" or a reading's name, verified in ECC-3c, 12 in the compilers' tests, each over a binding, and 17 in the reference evaluator's and the closure tests, from values |
+| L16, negation | the outcome swapped, Undetermined kept | three negation cases of ECC-3c | | 14 by "negat", verified in ECC-3c. One decides a negated condition asked by a question, five a negated condition read through a binding or a negated set comparison, and eight are the reference evaluator's, from values |
+| L17, closures | completeness licensed in force | none, a closure is named by a binding (ECC-Q20) | set comparison columns | 33 by "closure" or "closed", verified in ECC-3c, two of them no closure, a scheme binding's end and a closed bound. Every other one reads a bound subject or decides from values |
 | L18, set comparison | tested values against reference values | | set comparison | 10 |
 | IntervalContainment | a value within the required ranges | e2 | | 9 |
 | evidence bindings, forward and inverse steps | the value reached from the subject | | | 5 |

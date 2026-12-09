@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from rdflib import URIRef
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -100,8 +101,10 @@ def test_ecc1d_04_a_case_expecting_decisions_that_names_a_static_constraint_fail
 
 
 def test_ecc1d_05_an_awaited_law_that_gains_a_case_fails(corpus: Path) -> None:
-    _edit(corpus / "manifest.ttl", "ecc:tests elg:L24, elg:L25 ;", "ecc:tests elg:L24, elg:L25, elg:L16 ;")
-    assert any("no longer awaits ECC-3c" in f for f in law_coverage(corpus / "manifest.ttl"))
+    # L24 has cases, so a list that still awaits it fails. The list is the test's own, since the laws the
+    # runner awaits leave its list as their cases are written (L16 left with ECC-3c).
+    awaiting = {URIRef("https://www.nebularis.org/neuro-semantic/lattice/eligibility#L24"): "ECC-X"}
+    assert any("L24 now has a case, so it no longer awaits ECC-X" in f for f in law_coverage(corpus / "manifest.ttl", awaiting=awaiting))
 
 
 def test_ecc1d_06_a_refusal_under_no_law_of_the_layer_fails(corpus: Path) -> None:

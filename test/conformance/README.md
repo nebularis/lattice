@@ -89,6 +89,9 @@ Ignore:
 - [cases/eligibility-profile-any-sufficient-table.ttl](cases/eligibility-profile-any-sufficient-table.ttl)
 - [cases/eligibility-profile-unresolved-condition.ttl](cases/eligibility-profile-unresolved-condition.ttl)
 - [cases/eligibility-profile-interval-and-concept.ttl](cases/eligibility-profile-interval-and-concept.ttl)
+- [cases/eligibility-negation-set-membership.ttl](cases/eligibility-negation-set-membership.ttl)
+- [cases/eligibility-negation-hierarchical.ttl](cases/eligibility-negation-hierarchical.ttl)
+- [cases/eligibility-negation-in-a-profile.ttl](cases/eligibility-negation-in-a-profile.ttl)
 - [cases/behaviour-bp1-transition.ttl](cases/behaviour-bp1-transition.ttl)
 - [cases/behaviour-bp2-sequential-allowance.ttl](cases/behaviour-bp2-sequential-allowance.ttl)
 
@@ -124,6 +127,9 @@ Surface cases are declared in [manifest.ttl](manifest.ttl) with `ecc:surfaceCont
 - [expected/eligibility-profile-any-sufficient-table.ttl](expected/eligibility-profile-any-sufficient-table.ttl)
 - [expected/eligibility-profile-unresolved-condition.ttl](expected/eligibility-profile-unresolved-condition.ttl)
 - [expected/eligibility-profile-interval-and-concept.ttl](expected/eligibility-profile-interval-and-concept.ttl)
+- [expected/eligibility-negation-set-membership.ttl](expected/eligibility-negation-set-membership.ttl)
+- [expected/eligibility-negation-hierarchical.ttl](expected/eligibility-negation-hierarchical.ttl)
+- [expected/eligibility-negation-in-a-profile.ttl](expected/eligibility-negation-in-a-profile.ttl)
 - [expected/behaviour-bp1-transition.ttl](expected/behaviour-bp1-transition.ttl)
 - [expected/behaviour-bp2-sequential-allowance.ttl](expected/behaviour-bp2-sequential-allowance.ttl)
 

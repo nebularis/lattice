@@ -160,3 +160,26 @@ ex:eligibility-profile-interval-and-concept a ecc:ConformanceCase ;
     ecc:tests elg:L24, elg:L23, elg:L22 ;
     ecc:caseFile "cases/eligibility-profile-interval-and-concept.ttl" ;
     ecc:expectedFile "expected/eligibility-profile-interval-and-concept.ttl" .
+
+# ECC-3c, negation.
+
+ex:eligibility-negation-set-membership a ecc:ConformanceCase ;
+    rdfs:label "Eligibility negated set membership condition" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L22 ;
+    ecc:caseFile "cases/eligibility-negation-set-membership.ttl" ;
+    ecc:expectedFile "expected/eligibility-negation-set-membership.ttl" .
+
+ex:eligibility-negation-hierarchical a ecc:ConformanceCase ;
+    rdfs:label "Eligibility negated hierarchical condition with an exclusion" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-negation-hierarchical.ttl" ;
+    ecc:expectedFile "expected/eligibility-negation-hierarchical.ttl" .
+
+ex:eligibility-negation-in-a-profile a ecc:ConformanceCase ;
+    rdfs:label "Eligibility negated condition inside an all-required profile" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L24, elg:L22 ;
+    ecc:caseFile "cases/eligibility-negation-in-a-profile.ttl" ;
+    ecc:expectedFile "expected/eligibility-negation-in-a-profile.ttl" .

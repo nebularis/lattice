@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-ns-day elg:forProfile ex:profile-ns ; elg:hasQuestion ex:q-ns-day ; elg:decisionValue elg:Denied .
+ex:decision-ns-season elg:forProfile ex:profile-ns ; elg:hasQuestion ex:q-ns-season ; elg:decisionValue elg:Permitted .
