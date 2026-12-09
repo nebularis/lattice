@@ -12,6 +12,7 @@ from rdflib.namespace import RDF, SKOS
 
 from mork_compilers.common import mint
 from mork_compilers.eligibility_ir import IRCompileError, ResolutionContext, compile_condition, compile_profile
+from mork_compilers.engines import run_query
 from mork_compilers.namespaces import ELG, FND, QNT, SH, VOC
 from mork_compilers.shacl_backend import compile_shapes
 from mork_compilers.sparql_backend import render_profile_query
@@ -45,8 +46,14 @@ def require_conforms(data: Graph, shapes: Graph, label: str) -> None:
         raise RuntimeError(f"{label} failed SHACL validation:\n{report}")
 
 
+def _sparql_rows(case: Graph, plan) -> list:
+    """The compiled query's rows on rdflib. A case carries its schemes, and ``run_query`` publishes each
+    scheme version the query reads, writing its member links graph, before the query runs."""
+    return run_query(case, render_profile_query(plan), engine="rdflib")
+
+
 def _sparql_decisions(case: Graph, plan) -> dict:
-    return {row.record: ELG[str(row.decision)] for row in case.query(render_profile_query(plan))}
+    return {row.record: ELG[str(row.decision)] for row in _sparql_rows(case, plan)}
 
 
 def _shacl_decisions(case: Graph, plan) -> dict:
@@ -103,7 +110,7 @@ def _reasons(case: Graph, plan, backend) -> dict:
         return {}
     return {
         row.record: row.diagnostic
-        for row in case.query(render_profile_query(plan))
+        for row in _sparql_rows(case, plan)
         if str(row.decision) == "Undetermined" and (str(row.diagnostic).startswith(str(ELG)) or row.diagnostic == QNT.NoBoundInUnit)
     }
 

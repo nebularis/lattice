@@ -37,7 +37,11 @@ by construction, and the tests check that they do.
 
 A condition that reads several values or is negated (ADR-A103) gets two
 shapes wrapping its SPARQL decision instead, as profiles do: one reports an
-Undetermined subject, the other a Denied one.
+Undetermined subject, the other a Denied one. A wrapped decision never walks
+a hierarchy either. The SPARQL backend's own query walks inside the member links
+graph of the scheme version, and a SHACL-SPARQL constraint reads one data graph and
+cannot name another, so the wrapped decision of a hierarchical condition enumerates
+the plan's expansion (``expanded=True``), as the concept shapes do.
 
 Profile plans get two shapes on ``elg:EligibilityDecision`` records of the
 profile, each wrapping the profile's SPARQL aggregation: one reports an
@@ -298,7 +302,7 @@ def render_decided_selects(plan: Union[IntervalPlan, ConceptPlan]) -> List[Tuple
         (
             role,
             f"The condition's outcome for this subject is {outcome}.",
-            QUERY_PREFIXES + "SELECT $this WHERE {\n  {\n" + condition_select(plan, "", "$this")
+            QUERY_PREFIXES + "SELECT $this WHERE {\n  {\n" + condition_select(plan, "", "$this", expanded=True)
             + f'  }}\n  FILTER (?decision = "{outcome}")\n}}\n',
         )
         for role, outcome in (("determinacy", UNDETERMINED), ("admission", "Denied"))
@@ -337,7 +341,7 @@ def render_profile_selects(plan: ProfilePlan) -> List[Tuple[str, str, str]]:
         (
             f"profile-{outcome.lower()}",
             f"The profile's outcome for this record is {outcome}.",
-            QUERY_PREFIXES + "SELECT $this WHERE {\n  {\n" + profile_select(plan, "$this")
+            QUERY_PREFIXES + "SELECT $this WHERE {\n  {\n" + profile_select(plan, "$this", expanded=True)
             + f'  }}\n  FILTER (?decision = "{outcome}")\n}}\n',
         )
         for outcome in (UNDETERMINED, "Denied")

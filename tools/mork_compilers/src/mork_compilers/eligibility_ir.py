@@ -56,7 +56,6 @@ contract resolved to and the ADR-A87 decision for each of its members, the
 
 from __future__ import annotations
 
-import warnings
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -175,10 +174,6 @@ class ConceptPlan:
     hierarchy: Tuple[Tuple[URIRef, Tuple[URIRef, ...]], ...] = ()
     relation: URIRef = SKOS.broader
     unresolved: bool = False
-    # L9: members the query's property path places below (or, for an excluded concept, above)
-    # a condition concept only through a concept outside the scheme, so the query excludes them.
-    below_exceptions: Tuple[Tuple[URIRef, Tuple[URIRef, ...]], ...] = ()
-    above_exceptions: Tuple[Tuple[URIRef, Tuple[URIRef, ...]], ...] = ()
 
     @property
     def hierarchical(self) -> bool:
@@ -566,56 +561,6 @@ def _ancestors(ordering: Dict[URIRef, Set[URIRef]], concept: URIRef) -> Set[URIR
     return found
 
 
-class ExceptionListWarning(UserWarning):
-    """A stray link of the hierarchy relation through a non-member makes many exceptions, which
-    lengthen the compiled query and slow it on rdflib."""
-
-
-EXCEPTION_WARNING_THRESHOLD = 100  # where rdflib's cost crossed the plain walk's, measured for ECC-1e
-
-
-def _reach(step, start: URIRef, reflexive: bool) -> Set[URIRef]:
-    """Every node reached from ``start`` by one or more ``step``s, and ``start`` itself when ``reflexive``."""
-    found: Set[URIRef] = {start} if reflexive else set()
-    pending = list(step(start))
-    while pending:
-        current = pending.pop()
-        if current not in found:
-            found.add(current)
-            pending.extend(step(current))
-    return found
-
-
-def _exceptions(
-    graph: Graph, ordering: Dict[URIRef, Set[URIRef]], relation: URIRef, required: Sequence[URIRef], excluded: Sequence[URIRef]
-) -> Tuple[Tuple[Tuple[URIRef, Tuple[URIRef, ...]], ...], Tuple[Tuple[URIRef, Tuple[URIRef, ...]], ...]]:
-    """For each condition concept, the members a walk of ``relation`` over the whole graph reaches
-    and a walk among members does not (L9): below each required and excluded concept, and strictly
-    above each excluded one. Empty for a vocabulary whose links stay among its members."""
-    members = set(ordering)
-    narrower: Dict[URIRef, Set[URIRef]] = {m: set() for m in members}
-    for member, above in ordering.items():
-        for broader in above:
-            narrower[broader].add(member)
-
-    def among(step):
-        return lambda node: step.get(node, ())
-
-    below = []
-    for concept in dict.fromkeys(tuple(required) + tuple(excluded)):
-        everywhere = _reach(lambda node: graph.subjects(relation, node), concept, True) & members
-        inside = _reach(among(narrower), concept, True) if concept in members else set()
-        if everywhere - inside:
-            below.append((concept, tuple(sorted(everywhere - inside, key=str))))
-    above = []
-    for concept in excluded:
-        everywhere = _reach(lambda node: graph.objects(node, relation), concept, False) & members
-        inside = _reach(among(ordering), concept, False) if concept in members else set()
-        if everywhere - inside:
-            above.append((concept, tuple(sorted(everywhere - inside, key=str))))
-    return tuple(below), tuple(above)
-
-
 def _refuse_cycles(ordering: Dict[URIRef, Set[URIRef]], scheme: URIRef, relation: URIRef) -> None:
     for member in ordering:
         if any(member in _ancestors(ordering, broader) for broader in ordering[member]):
@@ -681,8 +626,6 @@ def compile_concept_condition(
     unresolved = False
     expansion: Tuple[Tuple[URIRef, str], ...] = ()
     hierarchy: Tuple[Tuple[URIRef, Tuple[URIRef, ...]], ...] = ()
-    below_exceptions: Tuple[Tuple[URIRef, Tuple[URIRef, ...]], ...] = ()
-    above_exceptions: Tuple[Tuple[URIRef, Tuple[URIRef, ...]], ...] = ()
     if hierarchical or not required:
         scheme = _resolve_scheme(graph, condition, context)
         unresolved = scheme is None
@@ -692,16 +635,6 @@ def compile_concept_condition(
                 _refuse_cycles(ordering, scheme.scheme, relation)
             expansion = _expand(ordering, hierarchical, required, excluded)
             hierarchy = tuple((m, tuple(sorted(ordering[m], key=str))) for m in sorted(ordering, key=str))
-            if hierarchical:
-                below_exceptions, above_exceptions = _exceptions(graph, ordering, relation, required, excluded)
-                count = sum(len(found) for _, found in below_exceptions + above_exceptions)
-                if count > EXCEPTION_WARNING_THRESHOLD:
-                    warnings.warn(
-                        f"{condition}: {count} members of {scheme.scheme} reach a condition concept only through a "
-                        f"concept outside it, so the compiled query lists them all (L9)",
-                        ExceptionListWarning,
-                        stacklevel=2,
-                    )
 
     resolution_nodes: Tuple[URIRef, ...] = ()
     if scheme is not None:
@@ -721,8 +654,6 @@ def compile_concept_condition(
         negated=_negated(graph, condition),
         relation=relation,
         unresolved=unresolved,
-        below_exceptions=below_exceptions,
-        above_exceptions=above_exceptions,
     )
 
 

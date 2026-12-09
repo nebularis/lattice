@@ -215,6 +215,28 @@ ex:offer-letter-117-v1 voc:resolvedUnder ex:north-binding-2026a .
 
 No binding here names a scope the other lacks, so precedence never arises. Had a deployment added a binding scoped to both `ex:region-north` and a further scope, that binding would take precedence within the narrower context, per §4.
 
+### 5.3 The member links graph
+
+A reader that asks whether one concept of a scheme stands below another walks `skos:broader`, or a declared sub-property of it, and must stay among the scheme's members. A link may run through a concept that is not a member, for example one a later edition dropped or one of another scheme, and a SPARQL property path binds only its ends, so it cannot test the concepts it passes.
+
+The member links graph of a scheme version is a named graph, derived from the version's statements, that holds each link of `skos:broader` or of a declared sub-property of it whose two ends are members of the version, and nothing else. A path walked inside it cannot leave the members. It holds one triple for each such link, each of them a statement the version already makes, so a store that reads the union of its graphs gains no new statement from it.
+
+- **Written at publication.** Publishing a scheme version writes its member links graph, whole, in one update. A later edition is another version (§5.1) and has a graph of its own, so writing it leaves an earlier edition's graph as it was.
+- **Derived, never authored.** The graph is rebuilt from the version's statements at any time, and no statement is made in it by hand.
+- **Named by whoever publishes.** Vocabulary defines what the graph holds and gives it no IRI. A publisher and the readers it serves agree the name, which must differ for each scheme version.
+- **Law V7** (§6.6) states what the graph holds, and two queries check it, one for a triple too many and one for a link too few.
+
+```turtle-example
+# Illustrative only. ex: is not part of Vocabulary's own namespace.
+ex:Grades2026 a voc:ConceptScheme .
+ex:Engineering skos:inScheme ex:Grades2026 .
+ex:Principal skos:inScheme ex:Grades2026 ; skos:broader ex:Engineering .
+ex:Fellow skos:inScheme ex:Grades2026 ; skos:broader ex:Retired .   # ex:Retired is no member
+ex:Retired skos:broader ex:Engineering .
+```
+
+The member links graph of `ex:Grades2026` holds one triple, `ex:Principal skos:broader ex:Engineering`. A walk of the statements places `ex:Fellow` below `ex:Engineering`, through `ex:Retired`. A walk of the member links graph does not, since neither of those two links has both its ends in the scheme.
+
 ## 6. Description Logic Encoding
 
 ### 6.1 Classes
@@ -407,6 +429,7 @@ No binding here names a scope the other lacks, so precedence never arises. Had a
 Vocabulary ships no scopes, contracts or schemes, which are an implementation's. It ships its laws, each a `fnd:Law` (Foundation) that names its register with `fnd:lawRegister`, which the individuals table cannot state, so the laws are written whole in 6.6. A resolution takes a contract, a resolution time and the active scopes.
 
 - V1 applicability, V2 specificity, V3 conflict, V4 fallback and V6 no re-resolution are semantic laws. V5 agreement is a static constraint, discharged by `voc:FallbackAgreementShape` (§7.2).
+- V7 member links is a static constraint on the member links graph of a scheme version (§5.3), discharged by two queries over the published version, one for a triple too many and one for a link too few.
 
 ### 6.5 Disjointness and Keys
 
@@ -447,6 +470,14 @@ voc:V5 a fnd:Law ;
 voc:V6 a fnd:Law ;
 	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "No re-resolution. A record resolved under a binding, which it states with voc:resolvedUnder, keeps that binding and is not resolved again." .
+```
+
+The law of the member links graph (§5.3).
+
+```turtle-spec
+voc:V7 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
+	rdfs:comment "Member links. The member links graph of a scheme version holds a triple exactly when the version's statements hold it, its predicate is skos:broader or a property declared a sub-property of skos:broader, and both its ends are members of the version." .
 ```
 
 ### 6.7 Axiom Index
@@ -671,6 +702,8 @@ Vocabulary imports Foundation, for identity, versions, governance and temporal s
 
 ## 12. Release Notes
 
+- **Unreleased**.
+  - no effect ([ADR-A158](../../docs/architecture/decisions/ADR-A158-eligibility-conformance-corpus.md)). The member links graph of a scheme version and its law, `voc:V7`. A derived graph holds the links of `skos:broader` and of its declared sub-properties whose two ends are members of the version, written when the version is published. No term, axiom or shape of an earlier release changes.
 - **0.20.0**.
   - no effect ([ADR-A142](../../docs/architecture/decisions/ADR-A142-meaning-bearing-edges.md)). `voc:BindingClosure`, `voc:closesBinding` and `voc:closedAt`. A binding ends by a closure record and is never edited, which the resolver reads as the end of validity (Foundation section 4), and `voc:BindingClosureShape` checks the record.
 - 0.19.0. Every document takes the release's number and imports the other layers at it (no effect). No other change.

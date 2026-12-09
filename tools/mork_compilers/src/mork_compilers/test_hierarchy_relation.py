@@ -72,12 +72,12 @@ class NamedRelationTests(unittest.TestCase):
         plan = compile_concept_condition(self.data, ANY)
         self.assertEqual(plan.relation, SKOS.broader)
         self.assertEqual(self.decisions(ANY), {"carcinoma": "Permitted", "margin": "Permitted", "tumour": "Permitted"})
-        self.assertIn(f"<{SKOS.broader}>*", render_concept_query(plan))
+        self.assertIn(f"<{SKOS.broader}>+ ?target", render_concept_query(plan))
 
     def test_the_generated_walk_is_a_constant_path_over_the_named_relation(self) -> None:
         # C9b3c-10: the query text carries the named IRI and never the other relation's
         text = render_concept_query(compile_concept_condition(self.data, KIND))
-        self.assertIn(f"<{EX['kind-of']}>*", text)
+        self.assertIn(f"<{EX['kind-of']}>+ ?target", text)
         self.assertNotIn(str(EX["part-of"]), text)
         self.assertNotIn("skos:broader*", text)
 

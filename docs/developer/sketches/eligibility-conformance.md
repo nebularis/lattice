@@ -238,7 +238,7 @@ The maintainer ruled out (b) on 2026-12-06 and asked that (a) and (c) both be me
 
 (c) was right on every member on every engine, and its time does not move with the exceptions. On rdflib and Jena it is faster than the list from about 1,200 exceptions, and on Oxigraph and dotNetRDF it costs about what the plain walk does. (a) was right on Oxigraph and Jena and slower than (c) on both. On dotNetRDF it did not answer in 300 seconds, and on rdflib it was wrong in every small case, since rdflib drops an `OPTIONAL` match of a sub-select filtered on an outer variable (TSD-143), and its run on the large tree was stopped after nine hours. A form of (a) that every engine evaluates well may exist, but none of three did, so (a) has no standing over (c).
 
-Our leaning was (c), the closure among members, for a walk above 100 exceptions. On 2026-12-07 the maintainer asked whether any form avoids its triples, about seven a member on the measured tree, and (e) and (f) were added and measured in ECC-1k, below. Our leaning was then (e), at one triple a link. Answered 2026-12-08, (e). ECC-Q18 asks where its graph is defined, and ECC-Q19 from how many exceptions it is read. The slice that builds it writes the answer into ADR-A158 as an addendum.
+Our leaning was (c), the closure among members, for a walk above 100 exceptions. On 2026-12-07 the maintainer asked whether any form avoids its triples, about seven a member on the measured tree, and (e) and (f) were added and measured in ECC-1k, below. Our leaning was then (e), at one triple a link. Answered 2026-12-08, (e), now ADR-A158's addendum of 2026-12-09, decisions 14 and 17, built by ECC-1m. ECC-Q18 asks where its graph is defined, and ECC-Q19 from how many exceptions it is read.
 
 **ECC-Q18. Where the closure among members lives, and what it relates.** Surface's index contract already derives a closure within a scope, discharges well-foundedness and recomputes the closure when the scheme's membership changes, but it relates a record to its value's ancestors, its rule form ignores the scope (TD-276), and its maintenance refuses an index contract, so it is rebuilt by a job (TD-138).
 
@@ -251,7 +251,7 @@ Our leaning was (c), the closure among members, for a walk above 100 exceptions.
 
 Our first leaning was (b), since it keeps one mechanism for a derived closure. It makes Eligibility, a layer in the substrate's order, depend for its decisions on Surface, which sits outside that order and is imported by nothing in the substrate (ADR-A01, ADR-A16), so a second implementation of Eligibility would need Surface's generator to conform. Our leaning is now (d), the closure defined where schemes are, with Surface reading it rather than deriving its own. A conformance case then carries the scheme and the runner derives the closure, so a case stays data another implementation reads.
 
-**Put again 2026-12-07, with ECC-Q17's (e).** What options (b), (c) and (d) derive becomes the graph of the links among members in place of the closure, at one triple a link, and (a) is unchanged, since a Surface index over the records is still a closure a record. The layering argument does not move, so our leaning stays (d). Vocabulary then defines no new property. It defines the derived graph of a scheme version and its law, that the graph holds a link exactly when the version's statements hold it and both its ends are members. Two `ASK` queries can state that, one for a link too many and one for a link too few, where the closure needed four. The write is one generated update with no rounds, so nothing is staged, and a reader sees no graph or all of it wherever one update is atomic. Surface's record closure could be computed from the same graph, which is not designed here. A conformance case still carries the scheme, and the runner derives the graph. Answered 2026-12-08, (d), with the links graph as what Vocabulary defines.
+**Put again 2026-12-07, with ECC-Q17's (e).** What options (b), (c) and (d) derive becomes the graph of the links among members in place of the closure, at one triple a link, and (a) is unchanged, since a Surface index over the records is still a closure a record. The layering argument does not move, so our leaning stays (d). Vocabulary then defines no new property. It defines the derived graph of a scheme version and its law, that the graph holds a link exactly when the version's statements hold it and both its ends are members. Two `ASK` queries can state that, one for a link too many and one for a link too few, where the closure needed four. The write is one generated update with no rounds, so nothing is staged, and a reader sees no graph or all of it wherever one update is atomic. Surface's record closure could be computed from the same graph, which is not designed here. A conformance case still carries the scheme, and the runner derives the graph. Answered 2026-12-08, (d), with the links graph as what Vocabulary defines, now ADR-A158's addendum of 2026-12-09, decisions 15 and 16, and Vocabulary's law V7, built by ECC-1m.
 
 **Measured 2026-12-07, ECC-1h.** Option (d)'s write path on dotNetRDF 3.5.2, the engine the .NET implementation reads with. Each scheme version's statements sit in a graph of the version, and its closure is written into a graph of its own by two generated updates in Core SPARQL 1.1. The first writes each member to itself, and the second adds one step up among members, `MINUS` the pairs already written, repeated until a round adds nothing. Four `ASK` queries state the law, one for each of reflexive, closed under a step among members, members only, and grounded, each pair beyond a member itself reached by a step from a pair already held. The closure was compared with a walk among members computed apart, and the decision read it.
 
@@ -290,7 +290,113 @@ The vocabularies we ship hold 95 schemes and 1,086 members in 9,766 triples. Two
 | (b) from the first exception, with today's plain walk where there is none | none for a scheme no link leaves, which is each one we ship | the list and the threshold go. Two forms remain, and the plan still reads the data to choose, as it does today |
 | (c) always, for every hierarchical condition | its links among members, 369 triples for all we ship, about 4% of their triples | one form to compile, test and implement, with no list, no threshold and no count, and Eligibility's queries no longer bear on the size PDD-27 asks about. A hierarchical decision cannot be made before the graph is written, so publishing a scheme version writes it, and a scheme no link leaves pays for a graph the plain walk did not need |
 
-Answered 2026-12-08, (c). The graph grows by one triple for each link among members, so by a member's count of parents in the scheme, 369 links over the 379 members of the two shipped schemes with a hierarchy, and each published version of a scheme writes its own graph whole. The closure grows by a member's depth as well, 2.3 pairs a member as shipped and 7 on the measured tree. Our leaning was (c), as a hypothesis. One form is less for two implementations to get differently wrong, which is what this unit exists to prevent, and its cost is one triple a link, written once a version. The same graph would keep a hierarchical set comparison's walk among members, TD-275, with no list of pairs, which is not measured. Before a slice builds (c), (e) is measured beside the plain walk and on rdflib, since the Python tests run the compiled query there.
+Answered 2026-12-08, (c), now ADR-A158's addendum of 2026-12-09, decision 14, built by ECC-1m. The graph grows by one triple for each link among members, so by a member's count of parents in the scheme, 369 links over the 379 members of the two shipped schemes with a hierarchy, and each published version of a scheme writes its own graph whole. The closure grows by a member's depth as well, 2.3 pairs a member as shipped and 7 on the measured tree. Our leaning was (c), as a hypothesis. One form is less for two implementations to get differently wrong, which is what this unit exists to prevent, and its cost is one triple a link, written once a version. The same graph would keep a hierarchical set comparison's walk among members, TD-275, with no list of pairs, which is not measured. Before a slice builds (c), (e) is measured beside the plain walk and on rdflib, since the Python tests run the compiled query there.
+
+**Measured 2026-12-09, ECC-1m.** What ECC-1k left out, before a tool changed. `spikes/eligibility-walk-forms/links_beside_walk.py` puts each of the benchmark's 28 scheme versions in a default graph, as the compiled query reads it, writes the links graph with the generated update of `vocabulary.member_links`, runs law V7's two `ASK` queries, and decides every member in one query three ways, by the plain walk compiled where the plan lists no exception, by the `NOT IN` list, and by the walk inside the links graph in the one spelling. It ran on rdflib 7.6.0, pyoxigraph 0.5.13, Jena ARQ 5.1.0 and dotNetRDF 3.5.2 on .NET 10.0.15, in memory, on macOS arm64 with Python 3.14, with `mise exec dotnet@10.0 -- python spikes/eligibility-walk-forms/links_beside_walk.py oxigraph jena dotnetrdf rdflib`. On all 112 rows the links graph equalled the links among members, both law checks were false, and every decision read from the links graph was right, on rdflib as on the others. On each of the 22 small scheme versions an engine's law checks caught a triple put in and a link taken out. The plain walk was wrong on every scheme with a link through a non-member, and the `NOT IN` list on none.
+
+| Engine | Generated write s | Law checks s | Plain walk s | `NOT IN` list s | Links graph s |
+|---|---|---|---|---|---|
+| rdflib | 0.67 to 0.87 | 43 to 54 | 3.25 to 3.55 | 1.37 to 2.23 | 3.25 to 4.04 |
+| Oxigraph | 0.018 to 0.023 | 0.016 to 0.025 | 0.106 to 0.122 | 0.115 to 0.134 | 0.097 to 0.113 |
+| Jena ARQ | 0.12 to 0.16 | 0.17 to 0.22, once 1.2 | 1.37 to 1.92 | 1.31 to 1.74 | 1.83 to 2.24 |
+| dotNetRDF | 0.21 to 0.36 | 2.0 to 2.7 | 1.21 to 1.53 | 0.43 to 0.60 | 1.13 to 1.30 |
+
+The table is the range over the six versions of the tree of 9,000 members, each decision one query over every member. Reading the links graph costs about what the plain walk costs on rdflib, Oxigraph and dotNetRDF and about 1.4 times it on Jena, so rdflib is neither wrong nor slow on the generated spelling. The `NOT IN` list is faster on rdflib and dotNetRDF at these one to five exceptions, and ECC-1g measured where it stops being so. Two costs showed in the update and the law. The same update with three triple patterns in its `WHERE` took 524 s on rdflib for 9,000 members, a cross product (TSD-144), where the generated one, with each end's membership an `EXISTS` filter, took 0.83 s and wrote the same graph. The `too-many` check written with `NOT EXISTS` took 5.1 s on dotNetRDF at 900 members (TSD-146) and 0.08 s with `MINUS`, which is what is generated. On rdflib `MINUS` is the slower of the two, 0.46 s against 0.10 s at 900 members, and the two checks together take 43 to 54 s at 9,000, which a check run once a publication bears and a test over a large scheme would not.
+
+**ECC-1m's nine questions, 2026-12-09.** The answers to ECC-Q17, ECC-Q18 and ECC-Q19 leave ECC-Q36 to ECC-Q44 open. ECC-1m built each at our leaning, which the maintainer has not ratified, and ADR-A158's addendum of 2026-12-09 states them as built.
+
+**ECC-Q36. What Vocabulary gains for the graph.**
+
+- (a) Law V7 and a section that defines the member links graph of a scheme version, with no class and no property
+- (b) A property from a scheme version to its links graph, stated in data
+- (c) A class of such graphs and that property
+
+Our leaning is (a), which ECC-1m built. ECC-Q18's answer says Vocabulary defines no new property. Nothing would read (b)'s statement, since a compiled query names the graph as a constant, so it would be a term no query answers differently for. The cost is that a dataset does not say which graph is a version's links graph (PDD-12).
+
+**ECC-Q37. Which register V7 is in.**
+
+- (a) `fnd:StaticConstraint`, discharged by two `ASK` queries over a published version
+- (b) `fnd:RuntimeConformance`, discharged by an executed run
+- (c) `fnd:SemanticLaw`
+
+Our leaning is (a), which ECC-1m built. The law compares a derived graph with the statements it is derived from, which a query checks with no run of a decision. As a semantic law it would need a proof and a corpus case, and it states no meaning of a decision.
+
+**ECC-Q38. Which links the graph holds, since a condition may walk a declared sub-property of `skos:broader`.** The condition names it with `elg:hierarchyRelation` (L9).
+
+- (a) `skos:broader` and every declared sub-property of it, each link keeping its predicate, in one graph a scheme version
+- (b) `skos:broader` only, as the answers word it
+- (c) One graph for each scheme version and relation
+
+Our leaning is (a), which ECC-1m built. Under (b) a condition that names a relation would find no link, which breaks L9 and the tests of `test_hierarchy_relation.py`. (c) writes as many triples as (a) in more graphs. The update takes its relations as an argument, and `relations(graph)` reads the declared ones.
+
+**ECC-Q39. How the graph is named.**
+
+- (a) By a rule of the tool, `urn:lattice:vocabulary:member-links:` and the scheme's IRI percent-encoded, the form ADR-A122 decision 8 gives a named graph's IRI
+- (b) By a statement in the data
+- (c) By the caller, passed to the compiler and to the publication
+
+Our leaning is (a), which ECC-1m built. It is in `vocabulary.member_links.links_graph`, the one place both the update and the compiled query take it from. Vocabulary's README says the publisher names the graph, so the rule is the tool's and no part of the layer. A deployment that names graphs otherwise needs (c), which waits on PDD-12.
+
+**ECC-Q40. Where the update is generated.**
+
+- (a) `tools/vocabulary`, beside the resolver, as text
+- (b) `tools/mork_compilers`
+- (c) The persistence compiler, under a profile (PRI-60)
+
+Our leaning is (a), which ECC-1m built. The graph is Vocabulary's and MORK's compilers already depend on the resolver. No persistence profile governs a vocabulary's graphs today, so (c) is a design of its own, and TD-281 records that nothing runs the update where a store publishes a scheme. It reads the statements from the default graph, where the compiled queries read them.
+
+**ECC-Q41. How the runner and the tests get the graph.**
+
+- (a) `mork_compilers.engines.run_query` runs the publication update of each scheme version whose links graph the query names, before the query
+- (b) Each caller passes the updates
+- (c) A case carries the graph
+
+Our leaning is (a), which ECC-1m built. ECC-Q18's answer has the runner derive the graph and a case carry only the scheme. One place serves the tests, the corpus runner, the studio's runs and the wording assembler, which all pass a graph in memory. `published=False` leaves the updates out.
+
+**ECC-Q42. How the update's `WHERE` is spelled, and whether it clears the graph first.**
+
+- (a) The link, with each end's membership an `EXISTS` filter, and `INSERT` only
+- (b) Three triple patterns
+- (c) Either, after a `DROP` of the graph
+
+Our leaning is (a), which ECC-1m built. Both spellings wrote the same graph on every engine. (b) is a cross product on rdflib (TSD-144) and took minutes for 9,000 members. No `DROP`, since a later edition is another version with a graph of its own, and V7's checks catch a graph that no longer matches its version's statements (ECC-Q43).
+
+**ECC-Q43. What a reader gets before the graph is written.**
+
+- (a) Nothing in the query. A decision below a required concept is Denied, and V7's `too-few` check says the graph is missing
+- (b) The query tests that the graph exists and answers Undetermined with a new reason
+
+Our leaning is (a), which ECC-1m built. (b) adds a reason to Eligibility's closed scheme, which changes the layer's published meaning beyond the graph and its law, so it is put to the maintainer and not built. The risk is a wrong decision, Denied or Permitted, on a store that publishes a scheme without the update or changes a version after it (TD-281), as measured below.
+
+Measured 2026-12-09 on pyoxigraph 0.5.13 with `mise exec -- python spikes/eligibility-walk-forms/links_missing_or_stale.py`, what a caller sees today. A scheme version holds `t`, `r` below it, `k` and `x` below `r`, `m` below `k` and `y` below `x`, and a hierarchical condition requires `r` and excludes `x`. The compiled query was run as compiled, and beside it the same query with its walks outside the links graph, the decision a plain walk gives. `n` is no member until the third case adds it.
+
+| Case | Reading | k | m | n | r | V7 `too-many` | V7 `too-few` |
+|---|---|---|---|---|---|---|---|
+| the links graph never written | reference evaluator | Permitted | Permitted | Undetermined | Undetermined | false | true |
+| | compiled, from the links graph | **Denied** | **Denied** | Undetermined | **Permitted** | | |
+| | plain walk | Permitted | Permitted | Undetermined | Undetermined | | |
+| written, nothing changed since | all three | Permitted | Permitted | Undetermined | Undetermined | false | false |
+| stale, a member `n` added below `k` | reference evaluator | Permitted | Permitted | Permitted | Undetermined | false | true |
+| | compiled, from the links graph | Permitted | Permitted | **Denied** | Undetermined | | |
+| | plain walk | Permitted | Permitted | Permitted | Undetermined | | |
+| stale, `m` moved from below `k` to below the excluded `x` | reference evaluator | Permitted | Denied | Undetermined | Undetermined | true | true |
+| | compiled, from the links graph | Permitted | **Permitted** | Undetermined | Undetermined | | |
+| | plain walk | Permitted | Denied | Undetermined | Undetermined | | |
+| stale, `k` no longer a member | reference evaluator | Undetermined | Denied | Undetermined | Undetermined | true | false |
+| | compiled, from the links graph | Undetermined | **Permitted** | Undetermined | Undetermined | | |
+| | plain walk | Undetermined | **Permitted** | Undetermined | Undetermined | | |
+
+A cell in bold differs from the reference evaluator. `t`, `x`, `y` and a concept outside the scheme were decided rightly in every case and are left out. With no graph the query denies every member below the required concept, and it permits the required concept itself where the reference evaluator finds it above an exclusion and Undetermined, since the walk up from the exclusion finds no link either. A stale graph errs both ways. It denies a member added since, and it permits a member that has since moved below an exclusion, the error that admits what the contract excludes. The plain walk reads the statements, so it is right wherever no link runs through a non-member, and wrong in the last case with the stale graph, which is L9's own failure. The query raises nothing in any of these cases and returns a decision for every question.
+
+V7's two checks catch each case, at least one of them true wherever a decision was wrong. Nothing runs them today outside the tests and the measurement. Vocabulary treats a later edition of a scheme as another version with a graph of its own, and we found no shape or check that refuses an edit of a version's statements in place, so a stale graph needs only such an edit with no update after it. A graph never written needs only a publication that skips the update, which is what a store does today (TD-281). We expect the publisher of a scheme version to run the update and both checks in the publication's own transaction, and a deployment that cannot trust its publisher to run the checks before it decides.
+
+**ECC-Q44. How a SHACL reading decides a hierarchical condition inside a profile, or under a set reading or negation.** There the shape wraps the SPARQL decision. A SHACL-SPARQL constraint reads one data graph and cannot name another.
+
+- (a) The wrapped decision enumerates the plan's expansion, as the concept shapes already do
+- (b) pySHACL validates a dataset
+- (c) The wrapped decision keeps the plain walk and its `NOT IN` lists
+
+Our leaning is (a), which ECC-1m built. It is exact under L9 with no walk and no list of exceptions, and the SHACL backend already never walks a hierarchy. Its text grows with the scheme's members, the cost ECC-Q17 ruled out for the query, in shapes only. (c) keeps the form the answers remove.
 
 **ECC-Q13. Whether a condition with exclusions only and no scheme contract is well formed.** The plan module refuses it, the reference evaluator admits every candidate not excluded, and the README describes the refusal only for hierarchical conditions.
 
