@@ -310,6 +310,46 @@ Answered 2026-12-06, (a), now ADR-A158. L12 defines default inclusion over "ever
 
 Answered 2026-12-06, (a), now ADR-A158. A candidate cannot be judged against a scheme that did not resolve, so the order follows the dependency. The reference evaluator gains reasons and the unresolved case in ECC-4.
 
+ECC-4 gave the reference evaluator its reasons from the order above and from each reason's definition, and four points arose that the order does not settle. Each is open. ECC-4 took the option marked, so that the reference evaluator gives one reason everywhere, and no corpus case states a reason that rests on ECC-Q20.
+
+**ECC-Q20. Which reason a profile's decision gives when several of its conditions are Undetermined.** The layer states the order for one condition, and ADR-A158 decision 11 speaks of a decision, which is made for a profile. Two profiles were run through both readings on 2026-12-09. With one condition Undetermined for a candidate outside its scheme and another whose question offers no candidate, the compiled SPARQL gave `elg:OutsideScheme` and the reference evaluator `elg:MissingCandidate`. With one condition whose contract has no binding in force and another that no question answers, the compiled SPARQL gave `elg:MissingCandidate` and the reference evaluator `elg:NoApplicableBinding`.
+
+| Option | Consequences |
+|---|---|
+| (a) the first of the stated order among the reasons of the profile's Undetermined conditions | one order for a condition and a profile, as decision 11 reads. The compiled profile query changes, since it gives `elg:MissingCandidate` wherever a condition has no question and otherwise the reason whose IRI sorts last |
+| (b) no reason unless the Undetermined conditions give the same one | nothing to state, and a profile over several conditions often gives no reason, which a consumer showing the decision then lacks |
+| (c) the compiled query's rule as it stands | no code changes, and the rule rests on the spelling of the reasons' IRIs, so a renamed reason changes an outcome |
+
+Our leaning is (a). ECC-4 took (a) in the reference evaluator's `decide_profile`, and changed no compiled query. Every case from e1 to e10b has at most one Undetermined condition a decision, where the options agree.
+
+**ECC-Q21. Which reason a condition gives that no question of the decision answers.** A decision names at least one question, and a profile's other conditions may have none, as in case e4. The compiled query counts such a condition as Undetermined with `elg:MissingCandidate`.
+
+| Option | Consequences |
+|---|---|
+| (a) `elg:MissingCandidate`, the condition being decided over no candidate as L25 decides a question that offers none | no new term. The reason's definition speaks of a question that offers no candidate, so it is stretched to a condition with no question |
+| (b) a reason of its own | a consumer can tell an unasked condition from an empty answer, at the cost of a ninth reason in Eligibility |
+| (c) no reason | a profile left Undetermined by an unasked condition alone gives none |
+
+Our leaning is (a). ECC-4 took (a), and case e4 states `elg:MissingCandidate` on it, where both readings agree.
+
+**ECC-Q22. Which value's reason a set reading gives when its values give different reasons.** The layer says a set reading gives the reason of an Undetermined value it read.
+
+| Option | Consequences |
+|---|---|
+| (a) the first of the stated order among its values' reasons | one order again. The compiled query takes the reason whose IRI sorts last, which is the same reason for every pair a concept condition's values can give, `elg:OutsideScheme` with `elg:NoHierarchy`, `elg:AboveExclusion` or `elg:NoClosureLicence`, and would differ for an interval's `elg:ValueSpaceMismatch` and `qnt:NoBoundInUnit` |
+| (b) any one of them | no order to keep, and two implementations may differ on a case |
+
+Our leaning is (a). ECC-4 took (a). The reference evaluator decides no interval, so no run shows the difference yet.
+
+**ECC-Q23. Whether a closed reading of no value decides when the scheme did not resolve.** L15 lets a closed reading decide the empty case, and L9 and L12 leave a condition that needs its scheme undetermined for every candidate when no binding applies, as L18 says of every subject of a set comparison.
+
+| Option | Consequences |
+|---|---|
+| (a) Undetermined with `elg:NoApplicableBinding`, whatever the reading and the values | the scheme comes before the candidates in every case, as the compiled query already answers |
+| (b) the empty case decides, Denied under some value and Permitted under every value | L15 read alone. A subject with no value would be admitted or refused under a contract that names no scheme |
+
+Our leaning is (a). ECC-4 took (a) in `decide_condition`, which until then could not be told that a scheme was unresolved.
+
 **ECC-Q15. How far the refusal of a cyclic scheme reaches.** The plan module refuses a cyclic scheme for every condition that needs the scheme, an exact condition with exclusions only included, while L9 and the well-foundedness shape speak of hierarchical match only. The reference evaluator has no cycle check at all, and its walk only stops safely on one. A cycle that passes through a concept outside the scheme is refused by no source, which L9 supports, since the walk restricted to members never closes it.
 
 | Option | Consequences |

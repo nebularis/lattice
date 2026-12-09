@@ -88,7 +88,7 @@ Ignore:
 - [cases/behaviour-bp1-transition.ttl](cases/behaviour-bp1-transition.ttl)
 - [cases/behaviour-bp2-sequential-allowance.ttl](cases/behaviour-bp2-sequential-allowance.ttl)
 
-Eligibility cases are evaluated by compiling each case's admission profiles with `tools/mork_compilers` and running the profile's SPARQL query and SHACL shapes. Both must produce the expected decision for every record.
+Eligibility cases are evaluated by compiling each case's admission profiles with `tools/mork_compilers` and running the profile's SPARQL query and SHACL shapes. Both must produce the expected decision for every record. The reference evaluator reads the same cases for the reason of an Undetermined decision (Format, below).
 
 ## Format
 
@@ -96,7 +96,11 @@ The manifest's terms are declared in [vocabulary.ttl](vocabulary.ttl) under the 
 
 An input holds the declarations, the questions and the decision nodes with their profile and question. It never holds `elg:decisionValue`, which only the expected file states. An Eligibility case that expects decisions names with `ecc:tests` the semantic laws its outcomes rest on, and no static constraint. The runner checks coverage both ways before any case runs. Every semantic law of Eligibility has a case, except those `AWAITING_CASES` in `tools/phase8_conformance.py` names with the planned slice that writes them, and a law listed there fails once it gains a case.
 
-The runner compares at two levels and reports them apart. Level 1 is the decision value per decision node, read through the compiled SPARQL and the compiled SHACL. Level 2 applies where an expected decision states `elg:undeterminedReason`, and compares it with the reason the reading gives. A reading that gives none is reported as not compared, never as a pass.
+The runner compares at two levels and reports them apart. Level 1 is the decision value per decision node, read through the compiled SPARQL and the compiled SHACL. Level 2 applies where an expected decision states `elg:undeterminedReason`, and compares it with the reason each reading gives. Two readings give one, the compiled SPARQL and the reference evaluator (`tools/reference/eligibility`), which the runner reports apart. A reading that gives none is reported as not compared, never as a pass. The compiled SHACL gives none.
+
+The reference evaluator reads a case from its own statements and never from a compiled plan. It reads a profile whose conditions match by `elg:ExactMatch`, `elg:SetMembership` or `elg:HierarchicalMatch` with no wildcard, offered their candidates by questions. It does not read an interval condition, a nested profile, a set comparison, a condition bound to evidence, or a decision with two questions for one condition, and a reason there is not compared by it. Where it reads a decision that states a reason and does not find it Undetermined, or refuses its condition, level 2 fails.
+
+An expected file states a reason only where the two readings agree on it. Every Undetermined decision of cases e1 to e10b states one. An Undetermined decision gives one reason, the first that holds in the order the Eligibility README states beside its decision table. For a profile with several Undetermined conditions the layer states no order yet, and the two readings differ there, so no case states a reason for one.
 
 A case with `ecc:caseFile` and `ecc:usesProfile` has exactly one of `ecc:expectedFile` and `ecc:expectsRefusal`. A refusal case has no expected file, names the law or rule its input breaks, and may name the diagnostic with `ecc:expectsDiagnostic`. It passes when the compiler refuses the input with `IRCompileError`. The law and the diagnostic are not yet compared, since the compiler's refusals do not name them.
 

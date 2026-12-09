@@ -18,13 +18,19 @@ from __future__ import annotations
 import pytest
 
 from reference_eligibility.denotation import (
+    REASON_ORDER,
     Refused,
     Scheme,
     decide_concept_match,
+    decide_concept_match_with_reason,
     decide_condition,
+    decide_condition_with_reason,
     decide_condition_with_reliance,
+    decide_profile,
     decide_set_comparison,
+    decide_set_comparison_with_reason,
     decide_set_comparison_with_reliance,
+    first_reason,
 )
 from reference_eligibility.kernel import DENIED, PERMITTED, UNDETERMINED
 
@@ -487,3 +493,107 @@ class TestL18SetComparison:
         assert decide_set_comparison(
             ["b"], {"c"}, comparison="Subset", hierarchical=True, scheme=linked, tested_closed=True, reference_closed=True
         ) is DENIED
+
+
+class TestReasons:
+    """ECC-4: the one reason an Undetermined decision gives, in the order the layer states beside its
+    decision table (README 5.1, ADR-A158 decision 11). Row IDs are the ECC-4 Validation Pack's."""
+
+    HIER = dict(hierarchical=True, required={CITRUS}, excluded={ORANGE}, scheme=FRUIT_SCHEME)
+
+    def one(self, candidate, **kwargs):
+        return decide_concept_match_with_reason(candidate, **kwargs)
+
+    def read(self, values, reading="SingleValue", negated=False, **kwargs):
+        return decide_condition_with_reason(values, reading=reading, negated=negated, **kwargs)
+
+    def test_ecc4_01_the_order_is_the_layers(self) -> None:
+        assert REASON_ORDER == (
+            "NoApplicableBinding", "MissingCandidate", "SeveralCandidates", "ValueSpaceMismatch", "NoBoundInUnit",
+            "OutsideScheme", "NoHierarchy", "AboveExclusion", "NoClosureLicence",
+        )
+        assert first_reason(["AboveExclusion", None, "OutsideScheme"]) == "OutsideScheme"
+        assert first_reason([None]) is None and first_reason([]) is None
+
+    def test_ecc4_02_each_single_candidate_reason(self) -> None:
+        assert self.one("stranger", **self.HIER) == (UNDETERMINED, "OutsideScheme")
+        assert self.one(CITRUS, **self.HIER) == (UNDETERMINED, "AboveExclusion")
+        assert self.one("b", hierarchical=True, required={"a"}, excluded=set(), scheme=FLAT_SCHEME) == (UNDETERMINED, "NoHierarchy")
+        assert self.one(LEMON, **self.HIER) == (PERMITTED, None)
+        assert self.one(ORANGE, **self.HIER) == (DENIED, None)
+        # a hierarchical condition bound to no contract has no reason the layer names
+        assert self.one(LEMON, hierarchical=True, required={CITRUS}, excluded=set()) == (UNDETERMINED, None)
+
+    def test_ecc4_03_an_unresolved_scheme_comes_first_and_only_where_the_decision_needs_it(self) -> None:
+        unresolved = (UNDETERMINED, "NoApplicableBinding")
+        assert self.one(LEMON, hierarchical=True, required={CITRUS}, excluded=set(), unresolved=True) == unresolved
+        assert self.one("y", hierarchical=False, required=set(), excluded={"y"}, unresolved=True) == unresolved
+        assert self.one("z", hierarchical=False, required={"z"}, excluded=set(), unresolved=True) == (PERMITTED, None)
+        # before the candidates the question offers, none, one or several (case e8)
+        for values in ([], [LEMON], [LEMON, ORANGE]):
+            assert self.read(values, hierarchical=True, required={CITRUS}, excluded=set(), unresolved=True) == unresolved
+
+    def test_ecc4_04_exclusions_only_over_an_unresolved_scheme_is_undetermined_from_decide_condition(self) -> None:
+        """ECC-1e's row 3b. ``decide_condition`` could not say the scheme was unresolved, and answered Permitted."""
+        kwargs = dict(reading="SingleValue", negated=False, hierarchical=False, required=set(), excluded={"y"}, unresolved=True)
+        assert decide_condition(["z"], **kwargs) is UNDETERMINED
+        assert decide_condition_with_reliance(["z"], **kwargs) == (UNDETERMINED, False)
+        assert decide_condition_with_reason(["z"], **kwargs) == (UNDETERMINED, "NoApplicableBinding")
+
+    def test_ecc4_05_the_candidates_come_before_the_scheme_membership(self) -> None:
+        assert self.read([], **self.HIER) == (UNDETERMINED, "MissingCandidate")
+        assert self.read(["stranger", "other"], **self.HIER) == (UNDETERMINED, "SeveralCandidates")
+        assert self.read(["stranger"], **self.HIER) == (UNDETERMINED, "OutsideScheme")
+        # outside the scheme before the scheme's lack of a hierarchy (case e8)
+        assert self.read(["stranger"], hierarchical=True, required={"a"}, excluded=set(), scheme=FLAT_SCHEME) == (UNDETERMINED, "OutsideScheme")
+
+    def test_ecc4_06_a_set_reading_gives_a_values_reason_then_no_value_then_no_closure(self) -> None:
+        some = dict(reading="SomeValue", **self.HIER)
+        assert self.read([ORANGE, CITRUS], **some) == (UNDETERMINED, "AboveExclusion")
+        assert self.read([CITRUS, "stranger"], **some) == (UNDETERMINED, "OutsideScheme")  # the first in the order
+        assert self.read([CITRUS, "stranger"], closed=True, **some) == (UNDETERMINED, "OutsideScheme")
+        assert self.read([], **some) == (UNDETERMINED, "MissingCandidate")
+        assert self.read([ORANGE], **some) == (UNDETERMINED, "NoClosureLicence")
+        assert self.read([LEMON], reading="EveryValue", **self.HIER) == (UNDETERMINED, "NoClosureLicence")
+        assert self.read([], closed=True, **some) == (DENIED, None)
+        assert self.read([LEMON, CITRUS], **some) == (PERMITTED, None)
+
+    def test_ecc4_07_no_reading_decides_over_an_unresolved_scheme(self) -> None:
+        kwargs = dict(hierarchical=True, required={CITRUS}, excluded=set(), unresolved=True, closed=True)
+        for reading in ("SomeValue", "EveryValue"):
+            assert self.read([], reading=reading, **kwargs) == (UNDETERMINED, "NoApplicableBinding")
+
+    def test_ecc4_08_negation_keeps_the_reason(self) -> None:
+        assert self.read([CITRUS], negated=True, **self.HIER) == (UNDETERMINED, "AboveExclusion")
+        assert self.read([LEMON], negated=True, **self.HIER) == (DENIED, None)
+
+    def test_ecc4_09_a_set_comparison_gives_its_reason(self) -> None:
+        def compare(tested, reference, **kwargs):
+            return decide_set_comparison_with_reason(tested, set(reference), comparison="Subset", **kwargs)
+
+        flat = Scheme.over({"b", "c"}, [])
+        linked = Scheme.over({"b", "c"}, [("c", "b")])
+        assert compare(["a"], ["b"], hierarchical=False, tested_closed=True) == (UNDETERMINED, "NoClosureLicence")
+        assert compare(["a"], ["a"], hierarchical=False) == (UNDETERMINED, "NoClosureLicence")
+        assert compare([], ["a"], hierarchical=False) == (UNDETERMINED, "MissingCandidate")
+        assert compare(["a"], ["b"], hierarchical=False, reference_closed=True) == (DENIED, None)
+        assert compare(["x", "b"], ["c"], hierarchical=True, scheme=linked) == (UNDETERMINED, "OutsideScheme")
+        assert compare(["c"], ["b"], hierarchical=True, scheme=flat, tested_closed=True, reference_closed=True) == (UNDETERMINED, "NoHierarchy")
+        assert compare(["c"], ["b"], hierarchical=True, scheme=linked, unresolved=True) == (UNDETERMINED, "NoApplicableBinding")
+        assert compare(["c"], ["b"], hierarchical=True) == (UNDETERMINED, None)
+        assert decide_set_comparison_with_reason(
+            ["a"], {"b"}, comparison="Disjoint", hierarchical=False, tested_closed=True
+        ) == (UNDETERMINED, "NoClosureLicence")
+
+    def test_ecc4_10_a_profile_composes_decisions_and_gives_the_first_reason(self) -> None:
+        above, missing, unresolved = (UNDETERMINED, "AboveExclusion"), (UNDETERMINED, "MissingCandidate"), (UNDETERMINED, "NoApplicableBinding")
+        yes, no = (PERMITTED, None), (DENIED, None)
+        assert decide_profile([yes, above], operation="AllRequired") == above
+        assert decide_profile([no, above], operation="AllRequired") == no
+        assert decide_profile([no, missing], operation="AnySufficient") == missing
+        assert decide_profile([yes, missing], operation="AnySufficient") == yes
+        assert decide_profile([above, missing, unresolved], operation="AllRequired") == unresolved
+        assert decide_profile([above, missing], operation="AnySufficient") == missing
+        assert decide_profile([], operation="AllRequired") == yes and decide_profile([], operation="AnySufficient") == no
+        with pytest.raises(ValueError):
+            decide_profile([yes], operation="Most")
