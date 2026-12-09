@@ -85,6 +85,10 @@ Ignore:
 - [cases/eligibility-e9c-membership-removed.ttl](cases/eligibility-e9c-membership-removed.ttl)
 - [cases/eligibility-e10a-link-kept.ttl](cases/eligibility-e10a-link-kept.ttl)
 - [cases/eligibility-e10b-link-removed.ttl](cases/eligibility-e10b-link-removed.ttl)
+- [cases/eligibility-profile-all-required-table.ttl](cases/eligibility-profile-all-required-table.ttl)
+- [cases/eligibility-profile-any-sufficient-table.ttl](cases/eligibility-profile-any-sufficient-table.ttl)
+- [cases/eligibility-profile-unresolved-condition.ttl](cases/eligibility-profile-unresolved-condition.ttl)
+- [cases/eligibility-profile-interval-and-concept.ttl](cases/eligibility-profile-interval-and-concept.ttl)
 - [cases/behaviour-bp1-transition.ttl](cases/behaviour-bp1-transition.ttl)
 - [cases/behaviour-bp2-sequential-allowance.ttl](cases/behaviour-bp2-sequential-allowance.ttl)
 
@@ -116,6 +120,10 @@ Surface cases are declared in [manifest.ttl](manifest.ttl) with `ecc:surfaceCont
 - [expected/eligibility-e9c-membership-removed.ttl](expected/eligibility-e9c-membership-removed.ttl)
 - [expected/eligibility-e10a-link-kept.ttl](expected/eligibility-e10a-link-kept.ttl)
 - [expected/eligibility-e10b-link-removed.ttl](expected/eligibility-e10b-link-removed.ttl)
+- [expected/eligibility-profile-all-required-table.ttl](expected/eligibility-profile-all-required-table.ttl)
+- [expected/eligibility-profile-any-sufficient-table.ttl](expected/eligibility-profile-any-sufficient-table.ttl)
+- [expected/eligibility-profile-unresolved-condition.ttl](expected/eligibility-profile-unresolved-condition.ttl)
+- [expected/eligibility-profile-interval-and-concept.ttl](expected/eligibility-profile-interval-and-concept.ttl)
 - [expected/behaviour-bp1-transition.ttl](expected/behaviour-bp1-transition.ttl)
 - [expected/behaviour-bp2-sequential-allowance.ttl](expected/behaviour-bp2-sequential-allowance.ttl)
 

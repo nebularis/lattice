@@ -32,7 +32,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1k | ECC-Q17 and ECC-Q18 put again around a graph of the links among a scheme's members, read by a path, with its measurement on three engines and the interval form's kept as a spike | built 2026-12-07, building 2026-12-07 |  |
 | ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size of the reference | built 2026-12-08, building 2026-12-08 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
-| ECC-3a | hand cases for admission profiles | building 2026-12-09 | ECC-1b |
+| ECC-3a | hand cases for admission profiles | built 2026-12-09, building 2026-12-09 | ECC-1b |
 | ECC-3b | hand cases for evidence bindings and their steps | building 2026-12-09 | ECC-1b |
 | ECC-3c | hand cases for readings, negation and closures | building 2026-12-09 | ECC-1b |
 | ECC-3d | hand cases for intervals and set comparison | building 2026-12-09 | ECC-1b |
@@ -41,6 +41,26 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | planned | ECC-1a |
 | ECC-5 | the corpus run through the compiled SPARQL by the .NET kit, with the Python runner's totals | planned | ECC-1b |
 | ECC-6 | the index's records for the corpus and the laws it covers | planned | ECC-3a |
+
+## Questions raised by ECC-3a to ECC-3f
+
+**ECC-Q23. What a record that answers no condition is in the corpus.** The inline table of `test_profiles.py` holds a record with no question at all, Undetermined under both operations. L7 gives every decision at least one question, and ADR-A158 decision 5 has an input hold each decision node with its question.
+
+| Option | Consequences |
+|---|---|
+| (a) no such case. A record answers at least one condition, and the unanswered one counts as Undetermined | every input satisfies the static constraints, as ECC-Q11 assumes. The record with no question is left to L7's shape |
+| (b) a decision node with no question | an input that breaks L7 would expect a decision, against ECC-Q11 |
+
+Taken 2026-12-09, (a), as ECC-Q11 implies. For the maintainer to confirm.
+
+**ECC-Q24. How a case asks one condition at two resolution times.** The runner resolves a profile once, at the time and scopes the first of its questions states, and compiles the profile's conditions at that context.
+
+| Option | Consequences |
+|---|---|
+| (a) a case declares the condition once for each time, each in its own profile, over the same contract | no change to the runner. A case is a little longer, and an implementation that resolves each question apart reads it the same way |
+| (b) the runner resolves each question at its own context | one condition serves both times, and the runner, the plan and both readings change |
+
+Taken 2026-12-09, (a), as case e8 already does. For the maintainer to confirm.
 
 ## History
 
@@ -83,3 +103,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-08: ECC-1l built. The generated `members` read grows with the whole history, 6.8 s at 3,199 versions on Oxigraph, and rdflib cannot evaluate it past about 990 (TSD-149), where a read over a nearest checkpoint and a position on each version stays at 2 ms with no fork. `mork_rdf`'s text lookups grow with the square of N, 11 to 16 s at 8,000 on Oxigraph, where a join on a derived key gave the same rows in 2.5 s. TD-277 and TD-278 hold them for their units. rdflib does not give a filter inside a `GRAPH` block inside `NOT EXISTS` its outer variables (TSD-150).
 - 2026-12-09: the two reads ECC-1l measured were briefed on branches cut from this one and merged back, at the maintainer's word, since this branch reaches `main` first. TD-277 is FMH-2.13 of `formal-methods-track-h`, briefed in the [members read sketch](../sketches/persistence-members-read.md) with FMH-Q1 to FMH-Q8 open, and it raised TD-280. TD-278 has no home unit, so it is the sketch [mork-lookup-keys](../sketches/mork-lookup-keys.md) with MLK-Q1 to MLK-Q6 open, a placeholder prefix until MLK-Q1 names the unit. Neither changed a tool.
 - 2026-12-09: ECC-3a to ECC-3f marked building, the hand cases picked up together on a branch cut from this one, one slice a family.
+- 2026-12-09: ECC-3a built. Four cases and 29 decisions state L24 as data, the table of two conditions under all required and under any sufficient, a profile over a condition whose scheme does not resolve, and a profile over an interval and a concept condition. Both readings hold every decision. Probe: `decision-pa-r4` changed from Denied to Undetermined failed level 1 on both readings, restored. The runner cannot read a decision for a subject bound by an evidence binding, which stops ECC-3b and the set readings, closures and set comparisons, and ECC-Q23 and ECC-Q24 record two choices taken.

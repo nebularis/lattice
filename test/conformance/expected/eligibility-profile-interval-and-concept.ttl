@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-pi-light-standard elg:forProfile ex:profile-pi ; elg:hasQuestion ex:q-pi-light-standard-weight , ex:q-pi-light-standard-handling ; elg:decisionValue elg:Permitted .
+ex:decision-pi-heavy-standard elg:forProfile ex:profile-pi ; elg:hasQuestion ex:q-pi-heavy-standard-weight , ex:q-pi-heavy-standard-handling ; elg:decisionValue elg:Denied .
+ex:decision-pi-light-fragile elg:forProfile ex:profile-pi ; elg:hasQuestion ex:q-pi-light-fragile-weight , ex:q-pi-light-fragile-handling ; elg:decisionValue elg:Denied .
+ex:decision-pi-light-only elg:forProfile ex:profile-pi ; elg:hasQuestion ex:q-pi-light-only-weight ; elg:decisionValue elg:Undetermined .
+ex:decision-pi-heavy-only elg:forProfile ex:profile-pi ; elg:hasQuestion ex:q-pi-heavy-only-weight ; elg:decisionValue elg:Denied .

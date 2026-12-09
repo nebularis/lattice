@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A profile over a condition whose scheme does not resolve. The grade contract's one binding ended before the
+# resolution time and the contract states no bound scheme, so the grade condition is Undetermined for every
+# candidate (L9). The profile then combines that Undetermined with its other condition (L24): under all
+# required a Denied condition still denies, and under any sufficient a Permitted condition still permits.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:grades-pu a voc:ConceptScheme .
+ex:senior-pu a skos:Concept ; skos:inScheme ex:grades-pu .
+ex:principal-pu a skos:Concept ; skos:inScheme ex:grades-pu ; skos:broader ex:senior-pu .
+ex:grade-contract-pu a voc:SchemeContract .
+ex:grade-binding-pu a voc:SchemeBinding ; voc:forContract ex:grade-contract-pu ; voc:bindsScheme ex:grades-pu ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ;
+        fnd:validFrom "2020-01-01T00:00:00Z"^^xsd:dateTime ; fnd:validTo "2021-01-01T00:00:00Z"^^xsd:dateTime ] .
+
+ex:badge-held-pu a skos:Concept .
+ex:badge-lapsed-pu a skos:Concept .
+
+# The same two conditions are declared once for each profile, since a profile is resolved at the time its
+# questions state.
+ex:grade-condition-pu-all a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:grade-contract-pu ;
+    elg:requiredConcept ex:senior-pu .
+ex:badge-condition-pu-all a elg:SetMembershipCondition ;
+    elg:matchStrategy elg:SetMembership ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredConcept ex:badge-held-pu .
+ex:profile-pu-all a elg:AdmissionProfile ;
+    elg:hasCondition ex:grade-condition-pu-all , ex:badge-condition-pu-all ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:grade-condition-pu-any a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:grade-contract-pu ;
+    elg:requiredConcept ex:senior-pu .
+ex:badge-condition-pu-any a elg:SetMembershipCondition ;
+    elg:matchStrategy elg:SetMembership ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredConcept ex:badge-held-pu .
+ex:profile-pu-any a elg:AdmissionProfile ;
+    elg:hasCondition ex:grade-condition-pu-any , ex:badge-condition-pu-any ;
+    elg:compositionOperation elg:AnySufficient .
+
+# All required. The grade is Undetermined in both records, though ex:principal-pu is below the required concept
+# in the scheme that did not resolve.
+ex:q-pu-all-held-grade a elg:Question ; elg:forCondition ex:grade-condition-pu-all ; elg:candidateConcept ex:principal-pu ;
+    voc:resolutionTime "2026-06-01T00:00:00Z"^^xsd:dateTime .
+ex:q-pu-all-held-badge a elg:Question ; elg:forCondition ex:badge-condition-pu-all ; elg:candidateConcept ex:badge-held-pu .
+ex:decision-pu-all-held a elg:EligibilityDecision ; elg:forProfile ex:profile-pu-all ;
+    elg:hasQuestion ex:q-pu-all-held-grade , ex:q-pu-all-held-badge ; elg:usesOperationalProfile elg:E5 .
+
+ex:q-pu-all-lapsed-grade a elg:Question ; elg:forCondition ex:grade-condition-pu-all ; elg:candidateConcept ex:principal-pu ;
+    voc:resolutionTime "2026-06-01T00:00:00Z"^^xsd:dateTime .
+ex:q-pu-all-lapsed-badge a elg:Question ; elg:forCondition ex:badge-condition-pu-all ; elg:candidateConcept ex:badge-lapsed-pu .
+ex:decision-pu-all-lapsed a elg:EligibilityDecision ; elg:forProfile ex:profile-pu-all ;
+    elg:hasQuestion ex:q-pu-all-lapsed-grade , ex:q-pu-all-lapsed-badge ; elg:usesOperationalProfile elg:E5 .
+
+# Any sufficient, with the same answers.
+ex:q-pu-any-held-grade a elg:Question ; elg:forCondition ex:grade-condition-pu-any ; elg:candidateConcept ex:principal-pu ;
+    voc:resolutionTime "2026-06-01T00:00:00Z"^^xsd:dateTime .
+ex:q-pu-any-held-badge a elg:Question ; elg:forCondition ex:badge-condition-pu-any ; elg:candidateConcept ex:badge-held-pu .
+ex:decision-pu-any-held a elg:EligibilityDecision ; elg:forProfile ex:profile-pu-any ;
+    elg:hasQuestion ex:q-pu-any-held-grade , ex:q-pu-any-held-badge ; elg:usesOperationalProfile elg:E4 .
+
+ex:q-pu-any-lapsed-grade a elg:Question ; elg:forCondition ex:grade-condition-pu-any ; elg:candidateConcept ex:principal-pu ;
+    voc:resolutionTime "2026-06-01T00:00:00Z"^^xsd:dateTime .
+ex:q-pu-any-lapsed-badge a elg:Question ; elg:forCondition ex:badge-condition-pu-any ; elg:candidateConcept ex:badge-lapsed-pu .
+ex:decision-pu-any-lapsed a elg:EligibilityDecision ; elg:forProfile ex:profile-pu-any ;
+    elg:hasQuestion ex:q-pu-any-lapsed-grade , ex:q-pu-any-lapsed-badge ; elg:usesOperationalProfile elg:E4 .

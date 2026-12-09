@@ -50,7 +50,7 @@ A first count by test name, to be verified case by case in ECC-3a to ECC-3f. "Co
 | L18, set comparison | tested values against reference values | | set comparison | 10 |
 | IntervalContainment | a value within the required ranges | e2 | | 9 |
 | evidence bindings, forward and inverse steps | the value reached from the subject | | | 5 |
-| AllRequired, AnySufficient | profiles over several conditions | e4, e3 | | 16 by "profile" |
+| AllRequired, AnySufficient | profiles over several conditions | e4, e3, and four profile cases of ECC-3a | | 16 by "profile", verified in ECC-3a. Two are asked by questions (an interval example, and a condition that does not resolve, where only the plan is tested), seven decide a profile whose conditions are bound by evidence bindings, two are refusals and five test an artefact and no decision. The table of all required and any sufficient is in three tests of `test_profiles.py` the name does not match |
 | ADR-A85, binding by scope and period | the most specific binding in force | | | 7 in the resolver's tests, none in Eligibility's |
 | refusals: binding conflict, cyclic scheme, no contract | compile time | | | 2, 3, and some |
 

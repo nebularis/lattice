@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# An admission profile under any sufficient combines its two conditions by strong Kleene disjunction (L24).
+# One Permitted condition permits whatever the other gives, and a condition the record does not answer
+# counts as Undetermined.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:member-kinds-pb a voc:ConceptScheme .
+ex:member-pb a skos:Concept ; skos:inScheme ex:member-kinds-pb .
+ex:adult-member-pb a skos:Concept ; skos:inScheme ex:member-kinds-pb ; skos:broader ex:member-pb .
+ex:suspended-member-pb a skos:Concept ; skos:inScheme ex:member-kinds-pb ; skos:broader ex:member-pb .
+ex:visitor-pb a skos:Concept .
+ex:member-kind-contract-pb a voc:SchemeContract ; voc:boundScheme ex:member-kinds-pb .
+
+ex:card-valid-pb a skos:Concept .
+ex:card-expired-pb a skos:Concept .
+
+# Any member except a suspended one. ex:member-pb stands above the exclusion (L11), and ex:visitor-pb is
+# outside the scheme (L9).
+ex:membership-condition-pb a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:member-kind-contract-pb ;
+    elg:requiredConcept ex:member-pb ;
+    elg:excludedConcept ex:suspended-member-pb .
+
+ex:card-condition-pb a elg:SetMembershipCondition ;
+    elg:matchStrategy elg:SetMembership ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredConcept ex:card-valid-pb .
+
+ex:profile-pb a elg:AdmissionProfile ;
+    elg:hasCondition ex:membership-condition-pb , ex:card-condition-pb ;
+    elg:compositionOperation elg:AnySufficient .
+
+# Each record answers the membership condition, the card condition, or both. The comment before a record
+# gives each condition's outcome.
+
+# r1: membership Permitted, card Permitted
+ex:q-pb-r1-membership a elg:Question ; elg:forCondition ex:membership-condition-pb ; elg:candidateConcept ex:adult-member-pb .
+ex:q-pb-r1-card a elg:Question ; elg:forCondition ex:card-condition-pb ; elg:candidateConcept ex:card-valid-pb .
+ex:decision-pb-r1 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r1-membership , ex:q-pb-r1-card ; elg:usesOperationalProfile elg:E4 .
+
+# r2: membership Denied, card Permitted
+ex:q-pb-r2-membership a elg:Question ; elg:forCondition ex:membership-condition-pb ; elg:candidateConcept ex:suspended-member-pb .
+ex:q-pb-r2-card a elg:Question ; elg:forCondition ex:card-condition-pb ; elg:candidateConcept ex:card-valid-pb .
+ex:decision-pb-r2 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r2-membership , ex:q-pb-r2-card ; elg:usesOperationalProfile elg:E4 .
+
+# r3: membership Undetermined, card Permitted
+ex:q-pb-r3-membership a elg:Question ; elg:forCondition ex:membership-condition-pb ; elg:candidateConcept ex:member-pb .
+ex:q-pb-r3-card a elg:Question ; elg:forCondition ex:card-condition-pb ; elg:candidateConcept ex:card-valid-pb .
+ex:decision-pb-r3 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r3-membership , ex:q-pb-r3-card ; elg:usesOperationalProfile elg:E4 .
+
+# r4: membership Undetermined, card Denied
+ex:q-pb-r4-membership a elg:Question ; elg:forCondition ex:membership-condition-pb ; elg:candidateConcept ex:member-pb .
+ex:q-pb-r4-card a elg:Question ; elg:forCondition ex:card-condition-pb ; elg:candidateConcept ex:card-expired-pb .
+ex:decision-pb-r4 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r4-membership , ex:q-pb-r4-card ; elg:usesOperationalProfile elg:E4 .
+
+# r5: membership Denied, card Denied
+ex:q-pb-r5-membership a elg:Question ; elg:forCondition ex:membership-condition-pb ; elg:candidateConcept ex:suspended-member-pb .
+ex:q-pb-r5-card a elg:Question ; elg:forCondition ex:card-condition-pb ; elg:candidateConcept ex:card-expired-pb .
+ex:decision-pb-r5 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r5-membership , ex:q-pb-r5-card ; elg:usesOperationalProfile elg:E4 .
+
+# r6: membership Permitted, card unanswered
+ex:q-pb-r6-membership a elg:Question ; elg:forCondition ex:membership-condition-pb ; elg:candidateConcept ex:adult-member-pb .
+ex:decision-pb-r6 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r6-membership ; elg:usesOperationalProfile elg:E4 .
+
+# r7: membership Undetermined, card unanswered
+ex:q-pb-r7-membership a elg:Question ; elg:forCondition ex:membership-condition-pb ; elg:candidateConcept ex:visitor-pb .
+ex:decision-pb-r7 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r7-membership ; elg:usesOperationalProfile elg:E4 .
+
+# r8: membership Denied, card unanswered
+ex:q-pb-r8-membership a elg:Question ; elg:forCondition ex:membership-condition-pb ; elg:candidateConcept ex:suspended-member-pb .
+ex:decision-pb-r8 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r8-membership ; elg:usesOperationalProfile elg:E4 .
+
+# r9: membership unanswered, card Permitted
+ex:q-pb-r9-card a elg:Question ; elg:forCondition ex:card-condition-pb ; elg:candidateConcept ex:card-valid-pb .
+ex:decision-pb-r9 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r9-card ; elg:usesOperationalProfile elg:E4 .
+
+# r10: membership unanswered, card Denied
+ex:q-pb-r10-card a elg:Question ; elg:forCondition ex:card-condition-pb ; elg:candidateConcept ex:card-expired-pb .
+ex:decision-pb-r10 a elg:EligibilityDecision ; elg:forProfile ex:profile-pb ;
+    elg:hasQuestion ex:q-pb-r10-card ; elg:usesOperationalProfile elg:E4 .

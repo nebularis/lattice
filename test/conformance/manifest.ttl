@@ -130,3 +130,33 @@ ex:eligibility-e10b-link-removed a ecc:ConformanceCase ;
     ecc:tests elg:L21, elg:L9, elg:L11 ;
     ecc:caseFile "cases/eligibility-e10b-link-removed.ttl" ;
     ecc:expectedFile "expected/eligibility-e10b-link-removed.ttl" .
+
+# ECC-3a, admission profiles.
+
+ex:eligibility-profile-all-required-table a ecc:ConformanceCase ;
+    rdfs:label "Eligibility all-required profile over two conditions, every combination" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L24, elg:L9, elg:L10, elg:L11, elg:L22 ;
+    ecc:caseFile "cases/eligibility-profile-all-required-table.ttl" ;
+    ecc:expectedFile "expected/eligibility-profile-all-required-table.ttl" .
+
+ex:eligibility-profile-any-sufficient-table a ecc:ConformanceCase ;
+    rdfs:label "Eligibility any-sufficient profile over two conditions, every combination" ;
+    ecc:usesProfile elg:E4 ;
+    ecc:tests elg:L24, elg:L9, elg:L10, elg:L11, elg:L22 ;
+    ecc:caseFile "cases/eligibility-profile-any-sufficient-table.ttl" ;
+    ecc:expectedFile "expected/eligibility-profile-any-sufficient-table.ttl" .
+
+ex:eligibility-profile-unresolved-condition a ecc:ConformanceCase ;
+    rdfs:label "Eligibility profile over a condition whose scheme does not resolve" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L24, elg:L9, elg:L22 ;
+    ecc:caseFile "cases/eligibility-profile-unresolved-condition.ttl" ;
+    ecc:expectedFile "expected/eligibility-profile-unresolved-condition.ttl" .
+
+ex:eligibility-profile-interval-and-concept a ecc:ConformanceCase ;
+    rdfs:label "Eligibility all-required profile over an interval condition and a concept condition" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L24, elg:L23, elg:L22 ;
+    ecc:caseFile "cases/eligibility-profile-interval-and-concept.ttl" ;
+    ecc:expectedFile "expected/eligibility-profile-interval-and-concept.ttl" .
