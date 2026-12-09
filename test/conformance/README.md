@@ -98,6 +98,8 @@ An input holds the declarations, the questions and the decision nodes with their
 
 The runner compares at two levels and reports them apart. Level 1 is the decision value per decision node, read through the compiled SPARQL and the compiled SHACL. Level 2 applies where an expected decision states `elg:undeterminedReason`, and compares it with the reason the reading gives. A reading that gives none is reported as not compared, never as a pass.
 
+A case carries its schemes and no graph derived from them. A reading that decides a hierarchical condition from the member links graph of a scheme version, as the compiled SPARQL does, derives that graph from the case's statements before it decides, which the runner does by running Vocabulary's publication update for each scheme version a query reads.
+
 A case with `ecc:caseFile` and `ecc:usesProfile` has exactly one of `ecc:expectedFile` and `ecc:expectsRefusal`. A refusal case has no expected file, names the law or rule its input breaks, and may name the diagnostic with `ecc:expectsDiagnostic`. It passes when the compiler refuses the input with `IRCompileError`. The law and the diagnostic are not yet compared, since the compiler's refusals do not name them.
 
 Surface cases are declared in [manifest.ttl](manifest.ttl) with `ecc:surfaceContractFile` and `ecc:surfaceContractKey`. They use the Surface source graph as the oracle and compare generated assertions through the R2 parity harness.

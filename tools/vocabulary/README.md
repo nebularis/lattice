@@ -38,6 +38,12 @@ No step here selects silently. A conflict is always reported as a conflict,
 never resolved by iteration order, insertion order, or any other incidental
 property of the input graph — see `tests/test_determinism.py`.
 
+## The member links graph
+
+`vocabulary.member_links` generates the text that realises law V7 of `ontology/vocabulary/README.md`, and runs nothing. `publication_update(scheme, relations)` is the one SPARQL 1.1 Update request that writes the member links graph of a scheme version, each link of `skos:broader` or of a declared sub-property of it whose two ends are members. `law_checks(scheme, relations)` gives two `ASK` queries, each true when the graph breaks the law, `too-many` for a triple that is no link among members and `too-few` for a link the graph lacks. `links_graph(scheme)` names the graph, `urn:lattice:vocabulary:member-links:` followed by the scheme's IRI percent-encoded, which is injective in the scheme. `relations(graph)` reads `skos:broader` and its declared sub-properties from a graph. All of them read the version's statements from the default graph.
+
+The update tests each end's membership in an `EXISTS` filter. Written as three triple patterns it gives the same graph and takes minutes on rdflib for a scheme of 9,000 members, since rdflib evaluates the patterns as a cross product. `tests/test_member_links.py` runs the update and the checks on rdflib, and `tools/mork_compilers` runs them on Oxigraph.
+
 ## What this package deliberately does not check
 
 Structural completeness (a binding missing `forContract` or `bindsScheme`),

@@ -134,3 +134,7 @@ voc:V5 a fnd:Law ;
 voc:V6 a fnd:Law ;
 	fnd:lawRegister fnd:SemanticLaw ;
 	rdfs:comment "No re-resolution. A record resolved under a binding, which it states with voc:resolvedUnder, keeps that binding and is not resolved again." .
+
+voc:V7 a fnd:Law ;
+	fnd:lawRegister fnd:StaticConstraint ;
+	rdfs:comment "Member links. The member links graph of a scheme version holds a triple exactly when the version's statements hold it, its predicate is skos:broader or a property declared a sub-property of skos:broader, and both its ends are members of the version." .

@@ -38,9 +38,10 @@ Where the plan resolved a scheme, a candidate outside it is Undetermined, and
 hierarchical match walks the plan's hierarchy relation at query time (the
 "QueryTime" form of ADR-A89 item 3), ``elg:hierarchyRelation`` or ``skos:broader``
 when the condition names none (L9). A property path cannot check that the concepts it
-passes belong to the scheme, so the plan lists the members it reaches only through a
-non-member, and the walk excludes them per concept (``below_exceptions``,
-``above_exceptions``). Over a
+passes belong to the scheme, so the walk runs inside the member links graph of the scheme
+version (Vocabulary's law V7, ``vocabulary.member_links``), which holds only the links whose
+two ends are members and is written when the version is published. :func:`_walk` is the one
+place the path is spelled. Over a
 scheme in which no member has a link of the relation to another member (L14,
 ADR-A100), no walk happens: the named concepts decide by equality and every other
 member is Undetermined with ``elg:NoHierarchy``. A plan whose contract's bindings
@@ -70,17 +71,17 @@ tested values times one lookup. Hierarchical match adds a constant-property-path
 inside that lookup. The two closures and the strong Kleene read add no join. Measured on no engine yet.
 
 **Cost (STD-020).** The relation is a constant IRI of the plan, so each walk is a
-property path over one predicate, never a variable predicate, and a scheme that
-carries other relations costs nothing extra. Per decided candidate (one question,
+property path over one predicate, never a variable predicate, inside one named graph
+that holds one triple for each link among members. Per decided candidate (one question,
 one bound subject, or one value under a set reading) the query runs at most three
-path tests: ``<r>*`` upwards from the candidate to a required concept, the same to
+path tests: ``<r>+`` upwards from the candidate to a required concept, the same to
 an excluded concept, and ``<r>+`` from an excluded concept down to the candidate,
-each bounded by the candidate's ancestors or descendants by ``<r>``. Naming the
-relation never costs more than the ``skos:broader`` walk it replaces and costs less
-where a scheme states other links as ``skos:broader`` too. The shape is the one
+each bounded by the candidate's ancestors or descendants among members. The text holds
+each condition concept and no list that grows with the data. The shape is the one
 the module's other concept queries have, one grouped sub-select per condition and
-no join between conditions. Measured on neither engine yet: the first measurement
-should use the largest scheme an applied module carries.
+no join between conditions. Measured for a decision over every member of a scheme of
+9,000 on rdflib 7.6.0 and pyoxigraph 0.5.13 by ``spikes/eligibility-walk-forms/links_beside_walk.py``,
+and on Jena ARQ 5.1.0 and dotNetRDF 3.5.2 by ``member_links.py`` beside it (TSD-148).
 """
 
 from __future__ import annotations
@@ -92,6 +93,8 @@ from rdflib.namespace import RDF
 
 from .common import mint
 from .eligibility_ir import (
+    PERMITTED,
+    UNDETERMINED,
     ConceptPlan,
     EvidencePath,
     IntervalPlan,
@@ -101,6 +104,8 @@ from .eligibility_ir import (
     SetComparisonPlan,
     closures_of,
 )
+from vocabulary.member_links import links_graph
+
 from .namespaces import ELG, EXE, MORK, QNT
 
 PREFIXES = (
@@ -231,33 +236,45 @@ def _flat_decision(plan: ConceptPlan) -> str:
     return decision
 
 
+def _walk(plan: ConceptPlan, start: str, end: str, tested: str, concepts: Sequence[URIRef], also: str = "") -> str:
+    """The one spelling of a walk among the scheme's members, and no other is written (TSD-148). The
+    path runs inside the member links graph, takes one step or more, and ends at a variable tested
+    by ``IN``. ``<r>*`` to a constant is wrong on Oxigraph for a concept with no link among members,
+    which is in no triple of the graph (TSD-08), and ``<r>/<r>*`` takes 13 times as long on Jena.
+    Each pattern inside the ``EXISTS`` is written in full, with no ``;`` (TSD-147), and the filter
+    stands outside the ``GRAPH`` block (TSD-150)."""
+    links = links_graph(plan.scheme.scheme)
+    return (
+        f"EXISTS {{ GRAPH <{links}> {{ {start} <{plan.relation}>+ {end} }} "
+        f"FILTER ({tested} IN ({_in_list(concepts)}){also}) }}"
+    )
+
+
 def _hierarchical_decision(plan: ConceptPlan) -> str:
-    relation = f"<{plan.relation}>"
-
-    below_exceptions, above_exceptions = dict(plan.below_exceptions), dict(plan.above_exceptions)
-
-    def walk(concepts: Sequence[URIRef], path, exceptions: dict) -> str:
-        """The walk to any of ``concepts``. A concept that some member reaches only through a
-        non-member is walked on its own, its IRI in the path, with those members excluded (L9)."""
-        if not any(c in exceptions for c in concepts):
-            return f"EXISTS {{ {path('?target')} . FILTER (?target IN ({_in_list(concepts)})) }}"
-        return "(" + " || ".join(
-            f"(EXISTS {{ {path(f'<{c}>')} }} && ?candidate NOT IN ({_in_list(exceptions[c])}))"
-            if c in exceptions else f"EXISTS {{ {path(f'<{c}>')} }}"
-            for c in concepts
-        ) + ")"
-
     def below(concepts: Sequence[URIRef]) -> str:
-        return walk(concepts, lambda target: f"?candidate {relation}* {target}", below_exceptions)
+        """At or below one of ``concepts``. The concept itself is an equality, since the path takes a step."""
+        return f"(?candidate IN ({_in_list(concepts)}) || {_walk(plan, '?candidate', '?target', '?target', concepts)})"
 
     admitted = below(plan.required) if plan.required else "true"
     if not plan.excluded:
         return f'IF({admitted}, "Permitted", "Denied")'
-    above = walk(plan.excluded, lambda target: f"{target} {relation}+ ?candidate", above_exceptions)
+    above = _walk(plan, "?target", "?candidate", "?target", plan.excluded, " && ?target != ?candidate")
     return (
         f'IF({below(plan.excluded)}, "Denied", '
         f'IF({admitted}, IF({above}, "Undetermined", "Permitted"), "Denied"))'
     )
+
+
+def _expanded_decision(plan: ConceptPlan) -> str:
+    """The hierarchical decision with no walk, from the plan's expansion, which the IR computed among the
+    scheme's members. It is for a reading that cannot name a graph, a SHACL-SPARQL constraint, which
+    reads one data graph, and its text grows with the scheme's members."""
+    decision = '"Denied"'
+    for outcome in (UNDETERMINED, PERMITTED):
+        concepts = [concept for concept, decided in plan.expansion if decided == outcome]
+        if concepts:
+            decision = f'IF(?candidate IN ({_in_list(concepts)}), "{outcome}", {decision})'
+    return decision
 
 
 def _no_hierarchy_decision(plan: ConceptPlan) -> str:
@@ -273,15 +290,17 @@ def render_concept_query(plan: ConceptPlan) -> str:
     return PREFIXES + concept_select(plan)
 
 
-def concept_select(plan: ConceptPlan, carry: str = "", key: str = "?question") -> str:
+def concept_select(plan: ConceptPlan, carry: str = "", key: str = "?question", expanded: bool = False) -> str:
     """The SELECT block, without prefixes, projecting ``key`` ?decision ?diagnostic.
     ``key`` is the question, or the subject when the condition is bound.
     ``carry`` is prepended to every projection and grouping (see ``profile_select``).
-    A set reading and negation are applied around the per-candidate decision (L15, L16)."""
-    return _finish(plan, carry, key, lambda per_value: _concept_core(plan, carry, key, per_value))
+    A set reading and negation are applied around the per-candidate decision (L15, L16).
+    ``expanded`` decides a hierarchical condition from the plan's expansion in place of the walk
+    inside the member links graph, for a SHACL-SPARQL constraint, which cannot name a graph."""
+    return _finish(plan, carry, key, lambda per_value: _concept_core(plan, carry, key, per_value, expanded))
 
 
-def _concept_core(plan: ConceptPlan, carry: str, key: str, per_value: bool) -> str:
+def _concept_core(plan: ConceptPlan, carry: str, key: str, per_value: bool, expanded: bool = False) -> str:
     """The per-candidate decision. With ``per_value``, one row per value the
     binding's path reaches, each decided as a single candidate (L15)."""
     if plan.hierarchical and plan.scheme is None and not plan.unresolved:
@@ -292,7 +311,8 @@ def _concept_core(plan: ConceptPlan, carry: str, key: str, per_value: bool) -> s
         if plan.no_hierarchy:
             decision = _no_hierarchy_decision(plan)
         else:
-            decision = _hierarchical_decision(plan) if plan.hierarchical else _flat_decision(plan)
+            hierarchical = _expanded_decision if expanded else _hierarchical_decision
+            decision = hierarchical(plan) if plan.hierarchical else _flat_decision(plan)
         reason = ELG.NoHierarchy if plan.no_hierarchy else ELG.AboveExclusion
         determined = f'IF(?decision = "Undetermined", <{reason}>, ?none)'
         if plan.scheme is not None:
@@ -486,11 +506,14 @@ def set_comparison_select(plan: SetComparisonPlan, carry: str = "", key: str = "
     return select
 
 
-def condition_select(plan: Union[IntervalPlan, ConceptPlan, SetComparisonPlan], carry: str = "", key: str = "?question") -> str:
+def condition_select(
+    plan: Union[IntervalPlan, ConceptPlan, SetComparisonPlan], carry: str = "", key: str = "?question", expanded: bool = False
+) -> str:
     if isinstance(plan, SetComparisonPlan):
         return set_comparison_select(plan, carry, key)
-    select = concept_select if isinstance(plan, ConceptPlan) else interval_select
-    return select(plan, carry, key)
+    if isinstance(plan, ConceptPlan):
+        return concept_select(plan, carry, key, expanded)
+    return interval_select(plan, carry, key)
 
 
 def _aggregate(plan: ProfilePlan) -> str:
@@ -499,7 +522,7 @@ def _aggregate(plan: ProfilePlan) -> str:
     return 'IF(?permitted > 0, "Permitted", IF(?undetermined > 0 || ?missing > 0, "Undetermined", "Denied"))'
 
 
-def profile_select(plan: ProfilePlan, record: str = "?record") -> str:
+def profile_select(plan: ProfilePlan, record: str = "?record", expanded: bool = False) -> str:
     """The SELECT block, without prefixes, projecting the record, ?decision,
     ?diagnostic (ADR-A89 item 5) and ?closures, the union of the closures its conditions relied on
     (ADR-A105's 2026-10-12 addendum). A record is an ``elg:EligibilityDecision`` of
@@ -537,7 +560,7 @@ def profile_select(plan: ProfilePlan, record: str = "?record") -> str:
         # which yields an empty row from other conditions' branches.
         guard = "        ?question elg:forCondition ?condition .\n"
     branches = "\n        UNION\n".join(
-        "        {\n        {\n" + condition_select(condition, carry, key)
+        "        {\n        {\n" + condition_select(condition, carry, key, expanded)
         + f"        }}\n        BIND(<{condition.condition}> AS ?condition)\n        }}"
         for condition in plan.conditions
     )
