@@ -492,6 +492,11 @@ description = "Measure a MORK run's peak memory and time on the catalogue mappin
 env = { PYTHONPATH = "{{config_root}}/tools" }
 run = ["python -m pytest benchmark/mork-rdf-run-cost -q -p no:cacheprovider", "python benchmark/mork-rdf-run-cost/check.py"]
 
+[tasks."check:mork-rdf-lookup-cost"]
+description = "Measure each kind of MORK lookup as tools/mork_rdf compiles it, beside the text it compiled before MLK-1, at 500, 2,000 and 8,000 records and reference members on Oxigraph (ADR-A124, TD-278). Run on demand, not part of check. Fails on unequal rows, never on time. Pass part of a case's name after -- to keep those cases, since all of them take about five minutes. MORK_LOOKUP_COST_QUICK=1 runs 500 alone, MORK_LOOKUP_COST_SMALL=1 runs many records under a small reference"
+env = { PYTHONPATH = "{{config_root}}/tools" }
+run = ["python -m pytest benchmark/mork-rdf-lookup-cost -q -p no:cacheprovider", "python benchmark/mork-rdf-lookup-cost/check.py"]
+
 [tasks."mork:communities-baseline"]
 description = "Write contracts/config-studio/communities-baseline.ttl: section observations, communities and projections drawn from the ODRL pack and the mappings the ODRL and LegalRuleML trials' reviews accepted (MORK README §5.18). Deterministic for the same reviews"
 env = { PYTHONPATH = "{{config_root}}/tools" }
