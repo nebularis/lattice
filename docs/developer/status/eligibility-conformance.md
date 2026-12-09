@@ -4,7 +4,7 @@
 
 **Unit ID:** `eligibility-conformance`
 **Status:** built 2026-12-08
-**Last updated:** 2026-12-07
+**Last updated:** 2026-12-09
 **Plan:** [eligibility-conformance.md](../plans/eligibility-conformance.md)
 **Sketch:** [eligibility-conformance.md](../sketches/eligibility-conformance.md)
 
@@ -81,3 +81,4 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 - 2026-12-07: at the maintainer's word, every query LATTICE writes or generates was read for the same kind of gain. Three candidates are worth a measured spike, the set comparison's walk, which is TD-275, the member read under `dal:DeltaMembership`, and the lexical lookups of `mork_rdf`. None is built or measured at scale, and they are put to the maintainer in chat.
 - 2026-12-08: the maintainer took the leanings of ECC-Q17, ECC-Q18 and ECC-Q19, and asked that the audit's two candidates outside Eligibility be measured, which is ECC-1l. ECC-1l marked building.
 - 2026-12-08: ECC-1l built. The generated `members` read grows with the whole history, 6.8 s at 3,199 versions on Oxigraph, and rdflib cannot evaluate it past about 990 (TSD-149), where a read over a nearest checkpoint and a position on each version stays at 2 ms with no fork. `mork_rdf`'s text lookups grow with the square of N, 11 to 16 s at 8,000 on Oxigraph, where a join on a derived key gave the same rows in 2.5 s. TD-277 and TD-278 hold them for their units. rdflib does not give a filter inside a `GRAPH` block inside `NOT EXISTS` its outer variables (TSD-150).
+- 2026-12-09: the two reads ECC-1l measured were briefed on branches cut from this one and merged back, at the maintainer's word, since this branch reaches `main` first. TD-277 is FMH-2.13 of `formal-methods-track-h`, briefed in the [members read sketch](../sketches/persistence-members-read.md) with FMH-Q1 to FMH-Q8 open, and it raised TD-280. TD-278 has no home unit, so it is the sketch [mork-lookup-keys](../sketches/mork-lookup-keys.md) with MLK-Q1 to MLK-Q6 open, a placeholder prefix until MLK-Q1 names the unit. Neither changed a tool.
