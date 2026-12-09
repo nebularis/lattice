@@ -2,8 +2,8 @@
 
 # Sketch: what a MORK lookup costs on Oxigraph, and whether a run derives keys for it
 
-**Unit:** none yet, which is MLK-Q1. `MLK` is a placeholder prefix for the questions here, to be replaced by the prefix of the unit that takes the slice
-**Status:** sketch, 2026-12-09. MLK-Q1 to MLK-Q6 are open, for the maintainer. Nothing in `tools/mork_rdf` or in MORK is changed
+**Unit:** [`mork-lookup-keys`](../plans/mork-lookup-keys.md), prefix MLK, opened 2026-12-09 by the answer to MLK-Q1. [Status record](../status/mork-lookup-keys.md)
+**Status:** sketch, 2026-12-09. MLK-Q1 and MLK-Q2 are answered, MLK-Q3 to MLK-Q6 are open, for the maintainer
 **Takes on:** TD-278, raised by ECC-1l ([Validation Pack](../validation/ECC-1l.md))
 **Builds on:** ADR-A23 with its addenda (Accepted), CAP-99 and MEC-92 (Proposed), [`tools/mork_rdf`](../../../tools/mork_rdf/README.md) sections 7.3, 12, 13 and 14, and the [run planner sketch](mork-run-planner.md), whose option D this is
 **Measured by:** [`spikes/audit-derived-structures`](../../../spikes/audit-derived-structures/README.md), `keyed_join_shapes.py` and `compiled_lookup.py`, on pyoxigraph 0.5.13 and Python 3.14.7, on a laptop running macOS, 2026-12-09
@@ -234,9 +234,9 @@ B's figures for the lexical lookup are put together from section 2.3's shapes an
 
 ## 4. Questions for the maintainer
 
-**MLK-Q1. Which unit takes this slice?** No unit on the board is named for MORK's RDF backend. `tools/mork_rdf` was built in `config-studio`'s CB5, which is merged and has no prefix. (a) The run planner sketch becomes a unit, with a plan, a status record and its prefix `MP`, and this is its option D, already ruled "later". (b) `studio-visual-authoring`, whose slices SVA-S2f to SVA-S2j and SVA-M2a last changed `tools/mork_rdf`, as the next `SVA-M` slice. (c) `mork-transforms`, which reads through `mork_rdf`'s reader and compiles nothing to SPARQL. (d) A new unit for `mork_rdf`'s costs. Leaning (a), since the question is what a run derives and keeps, which that sketch owns, and its MP-Q3 already places SPARQL rewrites. (b) is the unit that knows the code best, and its subject is the studio.
+**MLK-Q1. Which unit takes this slice?** No unit on the board is named for MORK's RDF backend. `tools/mork_rdf` was built in `config-studio`'s CB5, which is merged and has no prefix. (a) The run planner sketch becomes a unit, with a plan, a status record and its prefix `MP`, and this is its option D, already ruled "later". (b) `studio-visual-authoring`, whose slices SVA-S2f to SVA-S2j and SVA-M2a last changed `tools/mork_rdf`, as the next `SVA-M` slice. (c) `mork-transforms`, which reads through `mork_rdf`'s reader and compiles nothing to SPARQL. (d) A new unit for `mork_rdf`'s costs. Leaning (a), since the question is what a run derives and keeps, which that sketch owns, and its MP-Q3 already places SPARQL rewrites. (b) is the unit that knows the code best, and its subject is the studio. Answered 2026-12-09, (d), a new unit, `mork-lookup-keys` with the prefix MLK.
 
-**MLK-Q2. What is built?** The options of section 3. Leaning B now, with the READMEs' cost statements corrected to the measured ones, and C designed here and held until a mapping with a reference of more than a few tens of members, or a lookup into an earlier mapping's output at scale, is real. B removes the one cost that stops a run at a thousand members, needs no decision about keys, and touches no promise. C is some hundreds of times faster at 8,000 and is the only option that makes a text comparison scale, at the price of section 3.1's overheads for a case no tracked mapping has. If the maintainer has such a mapping in view, C with B is the answer, and A alone is the answer only if `mork_rdf` is not meant for references above a few hundred members.
+**MLK-Q2. What is built?** The options of section 3. Leaning B now, with the READMEs' cost statements corrected to the measured ones, and C designed here and held until a mapping with a reference of more than a few tens of members, or a lookup into an earlier mapping's output at scale, is real. B removes the one cost that stops a run at a thousand members, needs no decision about keys, and touches no promise. C is some hundreds of times faster at 8,000 and is the only option that makes a text comparison scale, at the price of section 3.1's overheads for a case no tracked mapping has. If the maintainer has such a mapping in view, C with B is the answer, and A alone is the answer only if `mork_rdf` is not meant for references above a few hundred members. Answered 2026-12-09, the leaning, so B is built now as MLK-1 with the README's cost statements corrected, and C is designed and held as MLK-2. The maintainer said the same day that the cubic check and the cast comparison's product need fixing and that a lookup's queries should run at the keyed form's time, and which of the two governs has been asked.
 
 **MLK-Q3. If keys, which comparisons take them?** (a) The four that compare text. (b) Those and the cast with a datatype, by a key for each record's cast value, since section 2.2 shows the default comparison pays R x M on Oxigraph. (c) Every lookup. Leaning (b). The term comparison needs none once B reshapes its check. Without (b) the comparison the READMEs recommend for scale stays at 2 to 3 s a query at 8,000.
 
@@ -248,7 +248,7 @@ B's figures for the lexical lookup are put together from section 2.3's shapes an
 
 ## 5. The slice, once the questions are answered
 
-Not briefed as a board row until MLK-Q1 names the unit, since a slice is defined by its row on its home unit's board.
+Part 1 is MLK-1 and part 2 is MLK-2 on the unit's board, and the [plan](../plans/mork-lookup-keys.md) holds each.
 
 | Part | If | Delivers | Held by | Estimate |
 |---|---|---|---|---|
