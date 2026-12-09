@@ -2,6 +2,7 @@
 
 @prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
 @prefix bhv: <https://www.nebularis.org/neuro-semantic/lattice/behaviour#> .
+@prefix voc: <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
 @prefix ex:  <https://example.org/lattice/test/conformance/> .
 @prefix ecc: <https://www.nebularis.org/neuro-semantic/lattice/test/conformance#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -227,3 +228,40 @@ ex:eligibility-interval-units a ecc:ConformanceCase ;
     ecc:tests elg:L23 ;
     ecc:caseFile "cases/eligibility-interval-units.ttl" ;
     ecc:expectedFile "expected/eligibility-interval-units.ttl" .
+
+# ECC-3e, scheme bindings by time and scope.
+
+ex:eligibility-binding-temporal-handover a ecc:ConformanceCase ;
+    rdfs:label "Eligibility scheme binding handed over at a resolution time" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, voc:V1 ;
+    ecc:caseFile "cases/eligibility-binding-temporal-handover.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-temporal-handover.ttl" .
+
+ex:eligibility-binding-open-ended a ecc:ConformanceCase ;
+    rdfs:label "Eligibility scheme binding with no end" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, voc:V1, voc:V4 ;
+    ecc:caseFile "cases/eligibility-binding-open-ended.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-open-ended.ttl" .
+
+ex:eligibility-binding-scope-specificity a ecc:ConformanceCase ;
+    rdfs:label "Eligibility scheme binding chosen by the most specific scope" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, voc:V1, voc:V2 ;
+    ecc:caseFile "cases/eligibility-binding-scope-specificity.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-scope-specificity.ttl" .
+
+ex:eligibility-binding-fallback a ecc:ConformanceCase ;
+    rdfs:label "Eligibility scheme contract with a bound scheme as fallback" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, voc:V1, voc:V4 ;
+    ecc:caseFile "cases/eligibility-binding-fallback.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-fallback.ttl" .
+
+ex:eligibility-binding-none-applies-exclusions-only a ecc:ConformanceCase ;
+    rdfs:label "Eligibility exclusions only where no scheme binding applies" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L12, elg:L22 ;
+    ecc:caseFile "cases/eligibility-binding-none-applies-exclusions-only.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-none-applies-exclusions-only.ttl" .

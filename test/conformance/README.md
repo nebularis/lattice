@@ -98,6 +98,11 @@ Ignore:
 - [cases/eligibility-interval-several-ranges.ttl](cases/eligibility-interval-several-ranges.ttl)
 - [cases/eligibility-interval-candidate-range.ttl](cases/eligibility-interval-candidate-range.ttl)
 - [cases/eligibility-interval-units.ttl](cases/eligibility-interval-units.ttl)
+- [cases/eligibility-binding-temporal-handover.ttl](cases/eligibility-binding-temporal-handover.ttl)
+- [cases/eligibility-binding-open-ended.ttl](cases/eligibility-binding-open-ended.ttl)
+- [cases/eligibility-binding-scope-specificity.ttl](cases/eligibility-binding-scope-specificity.ttl)
+- [cases/eligibility-binding-fallback.ttl](cases/eligibility-binding-fallback.ttl)
+- [cases/eligibility-binding-none-applies-exclusions-only.ttl](cases/eligibility-binding-none-applies-exclusions-only.ttl)
 - [cases/behaviour-bp1-transition.ttl](cases/behaviour-bp1-transition.ttl)
 - [cases/behaviour-bp2-sequential-allowance.ttl](cases/behaviour-bp2-sequential-allowance.ttl)
 
@@ -142,6 +147,11 @@ Surface cases are declared in [manifest.ttl](manifest.ttl) with `ecc:surfaceCont
 - [expected/eligibility-interval-several-ranges.ttl](expected/eligibility-interval-several-ranges.ttl)
 - [expected/eligibility-interval-candidate-range.ttl](expected/eligibility-interval-candidate-range.ttl)
 - [expected/eligibility-interval-units.ttl](expected/eligibility-interval-units.ttl)
+- [expected/eligibility-binding-temporal-handover.ttl](expected/eligibility-binding-temporal-handover.ttl)
+- [expected/eligibility-binding-open-ended.ttl](expected/eligibility-binding-open-ended.ttl)
+- [expected/eligibility-binding-scope-specificity.ttl](expected/eligibility-binding-scope-specificity.ttl)
+- [expected/eligibility-binding-fallback.ttl](expected/eligibility-binding-fallback.ttl)
+- [expected/eligibility-binding-none-applies-exclusions-only.ttl](expected/eligibility-binding-none-applies-exclusions-only.ttl)
 - [expected/behaviour-bp1-transition.ttl](expected/behaviour-bp1-transition.ttl)
 - [expected/behaviour-bp2-sequential-allowance.ttl](expected/behaviour-bp2-sequential-allowance.ttl)
 

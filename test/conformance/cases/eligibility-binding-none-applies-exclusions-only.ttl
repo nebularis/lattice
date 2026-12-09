@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A condition with exclusions only whose contract has a binding and no bound scheme (L12). While the binding
+# applies the condition admits every member not excluded. Asked before the binding starts, no binding
+# applies, the condition has no members to admit, and it is Undetermined for every candidate, the excluded
+# one included, since a scheme that could have resolved might not hold it.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:floors-bx a voc:ConceptScheme .
+ex:ground-bx a skos:Concept ; skos:inScheme ex:floors-bx .
+ex:basement-bx a skos:Concept ; skos:inScheme ex:floors-bx .
+
+ex:contract-bx a voc:SchemeContract .
+ex:binding-bx a voc:SchemeBinding ; voc:forContract ex:contract-bx ; voc:bindsScheme ex:floors-bx ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ; fnd:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ] .
+
+# Asked while the binding applies.
+ex:condition-bx-in-force a elg:Condition ;
+    elg:matchStrategy elg:ExactMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bx ;
+    elg:excludedConcept ex:basement-bx .
+ex:profile-bx-in-force a elg:AdmissionProfile ; elg:hasCondition ex:condition-bx-in-force ; elg:compositionOperation elg:AllRequired .
+ex:q-bx-in-force-ground a elg:Question ; elg:forCondition ex:condition-bx-in-force ; elg:candidateConcept ex:ground-bx ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bx-in-force-ground a elg:EligibilityDecision ; elg:forProfile ex:profile-bx-in-force ;
+    elg:hasQuestion ex:q-bx-in-force-ground ; elg:usesOperationalProfile elg:E5 .
+ex:q-bx-in-force-basement a elg:Question ; elg:forCondition ex:condition-bx-in-force ; elg:candidateConcept ex:basement-bx ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bx-in-force-basement a elg:EligibilityDecision ; elg:forProfile ex:profile-bx-in-force ;
+    elg:hasQuestion ex:q-bx-in-force-basement ; elg:usesOperationalProfile elg:E5 .
+
+# Asked before the binding starts.
+ex:condition-bx-before a elg:Condition ;
+    elg:matchStrategy elg:ExactMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bx ;
+    elg:excludedConcept ex:basement-bx .
+ex:profile-bx-before a elg:AdmissionProfile ; elg:hasCondition ex:condition-bx-before ; elg:compositionOperation elg:AllRequired .
+ex:q-bx-before-ground a elg:Question ; elg:forCondition ex:condition-bx-before ; elg:candidateConcept ex:ground-bx ;
+    voc:resolutionTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bx-before-ground a elg:EligibilityDecision ; elg:forProfile ex:profile-bx-before ;
+    elg:hasQuestion ex:q-bx-before-ground ; elg:usesOperationalProfile elg:E5 .
+ex:q-bx-before-basement a elg:Question ; elg:forCondition ex:condition-bx-before ; elg:candidateConcept ex:basement-bx ;
+    voc:resolutionTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bx-before-basement a elg:EligibilityDecision ; elg:forProfile ex:profile-bx-before ;
+    elg:hasQuestion ex:q-bx-before-basement ; elg:usesOperationalProfile elg:E5 .

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-bs-north-general elg:forProfile ex:profile-bs-north ; elg:hasQuestion ex:q-bs-north-general ; elg:decisionValue elg:Undetermined .
+ex:decision-bs-north-northern elg:forProfile ex:profile-bs-north ; elg:hasQuestion ex:q-bs-north-northern ; elg:decisionValue elg:Permitted .
+ex:decision-bs-north-northern-gold elg:forProfile ex:profile-bs-north ; elg:hasQuestion ex:q-bs-north-northern-gold ; elg:decisionValue elg:Undetermined .
+ex:decision-bs-north-gold-general elg:forProfile ex:profile-bs-north-gold ; elg:hasQuestion ex:q-bs-north-gold-general ; elg:decisionValue elg:Undetermined .
+ex:decision-bs-north-gold-northern elg:forProfile ex:profile-bs-north-gold ; elg:hasQuestion ex:q-bs-north-gold-northern ; elg:decisionValue elg:Undetermined .
+ex:decision-bs-north-gold-northern-gold elg:forProfile ex:profile-bs-north-gold ; elg:hasQuestion ex:q-bs-north-gold-northern-gold ; elg:decisionValue elg:Permitted .
