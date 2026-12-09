@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Generated from the concept matching sweep by mise run build:conformance-cases, a flat scheme under hierarchical match, requiring c0 and excluding c2. Never edited by hand.
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex: <https://example.org/lattice/test/conformance/g1-flat-hierarchical-req-c0-exc-c2/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix voc: <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+
+ex:d-c0 a elg:EligibilityDecision ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-c0 ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-c1 a elg:EligibilityDecision ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-c1 ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-c2 a elg:EligibilityDecision ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-c2 ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-outsider a elg:EligibilityDecision ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-outsider ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:c1 a skos:Concept ;
+    skos:inScheme ex:gen-scheme .
+
+ex:gen-contract a voc:SchemeContract ;
+    voc:boundScheme ex:gen-scheme .
+
+ex:outsider a skos:Concept .
+
+ex:q-c0 a elg:Question ;
+    elg:candidateConcept ex:c0 ;
+    elg:forCondition ex:gen-condition .
+
+ex:q-c1 a elg:Question ;
+    elg:candidateConcept ex:c1 ;
+    elg:forCondition ex:gen-condition .
+
+ex:q-c2 a elg:Question ;
+    elg:candidateConcept ex:c2 ;
+    elg:forCondition ex:gen-condition .
+
+ex:q-outsider a elg:Question ;
+    elg:candidateConcept ex:outsider ;
+    elg:forCondition ex:gen-condition .
+
+ex:c0 a skos:Concept ;
+    skos:inScheme ex:gen-scheme .
+
+ex:c2 a skos:Concept ;
+    skos:inScheme ex:gen-scheme .
+
+ex:gen-scheme a voc:ConceptScheme .
+
+ex:profile a elg:AdmissionProfile ;
+    elg:compositionOperation elg:AllRequired ;
+    elg:hasCondition ex:gen-condition .
+
+ex:gen-condition a elg:Condition ;
+    elg:constrainedByContract ex:gen-contract ;
+    elg:excludedConcept ex:c2 ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:requiredConcept ex:c0 ;
+    elg:wildcardSemantics elg:NoWildcard .

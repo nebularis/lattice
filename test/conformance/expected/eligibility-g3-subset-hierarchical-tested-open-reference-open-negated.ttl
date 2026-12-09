@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Generated from the set comparison sweep by mise run build:conformance-cases, subset under hierarchical match, the tested values open and the reference values open, negated. Never edited by hand.
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex: <https://example.org/lattice/test/conformance/g3-subset-hierarchical-tested-open-reference-open-negated/> .
+
+ex:d-s-empty elg:decisionValue elg:Undetermined ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-empty .
+
+ex:d-s-in elg:decisionValue elg:Undetermined ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-in .
+
+ex:d-s-noref elg:decisionValue elg:Undetermined ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-noref .
+
+ex:d-s-out elg:decisionValue elg:Undetermined ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-out .
+
+ex:d-s-part elg:decisionValue elg:Undetermined ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-part .

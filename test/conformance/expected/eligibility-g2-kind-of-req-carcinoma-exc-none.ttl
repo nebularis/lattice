@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Generated from the hierarchy relation sweep by mise run build:conformance-cases, hierarchical match walking kind-of, requiring carcinoma and excluding nothing. Never edited by hand.
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex: <https://example.org/lattice/test/conformance/g2-kind-of-req-carcinoma-exc-none/> .
+
+ex:d-carcinoma elg:decisionValue elg:Permitted ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-carcinoma .
+
+ex:d-lung-carcinoma elg:decisionValue elg:Permitted ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-lung-carcinoma .
+
+ex:d-tumour elg:decisionValue elg:Denied ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-tumour .
+
+ex:d-tumour-margin elg:decisionValue elg:Denied ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-tumour-margin .
