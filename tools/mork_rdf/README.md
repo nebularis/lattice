@@ -396,7 +396,7 @@ WHERE {
 
 **The guard is the parent's.** A guard (§7.7) on a join datum is a `FILTER` on the parent's node, since it says which parents join and the node found is not the one it tests. The query repeats it, so a parent that lacks a required value writes no link even where a node matches its other values. The guard holds the parent's required values and never the node found's, beyond the key the node was matched on, so a required value of the second class other than the key goes unchecked. The mapping that needs one states it where the node is read, and nothing here checks it.
 
-**Each condition compares its two values as a lookup's do.** A condition states `mork:lookupComparison` and `mork:lookupDatatype` for itself, with the three comparisons and the lexical fallback of §7.3, and a condition that states no comparison is a term comparison, never read from the datum or from a lookup's default, since a join datum states neither property and the compiler refuses one that does (`JoinDatumComparison`). So one key may compare a string pair as the same term and an integer pair by a cast, and a condition may cast its parent's value to the type the node found holds, such as the string `"42"` to the integer `42`. A term comparison shares one variable between the two patterns, as the query above does, and a cast comparison binds the parent's value cast to the datatype first and shares that, so an engine can serve either from an index and the cost of a join is one probe for each parent value. A lexical comparison compares the text in a filter, which compares every parent value with every node of the class. The compiler never uses SPARQL's value equality, which the two engines read differently across datatypes that derive from integer (TSD-64). A cast with no datatype is read as lexical for that condition alone.
+**Each condition compares its two values as a lookup's do.** A condition states `mork:lookupComparison` and `mork:lookupDatatype` for itself, with the three comparisons and the lexical fallback of §7.3, and a condition that states no comparison is a term comparison, never read from the datum or from a lookup's default, since a join datum states neither property and the compiler refuses one that does (`JoinDatumComparison`). So one key may compare a string pair as the same term and an integer pair by a cast, and a condition may cast its parent's value to the type the node found holds, such as the string `"42"` to the integer `42`. A term comparison shares one variable between the two patterns, as the query above does, and a cast comparison binds the parent's value cast to the datatype first and shares that, so an engine can serve either from an index and the cost of a join is one probe for each parent value. A lexical comparison binds the text of each side and shares that, so each side is read once and the two are joined on it, the nodes' side in a sub-select of its own (§14.1). The compiler never uses SPARQL's value equality, which the two engines read differently across datatypes that derive from integer (TSD-64). A cast with no datatype is read as lexical for that condition alone.
 
 **Two limits are stated, never implied.** `mork:joinCardinality` counts for each value of a parent. Under `mork:AtMostOneMatch` the query above is limited to the values that find exactly one node, so an order with two codes that each name one customer has two links, and a code that names two customers writes no link for it and is reported with each. `mork:AnyNumberOfMatches` writes a link for each match and adds no such limit. `mork:linkCardinality` counts for the parent in all and means `mork:AnyNumberOfMatches` where the datum states none. Under `mork:AtMostOneMatch` the query is also limited to the parents whose values together find exactly one node, so the same order with two codes writes no link and is reported with both customers. Each count is a sub-select over the join again. It names the node it counts with a variable of its own and shares with the outer query only what it projects, the parent and, for a value, the compared values, since a variable the outer query has bound and the sub-select does not project is bound inside it too on rdflib (TSD-79).
 
@@ -724,7 +724,7 @@ So a tree node's IRI does not depend on the order of the triples or on anything 
 
 ## 14. Cost
 
-Costs are in solutions, per query (STD-020). A lookup's are measured on Oxigraph 0.5.13, the runner's engine, in §14.1. No other query's cost has been measured on any engine.
+Costs are in solutions, per query (STD-020). A lookup's and a join's are measured on Oxigraph 0.5.13, the runner's engine, in §14.1. No other query's cost has been measured on any engine.
 
 | Query | Solutions | Rules relied on |
 |---|---|---|
@@ -733,16 +733,17 @@ Costs are in solutions, per query (STD-020). A lookup's are measured on Oxigraph
 | an assertion | its parent's solutions times its values | as above |
 | correspondences | the same, joined with a table of k rows | a `VALUES` join |
 | a lookup | its parent's solutions plus the reference nodes of its class, each read once | a join on one term both sides hold, which a comparison of text and a cast bind for it (§14.1) |
-| a join | its parent's solutions times the nodes of the second class that share the compared value, one index probe for each parent value under a term or cast comparison and every node of the class under a lexical one. Not measured. A cast condition is bound and a lexical one filtered in the forms §14.1 measured at the product of the two sides for a lookup (TD-278) | the join variable the two patterns share (§7.10) |
+| a join | its parent's solutions plus the nodes of the second class, each read once, joined on the one term both sides hold for each condition, which a cast and a comparison of text bind for it (§14.1) | the join variable the two patterns share (§7.10) |
 | an expansion | its parent's solutions times the nodes its path reaches | a forward path is one index lookup per step. `*` and `+` walk the graph, so a closure over a deep hierarchy costs its depth for each node (§7.11) |
 | `IdentityAmbiguous`, `LookupAmbiguous` | one grouping pass over the construct's solutions | |
-| `JoinAmbiguous`, `JoinManyMatches`, and the limits of `mork:AtMostOneMatch` | one grouping pass over the join for each limit, which the construct repeats | |
+| `JoinAmbiguous`, `JoinManyMatches`, and the limits of `mork:AtMostOneMatch` | one grouping pass over the join for each limit, which the construct repeats | §14.1 |
+| `JoinUnmatched` | the parent's solutions less the nodes of the class, one `MINUS` on the terms the conditions join on | §14.1 |
 | absence checks | one `FILTER NOT EXISTS` per solution | STD-029 |
 | `LookupUnresolved` | the lookup's records less the reference nodes, one `MINUS` on the term the lookup joins on | §14.1 |
 
 A mapping of n writing nodes is n constructs and at most two checks per node. Each query repeats its ancestors' patterns, so a deep DAG reads the same focus nodes once per descendant. That is the price of one independent query per mapping. A single combined query would read them once and lose the per-mapping traceability that §11 relies on.
 
-### 14.1 A lookup, measured
+### 14.1 A lookup and a join, measured
 
 A lookup compiles to a construct, `LookupUnresolved` and `LookupAmbiguous`, and each reads the records' values and the reference nodes once and joins them on one term.
 
@@ -780,7 +781,17 @@ A lookup's three queries together take 0.08 to 0.11 s at 8,000 by 8,000, for eve
 
 Forms that compare in a `FILTER` give the same rows, which the tests and the benchmark hold, and cost more on this engine. A `FILTER (STR(?code) = STR(?key))` over the two patterns took 14.5 s for the construct at 8,000 by 8,000 and 0.90 s at 2,000, the product of the two sides. The same filter inside `FILTER NOT EXISTS`, with the reference node's two patterns, took 6.9 s at 500 by 500, 1.3 s at 8,000 by 50 and 0.07 s at 8,000 by 5, the records times the square of the reference nodes. A cast bound by a bare `BIND` took 2.8 s for the construct at 8,000 by 8,000, and a term comparison's check as `FILTER NOT EXISTS` over its two patterns 2.1 s.
 
-**What the figures do not cover.** Any Oxigraph version but 0.5.13, and any other engine. On rdflib 7.6.0 the queries give Oxigraph's rows on the tests' data (§16) and their time was not measured. A join's conditions (§7.10), a lookup expression inside a concatenation, and memory were not measured. Nothing in MORK's meaning depends on the form, so a backend for another engine writes its own.
+**A join's conditions take the same forms (MLK-3).** A join compiles to a construct, `JoinUnmatched`, `JoinAmbiguous` and `JoinManyMatches`, and each condition binds the term the two sides share as a lookup's comparison does, with the parent's value in the place of the record's and the second class's node in the place of the reference node.
+
+| Comparison | The parent's side | The second class's side |
+|---|---|---|
+| term | `?parent <p> ?v .` | `?node a <C> . ?node <q> ?v .` |
+| cast with a datatype | `BIND (COALESCE(IF(isIRI(?v), ?v, STRDT(STR(?v), <D>)), ?v) AS ?key)` | `?node a <C> . ?node <q> ?key .` |
+| lexical, a cast with no datatype | `BIND (COALESCE(STR(?v), false) AS ?text)` | `{ SELECT DISTINCT ?node ?text WHERE { ?node a <C> . ?node <q> ?w . BIND (COALESCE(STR(?w), true) AS ?text) } }` |
+
+`JoinUnmatched` is the parent's side followed by `MINUS { ... }` over the second class's side, which shares each condition's term with it. A key of several conditions has one such term for each, and the `MINUS` removes a parent only where one node holds all of them. The count sub-selects of `mork:AtMostOneMatch` hold the parent's side and the node's side again and project the terms. A node's side of a comparison of text holds the class pattern inside its sub-select, since beside it Oxigraph read the class's pattern and another condition's term first and joined the text last, the product of the two for a key whose other term has few values. The rows are the same as the earlier forms' on the tests' data and the benchmark's, and the cost for each query at 8,000 orders and 8,000 customers is 0.02 to 0.09 s under every comparison where it was 4 to 17 s for a cast, 13 s or more for text and 17 s for the unmatched check of a term comparison (the benchmark's README). A cast takes the parent's value itself where it has no text, a blank node, which the runner never leaves in a source (§12.2).
+
+**What the figures do not cover.** Any Oxigraph version but 0.5.13, and any other engine. On rdflib 7.6.0 the queries give Oxigraph's rows on the tests' data (§16) and their time was not measured. A lookup expression inside a concatenation and memory were not measured. Nothing in MORK's meaning depends on the form, so a backend for another engine writes its own.
 
 ## 15. Worked example
 
