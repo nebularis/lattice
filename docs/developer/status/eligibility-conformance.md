@@ -33,7 +33,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size of the reference | built 2026-12-08, building 2026-12-08 |  |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | planned | ECC-1b |
 | ECC-3a | hand cases for admission profiles | built 2026-12-09, building 2026-12-09 | ECC-1b |
-| ECC-3b | hand cases for evidence bindings and their steps | building 2026-12-09 | ECC-1b |
+| ECC-3b | hand cases for evidence bindings and their steps | building 2026-12-09 | ECC-Q20, how an expected file states a decision for a subject bound by an evidence binding |
 | ECC-3c | hand cases for readings, negation and closures | building 2026-12-09 | ECC-1b |
 | ECC-3d | hand cases for intervals and set comparison | building 2026-12-09 | ECC-1b |
 | ECC-3e | hand cases for scheme bindings resolved by time and scope | building 2026-12-09 | ECC-1b |
@@ -61,6 +61,35 @@ Taken 2026-12-09, (a), as ECC-Q11 implies. For the maintainer to confirm.
 | (b) the runner resolves each question at its own context | one condition serves both times, and the runner, the plan and both readings change |
 
 Taken 2026-12-09, (a), as case e8 already does. For the maintainer to confirm.
+
+**ECC-Q20. How an expected file states a decision for a subject bound by an evidence binding.** A condition read through an `elg:EvidenceBinding` has no question, and its subjects have no decision node. The compiled SPARQL returns the subject as the record. The runner's SHACL reading lists as records only the nodes with `elg:forProfile`, so for a bound profile it lists none, and a bound case fails level 1 whatever it expects, seen on `ontology/eligibility/examples/evidence-binding.ttl`. The layer has no term that relates an `elg:EligibilityDecision` to a subject, L7 gives every decision at least one question, and ADR-A158 decision 5 has an input hold each decision node with its profile and question. So evidence bindings, set readings (L15), closures (L17) and set comparisons (L18) cannot be stated in the corpus today.
+
+| Option | The layer | The corpus and its shape | The two readings and the runner | A second implementation |
+|---|---|---|---|---|
+| (a) a decision node for each bound subject, related to the subject by a new term of Eligibility | a property from `elg:EligibilityDecision` to the subject, and L7 restated as at least one question or one subject, a minor version | none. An input holds a decision node for each subject it expects a decision for, and the expected file states its value as for a question | each reading maps the subject it decided to the decision node through the term, and a subject of the class with no decision node needs a rule, ignored or a failure | reads the same graph a running system writes, since a system that records a decision about a bound subject needs the term anyway. ADR-A105 already has the evaluator copy the closures relied on into "the decision record" |
+| (b) an expected outcome keyed by profile and subject, with no decision node | none | two or three corpus terms, for example an expected outcome with its profile, subject and value, and a shape for them. The expected file is no longer a graph of Eligibility decisions | the runner compares by profile and subject, and its SHACL reading takes its records from the plan's subject class | compares by profile and subject, and learns nothing about how a decision for a bound subject is recorded |
+| (c) the expected file states `elg:decisionValue` on the subject itself | none in terms, though the value sits on a node that is no decision | none | only the runner's SHACL reading changes, to list the subject class | simplest to run, wrong as data, and it cannot hold two profiles over one subject class in one case |
+
+Our leaning is (a), as a hypothesis, since the corpus then holds what a system records and the gap is the layer's, not the corpus's. (b) is the fallback if the layer is not to grow now. Not taken. ECC-3b, and the cases for L15, L17 and L18 in ECC-3c and ECC-3d, wait on the maintainer.
+
+**ECC-Q21. How a case expects a refusal under a law of another layer.** The runner's coverage check fails a refusal whose `ecc:expectsRefusal` is no law of Eligibility. A binding conflict breaks `voc:V3`, and the compiler refuses it.
+
+| Option | Consequences |
+|---|---|
+| (a) the coverage check accepts a law of any layer Eligibility imports, reading that layer's register as it reads Eligibility's | a few lines in the runner, and Vocabulary's laws gain cases as ECC-Q10 meant them to |
+| (b) the case names the Eligibility law nearest to it | L9 speaks of a scheme that does not resolve as Undetermined, so naming it for a refusal says the wrong thing |
+| (c) no such case | an implementation can pick one of two conflicting bindings and still pass |
+
+Our leaning is (a). Not taken, since it changes the runner. The cases that wait are a binding conflict (V3), and a contract with no binding and no bound scheme, which the compiler refuses while a contract whose bindings do not apply is Undetermined, so V4 needs the maintainer's reading first.
+
+**ECC-Q22. Whether more than one case may name L25.** `test_ecc1d_03` takes L25 out of e1 and expects exactly one failure, so it holds only while e1 is the one case naming L25.
+
+| Option | Consequences |
+|---|---|
+| (a) the test proves the same thing on a law of its own, as `test_ecc1d_05` now does with its own list | further cases can rest on L25: a question with several candidates, an interval question with no candidate, a negated condition with no candidate |
+| (b) the test stays, and L25 keeps one case | the three outcomes above stay out of the corpus |
+
+Our leaning is (a). Not taken, since it changes an earlier slice's test beyond what ECC-3c needed.
 
 ## History
 
@@ -104,3 +133,4 @@ Taken 2026-12-09, (a), as case e8 already does. For the maintainer to confirm.
 - 2026-12-09: the two reads ECC-1l measured were briefed on branches cut from this one and merged back, at the maintainer's word, since this branch reaches `main` first. TD-277 is FMH-2.13 of `formal-methods-track-h`, briefed in the [members read sketch](../sketches/persistence-members-read.md) with FMH-Q1 to FMH-Q8 open, and it raised TD-280. TD-278 has no home unit, so it is the sketch [mork-lookup-keys](../sketches/mork-lookup-keys.md) with MLK-Q1 to MLK-Q6 open, a placeholder prefix until MLK-Q1 names the unit. Neither changed a tool.
 - 2026-12-09: ECC-3a to ECC-3f marked building, the hand cases picked up together on a branch cut from this one, one slice a family.
 - 2026-12-09: ECC-3a built. Four cases and 29 decisions state L24 as data, the table of two conditions under all required and under any sufficient, a profile over a condition whose scheme does not resolve, and a profile over an interval and a concept condition. Both readings hold every decision. Probe: `decision-pa-r4` changed from Denied to Undetermined failed level 1 on both readings, restored. The runner cannot read a decision for a subject bound by an evidence binding, which stops ECC-3b and the set readings, closures and set comparisons, and ECC-Q23 and ECC-Q24 record two choices taken.
+- 2026-12-09: ECC-3b stopped before any case, its row left at building. Every case of the family reads a subject through an evidence binding, and the runner has no decision to compare for one, ECC-Q20. The same question stops the cases for L15, L17 and L18. ECC-Q21 and ECC-Q22 record two smaller limits of the runner, a refusal under a Vocabulary law and a second case naming L25.

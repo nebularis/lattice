@@ -294,7 +294,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | ECC-1l | the audit's two candidates outside Eligibility measured as spikes, the member read under delta membership against the length of the history, and `mork_rdf`'s lexical lookup against the size  | eligibility-conformance | built 2026-12-08 |  | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-2 | cases generated from the three differential sweeps, committed, with a check that they regenerate unchanged | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3a | hand cases for admission profiles | eligibility-conformance | built 2026-12-09 | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-3b | hand cases for evidence bindings and their steps | eligibility-conformance | building 2026-12-09 | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3b | hand cases for evidence bindings and their steps | eligibility-conformance | building 2026-12-09 | ECC-Q20, how an expected file states a decision for a subject bound by an evidence binding | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3c | hand cases for readings, negation and closures | eligibility-conformance | building 2026-12-09 | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3d | hand cases for intervals and set comparison | eligibility-conformance | building 2026-12-09 | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3e | hand cases for scheme bindings resolved by time and scope | eligibility-conformance | building 2026-12-09 | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
