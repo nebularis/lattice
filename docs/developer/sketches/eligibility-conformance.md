@@ -52,7 +52,7 @@ A first count by test name, to be verified case by case in ECC-3a to ECC-3f. "Co
 | evidence bindings, forward and inverse steps | the value reached from the subject | | | 5 |
 | AllRequired, AnySufficient | profiles over several conditions | e4, e3, and four profile cases of ECC-3a | | 16 by "profile", verified in ECC-3a. Two are asked by questions (an interval example, and a condition that does not resolve, where only the plan is tested), seven decide a profile whose conditions are bound by evidence bindings, two are refusals and five test an artefact and no decision. The table of all required and any sufficient is in three tests of `test_profiles.py` the name does not match |
 | ADR-A85, binding by scope and period | the most specific binding in force | five binding cases of ECC-3e | | 7 in the resolver's tests, verified in ECC-3e, five of them now a case and two refusals, the conflict and no binding with no fallback (ECC-Q21). None in Eligibility's |
-| refusals: binding conflict, cyclic scheme, no contract | compile time | | | 2, 3, and some |
+| refusals: binding conflict, cyclic scheme, no contract | compile time | e6 and e7b, and four refusal cases of ECC-3f under L1, L2, L4 and L5 | | 40 test functions of the compilers name a refusal, counted in ECC-3f and not read one by one. The binding conflict and the contract with nothing to resolve to wait on ECC-Q21 |
 
 So the corpus touches seven rows and covers none of them fully, the sweeps cover the concept rows well, and readings, negation, closures, evidence paths, scoped bindings and refusals exist only inline.
 

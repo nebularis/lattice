@@ -37,7 +37,7 @@ The maintainer asked on 2026-12-05 for this work as a unit of its own, on a bran
 | ECC-3c | hand cases for readings, negation and closures | building 2026-12-09 | ECC-Q20, for the set readings and closures, L15 and L17. Negation is delivered, with its Validation Pack |
 | ECC-3d | hand cases for intervals and set comparison | building 2026-12-09 | ECC-Q20, for set comparison, L18. Intervals are delivered, with their Validation Pack |
 | ECC-3e | hand cases for scheme bindings resolved by time and scope | built 2026-12-09, building 2026-12-09 | ECC-1b |
-| ECC-3f | hand cases for refusals | building 2026-12-09 | ECC-1b |
+| ECC-3f | hand cases for refusals | building 2026-12-09 | ECC-Q21, for the refusals under a Vocabulary law. The refusals under L1, L2, L4 and L5 are delivered, with their Validation Pack |
 | ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | planned | ECC-1a |
 | ECC-5 | the corpus run through the compiled SPARQL by the .NET kit, with the Python runner's totals | planned | ECC-1b |
 | ECC-6 | the index's records for the corpus and the laws it covers | planned | ECC-3a |
@@ -91,6 +91,26 @@ Our leaning is (a). Not taken, since it changes the runner. The cases that wait 
 
 Our leaning is (a). Not taken, since it changes an earlier slice's test beyond what ECC-3c needed.
 
+**ECC-Q25. Who refuses an input that breaks a static constraint the compiler admits.** The compiler decides inputs that break L1 with two match strategies, L2 with two composition operations or one on a condition, L3 with no wildcard policy or two, and L13, and both readings record a decision for each, listed in ECC-3f's Validation Pack. The layer's shapes may report each at authoring, which this slice did not run.
+
+| Option | Consequences |
+|---|---|
+| (a) the runner validates each input against the layer's shapes before compiling, and a violation of a law's shape is the refusal | a refusal at load conforms as ADR-A158 has it, each static constraint with a shape gains a case, and the runner's time grows by one validation for each case |
+| (b) the compiler refuses each | every reading refuses alike with no shapes at hand, and `eligibility_ir.py` gains a check for each constraint |
+| (c) no such case | an implementation may decide such an input any way and still pass |
+
+Our leaning is (a), as a hypothesis, since a second implementation validates what it receives anyway. Not taken.
+
+**ECC-Q26. Whether a refusal that breaks no law is a case.** The compiler refuses inputs no law of Eligibility names, by its messages a wildcard policy other than no wildcard, an unknown composition operation, a hierarchy relation that is neither `skos:broader` nor a sub-property of it, a range with no bound, a range set with no ranges or on no value space, a bound with no value, and a profile that mixes asked and bound conditions.
+
+| Option | Consequences |
+|---|---|
+| (a) each is given a law, or placed under one that exists, before it is a case | the register says what is refused, and decision 8's coverage check keeps its meaning |
+| (b) a case may expect a refusal with no law | the corpus records what one compiler does, and a refusal becomes conformance by accident |
+| (c) no such case, and what one compiler cannot compile stays its own business | an implementation that supports more, such as another wildcard policy, still conforms |
+
+Our leaning is (c) for what the compiler cannot yet do and (a) for what is malformed, such as a range with no bound, which is Quantification's to say. Not taken.
+
 ## History
 
 - 2026-12-05: unit opened at the maintainer's word, on its own branch from `main`, after a handover from a project that evaluates Eligibility in .NET. ECC-0 marked building. ECC-Q7, which unit owns the work, is answered by opening this one.
@@ -137,3 +157,4 @@ Our leaning is (a). Not taken, since it changes an earlier slice's test beyond w
 - 2026-12-09: ECC-3c delivered for negation, and its row stays at building. Three cases and 11 decisions state L16 as data, a negated set membership condition, a negated hierarchical condition with an exclusion, whose two Undetermined outcomes stay Undetermined, and a negated condition inside a profile. L16 left the runner's list of awaited laws, and `test_ecc1d_05` now proves the list on a list of its own, recorded under non-weakening in the Validation Pack. Probes: an input with its negation taken out failed level 1 on both readings, and L16 put back into the list failed the coverage check, both restored. Set readings and closures have no case, since both are stated on an evidence binding (ECC-Q20), so L15 and L17 stay awaited.
 - 2026-12-09: ECC-3d delivered for intervals, and its row stays at building. Six cases and 30 decisions state L23 as data, closed and open bounds, a range with one bound, a range set of two ranges, a candidate that is a range, and a limit stated in two units. Probe: an open lower bound closed in one input failed level 1 on both readings, restored. Four inputs are kept out and listed in the Validation Pack, where both readings agree and the law may mean otherwise: an open candidate range against the same open required range is Denied, a candidate on another value space is Permitted, a candidate range with one end is Undetermined, and a candidate set of two ranges is Denied. Set comparison has no case, since it reads a subject through two bindings (ECC-Q20), so L18 stays awaited.
 - 2026-12-09: ECC-3e built. Five cases and 28 decisions state the resolution of a scheme contract as data, a handover between two editions at an instant, a binding with no end, precedence of the binding naming more scopes, the bound scheme as fallback, and exclusions only where no binding applies. Each names a Vocabulary law beside the Eligibility law, V1, V2 or V4. Probe: a resolution time moved before the handover failed level 1 on both readings, restored. Not covered: the conflict of V3 and a contract with nothing to resolve to, both refusals (ECC-Q21), and V6, which no reading reads.
+- 2026-12-09: ECC-3f delivered for the refusals under a law of Eligibility, and its row stays at building. Four cases, a condition with no match strategy (L1), a profile with no composition operation (L2), an interval condition with no required range set (L4) and a condition matching by interval overlap (L5). Probe: a match strategy added to the first failed the runner, since the case compiled and ran, restored. Eight inputs that break L1, L2, L3 or L13 are decided by the compiler and both readings, listed in the Validation Pack and raised as ECC-Q25. ECC-Q26 asks whether a refusal that breaks no law is a case. The refusals under a Vocabulary law wait on ECC-Q21.

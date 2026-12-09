@@ -30,7 +30,7 @@ Every unit with a status record, its state from the record's Status line, and it
 | documentation-link-repair | unit |  | planned |  | [plan](plans/documentation-link-repair.md), [status](status/documentation-link-repair.md) |
 | dotnet-services | multi-slice unit in phases | DN | built 2026-12-04 | DN-0 | [plan](plans/dotnet-services.md), [status](status/dotnet-services.md), 2 Validation Packs |
 | eligibility-compiler | unit |  | built 2026-09-25 |  | [plan](plans/eligibility-compiler.md), [status](status/eligibility-compiler.md) |
-| eligibility-conformance | multi-slice unit | ECC | building 2026-12-09 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 16 Validation Packs |
+| eligibility-conformance | multi-slice unit | ECC | building 2026-12-09 | ECC-0 | [plan](plans/eligibility-conformance.md), [status](status/eligibility-conformance.md), 17 Validation Packs |
 | ensemble | unit | ES | briefed | ES-0 | [plan](plans/ensemble.md), [status](status/ensemble.md), 2 Validation Packs |
 | formal-methods-track-b | phase | FMB | building 2026-10-09 | FMB-1 | [plan](plans/formal-methods-track-b.md), [status](status/formal-methods-track-b.md) |
 | formal-methods-track-c | phase | FMC | built 2026-10-27 | FMC-1 | [plan](plans/formal-methods-track-c.md), [status](status/formal-methods-track-c.md), 1 Validation Packs |
@@ -298,7 +298,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | ECC-3c | hand cases for readings, negation and closures | eligibility-conformance | building 2026-12-09 | ECC-Q20, for the set readings and closures, L15 and L17. Negation is delivered, with its Validation Pack | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3d | hand cases for intervals and set comparison | eligibility-conformance | building 2026-12-09 | ECC-Q20, for set comparison, L18. Intervals are delivered, with their Validation Pack | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-3e | hand cases for scheme bindings resolved by time and scope | eligibility-conformance | built 2026-12-09 | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
-| ECC-3f | hand cases for refusals | eligibility-conformance | building 2026-12-09 | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
+| ECC-3f | hand cases for refusals | eligibility-conformance | building 2026-12-09 | ECC-Q21, for the refusals under a Vocabulary law. The refusals under L1, L2, L4 and L5 are delivered, with their Validation Pack | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-4 | reasons for Undetermined from the reference evaluator, agreed by two readings | eligibility-conformance | planned | ECC-1a | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-5 | the corpus run through the compiled SPARQL by the .NET kit, with the Python runner's totals | eligibility-conformance | planned | ECC-1b | docs/developer/status/eligibility-conformance.md#slices |
 | ECC-6 | the index's records for the corpus and the laws it covers | eligibility-conformance | planned | ECC-3a | docs/developer/status/eligibility-conformance.md#slices |

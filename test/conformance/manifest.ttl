@@ -265,3 +265,33 @@ ex:eligibility-binding-none-applies-exclusions-only a ecc:ConformanceCase ;
     ecc:tests elg:L12, elg:L22 ;
     ecc:caseFile "cases/eligibility-binding-none-applies-exclusions-only.ttl" ;
     ecc:expectedFile "expected/eligibility-binding-none-applies-exclusions-only.ttl" .
+
+# ECC-3f, refusals.
+
+ex:eligibility-refusal-no-match-strategy a ecc:ConformanceCase ;
+    rdfs:label "Eligibility condition with no match strategy" ;
+    ecc:usesProfile elg:E1 ;
+    ecc:tests elg:L1 ;
+    ecc:caseFile "cases/eligibility-refusal-no-match-strategy.ttl" ;
+    ecc:expectsRefusal elg:L1 .
+
+ex:eligibility-refusal-no-composition-operation a ecc:ConformanceCase ;
+    rdfs:label "Eligibility admission profile with no composition operation" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L2 ;
+    ecc:caseFile "cases/eligibility-refusal-no-composition-operation.ttl" ;
+    ecc:expectsRefusal elg:L2 .
+
+ex:eligibility-refusal-no-required-range-set a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval condition with no required range set" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L4 ;
+    ecc:caseFile "cases/eligibility-refusal-no-required-range-set.ttl" ;
+    ecc:expectsRefusal elg:L4 .
+
+ex:eligibility-refusal-interval-overlap a ecc:ConformanceCase ;
+    rdfs:label "Eligibility condition matching by interval overlap" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L5 ;
+    ecc:caseFile "cases/eligibility-refusal-interval-overlap.ttl" ;
+    ecc:expectsRefusal elg:L5 .

@@ -103,6 +103,10 @@ Ignore:
 - [cases/eligibility-binding-scope-specificity.ttl](cases/eligibility-binding-scope-specificity.ttl)
 - [cases/eligibility-binding-fallback.ttl](cases/eligibility-binding-fallback.ttl)
 - [cases/eligibility-binding-none-applies-exclusions-only.ttl](cases/eligibility-binding-none-applies-exclusions-only.ttl)
+- [cases/eligibility-refusal-no-match-strategy.ttl](cases/eligibility-refusal-no-match-strategy.ttl)
+- [cases/eligibility-refusal-no-composition-operation.ttl](cases/eligibility-refusal-no-composition-operation.ttl)
+- [cases/eligibility-refusal-no-required-range-set.ttl](cases/eligibility-refusal-no-required-range-set.ttl)
+- [cases/eligibility-refusal-interval-overlap.ttl](cases/eligibility-refusal-interval-overlap.ttl)
 - [cases/behaviour-bp1-transition.ttl](cases/behaviour-bp1-transition.ttl)
 - [cases/behaviour-bp2-sequential-allowance.ttl](cases/behaviour-bp2-sequential-allowance.ttl)
 
