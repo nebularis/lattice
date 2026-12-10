@@ -320,6 +320,18 @@ Taken together, and only for the 8,000 by 8,000 column, no keyed form beat the c
 - The six lookup cases of MLK-4, which are not run again here.
 - Any engine version but the three printed, and memory.
 
+#### A keyed join written by hand
+
+`keyed` returns no form for a join under a comparison of text, so the tables below cannot say whether a key would answer the queries of such a join that Jena ARQ does not finish. `keyed_join.py` holds the three queries of `join, lexical comparison` written by hand over key triples, each order's and each customer's code as text in a graph of keys, and runs them on the same data. Run it as `mise exec dotnet@10.0 -- python benchmark/mork-rdf-lookup-cost/keyed_join.py <oxigraph|jena|dotnetrdf> <size>...`. Every form gave Oxigraph's compiled-now rows on each engine at 500, 2,000 and 8,000 of each. Seconds at 8,000 by 8,000, one run on 2026-12-10, the key writes apart.
+
+| Engine | `construct` | `JoinUnmatched` | `JoinAmbiguous` | Key writes |
+|---|---|---|---|---|
+| Oxigraph 0.5.13 | 0.032 | 0.068 | 0.021 | 0.027 |
+| Jena ARQ 5.1.0 | 0.28 | 0.22 | 0.19 | 0.18 |
+| dotNetRDF 3.5.2 | 0.28 | 25.1 | 0.087 | 0.92 |
+
+On Jena the compiled-now `construct` and `JoinAmbiguous` of this case are over 60 s, so a key does answer them there. On dotNetRDF the keyed `JoinUnmatched` is a `FILTER NOT EXISTS` and took 25.1 s where the compiled-now `MINUS` took 0.25 s. One text with no key, the orders in a sub-select of their own beside the customers' sub-select, was also tried once and not kept. It was over 60 s on Jena at 8,000 by 8,000 and took 0.44 s and 0.30 s on dotNetRDF. No other text without a key was tried, and the other five joins under a comparison of text were not written by hand.
+
 #### Oxigraph 0.5.13, the control, the lookups MLK-5 added
 
 | Lookup | Query | Form | 500 | 2000 | 8000 | 8000x50 |
