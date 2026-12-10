@@ -233,7 +233,8 @@ def test_a_term_comparison_joins_only_the_same_term_so_a_string_never_meets_an_i
 def test_a_lexical_comparison_joins_on_the_text_whatever_the_datatype(engine):
     source = Graph().parse(data=COMPARISON_SOURCE, format="turtle")
     mapping = compiled(comparison("LexicalComparison"))
-    assert "STR(?v3) = STR(" in mapping.constructs[0].text
+    text = mapping.constructs[0].text
+    assert "COALESCE(STR(?v3), false) AS" in text and "FILTER (STR(" not in text
     written, _ = evaluate(engine, mapping, source)
     assert written == {(REC + "o1", LINK, REC + "c1"), (REC + "o2", LINK, REC + "c1")}
 
@@ -241,7 +242,8 @@ def test_a_lexical_comparison_joins_on_the_text_whatever_the_datatype(engine):
 def test_a_cast_with_no_datatype_is_read_as_lexical_and_says_so():
     mapping = compiled(comparison("CastComparison"))
     assert [(f.code, f.severity) for f in mapping.findings if f.code == "JoinLexical"] == [("JoinLexical", Severity.INFO)]
-    assert "STR(?v3) = STR(" in mapping.constructs[0].text
+    text = mapping.constructs[0].text
+    assert "COALESCE(STR(?v3), false) AS" in text and "FILTER (STR(" not in text
 
 
 def test_a_comparison_a_join_does_not_know_is_refused_by_name():
@@ -416,8 +418,8 @@ def test_a_cast_with_no_datatype_is_read_as_lexical_for_its_condition_only_and_s
     (finding,) = [f for f in mapping.findings if f.code == "JoinLexical"]
     assert finding.severity is Severity.INFO and "customerNumber" in finding.message
     text = mapping.constructs[0].text
-    # Only the number is a filter, in the query and in the count beneath it, and the code still shares its variable.
-    assert text.count("FILTER (STR(?v") == 2 and "sameTerm" not in text and "?f2 <http://example.org/src#code> ?v3 ." in text
+    # Only the number is compared as text, in the query and in the count beneath it, and the code still shares its variable.
+    assert text.count("COALESCE(STR(?v") == 4 and "FILTER (STR(" not in text and "sameTerm" not in text and "?f2 <http://example.org/src#code> ?v3 ." in text
 
 
 # --- the shapes refuse a breach -----------------------------------------------------------------------------------------
