@@ -3,7 +3,7 @@
 # What a MORK lookup costs in `mork_rdf` - Status
 
 **Unit ID:** `mork-lookup-keys`
-**Status:** building 2026-12-09
+**Status:** built 2026-12-09
 **Last updated:** 2026-12-09
 **Plan:** [mork-lookup-keys.md](../plans/mork-lookup-keys.md)
 **Sketch:** [mork-lookup-keys.md](../sketches/mork-lookup-keys.md)
@@ -31,10 +31,11 @@ MLK-2 was briefed the same day in the plan's section 4, on the leanings of MLK-Q
 | MLK-1 | the unresolved check reshaped, any join a comparison can take with no key, the README's measured costs, a benchmark | built 2026-12-09, building 2026-12-09 |  |
 | MLK-2 | keys the run derives for a lookup | briefed 2026-12-09 |  |
 | MLK-3 | a join's conditions measured and given MLK-1's forms | planned |  |
-| MLK-4 | a lookup's three forms measured on Jena ARQ and dotNetRDF | building 2026-12-09 |  |
+| MLK-4 | a lookup's three forms measured on Jena ARQ and dotNetRDF | built 2026-12-09 |  |
 
 ## Log
 
 - 2026-12-09: MLK-Q1 answered with a new unit and MLK-Q2 with its leaning. The unit opened with its plan and this record. MLK-1 picked up.
 - 2026-12-09: MLK-1 built. A lookup joins on a bound term with no key, and its unresolved check is a `MINUS`. MLK-2 briefed and held. MLK-3 planned for a join's conditions.
 - 2026-12-09: MLK-4 picked up, to measure a lookup's before, after and keyed forms on Jena ARQ and dotNetRDF with Oxigraph as the control, before MLK-2 is decided.
+- 2026-12-09: MLK-4 built. On Jena ARQ and dotNetRDF a lookup's earlier text grows like the product where it compares text and the compiled text grows like the sum. dotNetRDF returns wrong rows for the earlier unresolved check, and its keyed unresolved check is slower than the compiled one. MLK-2 stays held for the maintainer.
