@@ -477,7 +477,7 @@ Our leaning is (a). ECC-2 took (a).
 | (c) a property of the corpus vocabulary | declared and checked now, and a second name for what ADR-A91 already names |
 | (d) the set comparison sweep waits until the layer declares the term | 55 cases now, and L16 to L18 keep waiting for cases |
 
-Our leaning is (a). ECC-2 took (a). Declaring `elg:aboutSubject` is a change to Eligibility that no slice holds yet, and this slice edits no ontology. No debt row was added for it, since three other branches of this unit add register rows now and the numbers would collide.
+Answered 2026-12-10, (a). The maintainer accepted `elg:aboutSubject`, so Eligibility declares it, in ECC-1n. Our leaning was (a), and ECC-2 took (a). When ECC-2 was built, declaring `elg:aboutSubject` was a change to Eligibility that no slice held, and this slice edits no ontology. No debt row was added for it, since three other branches of this unit add register rows now and the numbers would collide.
 
 ECC-3a to ECC-3f met the same question from the runner's side and put it as ECC-Q29. For a bound profile the compiled SPARQL returns the subject as the record and the runner's SHACL reading listed none, so no hand case could state a bound subject's decision. It put three options, which fall on those above. Its first, a decision node for each bound subject related to the subject by a term of Eligibility, is (a), and adds that the layer then declares the term and restates L7 as at least one question or one subject, a minor version, and that a second implementation reads the graph a running system writes. Its second, an expected outcome keyed by profile and subject with two or three corpus terms and a shape, is (c), from which a second implementation learns nothing about how such a decision is recorded. Its third is (b), which also cannot hold two profiles over one subject class in one case. the hand cases\x27 leaning was (a) as a hypothesis, with (c) the fallback if the layer is not to grow now. ECC-3a to ECC-3f wrote no case for a bound subject.
 
@@ -510,7 +510,7 @@ Our leaning is (a). ECC-2 took (a).
 
 ECC-3a to ECC-3f wrote the hand cases, and seven points arose that the answers above and ADR-A158 do not settle. Each is open, and each says what the slices took. They were first numbered ECC-Q20 to ECC-Q26 in the status record, on a branch cut before ECC-4 and ECC-2 took those numbers.
 
-**ECC-Q29. How an expected file states a decision for a subject bound by an evidence binding.** The same question as ECC-Q25, which states it once and holds the options and the leaning ECC-3a to ECC-3f brought. Not taken by ECC-3a to ECC-3f.
+**ECC-Q29. How an expected file states a decision for a subject bound by an evidence binding.** Answered 2026-12-10 with ECC-Q25, (a). The same question as ECC-Q25, which states it once and holds the options and the leaning ECC-3a to ECC-3f brought. Not taken by ECC-3a to ECC-3f.
 
 **ECC-Q30. How a case expects a refusal under a law of another layer.** The runner's coverage check fails a refusal whose `ecc:expectsRefusal` is no law of Eligibility. A binding conflict breaks `voc:V3`, and the compiler refuses it.
 
@@ -642,3 +642,13 @@ Every case is invented and domain-neutral with `example.org` IRIs, and never sta
 ## 6. Out of scope
 
 Behaviour and Surface cases, the persistence suites, any change to a law, and any implementation outside LATTICE. A project that implements Eligibility does not wait for the corpus and takes it at the release that carries it.
+
+**ECC-Q45. What `elg:aboutSubject` is declared on.** ADR-A91 decision 3 has questions and decisions produced through a binding name their subject with it, and the generated cases state it on both.
+
+| Option | Consequences |
+|---|---|
+| (a) no `rdfs:domain`, and a shape allows it on `elg:Question` and `elg:EligibilityDecision` only | nothing is inferred from its use, and the shape is the one check. The first property of the layer with no domain |
+| (b) a domain that is the union of the two classes | every property keeps a domain, and the layer gains its first `owl:unionOf` |
+| (c) domain `elg:Question`, and a decision reaches its subject through its question | one statement a subject, as `elg:subjectRoleOccupancy` does it. The 48 generated cases drop the statement on the decision and the runner reads through the question |
+
+Our leaning is (c), as a hypothesis, since L7 already gives every decision a question and a subject stated twice can disagree.
