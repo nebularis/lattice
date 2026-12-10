@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A condition that matches by interval overlap (L5). Overlap is excluded from admissibility decisions, so the
+# input is refused and no decision is recorded.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:space-ro a qnt:ValueSpace ;
+    qnt:spaceKey "length-ro" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Dense ;
+    qnt:spaceHash "length-ro-v1" .
+ex:ten-ro a qnt:Quantity ; qnt:onSpace ex:space-ro ; qnt:numericValue "10"^^xsd:decimal .
+ex:floor-ro a qnt:Bound ; qnt:onSpace ex:space-ro ; qnt:boundValue ex:ten-ro ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:at-least-ten-ro a qnt:Range ; qnt:onSpace ex:space-ro ; qnt:lowerBound ex:floor-ro ; qnt:hasBound ex:floor-ro .
+ex:ranges-ro a qnt:RangeSet ; qnt:onSpace ex:space-ro ; qnt:hasRange ex:at-least-ten-ro .
+
+ex:condition-ro a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalOverlap ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredRangeSet ex:ranges-ro .
+
+ex:profile-ro a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-ro ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:question-ro a elg:Question ; elg:forCondition ex:condition-ro ; elg:candidateRangeSet ex:ranges-ro .
+ex:decision-ro a elg:EligibilityDecision ; elg:forProfile ex:profile-ro ;
+    elg:hasQuestion ex:question-ro ; elg:usesOperationalProfile elg:E2 .

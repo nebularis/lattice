@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Generated from the set comparison sweep by mise run build:conformance-cases, disjoint under hierarchical match, the tested values closed and the reference values closed, negated. Never edited by hand.
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex: <https://example.org/lattice/test/conformance/g3-disjoint-hierarchical-tested-closed-reference-closed-negated/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix voc: <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+
+ex:d-s-empty a elg:EligibilityDecision ;
+    elg:aboutSubject ex:s-empty ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-empty ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-s-in a elg:EligibilityDecision ;
+    elg:aboutSubject ex:s-in ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-in ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-s-noref a elg:EligibilityDecision ;
+    elg:aboutSubject ex:s-noref ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-noref ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-s-out a elg:EligibilityDecision ;
+    elg:aboutSubject ex:s-out ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-out ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:d-s-part a elg:EligibilityDecision ;
+    elg:aboutSubject ex:s-part ;
+    elg:forProfile ex:profile ;
+    elg:hasQuestion ex:q-s-part ;
+    elg:usesOperationalProfile elg:E5 .
+
+ex:contract a voc:SchemeContract ;
+    voc:boundScheme ex:scheme .
+
+ex:part-of rdfs:subPropertyOf skos:broader .
+
+ex:q-s-empty a elg:Question ;
+    elg:aboutSubject ex:s-empty ;
+    elg:forCondition ex:comparison .
+
+ex:q-s-in a elg:Question ;
+    elg:aboutSubject ex:s-in ;
+    elg:forCondition ex:comparison .
+
+ex:q-s-noref a elg:Question ;
+    elg:aboutSubject ex:s-noref ;
+    elg:forCondition ex:comparison .
+
+ex:q-s-out a elg:Question ;
+    elg:aboutSubject ex:s-out ;
+    elg:forCondition ex:comparison .
+
+ex:q-s-part a elg:Question ;
+    elg:aboutSubject ex:s-part ;
+    elg:forCondition ex:comparison .
+
+ex:reference-binding a elg:EvidenceBinding ;
+    elg:bindsCondition ex:comparison ;
+    elg:closedUnder ex:reference-closure ;
+    elg:evidenceStep [ a elg:EvidenceStep ;
+            elg:stepDirection elg:Forward ;
+            elg:stepIndex 0 ;
+            elg:stepProperty ex:ref ] ;
+    elg:subjectClass ex:Subject .
+
+ex:reference-closure a elg:Closure ;
+    elg:licensedBy ex:reference-register .
+
+ex:tested-binding a elg:EvidenceBinding ;
+    elg:bindsCondition ex:comparison ;
+    elg:closedUnder ex:tested-closure ;
+    elg:evidenceStep [ a elg:EvidenceStep ;
+            elg:stepDirection elg:Forward ;
+            elg:stepIndex 0 ;
+            elg:stepProperty ex:tested ] ;
+    elg:subjectClass ex:Subject .
+
+ex:tested-closure a elg:Closure ;
+    elg:licensedBy ex:tested-register .
+
+ex:c a skos:Concept ;
+    skos:broader ex:b ;
+    skos:inScheme ex:scheme ;
+    ex:part-of ex:b .
+
+ex:s-empty a ex:Subject ;
+    ex:ref ex:a .
+
+ex:s-in a ex:Subject ;
+    ex:ref ex:a,
+        ex:b ;
+    ex:tested ex:a .
+
+ex:s-noref a ex:Subject ;
+    ex:tested ex:a .
+
+ex:s-out a ex:Subject ;
+    ex:ref ex:a,
+        ex:b ;
+    ex:tested ex:c .
+
+ex:s-part a ex:Subject ;
+    ex:ref ex:a,
+        ex:b ;
+    ex:tested ex:a,
+        ex:c .
+
+ex:scheme a voc:ConceptScheme .
+
+ex:b a skos:Concept ;
+    skos:inScheme ex:scheme .
+
+ex:profile a elg:AdmissionProfile ;
+    elg:compositionOperation elg:AllRequired ;
+    elg:hasCondition ex:comparison .
+
+ex:a a skos:Concept ;
+    skos:inScheme ex:scheme .
+
+ex:comparison a elg:SetComparison ;
+    elg:comparison elg:Disjoint ;
+    elg:constrainedByContract ex:contract ;
+    elg:hierarchyRelation ex:part-of ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:negated true ;
+    elg:referenceBinding ex:reference-binding ;
+    elg:testedBinding ex:tested-binding ;
+    elg:wildcardSemantics elg:NoWildcard .

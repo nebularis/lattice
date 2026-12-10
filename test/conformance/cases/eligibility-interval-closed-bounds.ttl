@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# Interval containment with two closed bounds (L23). A junior league takes ages 8 to 12, both ends
+# included. Each candidate is a range of one point, and a closed bound contains the value at it.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:space-ic a qnt:ValueSpace ;
+    qnt:spaceKey "age-years" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Discrete ;
+    qnt:spaceHash "age-years-v1" .
+ex:floor-value-ic a qnt:Quantity ; qnt:onSpace ex:space-ic ; qnt:numericValue "8"^^xsd:decimal .
+ex:floor-ic a qnt:Bound ; qnt:onSpace ex:space-ic ; qnt:boundValue ex:floor-value-ic ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:ceiling-value-ic a qnt:Quantity ; qnt:onSpace ex:space-ic ; qnt:numericValue "12"^^xsd:decimal .
+ex:ceiling-ic a qnt:Bound ; qnt:onSpace ex:space-ic ; qnt:boundValue ex:ceiling-value-ic ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:band-ic a qnt:Range ; qnt:onSpace ex:space-ic ; qnt:lowerBound ex:floor-ic ; qnt:upperBound ex:ceiling-ic ; qnt:hasBound ex:floor-ic , ex:ceiling-ic .
+ex:required-ic a qnt:RangeSet ; qnt:onSpace ex:space-ic ; qnt:hasRange ex:band-ic .
+
+ex:condition-ic a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalContainment ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredRangeSet ex:required-ic .
+
+ex:profile-ic a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-ic ;
+    elg:compositionOperation elg:AllRequired .
+
+# Below the lower bound.
+ex:c-below-low-value-ic a qnt:Quantity ; qnt:onSpace ex:space-ic ; qnt:numericValue "7"^^xsd:decimal .
+ex:c-below-low-ic a qnt:Bound ; qnt:onSpace ex:space-ic ; qnt:boundValue ex:c-below-low-value-ic .
+ex:c-below-range-ic a qnt:Range ; qnt:onSpace ex:space-ic ; qnt:lowerBound ex:c-below-low-ic ; qnt:upperBound ex:c-below-low-ic .
+ex:c-below-set-ic a qnt:RangeSet ; qnt:onSpace ex:space-ic ; qnt:hasRange ex:c-below-range-ic .
+ex:q-ic-below a elg:Question ; elg:forCondition ex:condition-ic ; elg:candidateRangeSet ex:c-below-set-ic .
+ex:decision-ic-below a elg:EligibilityDecision ; elg:forProfile ex:profile-ic ;
+    elg:hasQuestion ex:q-ic-below ; elg:usesOperationalProfile elg:E2 .
+
+# At the closed lower bound.
+ex:c-at-lower-low-value-ic a qnt:Quantity ; qnt:onSpace ex:space-ic ; qnt:numericValue "8"^^xsd:decimal .
+ex:c-at-lower-low-ic a qnt:Bound ; qnt:onSpace ex:space-ic ; qnt:boundValue ex:c-at-lower-low-value-ic .
+ex:c-at-lower-range-ic a qnt:Range ; qnt:onSpace ex:space-ic ; qnt:lowerBound ex:c-at-lower-low-ic ; qnt:upperBound ex:c-at-lower-low-ic .
+ex:c-at-lower-set-ic a qnt:RangeSet ; qnt:onSpace ex:space-ic ; qnt:hasRange ex:c-at-lower-range-ic .
+ex:q-ic-at-lower a elg:Question ; elg:forCondition ex:condition-ic ; elg:candidateRangeSet ex:c-at-lower-set-ic .
+ex:decision-ic-at-lower a elg:EligibilityDecision ; elg:forProfile ex:profile-ic ;
+    elg:hasQuestion ex:q-ic-at-lower ; elg:usesOperationalProfile elg:E2 .
+
+# Inside the range.
+ex:c-inside-low-value-ic a qnt:Quantity ; qnt:onSpace ex:space-ic ; qnt:numericValue "10"^^xsd:decimal .
+ex:c-inside-low-ic a qnt:Bound ; qnt:onSpace ex:space-ic ; qnt:boundValue ex:c-inside-low-value-ic .
+ex:c-inside-range-ic a qnt:Range ; qnt:onSpace ex:space-ic ; qnt:lowerBound ex:c-inside-low-ic ; qnt:upperBound ex:c-inside-low-ic .
+ex:c-inside-set-ic a qnt:RangeSet ; qnt:onSpace ex:space-ic ; qnt:hasRange ex:c-inside-range-ic .
+ex:q-ic-inside a elg:Question ; elg:forCondition ex:condition-ic ; elg:candidateRangeSet ex:c-inside-set-ic .
+ex:decision-ic-inside a elg:EligibilityDecision ; elg:forProfile ex:profile-ic ;
+    elg:hasQuestion ex:q-ic-inside ; elg:usesOperationalProfile elg:E2 .
+
+# At the closed upper bound.
+ex:c-at-upper-low-value-ic a qnt:Quantity ; qnt:onSpace ex:space-ic ; qnt:numericValue "12"^^xsd:decimal .
+ex:c-at-upper-low-ic a qnt:Bound ; qnt:onSpace ex:space-ic ; qnt:boundValue ex:c-at-upper-low-value-ic .
+ex:c-at-upper-range-ic a qnt:Range ; qnt:onSpace ex:space-ic ; qnt:lowerBound ex:c-at-upper-low-ic ; qnt:upperBound ex:c-at-upper-low-ic .
+ex:c-at-upper-set-ic a qnt:RangeSet ; qnt:onSpace ex:space-ic ; qnt:hasRange ex:c-at-upper-range-ic .
+ex:q-ic-at-upper a elg:Question ; elg:forCondition ex:condition-ic ; elg:candidateRangeSet ex:c-at-upper-set-ic .
+ex:decision-ic-at-upper a elg:EligibilityDecision ; elg:forProfile ex:profile-ic ;
+    elg:hasQuestion ex:q-ic-at-upper ; elg:usesOperationalProfile elg:E2 .
+
+# Above the upper bound.
+ex:c-above-low-value-ic a qnt:Quantity ; qnt:onSpace ex:space-ic ; qnt:numericValue "13"^^xsd:decimal .
+ex:c-above-low-ic a qnt:Bound ; qnt:onSpace ex:space-ic ; qnt:boundValue ex:c-above-low-value-ic .
+ex:c-above-range-ic a qnt:Range ; qnt:onSpace ex:space-ic ; qnt:lowerBound ex:c-above-low-ic ; qnt:upperBound ex:c-above-low-ic .
+ex:c-above-set-ic a qnt:RangeSet ; qnt:onSpace ex:space-ic ; qnt:hasRange ex:c-above-range-ic .
+ex:q-ic-above a elg:Question ; elg:forCondition ex:condition-ic ; elg:candidateRangeSet ex:c-above-set-ic .
+ex:decision-ic-above a elg:EligibilityDecision ; elg:forProfile ex:profile-ic ;
+    elg:hasQuestion ex:q-ic-above ; elg:usesOperationalProfile elg:E2 .

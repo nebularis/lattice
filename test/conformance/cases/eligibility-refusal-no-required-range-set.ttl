@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# An interval containment condition that declares no required range set (L4). It has no ranges to contain
+# a candidate, so the input is refused and no decision is recorded.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:space-rr a qnt:ValueSpace ;
+    qnt:spaceKey "length-rr" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Dense ;
+    qnt:spaceHash "length-rr-v1" .
+ex:ten-rr a qnt:Quantity ; qnt:onSpace ex:space-rr ; qnt:numericValue "10"^^xsd:decimal .
+ex:floor-rr a qnt:Bound ; qnt:onSpace ex:space-rr ; qnt:boundValue ex:ten-rr ; qnt:boundSense qnt:Lower ; qnt:boundClosure qnt:Closed .
+ex:at-least-ten-rr a qnt:Range ; qnt:onSpace ex:space-rr ; qnt:lowerBound ex:floor-rr ; qnt:hasBound ex:floor-rr .
+ex:ranges-rr a qnt:RangeSet ; qnt:onSpace ex:space-rr ; qnt:hasRange ex:at-least-ten-rr .
+
+ex:condition-rr a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalContainment ;
+    elg:wildcardSemantics elg:NoWildcard .
+
+ex:profile-rr a elg:AdmissionProfile ;
+    elg:hasCondition ex:condition-rr ;
+    elg:compositionOperation elg:AllRequired .
+
+ex:question-rr a elg:Question ; elg:forCondition ex:condition-rr ; elg:candidateRangeSet ex:ranges-rr .
+ex:decision-rr a elg:EligibilityDecision ; elg:forProfile ex:profile-rr ;
+    elg:hasQuestion ex:question-rr ; elg:usesOperationalProfile elg:E2 .

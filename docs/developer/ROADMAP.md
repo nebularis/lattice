@@ -38,7 +38,7 @@ Built from the status records on 35 branches, the units' own state from this tre
 | [documentation-link-repair](plans/documentation-link-repair.md) | unit | planned |  | no board |  |
 | [dotnet-services](plans/dotnet-services.md) | multi-slice unit in phases | built 2026-12-04 | DN-0 | 33 planned, 2 built |  |
 | [eligibility-compiler](plans/eligibility-compiler.md) | unit | built 2026-09-25 |  | no board |  |
-| [eligibility-conformance](plans/eligibility-conformance.md) | multi-slice unit | built 2026-12-09 | ECC-0 | 9 verified, 9 planned, 6 built | eligibility/conformance-corpus |
+| [eligibility-conformance](plans/eligibility-conformance.md) | multi-slice unit | building 2026-12-09 | ECC-0 | 9 built, 9 verified, 4 building, 2 planned | eligibility/conformance-corpus |
 | [ensemble](plans/ensemble.md) | unit | briefed | ES-0 | 8 planned, 2 briefed |  |
 | [formal-methods-track-b](plans/formal-methods-track-b.md) | phase | building 2026-10-09 · built 2026-10-09 on realign/config-authoring-studio | FMB-1 | 5 built, 1 planned, 1 building |  |
 | [formal-methods-track-c](plans/formal-methods-track-c.md) | phase | built 2026-10-27 | FMC-1 | 4 built, 3 planned |  |
@@ -52,7 +52,7 @@ Built from the status records on 35 branches, the units' own state from this tre
 | knowledge-index | unit | building 2026-10-26 |  | no board |  |
 | [lattice-tutorial](plans/lattice-tutorial.md) | multi-slice unit | building 2026-11-06 | TUT-0 | 5 built, 4 briefed, 1 merged, 1 building | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [ledger](plans/ledger.md) | unit | built 2026-11-17 · merged 2026-10-27 on fml/isabelle-layers, vyd-win, vyd-win2, vyvid-migration · merged 2026-11-18 on spi/worktree-s · verified 2026-11-16 on spi/sql-backend · built 2026-11-23 on spi/multi-store-architecture, spi/worktree-s2 | LG-2 | 19 merged, 8 verified, 5 planned, 2 built, 1 briefed, 1 building, 1 blocked | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
-| [mork-lookup-keys](plans/mork-lookup-keys.md) | multi-slice unit | built 2026-12-09 | MLK-1 | 3 built, 1 briefed | eligibility/conformance-corpus |
+| [mork-lookup-keys](plans/mork-lookup-keys.md) | multi-slice unit | built 2026-12-09 | MLK-1 | 3 built, 1 briefed, 1 planned | eligibility/conformance-corpus |
 | [mork-transforms](plans/mork-transforms.md) | multi-slice unit | built 2026-10-30 |  | no board |  |
 | [multi-store-architecture](plans/multi-store-architecture.md) | unit | built 2026-11-17 · built 2026-11-18 on spi/worktree-s · built 2026-11-20 on docs/placement-vehicles-structure, spi/worktree-s2 · built 2026-12-05 on spi/multi-store-architecture | MSA-I1 | 16 verified, 10 planned, 9 built, 6 merged, 1 briefed | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [normative-rule-substrate](plans/normative-rule-substrate.md) | multi-slice unit | blocked | NRS-2 | 7 blocked, 4 planned, 2 dropped |  |
@@ -298,6 +298,13 @@ gantt
     ECC-1k ECC-Q17 and ECC-Q18 put again :ecc1k, 2026-12-07, 2026-12-09
     ECC-1l the audit two candidates :ecc1l, 2026-12-08, 2026-12-09
     ECC-1m ECC-Q17 e :ecc1m, 2026-12-09, 2026-12-10
+    ECC-2 cases generated from the three :ecc2, 2026-12-09, 2026-12-10
+    ECC-3a hand cases for admission :ecc3a, 2026-12-09, 2026-12-10
+    ECC-3b hand cases for evidence :active, ecc3b, 2026-12-09, 2026-12-10
+    ECC-3c hand cases for readings :active, ecc3c, 2026-12-09, 2026-12-10
+    ECC-3d hand cases for intervals and :active, ecc3d, 2026-12-09, 2026-12-10
+    ECC-3e hand cases for scheme bindings :ecc3e, 2026-12-09, 2026-12-10
+    ECC-3f hand cases for refusals :active, ecc3f, 2026-12-09, 2026-12-10
     ECC-4 reasons for Undetermined from :ecc4, 2026-12-09, 2026-12-10
 ```
 
@@ -1100,7 +1107,7 @@ Branches with a commit `main` lacks, from the same reading.
 | `claude/literate-tools-for-projects` | 2026-12-07 | 43 | pushed | OD-10, OD-11, OD-12, OD-13a, OD-13b, OD-14, OD-15, OD-8, OD-9, OD-DOC4, OD-RC4, OD-RC4a, OD-RC4b, OD-RC4c, OD-RC4d, OD-RC4e, OD-RC4f, OD-RC4g, OD-RC5, OD-RC6 |
 | `claude/modest-ramanujan-cgvs0p` | 2026-12-02 | 224 | pushed | no mark |
 | `docs/placement-vehicles-structure` | 2026-12-03 | 155 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-36, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, SVA-X3, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8, VR-10, VR-11, VR-12, VR-8, VR-9 |
-| `eligibility/conformance-corpus` | 2026-12-09 | 49 | pushed | ECC-0, ECC-1a, ECC-1b, ECC-1c, ECC-1d, ECC-1e, ECC-1f, ECC-1g, ECC-1h, ECC-1i, ECC-1j, ECC-1k, ECC-1l, ECC-1m, ECC-2, ECC-3a, ECC-3b, ECC-3c, ECC-3d, ECC-3e, ECC-3f, ECC-4, ECC-5, ECC-6, FMH-2.13, MLK-1, MLK-2, MLK-3, MLK-4 |
+| `eligibility/conformance-corpus` | 2026-12-10 | 53 | pushed | ECC-0, ECC-1a, ECC-1b, ECC-1c, ECC-1d, ECC-1e, ECC-1f, ECC-1g, ECC-1h, ECC-1i, ECC-1j, ECC-1k, ECC-1l, ECC-1m, ECC-2, ECC-3a, ECC-3b, ECC-3c, ECC-3d, ECC-3e, ECC-3f, ECC-4, ECC-5, ECC-6, FMH-2.13, MLK-1, MLK-2, MLK-3, MLK-4, MLK-5 |
 | `fix/vm-answers-promoted` | 2026-12-06 | 1 | pushed | no mark |
 | `fm/ledger-proofs-on-the-target-kernel` | 2026-11-16 | 11 | pushed | no mark |
 | `fml/isabelle-layers` | 2026-11-04 | 33 | pushed | no mark |
@@ -1171,7 +1178,7 @@ flowchart LR
 
 <!-- BEGIN GENERATED work-board-decisions. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Read from the registers in this tree: 36 Proposed decisions, 23 pending design decisions, 136 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
+Read from the registers in this tree: 36 Proposed decisions, 23 pending design decisions, 137 rows of [technical debt](technical-debt.md), and 40 slices named only in prose, listed by unit in the identifier exceptions baseline.
 
 ### 9.1 Proposed decisions
 

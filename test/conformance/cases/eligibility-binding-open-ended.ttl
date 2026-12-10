@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A contract with one binding that has a start and no end, and no bound scheme (V1, V4). Before the start no
+# binding applies and the contract does not resolve, so the condition is Undetermined for every candidate
+# (L9). At any time from the start the binding applies, however late.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:rooms-bo a voc:ConceptScheme .
+ex:room-bo a skos:Concept ; skos:inScheme ex:rooms-bo .
+ex:studio-bo a skos:Concept ; skos:inScheme ex:rooms-bo ; skos:broader ex:room-bo .
+
+ex:contract-bo a voc:SchemeContract .
+ex:binding-bo a voc:SchemeBinding ; voc:forContract ex:contract-bo ; voc:bindsScheme ex:rooms-bo ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ; fnd:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ] .
+
+# Asked before the binding starts.
+ex:condition-bo-before a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bo ;
+    elg:requiredConcept ex:room-bo .
+ex:profile-bo-before a elg:AdmissionProfile ; elg:hasCondition ex:condition-bo-before ; elg:compositionOperation elg:AllRequired .
+ex:q-bo-before-studio a elg:Question ; elg:forCondition ex:condition-bo-before ; elg:candidateConcept ex:studio-bo ;
+    voc:resolutionTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bo-before-studio a elg:EligibilityDecision ; elg:forProfile ex:profile-bo-before ;
+    elg:hasQuestion ex:q-bo-before-studio ; elg:usesOperationalProfile elg:E5 .
+
+# Asked at the instant the binding starts.
+ex:condition-bo-at-start a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bo ;
+    elg:requiredConcept ex:room-bo .
+ex:profile-bo-at-start a elg:AdmissionProfile ; elg:hasCondition ex:condition-bo-at-start ; elg:compositionOperation elg:AllRequired .
+ex:q-bo-at-start-studio a elg:Question ; elg:forCondition ex:condition-bo-at-start ; elg:candidateConcept ex:studio-bo ;
+    voc:resolutionTime "2026-01-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bo-at-start-studio a elg:EligibilityDecision ; elg:forProfile ex:profile-bo-at-start ;
+    elg:hasQuestion ex:q-bo-at-start-studio ; elg:usesOperationalProfile elg:E5 .
+
+# Asked years after the start.
+ex:condition-bo-long-after a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bo ;
+    elg:requiredConcept ex:room-bo .
+ex:profile-bo-long-after a elg:AdmissionProfile ; elg:hasCondition ex:condition-bo-long-after ; elg:compositionOperation elg:AllRequired .
+ex:q-bo-long-after-studio a elg:Question ; elg:forCondition ex:condition-bo-long-after ; elg:candidateConcept ex:studio-bo ;
+    voc:resolutionTime "2030-01-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bo-long-after-studio a elg:EligibilityDecision ; elg:forProfile ex:profile-bo-long-after ;
+    elg:hasQuestion ex:q-bo-long-after-studio ; elg:usesOperationalProfile elg:E5 .

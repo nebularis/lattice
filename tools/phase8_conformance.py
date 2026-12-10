@@ -21,13 +21,15 @@ from reference_eligibility.kernel import UNDETERMINED
 from surface.parity import run_shared_surface_parity
 from vocabulary import NoApplicableBindingError, resolve
 
+from tools.conftest import _sparql_translated_once
+
 ECC = Namespace("https://www.nebularis.org/neuro-semantic/lattice/test/conformance#")
 
 ROOT = Path(__file__).resolve().parents[1]
 LAWS = ROOT / "ontology/eligibility/vocab/eligibility-vocab.ttl"
 # Semantic laws whose cases a planned slice writes. The coverage check fails once one has a case,
 # so this list only shrinks.
-AWAITING_CASES = {ELG.L15: "ECC-3c", ELG.L16: "ECC-3c", ELG.L17: "ECC-3c", ELG.L18: "ECC-3d"}
+AWAITING_CASES = {ELG.L15: "ECC-3c"}
 CONDITION = URIRef(
     "https://example.org/lattice/eligibility/minimum-credit-condition"
 )
@@ -55,8 +57,11 @@ def _sparql_decisions(case: Graph, plan) -> dict:
 
 
 def _shacl_decisions(case: Graph, plan) -> dict:
-    """Read the profile shapes' report: Undetermined or Denied when reported, else Permitted."""
-    _, report, _ = validate(case, shacl_graph=compile_shapes(plan), advanced=True, inference="none")
+    """Read the profile shapes' report: Undetermined or Denied when reported, else Permitted. pySHACL
+    runs a shape's query once for each focus node and rdflib parses it each time, 0.18 s a parse and
+    nine in ten of the runner's time over the generated cases, so each text is parsed once."""
+    with _sparql_translated_once():
+        _, report, _ = validate(case, shacl_graph=compile_shapes(plan), advanced=True, inference="none")
     outcome = {
         mint(plan.profile, "profile-undetermined-shape"): ELG.Undetermined,
         mint(plan.profile, "profile-denied-shape"): ELG.Denied,
@@ -65,7 +70,23 @@ def _shacl_decisions(case: Graph, plan) -> dict:
         report.value(result, SH.focusNode): outcome[report.value(result, SH.sourceShape)]
         for result in report.subjects(RDF.type, SH.ValidationResult)
     }
-    return {record: reported.get(record, ELG.Permitted) for record in case.subjects(ELG.forProfile, plan.profile)}
+    bound = plan.subject_class
+    records = case.subjects(ELG.forProfile, plan.profile) if bound is None else case.subjects(RDF.type, bound)
+    return {record: reported.get(record, ELG.Permitted) for record in records}
+
+
+def _by_decision(case: Graph, plan, by_record: dict) -> dict:
+    """A reading of a bound profile is keyed by the subject (ADR-A91). Key it by the decision node of the
+    profile that names that subject with ``elg:aboutSubject``, so a bound case states its expected
+    decisions as a question case does."""
+    if plan.subject_class is None:
+        return by_record
+    return {
+        decision: value
+        for subject, value in by_record.items()
+        for decision in case.subjects(ELG.aboutSubject, subject)
+        if (decision, ELG.forProfile, plan.profile) in case
+    }
 
 
 def validate_manifest(manifest_path: Path) -> None:
@@ -249,8 +270,8 @@ def run_eligibility_cases(manifest_path: Path, root: Path) -> dict:
             actual, reasons = {}, {}
             for profile in profiles:
                 plan = compile_profile(case, profile, _context(case, profile))
-                actual.update(backend(case, plan))
-                reasons.update(_reasons(case, plan, backend))
+                actual.update(_by_decision(case, plan, backend(case, plan)))
+                reasons.update(_by_decision(case, plan, _reasons(case, plan, backend)))
             if actual != expected:
                 failures.append(f"{case_node} ({backend.__name__}) level 1: expected {expected}, got {actual}")
             else:
@@ -339,11 +360,8 @@ def main() -> int:
         f"{eligibility_cases['level2_not_compared']} not compared, the reading gives none. "
         f"Refusal laws and diagnostics not compared: {eligibility_cases['refusal_laws_not_compared']}"
     )
-    print(
-        "Every semantic law of Eligibility has a case, but "
-        + ", ".join(f"{law.split('#')[-1]} ({slice_})" for law, slice_ in sorted(AWAITING_CASES.items()))
-        + ", which planned slices write"
-    )
+    awaited = ", ".join(f"{law.split('#')[-1]} ({slice_})" for law, slice_ in sorted(AWAITING_CASES.items()))
+    print("Every semantic law of Eligibility has a case" + (f", but {awaited}, which planned slices write" if awaited else ""))
     return 0
 
 

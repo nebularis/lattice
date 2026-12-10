@@ -220,8 +220,12 @@ run = "python tools/repository_topology_check.py --links"
 run = "python -m unittest surface.test_surface surface.test_maintenance mork_compilers.test_mork_compilers -v"
 
 [tasks."check:conformance-corpus"]
-description = "Run the shared conformance corpus under test/conformance/: check its manifest against the corpus shapes, run the Surface parity cases and the Eligibility cases through the compiled SPARQL and SHACL, report decisions and reasons apart, then run the runner's own tests. About seven seconds"
-run = ["python -m tools.phase8_conformance", "python -m pytest tools/test_phase8_conformance.py -q"]
+description = "Run the shared conformance corpus under test/conformance/: check that its generated cases are what build:conformance-cases gives, check its manifest against the corpus shapes, run the Surface parity cases and the Eligibility cases through the compiled SPARQL and SHACL, report decisions and reasons apart, then run the runner's and the generator's own tests. About a minute and a half, most of it rdflib parsing each case's queries"
+run = ["python -m tools.conformance_cases --check", "python -m tools.phase8_conformance", "python -m pytest tools/test_phase8_conformance.py -q"]
+
+[tasks."build:conformance-cases"]
+description = "Write the conformance cases generated from the three differential sweeps into test/conformance/, each decided alike by the plan module, the reference evaluator, the compiled SPARQL on rdflib and on Oxigraph and the compiled SHACL, and list the sweep inputs the readings disagree on (ECC-2). About forty seconds"
+run = "python -m tools.conformance_cases"
 
 [tasks."check:workers"]
 depends = ["build:mtp"]

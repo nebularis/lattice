@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A contract bound to two editions of a scheme by period (V1). The first edition is in force from 2026-01-01
+# until 2026-07-01, and the second from 2026-07-01 with no end. A binding's period includes its start and
+# not its end, so at the instant of the handover the second edition is the scheme. The pager is a member of
+# the first edition only and the tablet of the second only, and a candidate outside the scheme in force is
+# Undetermined (L9). The condition is declared once for each resolution time.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:devices-v1-bh a voc:ConceptScheme .
+ex:devices-v2-bh a voc:ConceptScheme .
+ex:device-bh a skos:Concept ; skos:inScheme ex:devices-v1-bh , ex:devices-v2-bh .
+ex:pager-bh a skos:Concept ; skos:inScheme ex:devices-v1-bh ; skos:broader ex:device-bh .
+ex:tablet-bh a skos:Concept ; skos:inScheme ex:devices-v2-bh ; skos:broader ex:device-bh .
+
+ex:contract-bh a voc:SchemeContract .
+ex:binding-v1-bh a voc:SchemeBinding ; voc:forContract ex:contract-bh ; voc:bindsScheme ex:devices-v1-bh ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ;
+        fnd:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; fnd:validTo "2026-07-01T00:00:00Z"^^xsd:dateTime ] .
+ex:binding-v2-bh a voc:SchemeBinding ; voc:forContract ex:contract-bh ; voc:bindsScheme ex:devices-v2-bh ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ; fnd:validFrom "2026-07-01T00:00:00Z"^^xsd:dateTime ] .
+
+# Asked while the first edition is in force.
+ex:condition-bh-before a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bh ;
+    elg:requiredConcept ex:device-bh .
+ex:profile-bh-before a elg:AdmissionProfile ; elg:hasCondition ex:condition-bh-before ; elg:compositionOperation elg:AllRequired .
+ex:q-bh-before-pager a elg:Question ; elg:forCondition ex:condition-bh-before ; elg:candidateConcept ex:pager-bh ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bh-before-pager a elg:EligibilityDecision ; elg:forProfile ex:profile-bh-before ;
+    elg:hasQuestion ex:q-bh-before-pager ; elg:usesOperationalProfile elg:E5 .
+ex:q-bh-before-tablet a elg:Question ; elg:forCondition ex:condition-bh-before ; elg:candidateConcept ex:tablet-bh ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bh-before-tablet a elg:EligibilityDecision ; elg:forProfile ex:profile-bh-before ;
+    elg:hasQuestion ex:q-bh-before-tablet ; elg:usesOperationalProfile elg:E5 .
+
+# Asked at the instant the first edition ends and the second starts.
+ex:condition-bh-at-handover a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bh ;
+    elg:requiredConcept ex:device-bh .
+ex:profile-bh-at-handover a elg:AdmissionProfile ; elg:hasCondition ex:condition-bh-at-handover ; elg:compositionOperation elg:AllRequired .
+ex:q-bh-at-handover-pager a elg:Question ; elg:forCondition ex:condition-bh-at-handover ; elg:candidateConcept ex:pager-bh ;
+    voc:resolutionTime "2026-07-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bh-at-handover-pager a elg:EligibilityDecision ; elg:forProfile ex:profile-bh-at-handover ;
+    elg:hasQuestion ex:q-bh-at-handover-pager ; elg:usesOperationalProfile elg:E5 .
+ex:q-bh-at-handover-tablet a elg:Question ; elg:forCondition ex:condition-bh-at-handover ; elg:candidateConcept ex:tablet-bh ;
+    voc:resolutionTime "2026-07-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bh-at-handover-tablet a elg:EligibilityDecision ; elg:forProfile ex:profile-bh-at-handover ;
+    elg:hasQuestion ex:q-bh-at-handover-tablet ; elg:usesOperationalProfile elg:E5 .
+
+# Asked while the second edition is in force.
+ex:condition-bh-after a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bh ;
+    elg:requiredConcept ex:device-bh .
+ex:profile-bh-after a elg:AdmissionProfile ; elg:hasCondition ex:condition-bh-after ; elg:compositionOperation elg:AllRequired .
+ex:q-bh-after-pager a elg:Question ; elg:forCondition ex:condition-bh-after ; elg:candidateConcept ex:pager-bh ;
+    voc:resolutionTime "2026-09-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bh-after-pager a elg:EligibilityDecision ; elg:forProfile ex:profile-bh-after ;
+    elg:hasQuestion ex:q-bh-after-pager ; elg:usesOperationalProfile elg:E5 .
+ex:q-bh-after-tablet a elg:Question ; elg:forCondition ex:condition-bh-after ; elg:candidateConcept ex:tablet-bh ;
+    voc:resolutionTime "2026-09-01T00:00:00Z"^^xsd:dateTime .
+ex:decision-bh-after-tablet a elg:EligibilityDecision ; elg:forProfile ex:profile-bh-after ;
+    elg:hasQuestion ex:q-bh-after-tablet ; elg:usesOperationalProfile elg:E5 .

@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-pu-all-held elg:forProfile ex:profile-pu-all ; elg:hasQuestion ex:q-pu-all-held-grade , ex:q-pu-all-held-badge ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:NoApplicableBinding .
+ex:decision-pu-all-lapsed elg:forProfile ex:profile-pu-all ; elg:hasQuestion ex:q-pu-all-lapsed-grade , ex:q-pu-all-lapsed-badge ; elg:decisionValue elg:Denied .
+ex:decision-pu-any-held elg:forProfile ex:profile-pu-any ; elg:hasQuestion ex:q-pu-any-held-grade , ex:q-pu-any-held-badge ; elg:decisionValue elg:Permitted .
+ex:decision-pu-any-lapsed elg:forProfile ex:profile-pu-any ; elg:hasQuestion ex:q-pu-any-lapsed-grade , ex:q-pu-any-lapsed-badge ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:NoApplicableBinding .

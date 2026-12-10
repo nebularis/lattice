@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A profile over conditions of two kinds, an interval condition and a concept condition (L24). A parcel is
+# accepted for a route when its weight is at most 30 and its handling class is standard. Each condition is
+# decided by its own law (L23, L22), and the profile combines the two under all required.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:weight-space-pi a qnt:ValueSpace ;
+    qnt:spaceKey "parcel-weight" ;
+    qnt:orderKind qnt:TotalOrder ;
+    qnt:densityKind qnt:Dense ;
+    qnt:spaceHash "parcel-weight-v1" .
+
+ex:thirty-pi a qnt:Quantity ; qnt:onSpace ex:weight-space-pi ; qnt:numericValue "30"^^xsd:decimal .
+ex:ceiling-pi a qnt:Bound ; qnt:onSpace ex:weight-space-pi ; qnt:boundValue ex:thirty-pi ; qnt:boundSense qnt:Upper ; qnt:boundClosure qnt:Closed .
+ex:up-to-thirty-pi a qnt:Range ; qnt:onSpace ex:weight-space-pi ; qnt:upperBound ex:ceiling-pi ; qnt:hasBound ex:ceiling-pi .
+ex:allowed-weights-pi a qnt:RangeSet ; qnt:onSpace ex:weight-space-pi ; qnt:hasRange ex:up-to-thirty-pi .
+
+ex:handling-standard-pi a skos:Concept .
+ex:handling-fragile-pi a skos:Concept .
+
+ex:weight-condition-pi a elg:IntervalCondition ;
+    elg:matchStrategy elg:IntervalContainment ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredRangeSet ex:allowed-weights-pi .
+
+ex:handling-condition-pi a elg:ExactCondition ;
+    elg:matchStrategy elg:ExactMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredConcept ex:handling-standard-pi .
+
+ex:profile-pi a elg:AdmissionProfile ;
+    elg:hasCondition ex:weight-condition-pi , ex:handling-condition-pi ;
+    elg:compositionOperation elg:AllRequired .
+
+# Two candidate weights, each a range of one point.
+ex:weight-12-pi a qnt:Quantity ; qnt:onSpace ex:weight-space-pi ; qnt:numericValue "12"^^xsd:decimal .
+ex:bound-12-pi a qnt:Bound ; qnt:onSpace ex:weight-space-pi ; qnt:boundValue ex:weight-12-pi .
+ex:range-12-pi a qnt:Range ; qnt:onSpace ex:weight-space-pi ; qnt:lowerBound ex:bound-12-pi ; qnt:upperBound ex:bound-12-pi .
+ex:set-12-pi a qnt:RangeSet ; qnt:onSpace ex:weight-space-pi ; qnt:hasRange ex:range-12-pi .
+
+ex:weight-45-pi a qnt:Quantity ; qnt:onSpace ex:weight-space-pi ; qnt:numericValue "45"^^xsd:decimal .
+ex:bound-45-pi a qnt:Bound ; qnt:onSpace ex:weight-space-pi ; qnt:boundValue ex:weight-45-pi .
+ex:range-45-pi a qnt:Range ; qnt:onSpace ex:weight-space-pi ; qnt:lowerBound ex:bound-45-pi ; qnt:upperBound ex:bound-45-pi .
+ex:set-45-pi a qnt:RangeSet ; qnt:onSpace ex:weight-space-pi ; qnt:hasRange ex:range-45-pi .
+
+# Within the weight and standard handling.
+ex:q-pi-light-standard-weight a elg:Question ; elg:forCondition ex:weight-condition-pi ; elg:candidateRangeSet ex:set-12-pi .
+ex:q-pi-light-standard-handling a elg:Question ; elg:forCondition ex:handling-condition-pi ; elg:candidateConcept ex:handling-standard-pi .
+ex:decision-pi-light-standard a elg:EligibilityDecision ; elg:forProfile ex:profile-pi ;
+    elg:hasQuestion ex:q-pi-light-standard-weight , ex:q-pi-light-standard-handling ; elg:usesOperationalProfile elg:E5 .
+
+# Over the weight and standard handling.
+ex:q-pi-heavy-standard-weight a elg:Question ; elg:forCondition ex:weight-condition-pi ; elg:candidateRangeSet ex:set-45-pi .
+ex:q-pi-heavy-standard-handling a elg:Question ; elg:forCondition ex:handling-condition-pi ; elg:candidateConcept ex:handling-standard-pi .
+ex:decision-pi-heavy-standard a elg:EligibilityDecision ; elg:forProfile ex:profile-pi ;
+    elg:hasQuestion ex:q-pi-heavy-standard-weight , ex:q-pi-heavy-standard-handling ; elg:usesOperationalProfile elg:E5 .
+
+# Within the weight and fragile handling.
+ex:q-pi-light-fragile-weight a elg:Question ; elg:forCondition ex:weight-condition-pi ; elg:candidateRangeSet ex:set-12-pi .
+ex:q-pi-light-fragile-handling a elg:Question ; elg:forCondition ex:handling-condition-pi ; elg:candidateConcept ex:handling-fragile-pi .
+ex:decision-pi-light-fragile a elg:EligibilityDecision ; elg:forProfile ex:profile-pi ;
+    elg:hasQuestion ex:q-pi-light-fragile-weight , ex:q-pi-light-fragile-handling ; elg:usesOperationalProfile elg:E5 .
+
+# Within the weight, and the handling condition not answered.
+ex:q-pi-light-only-weight a elg:Question ; elg:forCondition ex:weight-condition-pi ; elg:candidateRangeSet ex:set-12-pi .
+ex:decision-pi-light-only a elg:EligibilityDecision ; elg:forProfile ex:profile-pi ;
+    elg:hasQuestion ex:q-pi-light-only-weight ; elg:usesOperationalProfile elg:E5 .
+
+# Over the weight, and the handling condition not answered. The Denied condition decides.
+ex:q-pi-heavy-only-weight a elg:Question ; elg:forCondition ex:weight-condition-pi ; elg:candidateRangeSet ex:set-45-pi .
+ex:decision-pi-heavy-only a elg:EligibilityDecision ; elg:forProfile ex:profile-pi ;
+    elg:hasQuestion ex:q-pi-heavy-only-weight ; elg:usesOperationalProfile elg:E5 .

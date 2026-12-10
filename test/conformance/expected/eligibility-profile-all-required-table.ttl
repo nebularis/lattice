@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-pa-r1 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r1-membership , ex:q-pa-r1-card ; elg:decisionValue elg:Permitted .
+ex:decision-pa-r2 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r2-membership , ex:q-pa-r2-card ; elg:decisionValue elg:Denied .
+ex:decision-pa-r3 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r3-membership , ex:q-pa-r3-card ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:AboveExclusion .
+ex:decision-pa-r4 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r4-membership , ex:q-pa-r4-card ; elg:decisionValue elg:Denied .
+ex:decision-pa-r5 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r5-membership , ex:q-pa-r5-card ; elg:decisionValue elg:Denied .
+ex:decision-pa-r6 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r6-membership ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:MissingCandidate .
+ex:decision-pa-r7 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r7-membership ; elg:decisionValue elg:Undetermined .
+ex:decision-pa-r8 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r8-membership ; elg:decisionValue elg:Denied .
+ex:decision-pa-r9 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r9-card ; elg:decisionValue elg:Undetermined ; elg:undeterminedReason elg:MissingCandidate .
+ex:decision-pa-r10 elg:forProfile ex:profile-pa ; elg:hasQuestion ex:q-pa-r10-card ; elg:decisionValue elg:Denied .

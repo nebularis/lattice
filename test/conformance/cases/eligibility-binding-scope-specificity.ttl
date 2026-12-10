@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A contract with a binding for the north scope and a binding for the north and gold scopes together (V1,
+# V2). A binding applies when every scope it names is active, so with north alone only the first applies.
+# With both active both apply, and the binding naming both scopes takes precedence, since its scopes
+# strictly contain the other's. Each scheme has one item of its own under a shared top concept, so the
+# decisions show which scheme resolved: an item of another scheme is outside it, and Undetermined (L9).
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:north-bs a voc:BindingScope .
+ex:gold-bs a voc:BindingScope .
+
+ex:general-bs a voc:ConceptScheme .
+ex:northern-bs a voc:ConceptScheme .
+ex:northern-gold-bs a voc:ConceptScheme .
+ex:item-bs a skos:Concept ; skos:inScheme ex:general-bs , ex:northern-bs , ex:northern-gold-bs .
+ex:general-item-bs a skos:Concept ; skos:inScheme ex:general-bs ; skos:broader ex:item-bs .
+ex:northern-item-bs a skos:Concept ; skos:inScheme ex:northern-bs ; skos:broader ex:item-bs .
+ex:northern-gold-item-bs a skos:Concept ; skos:inScheme ex:northern-gold-bs ; skos:broader ex:item-bs .
+
+ex:contract-bs a voc:SchemeContract ; voc:boundScheme ex:general-bs .
+ex:binding-north-bs a voc:SchemeBinding ; voc:forContract ex:contract-bs ; voc:bindsScheme ex:northern-bs ;
+    voc:bindingScope ex:north-bs ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ; fnd:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ] .
+ex:binding-north-gold-bs a voc:SchemeBinding ; voc:forContract ex:contract-bs ; voc:bindsScheme ex:northern-gold-bs ;
+    voc:bindingScope ex:north-bs , ex:gold-bs ;
+    fnd:hasTemporalScope [ a fnd:TemporalScope ; fnd:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ] .
+
+# Asked with the north scope active.
+ex:condition-bs-north a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bs ;
+    elg:requiredConcept ex:item-bs .
+ex:profile-bs-north a elg:AdmissionProfile ; elg:hasCondition ex:condition-bs-north ; elg:compositionOperation elg:AllRequired .
+ex:q-bs-north-general a elg:Question ; elg:forCondition ex:condition-bs-north ; elg:candidateConcept ex:general-item-bs ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime ;
+    voc:resolutionScope ex:north-bs .
+ex:decision-bs-north-general a elg:EligibilityDecision ; elg:forProfile ex:profile-bs-north ;
+    elg:hasQuestion ex:q-bs-north-general ; elg:usesOperationalProfile elg:E5 .
+ex:q-bs-north-northern a elg:Question ; elg:forCondition ex:condition-bs-north ; elg:candidateConcept ex:northern-item-bs ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime ;
+    voc:resolutionScope ex:north-bs .
+ex:decision-bs-north-northern a elg:EligibilityDecision ; elg:forProfile ex:profile-bs-north ;
+    elg:hasQuestion ex:q-bs-north-northern ; elg:usesOperationalProfile elg:E5 .
+ex:q-bs-north-northern-gold a elg:Question ; elg:forCondition ex:condition-bs-north ; elg:candidateConcept ex:northern-gold-item-bs ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime ;
+    voc:resolutionScope ex:north-bs .
+ex:decision-bs-north-northern-gold a elg:EligibilityDecision ; elg:forProfile ex:profile-bs-north ;
+    elg:hasQuestion ex:q-bs-north-northern-gold ; elg:usesOperationalProfile elg:E5 .
+
+# Asked with the north and gold scopes active.
+ex:condition-bs-north-gold a elg:Condition ;
+    elg:matchStrategy elg:HierarchicalMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:constrainedByContract ex:contract-bs ;
+    elg:requiredConcept ex:item-bs .
+ex:profile-bs-north-gold a elg:AdmissionProfile ; elg:hasCondition ex:condition-bs-north-gold ; elg:compositionOperation elg:AllRequired .
+ex:q-bs-north-gold-general a elg:Question ; elg:forCondition ex:condition-bs-north-gold ; elg:candidateConcept ex:general-item-bs ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime ;
+    voc:resolutionScope ex:north-bs , ex:gold-bs .
+ex:decision-bs-north-gold-general a elg:EligibilityDecision ; elg:forProfile ex:profile-bs-north-gold ;
+    elg:hasQuestion ex:q-bs-north-gold-general ; elg:usesOperationalProfile elg:E5 .
+ex:q-bs-north-gold-northern a elg:Question ; elg:forCondition ex:condition-bs-north-gold ; elg:candidateConcept ex:northern-item-bs ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime ;
+    voc:resolutionScope ex:north-bs , ex:gold-bs .
+ex:decision-bs-north-gold-northern a elg:EligibilityDecision ; elg:forProfile ex:profile-bs-north-gold ;
+    elg:hasQuestion ex:q-bs-north-gold-northern ; elg:usesOperationalProfile elg:E5 .
+ex:q-bs-north-gold-northern-gold a elg:Question ; elg:forCondition ex:condition-bs-north-gold ; elg:candidateConcept ex:northern-gold-item-bs ;
+    voc:resolutionTime "2026-03-01T00:00:00Z"^^xsd:dateTime ;
+    voc:resolutionScope ex:north-bs , ex:gold-bs .
+ex:decision-bs-north-gold-northern-gold a elg:EligibilityDecision ; elg:forProfile ex:profile-bs-north-gold ;
+    elg:hasQuestion ex:q-bs-north-gold-northern-gold ; elg:usesOperationalProfile elg:E5 .

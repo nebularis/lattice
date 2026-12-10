@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-is-morning elg:forProfile ex:profile-is ; elg:hasQuestion ex:q-is-morning ; elg:decisionValue elg:Permitted .
+ex:decision-is-gap elg:forProfile ex:profile-is ; elg:hasQuestion ex:q-is-gap ; elg:decisionValue elg:Denied .
+ex:decision-is-evening elg:forProfile ex:profile-is ; elg:hasQuestion ex:q-is-evening ; elg:decisionValue elg:Permitted .
+ex:decision-is-across-the-gap elg:forProfile ex:profile-is ; elg:hasQuestion ex:q-is-across-the-gap ; elg:decisionValue elg:Denied .

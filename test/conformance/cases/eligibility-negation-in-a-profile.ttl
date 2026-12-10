@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: MPL-2.0
+
+# A negated condition inside a profile (L16, L24). A volunteer may lead a walk when their training is
+# complete and their status is not on leave. The negated condition is swapped first, and the profile then
+# combines the swapped outcome with the other condition's. An unanswered negated condition is Undetermined
+# and is not swapped to anything.
+
+@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:   <https://example.org/lattice/test/conformance/> .
+
+ex:training-complete-np a skos:Concept .
+ex:training-pending-np a skos:Concept .
+ex:status-active-np a skos:Concept .
+ex:status-on-leave-np a skos:Concept .
+
+ex:training-condition-np a elg:ExactCondition ;
+    elg:matchStrategy elg:ExactMatch ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredConcept ex:training-complete-np .
+
+ex:not-on-leave-np a elg:SetMembershipCondition ;
+    elg:matchStrategy elg:SetMembership ;
+    elg:wildcardSemantics elg:NoWildcard ;
+    elg:requiredConcept ex:status-on-leave-np ;
+    elg:negated true .
+
+ex:profile-np a elg:AdmissionProfile ;
+    elg:hasCondition ex:training-condition-np , ex:not-on-leave-np ;
+    elg:compositionOperation elg:AllRequired .
+
+# Trained and active. Permitted, and Denied swapped to Permitted.
+ex:q-np-ready-training a elg:Question ; elg:forCondition ex:training-condition-np ; elg:candidateConcept ex:training-complete-np .
+ex:q-np-ready-status a elg:Question ; elg:forCondition ex:not-on-leave-np ; elg:candidateConcept ex:status-active-np .
+ex:decision-np-ready a elg:EligibilityDecision ; elg:forProfile ex:profile-np ;
+    elg:hasQuestion ex:q-np-ready-training , ex:q-np-ready-status ; elg:usesOperationalProfile elg:E5 .
+
+# Trained and on leave. Permitted, and Permitted swapped to Denied.
+ex:q-np-away-training a elg:Question ; elg:forCondition ex:training-condition-np ; elg:candidateConcept ex:training-complete-np .
+ex:q-np-away-status a elg:Question ; elg:forCondition ex:not-on-leave-np ; elg:candidateConcept ex:status-on-leave-np .
+ex:decision-np-away a elg:EligibilityDecision ; elg:forProfile ex:profile-np ;
+    elg:hasQuestion ex:q-np-away-training , ex:q-np-away-status ; elg:usesOperationalProfile elg:E5 .
+
+# Training pending and active. Denied, and Denied swapped to Permitted.
+ex:q-np-new-training a elg:Question ; elg:forCondition ex:training-condition-np ; elg:candidateConcept ex:training-pending-np .
+ex:q-np-new-status a elg:Question ; elg:forCondition ex:not-on-leave-np ; elg:candidateConcept ex:status-active-np .
+ex:decision-np-new a elg:EligibilityDecision ; elg:forProfile ex:profile-np ;
+    elg:hasQuestion ex:q-np-new-training , ex:q-np-new-status ; elg:usesOperationalProfile elg:E5 .
+
+# Trained, and the status not answered. Permitted, and Undetermined.
+ex:q-np-unknown-training a elg:Question ; elg:forCondition ex:training-condition-np ; elg:candidateConcept ex:training-complete-np .
+ex:decision-np-unknown a elg:EligibilityDecision ; elg:forProfile ex:profile-np ;
+    elg:hasQuestion ex:q-np-unknown-training ; elg:usesOperationalProfile elg:E5 .

@@ -2,6 +2,7 @@
 
 @prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
 @prefix bhv: <https://www.nebularis.org/neuro-semantic/lattice/behaviour#> .
+@prefix voc: <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
 @prefix ex:  <https://example.org/lattice/test/conformance/> .
 @prefix ecc: <https://www.nebularis.org/neuro-semantic/lattice/test/conformance#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -130,3 +131,892 @@ ex:eligibility-e10b-link-removed a ecc:ConformanceCase ;
     ecc:tests elg:L21, elg:L9, elg:L11 ;
     ecc:caseFile "cases/eligibility-e10b-link-removed.ttl" ;
     ecc:expectedFile "expected/eligibility-e10b-link-removed.ttl" .
+
+# ECC-3a, admission profiles.
+
+ex:eligibility-profile-all-required-table a ecc:ConformanceCase ;
+    rdfs:label "Eligibility all-required profile over two conditions, every combination" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L24, elg:L9, elg:L10, elg:L11, elg:L22 ;
+    ecc:caseFile "cases/eligibility-profile-all-required-table.ttl" ;
+    ecc:expectedFile "expected/eligibility-profile-all-required-table.ttl" .
+
+ex:eligibility-profile-any-sufficient-table a ecc:ConformanceCase ;
+    rdfs:label "Eligibility any-sufficient profile over two conditions, every combination" ;
+    ecc:usesProfile elg:E4 ;
+    ecc:tests elg:L24, elg:L9, elg:L10, elg:L11, elg:L22 ;
+    ecc:caseFile "cases/eligibility-profile-any-sufficient-table.ttl" ;
+    ecc:expectedFile "expected/eligibility-profile-any-sufficient-table.ttl" .
+
+ex:eligibility-profile-unresolved-condition a ecc:ConformanceCase ;
+    rdfs:label "Eligibility profile over a condition whose scheme does not resolve" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L24, elg:L9, elg:L22 ;
+    ecc:caseFile "cases/eligibility-profile-unresolved-condition.ttl" ;
+    ecc:expectedFile "expected/eligibility-profile-unresolved-condition.ttl" .
+
+ex:eligibility-profile-interval-and-concept a ecc:ConformanceCase ;
+    rdfs:label "Eligibility all-required profile over an interval condition and a concept condition" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L24, elg:L23, elg:L22 ;
+    ecc:caseFile "cases/eligibility-profile-interval-and-concept.ttl" ;
+    ecc:expectedFile "expected/eligibility-profile-interval-and-concept.ttl" .
+
+# ECC-3c, negation.
+
+ex:eligibility-negation-set-membership a ecc:ConformanceCase ;
+    rdfs:label "Eligibility negated set membership condition" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L22 ;
+    ecc:caseFile "cases/eligibility-negation-set-membership.ttl" ;
+    ecc:expectedFile "expected/eligibility-negation-set-membership.ttl" .
+
+ex:eligibility-negation-hierarchical a ecc:ConformanceCase ;
+    rdfs:label "Eligibility negated hierarchical condition with an exclusion" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-negation-hierarchical.ttl" ;
+    ecc:expectedFile "expected/eligibility-negation-hierarchical.ttl" .
+
+ex:eligibility-negation-in-a-profile a ecc:ConformanceCase ;
+    rdfs:label "Eligibility negated condition inside an all-required profile" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L24, elg:L22 ;
+    ecc:caseFile "cases/eligibility-negation-in-a-profile.ttl" ;
+    ecc:expectedFile "expected/eligibility-negation-in-a-profile.ttl" .
+
+# ECC-3d, intervals.
+
+ex:eligibility-interval-closed-bounds a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment with closed bounds" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-closed-bounds.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-closed-bounds.ttl" .
+
+ex:eligibility-interval-open-bounds a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment with open bounds" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-open-bounds.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-open-bounds.ttl" .
+
+ex:eligibility-interval-one-bound a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment in a range with one bound" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-one-bound.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-one-bound.ttl" .
+
+ex:eligibility-interval-several-ranges a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment in a range set of two ranges" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-several-ranges.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-several-ranges.ttl" .
+
+ex:eligibility-interval-candidate-range a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment of a candidate range" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-candidate-range.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-candidate-range.ttl" .
+
+ex:eligibility-interval-units a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval containment with a limit stated in two units" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L23 ;
+    ecc:caseFile "cases/eligibility-interval-units.ttl" ;
+    ecc:expectedFile "expected/eligibility-interval-units.ttl" .
+
+# ECC-3e, scheme bindings by time and scope.
+
+ex:eligibility-binding-temporal-handover a ecc:ConformanceCase ;
+    rdfs:label "Eligibility scheme binding handed over at a resolution time" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, voc:V1 ;
+    ecc:caseFile "cases/eligibility-binding-temporal-handover.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-temporal-handover.ttl" .
+
+ex:eligibility-binding-open-ended a ecc:ConformanceCase ;
+    rdfs:label "Eligibility scheme binding with no end" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, voc:V1, voc:V4 ;
+    ecc:caseFile "cases/eligibility-binding-open-ended.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-open-ended.ttl" .
+
+ex:eligibility-binding-scope-specificity a ecc:ConformanceCase ;
+    rdfs:label "Eligibility scheme binding chosen by the most specific scope" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, voc:V1, voc:V2 ;
+    ecc:caseFile "cases/eligibility-binding-scope-specificity.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-scope-specificity.ttl" .
+
+ex:eligibility-binding-fallback a ecc:ConformanceCase ;
+    rdfs:label "Eligibility scheme contract with a bound scheme as fallback" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, voc:V1, voc:V4 ;
+    ecc:caseFile "cases/eligibility-binding-fallback.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-fallback.ttl" .
+
+ex:eligibility-binding-none-applies-exclusions-only a ecc:ConformanceCase ;
+    rdfs:label "Eligibility exclusions only where no scheme binding applies" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L12, elg:L22 ;
+    ecc:caseFile "cases/eligibility-binding-none-applies-exclusions-only.ttl" ;
+    ecc:expectedFile "expected/eligibility-binding-none-applies-exclusions-only.ttl" .
+
+# ECC-3f, refusals.
+
+ex:eligibility-refusal-no-match-strategy a ecc:ConformanceCase ;
+    rdfs:label "Eligibility condition with no match strategy" ;
+    ecc:usesProfile elg:E1 ;
+    ecc:tests elg:L1 ;
+    ecc:caseFile "cases/eligibility-refusal-no-match-strategy.ttl" ;
+    ecc:expectsRefusal elg:L1 .
+
+ex:eligibility-refusal-no-composition-operation a ecc:ConformanceCase ;
+    rdfs:label "Eligibility admission profile with no composition operation" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L2 ;
+    ecc:caseFile "cases/eligibility-refusal-no-composition-operation.ttl" ;
+    ecc:expectsRefusal elg:L2 .
+
+ex:eligibility-refusal-no-required-range-set a ecc:ConformanceCase ;
+    rdfs:label "Eligibility interval condition with no required range set" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L4 ;
+    ecc:caseFile "cases/eligibility-refusal-no-required-range-set.ttl" ;
+    ecc:expectsRefusal elg:L4 .
+
+ex:eligibility-refusal-interval-overlap a ecc:ConformanceCase ;
+    rdfs:label "Eligibility condition matching by interval overlap" ;
+    ecc:usesProfile elg:E2 ;
+    ecc:tests elg:L5 ;
+    ecc:caseFile "cases/eligibility-refusal-interval-overlap.ttl" ;
+    ecc:expectsRefusal elg:L5 .
+
+# ECC-2 generated cases begin. Written by mise run build:conformance-cases, never edited by hand.
+
+ex:eligibility-g1-flat-set-req-none-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under set membership, requiring nothing and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L10, elg:L12, elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-flat-set-req-none-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-set-req-none-exc-c2.ttl" .
+
+ex:eligibility-g1-flat-set-req-c0-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under set membership, requiring c0 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-flat-set-req-c0-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-set-req-c0-exc-none.ttl" .
+
+ex:eligibility-g1-flat-set-req-c0-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under set membership, requiring c0 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L10, elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-flat-set-req-c0-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-set-req-c0-exc-c2.ttl" .
+
+ex:eligibility-g1-flat-set-req-c1-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under set membership, requiring c1 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-flat-set-req-c1-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-set-req-c1-exc-none.ttl" .
+
+ex:eligibility-g1-flat-set-req-c1-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under set membership, requiring c1 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L10, elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-flat-set-req-c1-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-set-req-c1-exc-c2.ttl" .
+
+ex:eligibility-g1-flat-set-req-c0-c1-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under set membership, requiring c0 and c1 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-flat-set-req-c0-c1-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-set-req-c0-c1-exc-none.ttl" .
+
+ex:eligibility-g1-flat-set-req-c0-c1-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under set membership, requiring c0 and c1 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L10, elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-flat-set-req-c0-c1-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-set-req-c0-c1-exc-c2.ttl" .
+
+ex:eligibility-g1-flat-hierarchical-req-none-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under hierarchical match, requiring nothing and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L14 ;
+    ecc:caseFile "cases/eligibility-g1-flat-hierarchical-req-none-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-hierarchical-req-none-exc-c2.ttl" .
+
+ex:eligibility-g1-flat-hierarchical-req-c0-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under hierarchical match, requiring c0 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L14 ;
+    ecc:caseFile "cases/eligibility-g1-flat-hierarchical-req-c0-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-hierarchical-req-c0-exc-none.ttl" .
+
+ex:eligibility-g1-flat-hierarchical-req-c0-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under hierarchical match, requiring c0 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L14 ;
+    ecc:caseFile "cases/eligibility-g1-flat-hierarchical-req-c0-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-hierarchical-req-c0-exc-c2.ttl" .
+
+ex:eligibility-g1-flat-hierarchical-req-c1-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under hierarchical match, requiring c1 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L14 ;
+    ecc:caseFile "cases/eligibility-g1-flat-hierarchical-req-c1-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-hierarchical-req-c1-exc-none.ttl" .
+
+ex:eligibility-g1-flat-hierarchical-req-c1-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under hierarchical match, requiring c1 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L14 ;
+    ecc:caseFile "cases/eligibility-g1-flat-hierarchical-req-c1-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-hierarchical-req-c1-exc-c2.ttl" .
+
+ex:eligibility-g1-flat-hierarchical-req-c0-c1-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under hierarchical match, requiring c0 and c1 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L14 ;
+    ecc:caseFile "cases/eligibility-g1-flat-hierarchical-req-c0-c1-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-hierarchical-req-c0-c1-exc-none.ttl" .
+
+ex:eligibility-g1-flat-hierarchical-req-c0-c1-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a flat scheme under hierarchical match, requiring c0 and c1 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g1-flat-hierarchical-req-c0-c1-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-flat-hierarchical-req-c0-c1-exc-c2.ttl" .
+
+ex:eligibility-g1-chain-set-req-none-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under set membership, requiring nothing and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L10, elg:L12, elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-chain-set-req-none-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-set-req-none-exc-c2.ttl" .
+
+ex:eligibility-g1-chain-set-req-c0-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under set membership, requiring c0 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-chain-set-req-c0-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-set-req-c0-exc-none.ttl" .
+
+ex:eligibility-g1-chain-set-req-c0-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under set membership, requiring c0 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L10, elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-chain-set-req-c0-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-set-req-c0-exc-c2.ttl" .
+
+ex:eligibility-g1-chain-set-req-c1-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under set membership, requiring c1 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-chain-set-req-c1-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-set-req-c1-exc-none.ttl" .
+
+ex:eligibility-g1-chain-set-req-c1-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under set membership, requiring c1 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L10, elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-chain-set-req-c1-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-set-req-c1-exc-c2.ttl" .
+
+ex:eligibility-g1-chain-set-req-c0-c1-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under set membership, requiring c0 and c1 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-chain-set-req-c0-c1-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-set-req-c0-c1-exc-none.ttl" .
+
+ex:eligibility-g1-chain-set-req-c0-c1-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under set membership, requiring c0 and c1 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L10, elg:L22 ;
+    ecc:caseFile "cases/eligibility-g1-chain-set-req-c0-c1-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-set-req-c0-c1-exc-c2.ttl" .
+
+ex:eligibility-g1-chain-hierarchical-req-none-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under hierarchical match, requiring nothing and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-g1-chain-hierarchical-req-none-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-hierarchical-req-none-exc-c2.ttl" .
+
+ex:eligibility-g1-chain-hierarchical-req-c0-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under hierarchical match, requiring c0 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g1-chain-hierarchical-req-c0-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-hierarchical-req-c0-exc-none.ttl" .
+
+ex:eligibility-g1-chain-hierarchical-req-c0-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under hierarchical match, requiring c0 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-g1-chain-hierarchical-req-c0-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-hierarchical-req-c0-exc-c2.ttl" .
+
+ex:eligibility-g1-chain-hierarchical-req-c1-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under hierarchical match, requiring c1 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g1-chain-hierarchical-req-c1-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-hierarchical-req-c1-exc-none.ttl" .
+
+ex:eligibility-g1-chain-hierarchical-req-c1-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under hierarchical match, requiring c1 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-g1-chain-hierarchical-req-c1-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-hierarchical-req-c1-exc-c2.ttl" .
+
+ex:eligibility-g1-chain-hierarchical-req-c0-c1-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under hierarchical match, requiring c0 and c1 and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g1-chain-hierarchical-req-c0-c1-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-hierarchical-req-c0-c1-exc-none.ttl" .
+
+ex:eligibility-g1-chain-hierarchical-req-c0-c1-exc-c2 a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the concept matching sweep, a chained scheme under hierarchical match, requiring c0 and c1 and excluding c2" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-g1-chain-hierarchical-req-c0-c1-exc-c2.ttl" ;
+    ecc:expectedFile "expected/eligibility-g1-chain-hierarchical-req-c0-c1-exc-c2.ttl" .
+
+ex:eligibility-g2-kind-of-req-tumour-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking kind-of, requiring tumour and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g2-kind-of-req-tumour-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-kind-of-req-tumour-exc-none.ttl" .
+
+ex:eligibility-g2-kind-of-req-tumour-exc-carcinoma a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking kind-of, requiring tumour and excluding carcinoma" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-g2-kind-of-req-tumour-exc-carcinoma.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-kind-of-req-tumour-exc-carcinoma.ttl" .
+
+ex:eligibility-g2-kind-of-req-tumour-exc-tumour-margin a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking kind-of, requiring tumour and excluding tumour-margin" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-kind-of-req-tumour-exc-tumour-margin.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-kind-of-req-tumour-exc-tumour-margin.ttl" .
+
+ex:eligibility-g2-kind-of-req-carcinoma-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking kind-of, requiring carcinoma and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g2-kind-of-req-carcinoma-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-kind-of-req-carcinoma-exc-none.ttl" .
+
+ex:eligibility-g2-kind-of-req-carcinoma-exc-carcinoma a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking kind-of, requiring carcinoma and excluding carcinoma" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-kind-of-req-carcinoma-exc-carcinoma.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-kind-of-req-carcinoma-exc-carcinoma.ttl" .
+
+ex:eligibility-g2-kind-of-req-carcinoma-exc-tumour-margin a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking kind-of, requiring carcinoma and excluding tumour-margin" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-kind-of-req-carcinoma-exc-tumour-margin.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-kind-of-req-carcinoma-exc-tumour-margin.ttl" .
+
+ex:eligibility-g2-kind-of-req-tumour-margin-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking kind-of, requiring tumour-margin and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g2-kind-of-req-tumour-margin-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-kind-of-req-tumour-margin-exc-none.ttl" .
+
+ex:eligibility-g2-kind-of-req-tumour-margin-exc-carcinoma a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking kind-of, requiring tumour-margin and excluding carcinoma" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-kind-of-req-tumour-margin-exc-carcinoma.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-kind-of-req-tumour-margin-exc-carcinoma.ttl" .
+
+ex:eligibility-g2-kind-of-req-tumour-margin-exc-tumour-margin a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking kind-of, requiring tumour-margin and excluding tumour-margin" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-kind-of-req-tumour-margin-exc-tumour-margin.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-kind-of-req-tumour-margin-exc-tumour-margin.ttl" .
+
+ex:eligibility-g2-part-of-req-tumour-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking part-of, requiring tumour and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g2-part-of-req-tumour-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-part-of-req-tumour-exc-none.ttl" .
+
+ex:eligibility-g2-part-of-req-tumour-exc-carcinoma a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking part-of, requiring tumour and excluding carcinoma" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-part-of-req-tumour-exc-carcinoma.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-part-of-req-tumour-exc-carcinoma.ttl" .
+
+ex:eligibility-g2-part-of-req-tumour-exc-tumour-margin a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking part-of, requiring tumour and excluding tumour-margin" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-g2-part-of-req-tumour-exc-tumour-margin.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-part-of-req-tumour-exc-tumour-margin.ttl" .
+
+ex:eligibility-g2-part-of-req-carcinoma-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking part-of, requiring carcinoma and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g2-part-of-req-carcinoma-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-part-of-req-carcinoma-exc-none.ttl" .
+
+ex:eligibility-g2-part-of-req-carcinoma-exc-carcinoma a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking part-of, requiring carcinoma and excluding carcinoma" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-part-of-req-carcinoma-exc-carcinoma.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-part-of-req-carcinoma-exc-carcinoma.ttl" .
+
+ex:eligibility-g2-part-of-req-carcinoma-exc-tumour-margin a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking part-of, requiring carcinoma and excluding tumour-margin" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-part-of-req-carcinoma-exc-tumour-margin.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-part-of-req-carcinoma-exc-tumour-margin.ttl" .
+
+ex:eligibility-g2-part-of-req-tumour-margin-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking part-of, requiring tumour-margin and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g2-part-of-req-tumour-margin-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-part-of-req-tumour-margin-exc-none.ttl" .
+
+ex:eligibility-g2-part-of-req-tumour-margin-exc-carcinoma a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking part-of, requiring tumour-margin and excluding carcinoma" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-part-of-req-tumour-margin-exc-carcinoma.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-part-of-req-tumour-margin-exc-carcinoma.ttl" .
+
+ex:eligibility-g2-part-of-req-tumour-margin-exc-tumour-margin a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking part-of, requiring tumour-margin and excluding tumour-margin" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-part-of-req-tumour-margin-exc-tumour-margin.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-part-of-req-tumour-margin-exc-tumour-margin.ttl" .
+
+ex:eligibility-g2-broader-req-tumour-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking broader, requiring tumour and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g2-broader-req-tumour-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-broader-req-tumour-exc-none.ttl" .
+
+ex:eligibility-g2-broader-req-tumour-exc-carcinoma a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking broader, requiring tumour and excluding carcinoma" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-g2-broader-req-tumour-exc-carcinoma.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-broader-req-tumour-exc-carcinoma.ttl" .
+
+ex:eligibility-g2-broader-req-tumour-exc-tumour-margin a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking broader, requiring tumour and excluding tumour-margin" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10, elg:L11 ;
+    ecc:caseFile "cases/eligibility-g2-broader-req-tumour-exc-tumour-margin.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-broader-req-tumour-exc-tumour-margin.ttl" .
+
+ex:eligibility-g2-broader-req-carcinoma-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking broader, requiring carcinoma and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g2-broader-req-carcinoma-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-broader-req-carcinoma-exc-none.ttl" .
+
+ex:eligibility-g2-broader-req-carcinoma-exc-carcinoma a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking broader, requiring carcinoma and excluding carcinoma" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-broader-req-carcinoma-exc-carcinoma.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-broader-req-carcinoma-exc-carcinoma.ttl" .
+
+ex:eligibility-g2-broader-req-carcinoma-exc-tumour-margin a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking broader, requiring carcinoma and excluding tumour-margin" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-broader-req-carcinoma-exc-tumour-margin.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-broader-req-carcinoma-exc-tumour-margin.ttl" .
+
+ex:eligibility-g2-broader-req-tumour-margin-exc-none a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking broader, requiring tumour-margin and excluding nothing" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9 ;
+    ecc:caseFile "cases/eligibility-g2-broader-req-tumour-margin-exc-none.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-broader-req-tumour-margin-exc-none.ttl" .
+
+ex:eligibility-g2-broader-req-tumour-margin-exc-carcinoma a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking broader, requiring tumour-margin and excluding carcinoma" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-broader-req-tumour-margin-exc-carcinoma.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-broader-req-tumour-margin-exc-carcinoma.ttl" .
+
+ex:eligibility-g2-broader-req-tumour-margin-exc-tumour-margin a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the hierarchy relation sweep, hierarchical match walking broader, requiring tumour-margin and excluding tumour-margin" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L10 ;
+    ecc:caseFile "cases/eligibility-g2-broader-req-tumour-margin-exc-tumour-margin.ttl" ;
+    ecc:expectedFile "expected/eligibility-g2-broader-req-tumour-margin-exc-tumour-margin.ttl" .
+
+ex:eligibility-g3-subset-exact-tested-open-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under exact match, the tested values open and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-exact-tested-open-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-exact-tested-open-reference-open.ttl" .
+
+ex:eligibility-g3-subset-exact-tested-open-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under exact match, the tested values open and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-exact-tested-open-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-exact-tested-open-reference-open-negated.ttl" .
+
+ex:eligibility-g3-subset-hierarchical-tested-open-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under hierarchical match, the tested values open and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-hierarchical-tested-open-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-hierarchical-tested-open-reference-open.ttl" .
+
+ex:eligibility-g3-subset-hierarchical-tested-open-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under hierarchical match, the tested values open and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-hierarchical-tested-open-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-hierarchical-tested-open-reference-open-negated.ttl" .
+
+ex:eligibility-g3-subset-exact-tested-open-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under exact match, the tested values open and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-exact-tested-open-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-exact-tested-open-reference-closed.ttl" .
+
+ex:eligibility-g3-subset-exact-tested-open-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under exact match, the tested values open and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-exact-tested-open-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-exact-tested-open-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-subset-hierarchical-tested-open-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under hierarchical match, the tested values open and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-hierarchical-tested-open-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-hierarchical-tested-open-reference-closed.ttl" .
+
+ex:eligibility-g3-subset-hierarchical-tested-open-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under hierarchical match, the tested values open and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-hierarchical-tested-open-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-hierarchical-tested-open-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-subset-exact-tested-closed-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under exact match, the tested values closed and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-exact-tested-closed-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-exact-tested-closed-reference-open.ttl" .
+
+ex:eligibility-g3-subset-exact-tested-closed-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under exact match, the tested values closed and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-exact-tested-closed-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-exact-tested-closed-reference-open-negated.ttl" .
+
+ex:eligibility-g3-subset-hierarchical-tested-closed-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under hierarchical match, the tested values closed and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-hierarchical-tested-closed-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-hierarchical-tested-closed-reference-open.ttl" .
+
+ex:eligibility-g3-subset-hierarchical-tested-closed-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under hierarchical match, the tested values closed and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-hierarchical-tested-closed-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-hierarchical-tested-closed-reference-open-negated.ttl" .
+
+ex:eligibility-g3-subset-exact-tested-closed-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under exact match, the tested values closed and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-exact-tested-closed-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-exact-tested-closed-reference-closed.ttl" .
+
+ex:eligibility-g3-subset-exact-tested-closed-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under exact match, the tested values closed and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-exact-tested-closed-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-exact-tested-closed-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-subset-hierarchical-tested-closed-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under hierarchical match, the tested values closed and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-hierarchical-tested-closed-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-hierarchical-tested-closed-reference-closed.ttl" .
+
+ex:eligibility-g3-subset-hierarchical-tested-closed-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, subset under hierarchical match, the tested values closed and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-subset-hierarchical-tested-closed-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-subset-hierarchical-tested-closed-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-intersects-exact-tested-open-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under exact match, the tested values open and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-exact-tested-open-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-exact-tested-open-reference-open.ttl" .
+
+ex:eligibility-g3-intersects-exact-tested-open-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under exact match, the tested values open and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-exact-tested-open-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-exact-tested-open-reference-open-negated.ttl" .
+
+ex:eligibility-g3-intersects-hierarchical-tested-open-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under hierarchical match, the tested values open and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-hierarchical-tested-open-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-hierarchical-tested-open-reference-open.ttl" .
+
+ex:eligibility-g3-intersects-hierarchical-tested-open-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under hierarchical match, the tested values open and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-hierarchical-tested-open-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-hierarchical-tested-open-reference-open-negated.ttl" .
+
+ex:eligibility-g3-intersects-exact-tested-open-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under exact match, the tested values open and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-exact-tested-open-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-exact-tested-open-reference-closed.ttl" .
+
+ex:eligibility-g3-intersects-exact-tested-open-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under exact match, the tested values open and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-exact-tested-open-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-exact-tested-open-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-intersects-hierarchical-tested-open-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under hierarchical match, the tested values open and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-hierarchical-tested-open-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-hierarchical-tested-open-reference-closed.ttl" .
+
+ex:eligibility-g3-intersects-hierarchical-tested-open-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under hierarchical match, the tested values open and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-hierarchical-tested-open-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-hierarchical-tested-open-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-intersects-exact-tested-closed-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under exact match, the tested values closed and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-exact-tested-closed-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-exact-tested-closed-reference-open.ttl" .
+
+ex:eligibility-g3-intersects-exact-tested-closed-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under exact match, the tested values closed and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-exact-tested-closed-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-exact-tested-closed-reference-open-negated.ttl" .
+
+ex:eligibility-g3-intersects-hierarchical-tested-closed-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under hierarchical match, the tested values closed and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-hierarchical-tested-closed-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-hierarchical-tested-closed-reference-open.ttl" .
+
+ex:eligibility-g3-intersects-hierarchical-tested-closed-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under hierarchical match, the tested values closed and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-hierarchical-tested-closed-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-hierarchical-tested-closed-reference-open-negated.ttl" .
+
+ex:eligibility-g3-intersects-exact-tested-closed-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under exact match, the tested values closed and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-exact-tested-closed-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-exact-tested-closed-reference-closed.ttl" .
+
+ex:eligibility-g3-intersects-exact-tested-closed-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under exact match, the tested values closed and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-exact-tested-closed-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-exact-tested-closed-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-intersects-hierarchical-tested-closed-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under hierarchical match, the tested values closed and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-hierarchical-tested-closed-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-hierarchical-tested-closed-reference-closed.ttl" .
+
+ex:eligibility-g3-intersects-hierarchical-tested-closed-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, intersects under hierarchical match, the tested values closed and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-intersects-hierarchical-tested-closed-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-intersects-hierarchical-tested-closed-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-disjoint-exact-tested-open-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under exact match, the tested values open and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-exact-tested-open-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-exact-tested-open-reference-open.ttl" .
+
+ex:eligibility-g3-disjoint-exact-tested-open-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under exact match, the tested values open and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-exact-tested-open-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-exact-tested-open-reference-open-negated.ttl" .
+
+ex:eligibility-g3-disjoint-hierarchical-tested-open-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under hierarchical match, the tested values open and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-hierarchical-tested-open-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-hierarchical-tested-open-reference-open.ttl" .
+
+ex:eligibility-g3-disjoint-hierarchical-tested-open-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under hierarchical match, the tested values open and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-hierarchical-tested-open-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-hierarchical-tested-open-reference-open-negated.ttl" .
+
+ex:eligibility-g3-disjoint-exact-tested-open-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under exact match, the tested values open and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-exact-tested-open-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-exact-tested-open-reference-closed.ttl" .
+
+ex:eligibility-g3-disjoint-exact-tested-open-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under exact match, the tested values open and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-exact-tested-open-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-exact-tested-open-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-disjoint-hierarchical-tested-open-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under hierarchical match, the tested values open and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-hierarchical-tested-open-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-hierarchical-tested-open-reference-closed.ttl" .
+
+ex:eligibility-g3-disjoint-hierarchical-tested-open-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under hierarchical match, the tested values open and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-hierarchical-tested-open-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-hierarchical-tested-open-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-disjoint-exact-tested-closed-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under exact match, the tested values closed and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-exact-tested-closed-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-exact-tested-closed-reference-open.ttl" .
+
+ex:eligibility-g3-disjoint-exact-tested-closed-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under exact match, the tested values closed and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-exact-tested-closed-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-exact-tested-closed-reference-open-negated.ttl" .
+
+ex:eligibility-g3-disjoint-hierarchical-tested-closed-reference-open a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under hierarchical match, the tested values closed and the reference values open" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-hierarchical-tested-closed-reference-open.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-hierarchical-tested-closed-reference-open.ttl" .
+
+ex:eligibility-g3-disjoint-hierarchical-tested-closed-reference-open-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under hierarchical match, the tested values closed and the reference values open, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-hierarchical-tested-closed-reference-open-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-hierarchical-tested-closed-reference-open-negated.ttl" .
+
+ex:eligibility-g3-disjoint-exact-tested-closed-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under exact match, the tested values closed and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-exact-tested-closed-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-exact-tested-closed-reference-closed.ttl" .
+
+ex:eligibility-g3-disjoint-exact-tested-closed-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under exact match, the tested values closed and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-exact-tested-closed-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-exact-tested-closed-reference-closed-negated.ttl" .
+
+ex:eligibility-g3-disjoint-hierarchical-tested-closed-reference-closed a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under hierarchical match, the tested values closed and the reference values closed" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-hierarchical-tested-closed-reference-closed.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-hierarchical-tested-closed-reference-closed.ttl" .
+
+ex:eligibility-g3-disjoint-hierarchical-tested-closed-reference-closed-negated a ecc:ConformanceCase ;
+    rdfs:label "Eligibility generated from the set comparison sweep, disjoint under hierarchical match, the tested values closed and the reference values closed, negated" ;
+    ecc:usesProfile elg:E5 ;
+    ecc:tests elg:L9, elg:L16, elg:L17, elg:L18 ;
+    ecc:caseFile "cases/eligibility-g3-disjoint-hierarchical-tested-closed-reference-closed-negated.ttl" ;
+    ecc:expectedFile "expected/eligibility-g3-disjoint-hierarchical-tested-closed-reference-closed-negated.ttl" .
+
+# ECC-2 generated cases end.

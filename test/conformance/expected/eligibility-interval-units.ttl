@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix ex:  <https://example.org/lattice/test/conformance/> .
+
+ex:decision-un-kilograms-within elg:forProfile ex:profile-un ; elg:hasQuestion ex:q-un-kilograms-within ; elg:decisionValue elg:Permitted .
+ex:decision-un-kilograms-over elg:forProfile ex:profile-un ; elg:hasQuestion ex:q-un-kilograms-over ; elg:decisionValue elg:Denied .
+ex:decision-un-pounds-within elg:forProfile ex:profile-un ; elg:hasQuestion ex:q-un-pounds-within ; elg:decisionValue elg:Permitted .
+ex:decision-un-pounds-over elg:forProfile ex:profile-un ; elg:hasQuestion ex:q-un-pounds-over ; elg:decisionValue elg:Denied .
+ex:decision-un-stones elg:forProfile ex:profile-un ; elg:hasQuestion ex:q-un-stones ; elg:decisionValue elg:Undetermined .
+ex:decision-un-no-unit elg:forProfile ex:profile-un ; elg:hasQuestion ex:q-un-no-unit ; elg:decisionValue elg:Undetermined .
