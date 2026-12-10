@@ -3,7 +3,7 @@
 # What a MORK lookup costs in `mork_rdf` - Status
 
 **Unit ID:** `mork-lookup-keys`
-**Status:** built 2026-12-09
+**Status:** built 2026-12-10
 **Last updated:** 2026-12-09
 **Plan:** [mork-lookup-keys.md](../plans/mork-lookup-keys.md)
 **Sketch:** [mork-lookup-keys.md](../sketches/mork-lookup-keys.md)
@@ -32,7 +32,7 @@ MLK-2 was briefed the same day in the plan's section 4, on the leanings of MLK-Q
 | MLK-2 | keys the run derives for a lookup | briefed 2026-12-09 |  |
 | MLK-3 | a join's conditions measured and given MLK-1's forms | built 2026-12-09 |  |
 | MLK-4 | a lookup's three forms measured on Jena ARQ and dotNetRDF | built 2026-12-09 |  |
-| MLK-5 | a join's conditions and the inverse, guarded and contextual lookups measured on the three engines | planned |  |
+| MLK-5 | a join's conditions and the inverse, guarded and contextual lookups measured on the three engines | built 2026-12-10 |  |
 
 ## Log
 
@@ -43,3 +43,5 @@ MLK-2 was briefed the same day in the plan's section 4, on the leanings of MLK-Q
 - 2026-12-09: MLK-4 picked up, to measure a lookup's before, after and keyed forms on Jena ARQ and dotNetRDF with Oxigraph as the control, before MLK-2 is decided.
 - 2026-12-09: MLK-4 built. On Jena ARQ and dotNetRDF a lookup's earlier text grows like the product where it compares text and the compiled text grows like the sum. dotNetRDF returns wrong rows for the earlier unresolved check, and its keyed unresolved check is slower than the compiled one. MLK-2 stays held for the maintainer.
 - 2026-12-10: MLK-3 and MLK-4 merged back. The maintainer asked that MLK-2 is decided only on every affected case on every supported engine, now PRI-87, so MLK-5 is planned for the joins and the three lookup cases MLK-4 left out.
+- 2026-12-10: MLK-5 picked up, to measure every join case and the lookup cases MLK-4 left out on Oxigraph, Jena ARQ and dotNetRDF in the earlier, compiled and keyed forms (PRI-87).
+- 2026-12-10: MLK-5 built. Every join case and the seven lookup cases MLK-4 left out ran on Oxigraph, Jena ARQ and dotNetRDF. Oxigraph and Jena gave equal rows. dotNetRDF gave other rows for 12 forms and refuses the cast joins that hold a sub-select. On Jena the compiled construct of a join under a comparison of text is still over 60 s at 8,000 by 8,000, and no keyed form exists for it. MLK-2 stays held for the maintainer. The [Validation Pack](../validation/MLK-5.md) has the figures' source.
