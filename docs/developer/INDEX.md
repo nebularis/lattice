@@ -502,6 +502,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | MLK-2 | keys the run derives for a lookup | mork-lookup-keys | briefed 2026-12-09 |  | docs/developer/status/mork-lookup-keys.md#slices |
 | MLK-3 | a join's conditions measured and given MLK-1's forms | mork-lookup-keys | built 2026-12-09 |  | docs/developer/status/mork-lookup-keys.md#slices |
 | MLK-4 | a lookup's three forms measured on Jena ARQ and dotNetRDF | mork-lookup-keys | built 2026-12-09 |  | docs/developer/status/mork-lookup-keys.md#slices |
+| MLK-5 | a join's conditions and the inverse, guarded and contextual lookups measured on the three engines | mork-lookup-keys | planned |  | docs/developer/status/mork-lookup-keys.md#slices |
 | MSA-I1 | `spikes/multi-store-shape-census`. 505 node shapes, none closed and bounded, so 0% of sample subjects against the proposed 80%. 134 fail only on closure and reach 43.4% of subjects. Validati | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |
 | MSA-I2 | the read-set census | multi-store-architecture | planned |  | docs/developer/status/multi-store-architecture.md#position |
 | MSA-I3 | the classification. 27 of 30 dimensions stable as they stand, 3 split by value, and resolution's reasoning filter makes semantic selection read a capability. Validation Pack | multi-store-architecture | built 2026-11-17 |  | docs/developer/status/multi-store-architecture.md#position |

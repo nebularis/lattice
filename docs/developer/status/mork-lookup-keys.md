@@ -32,6 +32,7 @@ MLK-2 was briefed the same day in the plan's section 4, on the leanings of MLK-Q
 | MLK-2 | keys the run derives for a lookup | briefed 2026-12-09 |  |
 | MLK-3 | a join's conditions measured and given MLK-1's forms | built 2026-12-09 |  |
 | MLK-4 | a lookup's three forms measured on Jena ARQ and dotNetRDF | built 2026-12-09 |  |
+| MLK-5 | a join's conditions and the inverse, guarded and contextual lookups measured on the three engines | planned |  |
 
 ## Log
 
@@ -41,3 +42,4 @@ MLK-2 was briefed the same day in the plan's section 4, on the leanings of MLK-Q
 - 2026-12-09: MLK-3 built. A join's conditions join on one bound term and `JoinUnmatched` is a `MINUS`, with the rows held equal by test and by the benchmark. Each query takes 0.02 to 0.09 s at 8,000 orders and 8,000 customers. TD-278 keeps the version check.
 - 2026-12-09: MLK-4 picked up, to measure a lookup's before, after and keyed forms on Jena ARQ and dotNetRDF with Oxigraph as the control, before MLK-2 is decided.
 - 2026-12-09: MLK-4 built. On Jena ARQ and dotNetRDF a lookup's earlier text grows like the product where it compares text and the compiled text grows like the sum. dotNetRDF returns wrong rows for the earlier unresolved check, and its keyed unresolved check is slower than the compiled one. MLK-2 stays held for the maintainer.
+- 2026-12-10: MLK-3 and MLK-4 merged back. The maintainer asked that MLK-2 is decided only on every affected case on every supported engine, now PRI-87, so MLK-5 is planned for the joins and the three lookup cases MLK-4 left out.

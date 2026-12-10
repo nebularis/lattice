@@ -28,6 +28,7 @@ The sketch's section 4. MLK-Q1 was answered on 2026-12-09 with a new unit, this 
 | MLK-2 | keys the run derives, the sketch's option C, on the leanings of MLK-Q3 to MLK-Q6 | held until the maintainer says so. Briefed in section 4 | 130k tokens |
 | MLK-3 | a join's conditions (`tools/mork_rdf` README §7.10) measured, and written in the forms MLK-1 gave a lookup where the rows stay equal | the join's cases in the benchmark at 500, 2,000 and 8,000, and `test_join.py` unchanged and passing | 50k tokens |
 | MLK-4 | a lookup's three forms measured on Jena ARQ and dotNetRDF, Oxigraph as the control | the benchmark's engines script prints rows, times and versions for six cases at three sizes, and its README holds the table | 60k tokens |
+| MLK-5 | every case the keys decision touches measured on the three engines: a join's conditions, and the inverse, guarded and contextual lookups | the engines script prints rows, times and versions for each at three sizes, in every form that exists for it, and the README holds the tables and names anything not run | 80k tokens |
 
 ## 4. MLK-2, the brief
 
@@ -93,3 +94,7 @@ A join datum's conditions compare as a lookup's do, and `_join_sides` writes a c
 ## 6. MLK-4, the three forms on the other engines
 
 MLK-1's gain rests on one rule of Oxigraph's optimiser. MLK-2 stays held until the two other supported engines are measured. The slice adds `benchmark/mork-rdf-lookup-cost/engines.py`, which runs each query of six lookup cases in three forms, the earlier text, the text compiled now and the earlier text joined on key triples, on Oxigraph, Jena ARQ and dotNetRDF, at 500, 2,000 and 8,000 records and members and at 8,000 records under 50 members. Each query is stopped at 60 s. Rows are compared with Oxigraph's compiled-now rows, and a difference or a refused query fails the run. Time never does. Nothing under `tools/` changes. The figures are in the benchmark's README and the [Validation Pack](../validation/MLK-4.md).
+
+## 7. MLK-5, every case the keys decision touches
+
+The maintainer asked on 2026-12-10 that MLK-2 is not decided on part of the evidence (PRI-87). MLK-4 ran six lookup cases. MLK-5 runs what it left out on Oxigraph, Jena ARQ and dotNetRDF: the inverse, guarded and contextual lookups, and each join case of `check.py`, in the earlier text, the compiled text and, where a keyed form exists, the keyed form. Where no keyed form exists for a query the README says so. It changes no compiled text.
