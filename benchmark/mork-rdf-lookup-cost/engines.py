@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: MPL-2.0
 # NB: This module has been produced using GenAI
 
-"""A MORK lookup's three forms on Oxigraph, Jena ARQ and dotNetRDF (ADR-A124, MLK-4).
+"""A MORK lookup's or join's three forms on Oxigraph, Jena ARQ and dotNetRDF (ADR-A124, MLK-4, MLK-5).
 
-`check.py` runs a lookup's earlier text and the text `tools/mork_rdf` writes now on Oxigraph. Here each query of a lookup that reads the reference is run in three
-forms on each of three engines, on the same data laid out as `mork_rdf.run` lays it out, the source in the default graph and the reference in `urn:mork-rdf:reference`.
+`check.py` runs a lookup's or a join's earlier text and the text `tools/mork_rdf` writes now on Oxigraph. Here each query of a lookup that reads the reference, and each
+query of a join that reads the customers, is run in three forms on each of three engines, on the same data `check.py` holds for the case. A lookup's is laid out as
+`mork_rdf.run` lays it out, the source in the default graph and the reference in `urn:mork-rdf:reference`, and a join's is all in the default graph. A join's case is
+named `join, ` and the case of `tools/mork_rdf/tests/fixtures/join-before.json`.
 - before, the text held in `tools/mork_rdf/tests/fixtures/lookup-before.json`
 - after, the text the compiler in the checkout writes
 - keyed, the before text with its comparison replaced by a join on key triples, written for each record's value and each reference member by two `INSERT`s. The
-  rewrite is `keyed` of `spikes/audit-derived-structures/compiled_lookup.py`, imported here, and a query it cannot rewrite has no keyed form.
+  rewrite is `keyed` of `spikes/audit-derived-structures/compiled_lookup.py`, imported here and used as it is, and a query it returns nothing for or fails on has no
+  keyed form, which the line says.
 
 Each query's rows are compared with Oxigraph's after rows for it, a `CONSTRUCT` as a set of triples and a `SELECT` as a set of rows.
 
@@ -17,7 +20,7 @@ that passes `LIMIT` seconds is stopped, recorded as over the limit, and not run 
 
 Run from the root, one invocation at a time and each short,
 `mise exec dotnet@10.0 -- python benchmark/mork-rdf-lookup-cost/engines.py <oxigraph|jena|dotnetrdf> <case|all> <size>...`
-where a size is `N` for N records and N members, or `RxM`, as `8000x50`. `list` in place of the engine names the cases the script runs. `reduce` in place of the engine
+where a size is `N` for N records and N members, or `RxM`, as `8000x50`. `list` in place of the engine names the cases the script runs, and `all` in place of a case runs every one of them. `reduce` in place of the engine
 runs the reductions of a finding kept at the end of this file."""
 
 from __future__ import annotations
@@ -40,7 +43,10 @@ import check  # noqa: E402  the cases, the data and the compiled texts
 from rdflib import Literal, URIRef  # noqa: E402
 from rdflib.namespace import XSD  # noqa: E402
 
-CASES = ["lexical comparison", "cast, no datatype", "reference node's name", "lookup expression", "cast to xsd:string", "term comparison"]
+LOOKUPS = ["lexical comparison", "cast, no datatype", "reference node's name", "lookup expression", "cast to xsd:string", "term comparison"]  # MLK-4
+MORE_LOOKUPS = ["cast to xsd:integer", "inverse, lexical", "guarded, lexical", "guarded, term", "guarded, cast", "beneath a contextual frame, lexical", "beneath a contextual frame, cast"]
+JOINS = ["join, " + name for name in check.cases("join-before.json")]
+CASES = LOOKUPS + MORE_LOOKUPS + JOINS
 
 
 def canon(term) -> str:
@@ -64,10 +70,10 @@ def is_construct(text: str) -> bool:
     return any(line.startswith("CONSTRUCT") for line in body(text).split("\n")[:3])
 
 
-def quads_of(records: int, members: int) -> list:
-    """The data of `check.store_of` as rdflib terms, with `None` for the default graph."""
+def quads_of(make, records: int, members: int) -> list:
+    """The data of `check.store_of`, or `check.join_store_of`, as rdflib terms, with `None` for the default graph."""
     return [(of_ox(q.subject), of_ox(q.predicate), of_ox(q.object), None if str(q.graph_name) == "DEFAULT" else URIRef(q.graph_name.value))
-            for q in check.store_of(records, members)]
+            for q in make(records, members)]
 
 
 # ---- the engines ------------------------------------------------------------------------------------------------------------------
@@ -80,10 +86,10 @@ def ox_rows(store, text: str) -> frozenset:
     return frozenset(tuple(sorted((n, canon(of_ox(s[n]))) for n in names if s[n] is not None)) for s in result)
 
 
-def ox_child(connection, records: int, members: int, updates: list, text: str) -> None:
+def ox_child(connection, make, records: int, members: int, updates: list, text: str) -> None:
     """One query in a process of its own, so that Oxigraph can be stopped at the limit, with the data and the key writes it needs."""
     try:
-        store = check.store_of(records, members)
+        store = make(records, members)
         wrote = time.perf_counter()
         for update in updates:
             store.update(update)
@@ -98,8 +104,8 @@ def ox_child(connection, records: int, members: int, updates: list, text: str) -
 class Oxigraph:
     name = "oxigraph"
 
-    def __init__(self, records: int, members: int) -> None:
-        self.size, self.wrote = (records, members), 0.0
+    def __init__(self, make, records: int, members: int) -> None:
+        self.make, self.size, self.wrote = make, (records, members), 0.0
 
     def version(self) -> str:
         import pyoxigraph
@@ -112,7 +118,7 @@ class Oxigraph:
         """(`ok`, seconds, rows), (`over`, ...) past the limit, or (`refused`, ..., a message). Seconds are the query alone."""
         context = multiprocessing.get_context("spawn")
         mine, theirs = context.Pipe(duplex=False)
-        process = context.Process(target=ox_child, args=(theirs, *self.size, list(updates), text))
+        process = context.Process(target=ox_child, args=(theirs, self.make, *self.size, list(updates), text))
         process.start()
         if not mine.poll(LIMIT + 5):  # the build of the data and the key writes are not in the limit
             process.terminate()
@@ -131,9 +137,9 @@ class Oxigraph:
 class Kit:
     """Jena ARQ or dotNetRDF through the testkit, which kills its process at the limit and loses its datasets, so the data is loaded again."""
 
-    def __init__(self, name: str, records: int, members: int) -> None:
-        self.name, self.size, self.quads = name, (records, members), quads_of(records, members)
-        self.wrote, self.keys_written, self.store = 0.0, False, None
+    def __init__(self, name: str, make, records: int, members: int) -> None:
+        self.name, self.size, self.quads = name, (records, members), quads_of(make, records, members)
+        self.wrote, self.written, self.store = 0.0, {}, None
         self.fresh()
 
     def module(self):
@@ -157,20 +163,20 @@ class Kit:
         kit.TIMEOUT = 600
         self.store = (kit.JenaStore if self.name == "jena" else kit.DotNetRdfStore)()
         self.store.add_all(self.quads)
-        self.keys_written = False
+        self.written = {}
         kit.TIMEOUT = int(LIMIT)
 
     def write(self, updates: list) -> float:
-        if self.keys_written:
-            return self.wrote
+        """Each distinct key write once per store, so the queries of a case that share their writes do not write them again. The seconds are this query's writes."""
         kit = self.module()
         kit.TIMEOUT = 600
-        start = time.perf_counter()
         for update in updates:
-            self.store.update(update)
-        self.wrote = time.perf_counter() - start
+            if update not in self.written:
+                start = time.perf_counter()
+                self.store.update(update)
+                self.written[update] = time.perf_counter() - start
         kit.TIMEOUT = int(LIMIT)
-        self.keys_written = True
+        self.wrote = sum(self.written[u] for u in updates)
         return self.wrote
 
     def run(self, text: str, updates=()):
@@ -186,33 +192,43 @@ class Kit:
             if "did not answer" in str(error):
                 self.fresh()  # the process was killed and its data went with it
                 return "over", LIMIT, None
-            return "refused", took, f"{type(error).__name__}: {str(error)[:300]}"
+            return "refused", took, f"{type(error).__name__}: {' '.join(str(error).split())[:300]}"
         return "ok", time.perf_counter() - start, rows
 
     def close(self) -> None:
         self.store.close()
 
 
-def engine_of(name: str, records: int, members: int):
-    return Oxigraph(records, members) if name == "oxigraph" else Kit(name, records, members)
+def engine_of(name: str, make, records: int, members: int):
+    return Oxigraph(make, records, members) if name == "oxigraph" else Kit(name, make, records, members)
 
 
 # ---- the cases ---------------------------------------------------------------------------------------------------------------------
 
+def held_of(case: str) -> tuple:
+    """The case's held queries, the function that builds its data, and whether a compiled query of it reads what the case measures."""
+    if case.startswith("join, "):
+        return check.cases("join-before.json")[case[6:]], check.join_store_of, lambda q: f"{check.SRC}Customer>" in q and not q.startswith("Uncovered")
+    return check.cases()[case], check.store_of, lambda q: check.REFERENCE in q
+
+
 def queries_of(case: str) -> list:
-    """For each query that reads the reference, (name, before text, after text, key writes or None, keyed text or None), each with its name on a first line."""
+    """For each query that reads the reference or the customers, (name, before text, after text, key writes or None, keyed text or None, why there is none), each text with its name on a first line."""
     from compiled_lookup import keyed
 
-    held = check.cases()[case]
+    held, make, reads = held_of(case)
     after = check.compiled_texts(held["scheme"])
     assert len(after) == len(held["queries"]), f"{case}: {len(after)} queries where there were {len(held['queries'])}"
     out = []
     for now, before in zip(after, held["queries"]):
-        if check.REFERENCE not in now:
+        if not reads(now):
             continue
         name = now.split("\n", 1)[0]
-        rewritten = keyed(before)
-        out.append((name, f"{name}\n{before}", now, None if rewritten is None else rewritten[3], None if rewritten is None else f"{name}\n{rewritten[0]}"))
+        try:
+            rewritten, why = keyed(before), "keyed returns none for it"
+        except ValueError:  # the record's value is read in two patterns, the query and its sub-select
+            rewritten, why = None, "keyed fails on it, the record's value is read in two patterns"
+        out.append((name, f"{name}\n{before}", now, None if rewritten is None else rewritten[3], None if rewritten is None else f"{name}\n{rewritten[0]}", why))
     return out
 
 
@@ -226,15 +242,16 @@ def measure(engine_name: str, case: str, sizes: list) -> list:
     wrong, dead = [], set()
     for size in sizes:
         records, members = parse_size(size)
-        store = check.store_of(records, members)
-        engine = engine_of(engine_name, records, members)
+        make = held_of(case)[1]
+        store = make(records, members)
+        engine = engine_of(engine_name, make, records, members)
         try:
-            for name, before, after, writes, keyed_text in queries_of(case):
+            for name, before, after, writes, keyed_text, why in queries_of(case):
                 want = ox_rows(store, after)
                 for form, text in (("before", before), ("after", after), ("keyed", keyed_text)):
-                    tag = f"R {records:5} M {members:5} {engine_name:9} {case:22} {name:17} {form:6}"
+                    tag = f"R {records:5} M {members:5} {engine_name:9} {case:41} {name:17} {form:6}"
                     if text is None:
-                        print(f"{tag} no keyed form, the query joins the record's own term", flush=True)
+                        print(f"{tag} no keyed form, {why}", flush=True)
                         continue
                     if (name, form) in dead:
                         print(f"{tag} not run, over {LIMIT:.0f} s at a smaller size", flush=True)
@@ -281,7 +298,7 @@ def reduce(argv: list) -> int:
             store.load(input=REDUCTION_DATA.encode(), format=ox.RdfFormat.N_QUADS)
             answer = lambda q: sorted(str(s[0].value) for s in store.query(q))
         else:
-            kit = Kit(engine_name, 1, 1)
+            kit = Kit(engine_name, check.store_of, 1, 1)
             kit.store.reset()
             kit.store.load(REDUCTION_DATA)
             answer = lambda q: sorted(str(r["r"]) for r in kit.store.select(q))
@@ -299,7 +316,7 @@ def main(argv: list) -> int:
     if argv[:1] == ["reduce"]:
         return reduce(argv[1:])
     engine_name, case, sizes = argv[0], argv[1], argv[2:]
-    probe = engine_of(engine_name, 1, 1)
+    probe = engine_of(engine_name, check.store_of, 1, 1)
     print(f"{probe.version()}, Python {sys.version.split()[0]}, limit {LIMIT:.0f} s", flush=True)
     probe.close()
     wrong = []
