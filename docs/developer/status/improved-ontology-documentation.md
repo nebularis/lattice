@@ -3,7 +3,7 @@
 # Improved Ontology Documentation: Status
 
 **Unit ID:** `improved-ontology-documentation` (absorbs `repository-catalogue`)
-**Status:** building 2026-12-28. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
+**Status:** built 2026-12-28. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
 **Last updated:** 2026-10-16
 **Plan:** [improved-ontology-documentation.md](../plans/improved-ontology-documentation.md)
 **Sketches:** [improved-ontology-documentation.md](../sketches/improved-ontology-documentation.md),
@@ -46,7 +46,7 @@ and the versioning check passes against `main`.
 | OD-9 | Party migrated, closing TD-16 | built 2026-12-28, building 2026-12-28, briefed 2026-12-06 |  |
 | OD-10 | Quantification migrated | briefed 2026-12-06 | OD-8 |
 | OD-11 | Wording migrated | built 2026-12-28, building 2026-12-28, briefed 2026-12-06 |  |
-| OD-12 | Behaviour migrated | building 2026-12-28, briefed 2026-12-06 |  |
+| OD-12 | Behaviour migrated | built 2026-12-28, building 2026-12-28, briefed 2026-12-06 |  |
 | OD-13a | Instrument's first spec document migrated | briefed 2026-12-06 | ADR-A82 accepted or no longer cited |
 | OD-13b | Instrument's second spec document migrated | briefed 2026-12-06 | OD-13a |
 | OD-14 | Surface migrated | briefed 2026-12-06 | OD-13b |
@@ -291,3 +291,4 @@ and the versioning check passes against `main`.
 - 2026-12-28: OD-9, OD-11 and OD-12 picked up together on this branch.
 - 2026-12-28: OD-9 built. Party's README is in the layout and is the source of its spec and vocabulary documents, the graphs are the same as before but for nine listed differences, and a second developer read the slice's choices before the handoff. Waiting on the maintainer's reading of [its Validation Pack](../validation/OD-9.md), for one utility literal changed, a rebuilt 0.8.0 release note whose migration path is inferred, and eleven terms whose paragraph and literal are worded differently.
 - 2026-12-28: OD-11 built. Wording's README is in the layout, its four files extract from it, and the graphs are the same as before but for the document metadata and three literals that lost a stale or working reference. A second developer read the slice's choices before the handoff. Waiting on the maintainer's reading of [its Validation Pack](../validation/OD-11.md), chiefly the choice to keep every shape hand-written, and on the publication pass for the five Accepted decisions it cites.
+- 2026-12-28: OD-12 built. Behaviour's README is in the layout and its six files extract from it. The graphs differ from before by 90 listed lines, all annotation text and document metadata, of which 45 are definitions written for terms that had none, read and in thirteen cases corrected by a second developer. `projection/party.ttl` lost the range of `bhv:forSubject`, which the spec dropped on 2026-10-01. Waiting on the maintainer's reading of [its Validation Pack](../validation/OD-12.md), on PDD-28 and TD-284, and on the publication pass for the nine Accepted decisions it cites. TD-283 records a defect the review found that the slice does not fix.

@@ -19,7 +19,7 @@ bhv:PriorityOrderedNeedsPriority a sh:NodeShape ;
 bhv:SequentialOnlyAtGate3 a sh:NodeShape ;
 	sh:targetClass bhv:AllowanceDefinition ;
 	sh:sparql [
-		sh:message "Gate 3 permits bhv:Sequential absorption only. bhv:Proportional remains deferred." ;
+		sh:message "Only bhv:Sequential absorption is supported. bhv:Proportional is declared and not yet usable." ;
 		sh:select """
 			PREFIX bhv: <https://www.nebularis.org/neuro-semantic/lattice/behaviour#>
 			SELECT $this WHERE {
@@ -100,7 +100,7 @@ bhv:OccasionOccupancyDerived a sh:NodeShape ;
 		"""
 	] .
 
-# ---- Nested states, history and concurrent regimes (C11a, ADR-A106 addendum) -------
+# ---- Nested states, history and concurrent regimes -------
 
 bhv:RegionsNestWithoutCycle a sh:NodeShape ;
 	sh:targetClass bhv:State ;

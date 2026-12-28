@@ -311,7 +311,7 @@ def test_c9b1_13_an_acceptance_record_is_deprecated_with_a_warning() -> None:
               "ex:accept a bhv:AcceptanceRecord ; bhv:accepted ex:v ; bhv:actor ex:p .")
     found = _bhv_results(Graph().parse(data=record, format="turtle"))
     assert [(s, f.rsplit("/", 1)[-1]) for s, f, m in found] == [("Warning", "accept")]
-    assert "C16c" in found[0][2]
+    assert "removed in a later release" in found[0][2]
 
 
 def test_c9b1_14_licence_suspension_keeps_no_acceptance() -> None:
@@ -332,7 +332,7 @@ def test_c9b1_14_licence_suspension_keeps_no_acceptance() -> None:
 
 def test_c9b1_15_release_notes_and_versions() -> None:
     assert "- 0.16.0 (breaking, CCS C9b1" in (LAYER / "README.md").read_text()
-    assert "- 0.14.0 (`behaviour`, `behaviour-runtime` and `behaviour-vocab`, breaking, CCS C9b1" in \
+    assert "- 0.14.0 (`behaviour`, `behaviour-runtime` and `behaviour-vocab`, breaking," in \
         (BHV_LAYER / "README.md").read_text()
     register = (ONTOLOGY.parent / "docs" / "architecture" / "ontology-releases.md").read_text()
     for tag in ("instrument-v0.16.0", "instrument-acts-v0.16.0", "instrument-vocab-v0.16.0", "instrument-shapes-v0.8.0",

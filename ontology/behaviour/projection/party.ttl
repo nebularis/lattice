@@ -7,7 +7,3 @@
 bhv:targetsOccupancy
 	rdfs:range pty:RoleOccupancy ;
 	rdfs:comment "Targets a Party role occupancy for effect application." .
-
-bhv:forSubject
-	rdfs:range pty:RoleOccupancy ;
-	rdfs:comment "Subject occupancy whose state is being recorded." .

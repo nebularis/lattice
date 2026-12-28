@@ -1,99 +1,150 @@
 # SPDX-License-Identifier: MPL-2.0
 
-@prefix bhv:  <https://www.nebularis.org/neuro-semantic/lattice/behaviour#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix bhv: <https://www.nebularis.org/neuro-semantic/lattice/behaviour#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix fnd: <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pty: <https://www.nebularis.org/neuro-semantic/lattice/party#> .
+@prefix qnt: <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
-@base <https://www.nebularis.org/neuro-semantic/behaviour-vocab> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix voc: <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://www.nebularis.org/neuro-semantic/behaviour-vocab>
-	a owl:Ontology ;
-	owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/behaviour-vocab/0.22.0> ;
-	owl:imports <https://www.nebularis.org/neuro-semantic/lattice/behaviour/0.22.0> .
+<https://www.nebularis.org/neuro-semantic/behaviour-vocab> a owl:Ontology ;
+    owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/behaviour-vocab/0.22.0> ;
+    owl:imports <https://www.nebularis.org/neuro-semantic/lattice/behaviour/0.22.0> ;
+    dct:description """Behaviour models declared state spaces, transitions, triggers, guards, effects, executions, and durable state records.
 
-bhv:ExternalStimulus a bhv:TriggerKind .
-bhv:ScheduledTrigger a bhv:TriggerKind .
-bhv:DerivedTrigger a bhv:TriggerKind .
+Behaviour imports Foundation, Vocabulary, Quantification, Party and Eligibility. It sits below Instrument, which builds on it, and names no term of any layer above it.
 
-bhv:SingleMatch a bhv:SelectionPolicy .
-bhv:AllMatches a bhv:SelectionPolicy .
-bhv:PriorityOrdered a bhv:SelectionPolicy .
+Behaviour is two documents in one namespace, configuration and runtime. A model that only declares behaviour imports configuration and never meets a runtime record.""" ;
+    dct:creator <https://github.com/nebularis> .
 
-bhv:ImmediateActivation a bhv:ActivationPolicy .
-bhv:DeferredActivation a bhv:ActivationPolicy .
-bhv:ManualActivation a bhv:ActivationPolicy .
+bhv:AllMatches a bhv:SelectionPolicy ;
+    rdfs:comment "Every enabled internal transition fires, in descending priority, each guard reading what the one before it left." .
 
-bhv:InstrumentTarget a bhv:TargetKind ;
-	owl:deprecated true ;
-	rdfs:comment "Deprecated in behaviour-vocab 0.8.0. A target kind is declared by the layer that owns the target, so Instrument declares its own (ADR-A104, ADR-A106)." .
-bhv:PartyTarget a bhv:TargetKind .
-bhv:AllowanceTarget a bhv:TargetKind .
+bhv:AllowanceTarget a bhv:TargetKind ;
+    rdfs:comment "The effect targets an allowance." .
+
+bhv:Arisen a bhv:State ;
+    rdfs:label "Arisen"@en ;
+    rdfs:comment "The relation has arisen for the case and is live. The state deployments most often refine. The evaluator's." ;
+    bhv:inStateSpace bhv:LiveStates .
+
+bhv:B-P1 a bhv:OperationalProfile ;
+    rdfs:comment "Direct transition-evaluation profile" .
+
+bhv:B-P2 a bhv:OperationalProfile ;
+    rdfs:comment "Sequential allowance-evaluation profile" .
+
+bhv:Breached a bhv:State ;
+    rdfs:label "Breached"@en ;
+    rdfs:comment "The relation has been breached for the case, as derived or as asserted by an adjudicator. The evaluator's." ;
+    bhv:inStateSpace bhv:OccasionStates .
+
+bhv:DeepHistory a bhv:EntryMode ;
+    rdfs:label "Deep history"@en ;
+    rdfs:comment "The whole configuration below the target is resumed as it was when the target was last exited." .
 
 bhv:DefaultEntry a bhv:EntryMode ;
-	rdfs:label "Default entry"@en ;
-	rdfs:comment "Each region of the target is entered at its initial state. The mode when none is declared." .
-bhv:ShallowHistory a bhv:EntryMode ;
-	rdfs:label "Shallow history"@en ;
-	rdfs:comment "Each region of the target resumes the state it held when the target was last exited. Below those, regions start at their initial states." .
-bhv:DeepHistory a bhv:EntryMode ;
-	rdfs:label "Deep history"@en ;
-	rdfs:comment "The whole configuration below the target is resumed as it was when the target was last exited." .
+    rdfs:label "Default entry"@en ;
+    rdfs:comment "Each region of the target is entered at its initial state. The mode when none is declared." .
+
+bhv:DeferredActivation a bhv:ActivationPolicy ;
+    rdfs:comment "A selected transition takes effect at a later point than its selection." .
+
+bhv:DerivedTrigger a bhv:TriggerKind ;
+    rdfs:comment "A trigger raised by what the evaluator derives, such as a state entered, a condition that comes to hold or a breach found, and not directly by an observed stimulus." .
+
+bhv:Ended a bhv:State ;
+    rdfs:label "Ended"@en ;
+    rdfs:comment "The relation ended for the case without being performed or breached. The evaluator's." ;
+    bhv:inStateSpace bhv:OccasionStates .
+
+bhv:External a bhv:TransitionType ;
+    rdfs:label "External"@en ;
+    rdfs:comment "Leaves its source and enters its target. Always so between two states. Declared on a self-transition that must restart what is anchored on entry." .
+
+bhv:ExternalStimulus a bhv:TriggerKind ;
+    rdfs:comment "A trigger raised by a stimulus observed outside the evaluator." .
+
+bhv:ImmediateActivation a bhv:ActivationPolicy ;
+    rdfs:comment "A selected transition takes effect at once." .
+
+bhv:InstrumentTarget a bhv:TargetKind ;
+    rdfs:comment "Deprecated in behaviour-vocab 0.8.0. A target kind is declared by the layer that owns the target, so Instrument declares its own." ;
+    owl:deprecated true .
 
 bhv:Internal a bhv:TransitionType ;
-	rdfs:label "Internal"@en ;
-	rdfs:comment "Applies its effects without leaving its state: no occupancy is ended or created. Only from a state to itself, and the default there." .
-bhv:External a bhv:TransitionType ;
-	rdfs:label "External"@en ;
-	rdfs:comment "Leaves its source and enters its target. Always so between two states. Declared on a self-transition that must restart what is anchored on entry." .
+    rdfs:label "Internal"@en ;
+    rdfs:comment "Applies its effects without leaving its state: no occupancy is ended or created. Only from a state to itself, and the default there." .
 
-bhv:Sequential a bhv:AbsorptionPolicy .
-bhv:Proportional a bhv:AbsorptionPolicy .
-
-bhv:B-P1 a bhv:OperationalProfile ; rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/behaviour-vocab> ; rdfs:comment "Direct transition-evaluation profile" .
-bhv:B-P2 a bhv:OperationalProfile ; rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/behaviour-vocab> ; rdfs:comment "Sequential allowance-evaluation profile" .
-
-# ---- The occasion state space: a fixed core, refined by sub-states ----------
-# Its transitions are the runtime evaluator's, derived from the legal
-# algorithms and protected by law I7, so they are not declared here. A
-# deployment refines a core state with a region of its own (bhv:regionOf,
-# bhv:perOccasionOf) and adds regimes per occasion, never a new state of this
-# space (CCS C11-Q1). bhv:Live holds the states an occasion can be suspended
-# from, so reinstatement is deep history into it (C11a-Q1).
-
-bhv:OccasionStates a bhv:StateSpace ;
-	rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/behaviour-vocab> ;
-	fnd:hasIdentity bhv:OccasionStates-identity ;
-	bhv:initialState bhv:Live ;
-	rdfs:label "Occasion states"@en ;
-	rdfs:comment "The states of an occasion: one legal relation applied to one case." .
-
-bhv:Live a bhv:State ; bhv:inStateSpace bhv:OccasionStates ;
-	rdfs:label "Live"@en ;
-	rdfs:comment "The occasion has not been performed, breached or ended, and is not suspended: it is pending or arisen. The initial state. The evaluator's." .
-bhv:Performed a bhv:State ; bhv:inStateSpace bhv:OccasionStates ;
-	rdfs:label "Performed"@en ;
-	rdfs:comment "The relation has been fulfilled for the case. The evaluator's." .
-bhv:Breached a bhv:State ; bhv:inStateSpace bhv:OccasionStates ;
-	rdfs:label "Breached"@en ;
-	rdfs:comment "The relation has been breached for the case, as derived or as asserted by an adjudicator. The evaluator's." .
-bhv:Ended a bhv:State ; bhv:inStateSpace bhv:OccasionStates ;
-	rdfs:label "Ended"@en ;
-	rdfs:comment "The relation ended for the case without being performed or breached. The evaluator's." .
-bhv:Suspended a bhv:State ; bhv:inStateSpace bhv:OccasionStates ;
-	rdfs:label "Suspended"@en ;
-	rdfs:comment "The relation is suspended for the case. Entered from bhv:Live. Reinstatement enters bhv:Live by deep history, resuming the state, and any refinement of it, the suspension interrupted (law B5). The evaluator's." .
+bhv:Live a bhv:State ;
+    rdfs:label "Live"@en ;
+    rdfs:comment "The occasion has not been performed, breached or ended, and is not suspended: it is pending or arisen. The initial state. The evaluator's." ;
+    bhv:inStateSpace bhv:OccasionStates .
 
 bhv:LiveStates a bhv:StateSpace ;
-	rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/behaviour-vocab> ;
-	fnd:hasIdentity bhv:LiveStates-identity ;
-	bhv:regionOf bhv:Live ;
-	bhv:initialState bhv:Pending ;
-	rdfs:label "Live states"@en ;
-	rdfs:comment "The region of bhv:Live." .
+    rdfs:label "Live states"@en ;
+    rdfs:comment "The region of bhv:Live." ;
+    bhv:initialState bhv:Pending ;
+    bhv:regionOf bhv:Live ;
+    fnd:hasIdentity bhv:LiveStates-identity .
 
-bhv:Pending a bhv:State ; bhv:inStateSpace bhv:LiveStates ;
-	rdfs:label "Pending"@en ;
-	rdfs:comment "The relation applies to the case, and has not yet arisen. The initial state of bhv:LiveStates. The evaluator's." .
-bhv:Arisen a bhv:State ; bhv:inStateSpace bhv:LiveStates ;
-	rdfs:label "Arisen"@en ;
-	rdfs:comment "The relation has arisen for the case and is live. The state deployments most often refine. The evaluator's." .
+bhv:ManualActivation a bhv:ActivationPolicy ;
+    rdfs:comment "A selected transition takes effect only when it is manually released." .
+
+bhv:OccasionStates a bhv:StateSpace ;
+    rdfs:label "Occasion states"@en ;
+    rdfs:comment "The states of an occasion: one legal relation applied to one case." ;
+    bhv:initialState bhv:Live ;
+    fnd:hasIdentity bhv:OccasionStates-identity .
+
+bhv:PartyTarget a bhv:TargetKind ;
+    rdfs:comment "The effect targets a party's role occupancy." .
+
+bhv:Pending a bhv:State ;
+    rdfs:label "Pending"@en ;
+    rdfs:comment "The relation applies to the case, and has not yet arisen. The initial state of bhv:LiveStates. The evaluator's." ;
+    bhv:inStateSpace bhv:LiveStates .
+
+bhv:Performed a bhv:State ;
+    rdfs:label "Performed"@en ;
+    rdfs:comment "The relation has been fulfilled for the case. The evaluator's." ;
+    bhv:inStateSpace bhv:OccasionStates .
+
+bhv:PriorityOrdered a bhv:SelectionPolicy ;
+    rdfs:comment "Only the enabled transition of highest priority fires." .
+
+bhv:Proportional a bhv:AbsorptionPolicy ;
+    rdfs:comment "Draws made together share an allowance in proportion. Declared, and refused by a shape until it is supported." .
+
+bhv:ScheduledTrigger a bhv:TriggerKind ;
+    rdfs:comment "A trigger raised when a scheduled time is reached." .
+
+bhv:Sequential a bhv:AbsorptionPolicy ;
+    rdfs:comment "Draws are absorbed by an allowance one after another, each against what the previous one left." .
+
+bhv:ShallowHistory a bhv:EntryMode ;
+    rdfs:label "Shallow history"@en ;
+    rdfs:comment "Each region of the target resumes the state it held when the target was last exited. Below those, regions start at their initial states." .
+
+bhv:SingleMatch a bhv:SelectionPolicy ;
+    rdfs:comment "At most one transition from a state on a trigger is expected to be enabled, and it fires. More than one enabled is a conflict, and none is chosen by priority." .
+
+bhv:Suspended a bhv:State ;
+    rdfs:label "Suspended"@en ;
+    rdfs:comment "The relation is suspended for the case. Entered from bhv:Live. Reinstatement enters bhv:Live by deep history, resuming the state, and any refinement of it, the suspension interrupted (law B5). The evaluator's." ;
+    bhv:inStateSpace bhv:OccasionStates .
+
+dct:creator a owl:AnnotationProperty .
+
+dct:description a owl:AnnotationProperty .
+
+bhv:B-P1 rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/behaviour-vocab> .
+bhv:B-P2 rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/behaviour-vocab> .
+bhv:OccasionStates rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/behaviour-vocab> .
+bhv:LiveStates rdfs:isDefinedBy <https://www.nebularis.org/neuro-semantic/behaviour-vocab> .

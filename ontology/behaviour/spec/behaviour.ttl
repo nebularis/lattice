@@ -1,132 +1,227 @@
 # SPDX-License-Identifier: MPL-2.0
 
-@prefix bhv:  <https://www.nebularis.org/neuro-semantic/lattice/behaviour#> .
-@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
-@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
-@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
-@prefix pty:  <https://www.nebularis.org/neuro-semantic/lattice/party#> .
-@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
-@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix bhv: <https://www.nebularis.org/neuro-semantic/lattice/behaviour#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix fnd: <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pty: <https://www.nebularis.org/neuro-semantic/lattice/party#> .
+@prefix qnt: <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix voc: <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-@base <https://www.nebularis.org/neuro-semantic/behaviour> .
+<https://www.nebularis.org/neuro-semantic/behaviour> a owl:Ontology ;
+    owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/behaviour/0.22.0> ;
+    owl:imports <https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.22.0>, <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0>, <https://www.nebularis.org/neuro-semantic/lattice/party/0.22.0>, <https://www.nebularis.org/neuro-semantic/lattice/quantification/0.22.0>, <https://www.nebularis.org/neuro-semantic/lattice/vocabulary/0.22.0> ;
+    dct:description """Behaviour models declared state spaces, transitions, triggers, guards, effects, executions, and durable state records.
 
-<https://www.nebularis.org/neuro-semantic/behaviour>
-	rdf:type owl:Ontology ;
-	owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/behaviour/0.22.0> ;
-	owl:imports <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0> ,
-				<https://www.nebularis.org/neuro-semantic/lattice/vocabulary/0.22.0> ,
-				<https://www.nebularis.org/neuro-semantic/lattice/quantification/0.22.0> ,
-				<https://www.nebularis.org/neuro-semantic/lattice/party/0.22.0> ,
-				<https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.22.0> .
+Behaviour imports Foundation, Vocabulary, Quantification, Party and Eligibility. It sits below Instrument, which builds on it, and names no term of any layer above it.
 
-bhv:StateSpace a owl:Class ;
-	rdfs:subClassOf fnd:Versioned ;
-	rdfs:comment "A declared state space." .
+Behaviour is two documents in one namespace, configuration and runtime. A model that only declares behaviour imports configuration and never meets a runtime record.""" ;
+    dct:creator <https://github.com/nebularis> .
 
-bhv:State a owl:Class ;
-	rdfs:comment "A declared state belonging to one state space." ;
-	rdfs:subClassOf [ a owl:Restriction ; owl:onProperty bhv:inStateSpace ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+bhv:AbsorptionPolicy a owl:Class ;
+    rdfs:comment "A rule for how the draws on an allowance are absorbed." .
 
-bhv:TransitionDefinition a owl:Class ;
-	rdfs:comment "A versioned definition of a transition. Its trigger, guard and effect definitions are its parts, minted under it and written and swept with it, never shared between definitions or edited in place, since which guard fired for a recorded execution depends on them (fnd:meaningBearing, Foundation section 4)." ;
-	rdfs:subClassOf fnd:Versioned,
-		[ a owl:Restriction ; owl:onProperty bhv:fromState ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
-		[ a owl:Restriction ; owl:onProperty bhv:toState ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
-		[ a owl:Restriction ; owl:onProperty bhv:hasTrigger ; owl:minCardinality "1"^^xsd:nonNegativeInteger ] ,
-		[ a owl:Restriction ; owl:onProperty bhv:selectionPolicy ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
-		[ a owl:Restriction ; owl:onProperty bhv:activationPolicy ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
-	rdfs:comment "A declared transition between states. It may have no effect: entering the state is often the whole effect (ADR-A106 decision 4)." .
-
-bhv:TriggerDefinition a owl:Class ; rdfs:comment "A declared trigger condition for a transition." .
-bhv:GuardDefinition a owl:Class ; rdfs:comment "A declared eligibility or policy guard." .
-bhv:EffectDefinition a owl:Class ; rdfs:comment "A declared effect on a target, of one target kind." .
+bhv:ActivationPolicy a owl:Class ;
+    rdfs:comment "A rule for when a selected transition takes effect." .
 
 bhv:AllowanceDefinition a owl:Class ;
-	owl:deprecated true ;
-	rdfs:subClassOf fnd:Versioned,
-		[ a owl:Restriction ; owl:onProperty bhv:allowanceSpace ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
-		[ a owl:Restriction ; owl:onProperty bhv:absorptionPolicy ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
-	rdfs:comment "A declared allowance or quota model. Deprecated 2026-10-28 with bhv:AllowanceAccount: an account definition is Ledger's (ADR-A131)." .
+    rdfs:comment "A declared allowance or quota model. Deprecated 2026-10-28 with bhv:AllowanceAccount: an account definition is Ledger's." ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty bhv:absorptionPolicy ; owl:cardinality "1"^^xsd:nonNegativeInteger ], [ a owl:Restriction ; owl:onProperty bhv:allowanceSpace ; owl:cardinality "1"^^xsd:nonNegativeInteger ], fnd:Versioned .
 
-bhv:SelectionPolicy a owl:Class .
-bhv:ActivationPolicy a owl:Class .
-bhv:TriggerKind a owl:Class .
-bhv:TargetKind a owl:Class .
-bhv:AbsorptionPolicy a owl:Class .
-bhv:OperationalProfile a owl:Class ; rdfs:subClassOf fnd:Versioned .
-bhv:EntryMode a owl:Class ; rdfs:comment "How a transition enters a composite state: by default, or by shallow or deep history (behaviour-vocab)." .
-bhv:TransitionType a owl:Class ; rdfs:comment "Whether a transition from a state to itself leaves and enters it again (External) or not (Internal) (behaviour-vocab)." .
+bhv:EffectDefinition a owl:Class ;
+    rdfs:comment "A declared effect on a target, of one target kind." .
 
-bhv:inStateSpace a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:State ; rdfs:range bhv:StateSpace .
+bhv:EntryMode a owl:Class ;
+    rdfs:comment "How a transition enters a composite state: by default, or by shallow or deep history (behaviour-vocab)." .
 
-bhv:initialState a owl:ObjectProperty, owl:FunctionalProperty ;
-	rdfs:domain bhv:StateSpace ; rdfs:range bhv:State ;
-	rdfs:comment "The state a subject is in when it takes effect, before any transition. Subject: a state space. Value: one of its own states, at most one." ;
-	fnd:utility "An occupancy of the initial state needs no transition execution: it carries evidence of the subject taking effect (law B6). Nested states reuse this property for a composite state's initial sub-state." .
-bhv:regionOf a owl:ObjectProperty, owl:FunctionalProperty ;
-	rdfs:domain bhv:StateSpace ; rdfs:range bhv:State ;
-	rdfs:comment "The state this space refines: a region of it. Subject: a state space. Value: a state, at most one." ;
-	fnd:utility "A state with one region is compound, with several parallel. Give the region its own bhv:initialState. Nest a machine only when its states mean nothing outside the parent, must end on every exit from it, or must be found again on return. Otherwise make it a separate state space on the same subject (nested states sketch §3.1)." .
+bhv:GuardDefinition a owl:Class ;
+    rdfs:comment "A declared eligibility or policy guard." .
 
-bhv:perOccasionOf a owl:ObjectProperty ;
-	rdfs:domain bhv:StateSpace ;
-	rdfs:comment "A declaration whose every occasion gets its own instance of this space. Subject: a state space. Value: any resource, in practice a relation." ;
-	fnd:utility "Deliberately has no range (B7). With bhv:regionOf a core occasion state, the space refines that state for the relation's occasions. Without it, the space is a regime running beside each occasion's core states." .
+bhv:OperationalProfile a owl:Class ;
+    rdfs:comment "A named, versioned profile of evaluation that an execution declares it used." ;
+    rdfs:subClassOf fnd:Versioned .
 
-bhv:fromState a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:TransitionDefinition ; rdfs:range bhv:State .
-bhv:toState a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:TransitionDefinition ; rdfs:range bhv:State .
-bhv:entryMode a owl:ObjectProperty, owl:FunctionalProperty ;
-	rdfs:domain bhv:TransitionDefinition ; rdfs:range bhv:EntryMode ;
-	rdfs:comment "How the transition enters its target's regions. Subject: a transition definition. Value: an entry mode, at most one, bhv:DefaultEntry when absent." ;
-	fnd:utility "bhv:ShallowHistory and bhv:DeepHistory need a target with a region. History is a property of the entering transition, so one transition may start a state afresh and another resume it (nested states sketch §4)." .
+bhv:SelectionPolicy a owl:Class ;
+    rdfs:comment "A rule for choosing among the transitions enabled from one state on one trigger." .
 
-bhv:transitionType a owl:ObjectProperty, owl:FunctionalProperty ;
-	rdfs:domain bhv:TransitionDefinition ; rdfs:range bhv:TransitionType ;
-	rdfs:comment "Whether a transition from a state to itself leaves and enters it again. Subject: a transition definition. Value: a transition type, at most one. Internal when absent and source equals target, External otherwise." ;
-	fnd:utility "Declare bhv:External only to restart what is anchored on entry, such as a notice period re-served. Internal is the default so that an effect-only reaction never restarts a period (nested states sketch §4.1)." .
+bhv:State a owl:Class ;
+    rdfs:comment "A declared state belonging to one state space." ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty bhv:inStateSpace ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
 
-bhv:hasTrigger a owl:ObjectProperty ; rdfs:domain bhv:TransitionDefinition ; rdfs:range bhv:TriggerDefinition ; fnd:meaningBearing true .
-bhv:hasGuard a owl:ObjectProperty ; rdfs:domain bhv:TransitionDefinition ; rdfs:range bhv:GuardDefinition ; fnd:meaningBearing true .
-bhv:hasEffect a owl:ObjectProperty ; rdfs:domain bhv:TransitionDefinition ; rdfs:range bhv:EffectDefinition ; fnd:meaningBearing true .
-bhv:triggerKind a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:TriggerDefinition ; rdfs:range bhv:TriggerKind .
-bhv:selectionPolicy a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:TransitionDefinition ; rdfs:range bhv:SelectionPolicy .
-bhv:activationPolicy a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:TransitionDefinition ; rdfs:range bhv:ActivationPolicy .
-bhv:priority a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain bhv:TransitionDefinition ; rdfs:range xsd:integer .
-bhv:requiresEligibility a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:GuardDefinition ; rdfs:range elg:AdmissionProfile .
+bhv:StateSpace a owl:Class ;
+    rdfs:comment "A declared state space." ;
+    rdfs:subClassOf fnd:Versioned .
 
-bhv:requiresState a owl:ObjectProperty ;
-	rdfs:domain bhv:GuardDefinition ; rdfs:range bhv:State ;
-	rdfs:comment "A state the subject must be in for the guard to hold. Subject: a guard definition. Value: a state, any number: one of them per top-level state space they belong to." ;
-	fnd:utility "Reads another regime's state on the same subject, as SCXML's In(). A dependency between two regimes is a guard or a trigger, not a nesting." .
+bhv:TargetKind a owl:Class ;
+    rdfs:comment "A kind of thing an effect targets." .
+
+bhv:TransitionDefinition a owl:Class ;
+    rdfs:comment "A versioned definition of a declared transition between states. It may have no effect: entering the state is often the whole effect. Its trigger, guard and effect definitions are its parts, minted under it and written and swept with it, never shared between definitions or edited in place, since which guard fired for a recorded execution depends on them (fnd:meaningBearing, Foundation section 4)." ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty bhv:activationPolicy ; owl:cardinality "1"^^xsd:nonNegativeInteger ], [ a owl:Restriction ; owl:onProperty bhv:fromState ; owl:cardinality "1"^^xsd:nonNegativeInteger ], [ a owl:Restriction ; owl:onProperty bhv:hasTrigger ; owl:minCardinality "1"^^xsd:nonNegativeInteger ], [ a owl:Restriction ; owl:onProperty bhv:selectionPolicy ; owl:cardinality "1"^^xsd:nonNegativeInteger ], [ a owl:Restriction ; owl:onProperty bhv:toState ; owl:cardinality "1"^^xsd:nonNegativeInteger ], fnd:Versioned .
+
+bhv:TransitionType a owl:Class ;
+    rdfs:comment "Whether a transition from a state to itself leaves and enters it again (External) or not (Internal) (behaviour-vocab)." .
+
+bhv:TriggerDefinition a owl:Class ;
+    rdfs:comment "A declared trigger condition for a transition." .
+
+bhv:TriggerKind a owl:Class ;
+    rdfs:comment "A kind of trigger, by what raises it." .
+
+bhv:absorptionPolicy a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "How the draws on an allowance are absorbed. Subject: an allowance definition. Value: an absorption policy, exactly one." ;
+    rdfs:domain bhv:AllowanceDefinition ;
+    rdfs:range bhv:AbsorptionPolicy .
+
+bhv:activationPolicy a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "When the transition takes effect once selected. Subject: a transition definition. Value: an activation policy, exactly one." ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range bhv:ActivationPolicy .
+
+bhv:allowanceSpace a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The value space an allowance is measured in. Subject: an allowance definition. Value: a value space, exactly one." ;
+    rdfs:domain bhv:AllowanceDefinition ;
+    rdfs:range qnt:ValueSpace .
+
+bhv:consumesAmount a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The quantity an effect consumes from an allowance. Subject: an effect definition. Value: a quantity, at most one." ;
+    rdfs:domain bhv:EffectDefinition ;
+    rdfs:range qnt:Quantity .
+
+bhv:entryMode a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "How the transition enters its target's regions. Subject: a transition definition. Value: an entry mode, at most one, bhv:DefaultEntry when absent." ;
+    fnd:utility "bhv:ShallowHistory and bhv:DeepHistory need a target with a region. History is a property of the entering transition, so one transition may start a state afresh and another resume it." ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range bhv:EntryMode .
 
 bhv:excludesState a owl:ObjectProperty ;
-	rdfs:domain bhv:GuardDefinition ; rdfs:range bhv:State ;
-	rdfs:comment "A state the subject must not be in for the guard to hold. Subject: a guard definition. Value: a state, any number. The guard fails if any is active." .
-bhv:targetKind a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:EffectDefinition ; rdfs:range bhv:TargetKind .
+    rdfs:comment "A state the subject must not be in for the guard to hold. Subject: a guard definition. Value: a state, any number. The guard fails if any is active." ;
+    rdfs:domain bhv:GuardDefinition ;
+    rdfs:range bhv:State .
+
+bhv:fromState a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The state a transition leaves. Subject: a transition definition. Value: a state, exactly one." ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range bhv:State .
+
+bhv:hasEffect a owl:ObjectProperty ;
+    rdfs:comment "An effect a transition applies. Subject: a transition definition. Value: an effect definition, any number." ;
+    fnd:meaningBearing "true"^^xsd:boolean ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range bhv:EffectDefinition .
+
+bhv:hasGuard a owl:ObjectProperty ;
+    rdfs:comment "A guard that must hold for the transition to be enabled. Subject: a transition definition. Value: a guard definition, any number." ;
+    fnd:meaningBearing "true"^^xsd:boolean ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range bhv:GuardDefinition .
+
+bhv:hasTrigger a owl:ObjectProperty ;
+    rdfs:comment "A trigger of a transition. Subject: a transition definition. Value: a trigger definition, at least one." ;
+    fnd:meaningBearing "true"^^xsd:boolean ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range bhv:TriggerDefinition .
+
+bhv:inStateSpace a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The state space a state belongs to. Subject: a state. Value: a state space, exactly one." ;
+    rdfs:domain bhv:State ;
+    rdfs:range bhv:StateSpace .
+
+bhv:initialState a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The state a subject is in when it takes effect, before any transition. Subject: a state space. Value: one of its own states, at most one." ;
+    fnd:utility "An occupancy of the initial state needs no transition execution: it carries evidence of the subject taking effect (law B6). Nested states reuse this property for a composite state's initial sub-state." ;
+    rdfs:domain bhv:StateSpace ;
+    rdfs:range bhv:State .
+
+bhv:perOccasionOf a owl:ObjectProperty ;
+    rdfs:comment "A declaration whose every occasion gets its own instance of this space. Subject: a state space. Value: any resource, in practice a relation." ;
+    fnd:utility "Deliberately has no range (B7). With bhv:regionOf a core occasion state, the space refines that state for the relation's occasions. Without it, the space is a regime running beside each occasion's core states." ;
+    rdfs:domain bhv:StateSpace .
+
+bhv:priority a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The rank of a transition among those enabled with it, a higher value first. Subject: a transition definition. Value: an integer, at most one, required under bhv:PriorityOrdered and bhv:AllMatches." ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range xsd:integer .
+
+bhv:regionOf a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The state this space refines: a region of it. Subject: a state space. Value: a state, at most one." ;
+    fnd:utility "A state with one region is compound, with several parallel. Give the region its own bhv:initialState. Nest a machine only when its states mean nothing outside the parent, must end on every exit from it, or must be found again on return. Otherwise make it a separate state space on the same subject." ;
+    rdfs:domain bhv:StateSpace ;
+    rdfs:range bhv:State .
+
+bhv:requiresEligibility a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The admission profile a guard requires. Subject: a guard definition. Value: an admission profile, at most one." ;
+    rdfs:domain bhv:GuardDefinition ;
+    rdfs:range elg:AdmissionProfile .
+
+bhv:requiresState a owl:ObjectProperty ;
+    rdfs:comment "A state the subject must be in for the guard to hold. Subject: a guard definition. Value: a state, any number: one of them per top-level state space they belong to." ;
+    fnd:utility "Reads another regime's state on the same subject, as SCXML's In(). A dependency between two regimes is a guard or a trigger, not a nesting." ;
+    rdfs:domain bhv:GuardDefinition ;
+    rdfs:range bhv:State .
+
+bhv:resetRecurrence a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "How often an allowance is restored. Subject: an allowance definition. Value: a recurrence, at most one." ;
+    rdfs:domain bhv:AllowanceDefinition ;
+    rdfs:range qnt:Recurrence .
+
+bhv:selectionPolicy a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "How the transition is chosen among those enabled from the same state on the same trigger. Subject: a transition definition. Value: a selection policy, exactly one." ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range bhv:SelectionPolicy .
+
+bhv:targetKind a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The kind of thing an effect targets. Subject: an effect definition. Value: a target kind, exactly one." ;
+    rdfs:domain bhv:EffectDefinition ;
+    rdfs:range bhv:TargetKind .
 
 bhv:targets a owl:ObjectProperty ;
-	rdfs:domain bhv:EffectDefinition ;
-	rdfs:comment "What an effect acts on. Subject: an effect definition. Value: any resource." ;
-	fnd:utility "Deliberately has no range: an effect may target a relation, an occasion, an instrument or anything else, and a range would classify every target as one kind. The layer that declares a target kind checks proper targets with its own shapes (ADR-A106 decision 2). Use bhv:targetsOccupancy or bhv:targetsAllowance where they fit." .
-
-bhv:targetsOccupancy a owl:ObjectProperty ;
-	rdfs:subPropertyOf bhv:targets ;
-	rdfs:domain bhv:EffectDefinition ; rdfs:range pty:RoleOccupancy ;
-	rdfs:comment "An effect's target that is a role occupancy. Subject: an effect definition. Value: a role occupancy." .
+    rdfs:comment "What an effect acts on. Subject: an effect definition. Value: any resource." ;
+    fnd:utility "Deliberately has no range: an effect may target a relation, an occasion, an instrument or anything else, and a range would classify every target as one kind. The layer that declares a target kind checks proper targets with its own shapes. Use bhv:targetsOccupancy or bhv:targetsAllowance where they fit." ;
+    rdfs:domain bhv:EffectDefinition .
 
 bhv:targetsAllowance a owl:ObjectProperty ;
-	rdfs:subPropertyOf bhv:targets ;
-	rdfs:domain bhv:EffectDefinition ; rdfs:range bhv:AllowanceDefinition ;
-	rdfs:comment "An effect's target that is an allowance. Subject: an effect definition. Value: an allowance definition." .
+    rdfs:comment "An effect's target that is an allowance. Subject: an effect definition. Value: an allowance definition." ;
+    rdfs:subPropertyOf bhv:targets ;
+    rdfs:domain bhv:EffectDefinition ;
+    rdfs:range bhv:AllowanceDefinition .
 
-bhv:usesAllowance a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:EffectDefinition ; rdfs:range bhv:AllowanceDefinition .
-bhv:consumesAmount a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:EffectDefinition ; rdfs:range qnt:Quantity .
-bhv:allowanceSpace a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:AllowanceDefinition ; rdfs:range qnt:ValueSpace .
-bhv:resetRecurrence a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:AllowanceDefinition ; rdfs:range qnt:Recurrence .
-bhv:absorptionPolicy a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain bhv:AllowanceDefinition ; rdfs:range bhv:AbsorptionPolicy .
+bhv:targetsOccupancy a owl:ObjectProperty ;
+    rdfs:comment "An effect's target that is a role occupancy. Subject: an effect definition. Value: a role occupancy." ;
+    rdfs:subPropertyOf bhv:targets ;
+    rdfs:domain bhv:EffectDefinition ;
+    rdfs:range pty:RoleOccupancy .
 
-[] a owl:AllDisjointClasses ;
-	owl:members ( bhv:StateSpace bhv:State bhv:TransitionDefinition bhv:TriggerDefinition bhv:GuardDefinition bhv:EffectDefinition bhv:AllowanceDefinition bhv:SelectionPolicy bhv:ActivationPolicy bhv:TriggerKind bhv:TargetKind bhv:AbsorptionPolicy bhv:OperationalProfile bhv:EntryMode bhv:TransitionType ) .
+bhv:toState a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The state a transition enters. Subject: a transition definition. Value: a state, exactly one." ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range bhv:State .
+
+bhv:transitionType a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Whether a transition from a state to itself leaves and enters it again. Subject: a transition definition. Value: a transition type, at most one. Internal when absent and source equals target, External otherwise." ;
+    fnd:utility "Declare bhv:External only to restart what is anchored on entry, such as a notice period re-served. Internal is the default so that an effect-only reaction never restarts a period." ;
+    rdfs:domain bhv:TransitionDefinition ;
+    rdfs:range bhv:TransitionType .
+
+bhv:triggerKind a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The kind of a trigger. Subject: a trigger definition. Value: a trigger kind, at most one." ;
+    rdfs:domain bhv:TriggerDefinition ;
+    rdfs:range bhv:TriggerKind .
+
+bhv:usesAllowance a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The allowance an effect draws on. Subject: an effect definition. Value: an allowance definition, at most one." ;
+    rdfs:domain bhv:EffectDefinition ;
+    rdfs:range bhv:AllowanceDefinition .
+
+dct:creator a owl:AnnotationProperty .
+
+dct:description a owl:AnnotationProperty .
+
+[ a owl:AllDisjointClasses ; owl:members ( bhv:StateSpace bhv:State bhv:TransitionDefinition bhv:TriggerDefinition bhv:GuardDefinition bhv:EffectDefinition bhv:AllowanceDefinition bhv:SelectionPolicy bhv:ActivationPolicy bhv:TriggerKind bhv:TargetKind bhv:AbsorptionPolicy bhv:OperationalProfile bhv:EntryMode bhv:TransitionType ) ] .
+
+bhv:AllowanceDefinition owl:deprecated true .
