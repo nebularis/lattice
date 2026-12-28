@@ -3,8 +3,8 @@
 # ADR-A01: Layer Dependency Order and Import Direction
 
 **Status:** Accepted
+**Described in:** [Ontology architecture](../ontology-architecture.md)
 **Date:** 2026-09-17
-**Unit:** [`computable-contract-substrate`](../../developer/plans/computable-contract-substrate.md) (plan), addendum 2026-10-01, [`ensemble`](../../developer/plans/ensemble.md) (plan), addendum 2026-10-18, [`ledger`](../../developer/plans/ledger.md) (plan), addendum 2026-10-19
 
 ## Context
 
@@ -48,16 +48,11 @@ Concretely:
 - The root README and `docs/architecture/ontology-architecture.md` are corrected to state this same seven-link order, so the layer table, the dependency diagram, and the compiled imports agree.
 - The import guard (`mise run check:import-guard`) verifies import closure mechanically for every layer.
 
-  **Implementation note (2026-10-01):** built as `mise run check:import-guard`
-  (`tools/import_guard.py`, computable contract substrate slice C10a), part of `mise run check`. It
-  checks each substrate layer's imports and the namespaces its Turtle names against the order as
-  this ADR's addendum states it, and fails on a higher layer, a sibling (Wording and Behaviour) or an
-  applied module. Applied modules, MORK, SPC, Surface and Persistence are outside the order and not
-  checked.
+  **Implementation note (2026-10-01):** built as `mise run check:import-guard` (`tools/import_guard.py`), part of `mise run check`. It checks each substrate layer's imports and the namespaces its Turtle names against the order as this ADR's addendum states it, and fails on a higher layer, a sibling (Wording and Behaviour) or an applied module. Applied modules, MORK, SPC, Surface and Persistence are outside the order and not checked.
 
 ## Addendum (2026-10-01): Wording, and Behaviour below Instrument
 
-**Status:** Accepted 2026-10-01 (Gate A), with [ADR-A112](ADR-A112-wording-layer.md).
+**Status:** Accepted 2026-10-01, with [ADR-A112](https://github.com/nebularis/lattice/blob/main/docs/architecture/decisions/ADR-A112-wording-layer.md).
 
 The dependency order becomes:
 
@@ -74,8 +69,7 @@ Foundation
 ```
 
 - Wording imports Foundation, Vocabulary, Quantification and Eligibility.
-- Behaviour imports Foundation, Vocabulary, Quantification, Party and Eligibility, and no longer
-  Instrument. Its configuration and runtime documents are [ADR-A106](ADR-A106-behaviour-configuration-runtime-occasions-and-records.md)'s.
+- Behaviour imports Foundation, Vocabulary, Quantification, Party and Eligibility, and no longer Instrument. Its configuration and runtime documents are [ADR-A106](https://github.com/nebularis/lattice/blob/main/docs/architecture/decisions/ADR-A106-behaviour-configuration-runtime-occasions-and-records.md)'s.
 - Instrument also imports Wording and Behaviour configuration. Behaviour is no longer the top
   substrate layer.
 
@@ -143,3 +137,9 @@ Instrument and Behaviour runtime
 - Ledger's README carries its catalogue entry with its imports, the root catalogue lists it after
   Quantification, and Behaviour's entry adds it to its imports (ADR-A121), so
   `mise run check:import-guard` checks them with no change to the guard.
+
+## Provenance
+
+**Unit:** [`computable-contract-substrate`](../../developer/plans/computable-contract-substrate.md) (plan), addendum 2026-10-01, [`ensemble`](../../developer/plans/ensemble.md) (plan), addendum 2026-10-18, [`ledger`](../../developer/plans/ledger.md) (plan), addendum 2026-10-19
+
+The import guard was built as slice C10a of the computable contract substrate plan. The 2026-10-01 addendum was accepted at that plan's Gate A.

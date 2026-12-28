@@ -3,11 +3,9 @@
 # ADR-A115: Quantification context values
 
 **Status:** Accepted
+**Described in:** [Quantification README](../../../ontology/quantification/README.md)
 **Date:** 2026-10-05 (proposed), 2026-10-05 (accepted)
-**Related:** ADR-A94 (calendar binding), ADR-A85 (binding resolution), ADR-A86 (versioning),
-ADR-A104 and its 2026-10-05 addendum (terms in time), the
-[terms in time sketch](../../developer/sketches/terms-in-time.md) Part A
-**Unit:** [`computable-contract-substrate`](../../developer/plans/computable-contract-substrate.md) (C7b, TQ1)
+**Related:** ADR-A94 (calendar binding), ADR-A85 (binding resolution), ADR-A86 (versioning), ADR-A104 and its 2026-10-05 addendum (terms in time)
 
 ## Context
 
@@ -28,9 +26,7 @@ Two things are missing:
 - **offsets with units.** An anchor binding's `qnt:lowerOffset` and `qnt:upperOffset` are unitless
   decimals in the anchor's own space, so they cannot be counted in business days or months
 
-The need is not Instrument's alone. Behaviour's allowance resets and an applied capacity model's
-"reset each policy year from inception" have the same shape as an obligation's reporting period.
-The construct therefore belongs in Quantification (CCS C7b, TQ1, answered 2026-10-05).
+The need is not Instrument's alone. Behaviour's allowance resets and an applied capacity model's "reset each policy year from inception" have the same shape as an obligation's reporting period. The construct therefore belongs in Quantification (decided 2026-10-05).
 
 ## Decision
 
@@ -58,8 +54,13 @@ The construct therefore belongs in Quantification (CCS C7b, TQ1, answered 2026-1
 - Quantification takes an additive MINOR (0.6.0 → 0.7.0) and its shapes 0.1.0 → 0.2.0, with the
   ADR-A86 re-pin cascade to every importer.
 - Quantification's README is restored as its literate source first, with no graph change.
-- Business day conventions (following, modified following) and times of day in a zone are held
-  (CCS held design question HQ-3), to be decided with the first business continuity examples.
+- Business day conventions (following, modified following) and times of day in a zone are held, to be decided with the first business continuity examples.
 - Combinations of anchors ("the earlier of") wait for the evaluation context.
 - Example: a subscription's allowance year and grace period
   (`ontology/quantification/examples/context-anchor.ttl`).
+
+## Provenance
+
+**Unit:** [`computable-contract-substrate`](../../developer/plans/computable-contract-substrate.md) (plan), slice C7b, question TQ1
+
+Part A of the [terms in time sketch](../../developer/sketches/terms-in-time.md) is related. Business day conventions and times of day are held design question HQ-3.

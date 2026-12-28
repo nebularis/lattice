@@ -3,8 +3,8 @@
 # ADR-A-C2: Clean-Room Authoring Procedure for Substrate Content
 
 **Status:** Accepted
+**Described in:** [Architecture principles](../architecture-principles.md)
 **Date:** 2026-09-17
-**Unit:** [`computable-contract-substrate`](../../developer/plans/computable-contract-substrate.md) (plan)
 
 ## Context
 
@@ -24,20 +24,17 @@ Applied-layer or deployment-specific material may be read for context and to san
 
 ## Consequences
 
-- Gate 2 (Eligibility) and Gate 3 (Behaviour) both author `ontology/examples/` before `README.md`.
+- Eligibility and Behaviour both author `ontology/examples/` before `README.md`.
 - No substrate `README.md`, `spec/*.ttl`, or `vocab/*.ttl` names a specific commercial deployment, brand, or closed-estate identifier, in any form.
 - This procedure replaces the heavier "two-role clean-room" and "physical repository split" machinery considered earlier in this programme's planning; those are not required given the relaxed containment posture, and are not implemented.
 
 ## Addendum (2026-10-01): insurance examples in the computable contract substrate
 
-**Status:** Accepted 2026-10-01 (Gate A), with ADR-A112 (CCS decision CC-D7).
+**Status:** Accepted 2026-10-01, with ADR-A112.
 
-**Scope.** The examples and templates of the layers the computable contract substrate unit
-authors: Wording, Instrument and Behaviour (`ontology/<layer>/examples/`, and
-`ontology/instrument/templates/` under ADR-A104).
+**Scope.** The examples and templates of the layers the computable contract substrate authors: Wording, Instrument and Behaviour (`ontology/<layer>/examples/`, and `ontology/instrument/templates/` under ADR-A104).
 
-**The relaxation.** Insurance examples may sit in those layers beside other-domain examples when
-both conditions hold, per scenario of the unit's catalogue:
+**The relaxation.** Insurance examples may sit in those layers beside other-domain examples when both conditions hold, per scenario of the computable contract substrate's catalogue, a scenario being one construct found in the contracts its design was tested against:
 
 1. every scenario an insurance example shows is also shown by an other-domain example, and
 2. the insurance example is not more comprehensive: every class and property it uses for that
@@ -48,9 +45,7 @@ examples, then mechanism prose. Insurance examples are added after them. No subs
 specific commercial deployment, brand or closed-estate identifier, in any form, so an insurance
 example is generic: no insurer's or broker's name, policy or agreement number, or market reference.
 
-**Consequences.** The unit's scenario coverage test (CCS slice C15) checks both conditions for
-every scenario and fails on either. Fuller insurance renderings stay in `applied/insurance` and in
-Open CBAA.
+**Consequences.** The computable contract substrate's scenario coverage test checks both conditions for every scenario and fails on either. Fuller insurance renderings stay in `applied/insurance` and in Open CBAA.
 
 ## Addendum (2026-10-18): how examples are drawn and presented
 
@@ -79,6 +74,13 @@ modules of their own.
 
 **Consequences.**
 
-- No ontology changes. Existing documents are corrected when next edited, and two sketches of
-  2026-10-18 (relations between instruments, risk-capital vehicles) already follow it.
-- The scenario coverage test of the 2026-10-01 addendum (CCS slice C15) is unchanged.
+- No ontology changes. Existing documents are corrected when next edited.
+- The scenario coverage test of the 2026-10-01 addendum is unchanged.
+
+## Provenance
+
+**Unit:** [`computable-contract-substrate`](../../developer/plans/computable-contract-substrate.md) (plan)
+
+The 2026-10-01 addendum is decision CC-D7 of that plan, accepted at its Gate A. Its scenario coverage test is slice C15. The scenario catalogue is §10 of the [computable contract substrate sketch](../../developer/sketches/computable-contract-substrate.md). Gate 2 and Gate 3 in the consequences were the delivery stages for Eligibility and Behaviour.
+
+When the 2026-10-18 addendum was proposed, two sketches of that date (relations between instruments, risk-capital vehicles) already followed it.

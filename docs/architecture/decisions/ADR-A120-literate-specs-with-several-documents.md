@@ -3,10 +3,9 @@
 # ADR-A120: Literate specs with several documents
 
 **Status:** Accepted 2026-10-08, with our assent in the request that raised it
+**Described in:** [Literate specifications](../literate-specifications.md)
 **Date:** 2026-10-08
-**Related:** [ADR-A106](ADR-A106-behaviour-configuration-runtime-occasions-and-records.md) (Behaviour's
-configuration and runtime documents), [ADR-A86](ADR-A86-ontology-semantic-versioning.md) (semantic
-versioning), [ADR-A113](ADR-A113-breaking-changes-at-major-version-zero.md), technical debt TD-16
+**Related:** [ADR-A106](https://github.com/nebularis/lattice/blob/main/docs/architecture/decisions/ADR-A106-behaviour-configuration-runtime-occasions-and-records.md) (Behaviour's configuration and runtime documents), [ADR-A86](https://github.com/nebularis/lattice/blob/main/docs/architecture/decisions/ADR-A86-ontology-semantic-versioning.md) (semantic versioning), [ADR-A113](https://github.com/nebularis/lattice/blob/main/docs/architecture/decisions/ADR-A113-breaking-changes-at-major-version-zero.md)
 
 ## Context
 
@@ -46,7 +45,7 @@ agrees with the README. Another layer is about to need a second spec document.
 - The developer contract changes: the authoring skill, the developer guide, the versioning policy
   and `tools/README.md` describe the directive.
 
-## Addendum (2026-10-13, AIR-2.0, Proposed until the applied-insurance-reference trip merges)
+## Addendum (2026-10-13, Proposed until the applied-insurance-reference trip merges)
 
 Decision 4 widens. The applied insurance domain's modules sit below `ontology/applied/`, nest more
 than one segment deep, and some (the peril vocabulary) need several vocabulary documents
@@ -76,3 +75,7 @@ second form, the JSON key of an HTML comment marker. `<!-- start: {"output-file"
 sends a region of section 6 entries to that file, and `<!-- hidden: {"output-file": "..."}` sends a hidden
 block. Both forms apply to every extracted block kind, which widens decision 4 beyond `turtle-spec`. A block
 may carry only one of them, and the extractor refuses one that carries both. Decisions 1 to 3 are unchanged.
+
+## Provenance
+
+Technical debt TD-16 is related. The 2026-10-13 addendum is slice AIR-2.0 of the applied insurance reference work.

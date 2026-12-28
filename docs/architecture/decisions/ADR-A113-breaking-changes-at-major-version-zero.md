@@ -3,10 +3,9 @@
 # ADR-A113: Breaking changes at major version zero
 
 **Status:** Accepted
-**Date:** 2026-10-01 (proposed), 2026-10-01 (accepted, Gate A)
+**Described in:** [Ontology versioning policy](../ontology-versioning-policy.md)
+**Date:** 2026-10-01 (proposed), 2026-10-01 (accepted)
 **Related:** ADR-A86 (semantic versioning, clarified here), ADR-A104, ADR-A106, ADR-A112
-**Unit:** [`computable-contract-substrate`](../../developer/plans/computable-contract-substrate.md)
-(C0, decision CC-D4)
 
 ## Context
 
@@ -33,17 +32,22 @@ lands.
 3. **Importers follow the existing rules.** They re-pin in the same change, and an import-only
    change takes the imported level (ADR-A86's addendum), so an importer of a breaking `0.x` change
    takes a MINOR bump too, marked breaking where its own consumers are affected.
-4. **Scope.** Every document at `0.x`, not only the layers this unit changes (CC-D4).
+4. **Scope.** Every document at `0.x`, not only the layers the computable contract substrate changes.
 5. **`1.0.0` stays reserved** for a decision declaring a layer's interface stable. From then on
    ADR-A86's table applies unchanged.
 
 ## Consequences
 
-- `docs/architecture/ontology-versioning-policy.md` gains this rule beside its bump table when
-  this ADR is accepted, before CCS slice C3.
+- `docs/architecture/ontology-versioning-policy.md` gains this rule beside its bump table when this ADR is accepted.
 - A consumer pinned to an exact version IRI is unaffected, as before. A consumer that reads `0.x`
   MINOR numbers as compatible must read the layer README's release notes, as SemVer already
   advises for `0.x`.
-- Instrument (C6) and Behaviour (C10) are the first layers to gain a release notes section.
+- Instrument and Behaviour are the first layers to gain a release notes section.
 - No tool changes. The version check (`check:ontology-versioning`) still checks only that content
   and version moved together.
+
+## Provenance
+
+**Unit:** [`computable-contract-substrate`](../../developer/plans/computable-contract-substrate.md) (plan), slice C0, decision CC-D4. Accepted at Gate A.
+
+The versioning policy was to gain the rule before slice C3. Instrument and Behaviour gain their release notes sections in slices C6 and C10.
