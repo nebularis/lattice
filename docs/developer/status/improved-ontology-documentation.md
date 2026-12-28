@@ -43,7 +43,7 @@ and the versioning check passes against `main`.
 | OD-6 | Eligibility pilot | built 2026-10-20 autonomously 2026-10-18, committed locally, [Validation Pack](../validation/OD-6.md) | the maintainer's review of seven decisions, 32 definitions and two changed tests |
 | OD-7 | Vocabulary | verified 2026-10-20, committed locally, [Validation Pack](../validation/OD-7.md) |  |
 | OD-8 | Foundation migrated | briefed 2026-12-06 | MIG-Q4, the eligibility conformance unit's changes to Foundation, Quantification and Surface merged, and `main` paused |
-| OD-9 | Party migrated, closing TD-16 | building 2026-12-28, briefed 2026-12-06 |  |
+| OD-9 | Party migrated, closing TD-16 | built 2026-12-28, building 2026-12-28, briefed 2026-12-06 |  |
 | OD-10 | Quantification migrated | briefed 2026-12-06 | OD-8 |
 | OD-11 | Wording migrated | building 2026-12-28, briefed 2026-12-06 |  |
 | OD-12 | Behaviour migrated | building 2026-12-28, briefed 2026-12-06 |  |
@@ -289,3 +289,4 @@ and the versioning check passes against `main`.
 - 2026-12-07: MIG-Q1 to MIG-Q3 answered and recorded in the plan. One branch and one release with `main` paused, the more mature of a README and its file wins, and a superseded citation moves to its successor. Every branch was read for ontology changes `main` lacks, and one unmerged unit changes Foundation, Quantification and Surface, so OD-8 waits on its merge.
 - 2026-12-28: MIG-Q4 answered, autonomous. The maintainer accepted the eligibility conformance decision, to be recorded where that decision lives, and asked for one release for its terms and the migrations. Party, Wording and Behaviour go first and together, which amends OD-D61's order.
 - 2026-12-28: OD-9, OD-11 and OD-12 picked up together on this branch.
+- 2026-12-28: OD-9 built. Party's README is in the layout and is the source of its spec and vocabulary documents, the graphs are the same as before but for nine listed differences, and a second developer read the slice's choices before the handoff. Waiting on the maintainer's reading of [its Validation Pack](../validation/OD-9.md), for one utility literal changed, a rebuilt 0.8.0 release note whose migration path is inferred, and eleven terms whose paragraph and literal are worded differently.
