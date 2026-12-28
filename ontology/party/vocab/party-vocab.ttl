@@ -1,75 +1,54 @@
-@prefix : <https://www.nebularis.org/neuro-semantic/party-vocab#> .
+# SPDX-License-Identifier: MPL-2.0
+
+@prefix dct: <http://purl.org/dc/terms/> .
 @prefix fnd: <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix pty: <https://www.nebularis.org/neuro-semantic/lattice/party#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix xml: <http://www.w3.org/XML/1998/namespace> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@base <https://www.nebularis.org/neuro-semantic/party-vocab> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://www.nebularis.org/neuro-semantic/party-vocab> rdf:type owl:Ontology ;
-                                                        owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/party-vocab/0.22.0> ;
-                                                        owl:imports <https://www.nebularis.org/neuro-semantic/lattice/party/0.22.0> .
+<https://www.nebularis.org/neuro-semantic/party-vocab> a owl:Ontology ;
+    owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/party-vocab/0.22.0> ;
+    owl:imports <https://www.nebularis.org/neuro-semantic/lattice/party/0.22.0> ;
+    dct:description "Party provides Actor, Role, and the reified qualified-relation individual (Role Occupancy) that connects them, scoped and time-bound. Participation Groups with outward and inward shares and composition rules, Delegation between an accountable role and a performing one, are both built on that reification." ;
+    dct:creator <https://github.com/nebularis> .
 
-#################################################################
-#    Individuals
-#################################################################
+dct:creator a owl:AnnotationProperty .
 
-###  https://www.nebularis.org/neuro-semantic/lattice/party#Accountable
-pty:Accountable rdf:type owl:NamedIndividual ,
-                         pty:Role ;
-                rdfs:comment "The role that remains answerable for an obligation's performance even when a different occupancy actually carries it out." ;
-                rdfs:label "Accountable"@en ;
-                fnd:utility "One side of the delegation split formalised by pty:Delegation. Accountability does not transfer to a Performing occupancy even when performance does." .
+dct:description a owl:AnnotationProperty .
 
+pty:Accountable a owl:NamedIndividual, pty:Role ;
+    rdfs:label "Accountable"@en ;
+    rdfs:comment "The role that remains answerable for an obligation's performance even when a different occupancy actually carries it out." ;
+    fnd:utility "One side of the delegation split formalised by pty:Delegation. Accountability does not transfer to a Performing occupancy even when performance does." .
 
-###  https://www.nebularis.org/neuro-semantic/lattice/party#EachForOwnShare
-pty:EachForOwnShare rdf:type owl:NamedIndividual ,
-                             pty:CompositionRule ;
-                    rdfs:comment "A composition rule under which each member stands towards the other side for its own outward share only." ;
-                    rdfs:label "Each for its own share"@en ;
-                    fnd:utility "No member stands for another's shortfall. State each member's pty:outwardShare. A layer above may read it as several liability, a subscription line or any other several arrangement." .
+pty:EachForOwnShare a owl:NamedIndividual, pty:CompositionRule ;
+    rdfs:label "Each for its own share"@en ;
+    rdfs:comment "A composition rule under which each member stands towards the other side for its own outward share only." ;
+    fnd:utility "No member stands for another's shortfall. State each member's pty:outwardShare. A layer above may read it as several liability, a subscription line or any other several arrangement." .
 
+pty:EachForWhole a owl:NamedIndividual, pty:CompositionRule ;
+    rdfs:label "Each for the whole"@en ;
+    rdfs:comment "A composition rule under which each member stands towards the other side for the whole." ;
+    fnd:utility "The other side may look to any member for all of it. How the members bear it among themselves is their pty:inwardShare, where stated. A layer above may read it as joint and several liability." .
 
-###  https://www.nebularis.org/neuro-semantic/lattice/party#EachForWhole
-pty:EachForWhole rdf:type owl:NamedIndividual ,
-                          pty:CompositionRule ;
-                 rdfs:comment "A composition rule under which each member stands towards the other side for the whole." ;
-                 rdfs:label "Each for the whole"@en ;
-                 fnd:utility "The other side may look to any member for all of it. How the members bear it among themselves is their pty:inwardShare, where stated. A layer above may read it as joint and several liability." .
+pty:Guarantor a owl:NamedIndividual, pty:Role ;
+    rdfs:label "Guarantor"@en ;
+    rdfs:comment "The role of backing another occupancy's obligation, becoming answerable if that occupancy fails to perform." ;
+    fnd:utility "The role of backing another occupancy's obligation — becoming answerable if that occupancy fails to perform. Type a RoleOccupancy with this role for a party standing behind someone else's commitment." .
 
+pty:Obligee a owl:NamedIndividual, pty:Role ;
+    rdfs:label "Obligee"@en ;
+    rdfs:comment "The role of being owed an obligation." ;
+    fnd:utility "The direction-of-obligation counterpart to Obligor. Also the role a contingent occupancy — a third party with no relationship to an instrument until some event binds them in — is typed as, once occupiedBy is eventually set." .
 
-###  https://www.nebularis.org/neuro-semantic/lattice/party#Guarantor
-pty:Guarantor rdf:type owl:NamedIndividual ,
-                       pty:Role ;
-              rdfs:comment "The role of backing another occupancy's obligation, becoming answerable if that occupancy fails to perform." ;
-              rdfs:label "Guarantor"@en ;
-              fnd:utility "The role of backing another occupancy's obligation — becoming answerable if that occupancy fails to perform. Type a RoleOccupancy with this role for a party standing behind someone else's commitment." .
+pty:Obligor a owl:NamedIndividual, pty:Role ;
+    rdfs:label "Obligor"@en ;
+    rdfs:comment "The role of owing an obligation." ;
+    fnd:utility "The role of owing an obligation. Type a RoleOccupancy with this role when it represents the party who owes something." .
 
-
-###  https://www.nebularis.org/neuro-semantic/lattice/party#Obligee
-pty:Obligee rdf:type owl:NamedIndividual ,
-                     pty:Role ;
-            rdfs:comment "The role of being owed an obligation." ;
-            rdfs:label "Obligee"@en ;
-            fnd:utility "The direction-of-obligation counterpart to Obligor. Also the role a contingent occupancy — a third party with no relationship to an instrument until some event binds them in — is typed as, once occupiedBy is eventually set." .
-
-
-###  https://www.nebularis.org/neuro-semantic/lattice/party#Obligor
-pty:Obligor rdf:type owl:NamedIndividual ,
-                     pty:Role ;
-            rdfs:comment "The role of owing an obligation." ;
-            rdfs:label "Obligor"@en ;
-            fnd:utility "The role of owing an obligation. Type a RoleOccupancy with this role when it represents the party who owes something." .
-
-
-###  https://www.nebularis.org/neuro-semantic/lattice/party#Performing
-pty:Performing rdf:type owl:NamedIndividual ,
-                        pty:Role ;
-               rdfs:comment "The role that actually carries out an obligation's performance, discharging an Accountable occupancy's obligation without taking on its accountability." ;
-               rdfs:label "Performing"@en ;
-               fnd:utility "The other side of the delegation split. A pty:Delegation's delegatesTo always points at an occupancy in this role, whilst delegatesFrom always at one in the Accountable role." .
-
-
-###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
+pty:Performing a owl:NamedIndividual, pty:Role ;
+    rdfs:label "Performing"@en ;
+    rdfs:comment "The role that actually carries out an obligation's performance, discharging an Accountable occupancy's obligation without taking on its accountability." ;
+    fnd:utility "The other side of the delegation split. A pty:Delegation's delegatesTo always points at an occupancy in this role, whilst delegatesFrom always at one in the Accountable role." .
