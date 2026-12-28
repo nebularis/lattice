@@ -594,7 +594,13 @@ The order is OD-D61's. The three applied insurance modules are TD-145 and are no
 
 **MIG-Q3, as leaned.** In a Design decisions section a citation of a superseded decision moves to the decision that superseded it. A superseded decision is published, marked superseded, only where the release note of a past release names it.
 
-**MIG-Q4** is not yet answered.
+**MIG-Q4, (a), 2026-12-28.** The migrations are built autonomously, the main session coordinating, with one developer on each layer for the rewrite and a second reading its choices before the handoff.
+
+**The order, 2026-12-28.** Party, Wording and Behaviour go first and at the same time, since no branch holds an unmerged change to them and a migrated layer does not need the layers it imports migrated, as Eligibility and Vocabulary showed. Foundation, Quantification and Surface follow once the eligibility conformance changes are with them. This amends OD-D61's order.
+
+**One release, 2026-12-28.** The eligibility conformance terms and the migrations move the release number once, since nothing outside this repository reads a version yet. The release is then no longer a patch.
+
+**The publication pass is taken once.** Wording and Behaviour cite three decisions in common, so the pass over every decision the three layers cite is one step after their rewrites, never part of a layer's own.
 
 **What the answers leave open.** One branch cannot merge while OD-13a and OD-15 wait on ADR-A82 and ADR-A62, so either both are settled before the branch starts or those two slices leave it.
 
