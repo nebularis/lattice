@@ -3,7 +3,7 @@
 # Improved Ontology Documentation: Status
 
 **Unit ID:** `improved-ontology-documentation` (absorbs `repository-catalogue`)
-**Status:** built 2026-12-06. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
+**Status:** building 2026-12-28. In progress. OD-0 accepted. OD-1, OD-RC1, OD-RC2, OD-2 and OD-3 done. OD-4 and OD-5 built autonomously and committed locally, not pushed.
 **Last updated:** 2026-10-16
 **Plan:** [improved-ontology-documentation.md](../plans/improved-ontology-documentation.md)
 **Sketches:** [improved-ontology-documentation.md](../sketches/improved-ontology-documentation.md),
@@ -43,11 +43,11 @@ and the versioning check passes against `main`.
 | OD-6 | Eligibility pilot | built 2026-10-20 autonomously 2026-10-18, committed locally, [Validation Pack](../validation/OD-6.md) | the maintainer's review of seven decisions, 32 definitions and two changed tests |
 | OD-7 | Vocabulary | verified 2026-10-20, committed locally, [Validation Pack](../validation/OD-7.md) |  |
 | OD-8 | Foundation migrated | briefed 2026-12-06 | MIG-Q4, the eligibility conformance unit's changes to Foundation, Quantification and Surface merged, and `main` paused |
-| OD-9 | Party migrated, closing TD-16 | briefed 2026-12-06 | OD-8 |
-| OD-10 | Quantification migrated | briefed 2026-12-06 | OD-9 |
-| OD-11 | Wording migrated | briefed 2026-12-06 | OD-10 |
-| OD-12 | Behaviour migrated | briefed 2026-12-06 | OD-11 |
-| OD-13a | Instrument's first spec document migrated | briefed 2026-12-06 | OD-12, ADR-A82 accepted or no longer cited |
+| OD-9 | Party migrated, closing TD-16 | building 2026-12-28, briefed 2026-12-06 |  |
+| OD-10 | Quantification migrated | briefed 2026-12-06 | OD-8 |
+| OD-11 | Wording migrated | building 2026-12-28, briefed 2026-12-06 |  |
+| OD-12 | Behaviour migrated | building 2026-12-28, briefed 2026-12-06 |  |
+| OD-13a | Instrument's first spec document migrated | briefed 2026-12-06 | ADR-A82 accepted or no longer cited |
 | OD-13b | Instrument's second spec document migrated | briefed 2026-12-06 | OD-13a |
 | OD-14 | Surface migrated | briefed 2026-12-06 | OD-13b |
 | OD-15 | SPC migrated | briefed 2026-12-06 | OD-14, ADR-A62 accepted or no longer cited |
@@ -288,3 +288,4 @@ and the versioning check passes against `main`.
 - 2026-12-07: TD-281 removed and TD-280 cut down, after reading every branch. The portability failures are TD-154's, and the calls and both tutorial excerpts are already corrected on branches not yet merged, so no branch is cut for them.
 - 2026-12-07: MIG-Q1 to MIG-Q3 answered and recorded in the plan. One branch and one release with `main` paused, the more mature of a README and its file wins, and a superseded citation moves to its successor. Every branch was read for ontology changes `main` lacks, and one unmerged unit changes Foundation, Quantification and Surface, so OD-8 waits on its merge.
 - 2026-12-28: MIG-Q4 answered, autonomous. The maintainer accepted the eligibility conformance decision, to be recorded where that decision lives, and asked for one release for its terms and the migrations. Party, Wording and Behaviour go first and together, which amends OD-D61's order.
+- 2026-12-28: OD-9, OD-11 and OD-12 picked up together on this branch.
