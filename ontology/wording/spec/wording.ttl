@@ -1,439 +1,479 @@
 # SPDX-License-Identifier: MPL-2.0
 
-@prefix wrd:  <https://www.nebularis.org/neuro-semantic/lattice/wording#> .
-@prefix fnd:  <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
-@prefix voc:  <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
-@prefix qnt:  <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
-@prefix elg:  <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix elg: <https://www.nebularis.org/neuro-semantic/lattice/eligibility#> .
+@prefix fnd: <https://www.nebularis.org/neuro-semantic/lattice/foundation#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
-@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix qnt: <https://www.nebularis.org/neuro-semantic/lattice/quantification#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-
-<https://www.nebularis.org/neuro-semantic/wording>
-	rdf:type owl:Ontology ;
-	owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/wording/0.22.0> ;
-	owl:imports <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0> ,
-				<https://www.nebularis.org/neuro-semantic/lattice/vocabulary/0.22.0> ,
-				<https://www.nebularis.org/neuro-semantic/lattice/quantification/0.22.0> ,
-				<https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.22.0> .
-
-wrd:Wording a owl:Class ;
-	rdfs:subClassOf fnd:Versioned , fnd:Governable , wrd:WordingNode ;
-	rdfs:label "Wording"@en ;
-	rdfs:comment "The root of one document's wording tree." ;
-	fnd:utility "One should exist per document. Changed text leads to a new wording version with the same fnd:hasIdentity superseding the old." .
-
-wrd:Element a owl:Class ;
-	rdfs:subClassOf fnd:Versioned , fnd:Governable , wrd:WordingNode ;
-	rdfs:label "Element"@en ;
-	rdfs:comment "A nestable part of a wording." ;
-	fnd:utility "Typed with wrd:elementType. Use one of the content classes of §5.6 where the part carries content of its own. A changed element requires a new element version." .
-
-wrd:WordingNode a owl:Class ;
-	owl:equivalentClass [ a owl:Class ; owl:unionOf ( wrd:Wording wrd:Element ) ] ;
-	rdfs:label "Wording node"@en ;
-	rdfs:comment "Anything in a wording tree: a wording or one of its elements." ;
-	fnd:utility "WordingNode is NOT meant to be used to make assertions. It names the subject of properties that apply to a whole wording and to its parts alike." .
-
-wrd:comprises a owl:ObjectProperty , owl:TransitiveProperty ;
-	rdfs:label "comprises"@en ;
-	rdfs:domain wrd:WordingNode ;
-	rdfs:range wrd:Element ;
-	rdfs:comment "The transitive part-whole relation of a wording tree. Subject: a wording node. Value: an element at any depth below it." ;
-	fnd:utility "wrd:comprises is NOT intended to be used for making assertions. Instead, wrd:directlyComprises should be used, whilst a reasoner or a compiled closure can supply skip-level containment." .
-
-wrd:isComprisedBy a owl:ObjectProperty , owl:TransitiveProperty ;
-	rdfs:label "is comprised by"@en ;
-	rdfs:comment "Subject: an element. Value: a wording node at any depth above it." ;
-	owl:inverseOf wrd:comprises .
-
-wrd:directlyComprises a owl:ObjectProperty , owl:IrreflexiveProperty , owl:AsymmetricProperty ;
-	rdfs:label "directly comprises"@en ;
-	rdfs:subPropertyOf wrd:comprises ;
-	rdfs:domain wrd:WordingNode ;
-	rdfs:range wrd:Element ;
-	rdfs:comment "A direct edge of a wording tree. Subject: a wording node. Value: one of its immediate parts, an element." .
-
-wrd:isDirectlyComprisedBy a owl:ObjectProperty , owl:IrreflexiveProperty , owl:AsymmetricProperty ;
-	rdfs:label "is directly comprised by"@en ;
-	rdfs:subPropertyOf wrd:isComprisedBy ;
-	rdfs:comment "Subject: an element. Value: the wording node immediately above it." ;
-	owl:inverseOf wrd:directlyComprises .
-
-wrd:rankKey a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "rank key"@en ;
-	rdfs:domain wrd:Element ; rdfs:range xsd:string ;
-	rdfs:comment "A lexicographic key placing an element among its siblings. Subject: an element. Value: a string, at most one." ;
-	fnd:utility "Choose keys that leave room between them (a0, b0), so an insertion takes a key in between and no sibling changes." .
-
-wrd:objectId a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "object id"@en ;
-	rdfs:domain wrd:WordingNode ; rdfs:range xsd:string ;
-	rdfs:comment "The number or label a reader sees: 4.1, 4.B(2), Schedule 1. Subject: a wording node. Value: a string, at most one." ;
-	fnd:utility "Presentation only. Two versions of a clause may carry different object ids and remain the same clause." .
-
-wrd:elementType a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "element type"@en ;
-	rdfs:domain wrd:WordingNode ;
-	rdfs:range skos:Concept ;
-	rdfs:comment "What kind of part a wording or element is: a section, a clause, a schedule. Subject: a wording node. Value: a concept under wrd-voc:ElementTypeContract, at most one." ;
-	fnd:utility "Drawn under wrd-voc:ElementTypeContract. A section is a part with a determined meaning of its own (its parties, authority or capacity), as the Instrument layer reads it." .
-
-wrd:classification a owl:ObjectProperty ;
-	rdfs:label "classification"@en ;
-	rdfs:domain wrd:WordingNode ;
-	rdfs:range skos:Concept ;
-	rdfs:comment "A classification of a wording or element, beside its type: safety reporting, governing law, data protection. Subject: a wording node. Value: a concept under wrd-voc:ClassificationContract, any number." ;
-	fnd:utility "Drawn under wrd-voc:ClassificationContract. An element may carry several." .
-
-wrd:Text a owl:Class ;
-	rdfs:subClassOf wrd:Element ;
-	rdfs:label "Text"@en ;
-	rdfs:comment "An element whose content is an ordered sequence of text parts." .
-
-wrd:Table a owl:Class ;
-	rdfs:subClassOf wrd:Element ;
-	rdfs:label "Table"@en ;
-	rdfs:comment "An element whose content is fields and entries, with a cell for each field and entry. Fields are declared in the wording, entries in the wording or per instance." .
-
-wrd:Variable a owl:Class ;
-	rdfs:subClassOf wrd:Element ;
-	rdfs:label "Variable"@en ;
-	rdfs:comment "A declaration of a value an instance supplies." .
-
-wrd:Reference a owl:Class ;
-	rdfs:subClassOf wrd:Element ;
-	rdfs:label "Reference"@en ;
-	rdfs:comment "An element linking to another part, a document object or an external document." .
-
-wrd:Metadata a owl:Class ;
-	rdfs:subClassOf wrd:Element ;
-	rdfs:label "Metadata"@en ;
-	rdfs:comment "Descriptive or system metadata carried in the wording." .
-
-[] a owl:AllDisjointClasses ;
-	owl:members ( wrd:Text wrd:Table wrd:Variable wrd:Reference wrd:Metadata wrd:Field wrd:Entry wrd:VariationSlot ) .
-
-wrd:TextPart a owl:Class ;
-	rdfs:label "Text part"@en ;
-	rdfs:comment "One inline piece of a text: literal text, a variable reference or an object reference." ;
-	rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wrd:partIndex ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
-	fnd:utility "Give each part exactly one of wrd:partText, wrd:refersToVariable or wrd:refersToObject, and index the parts of one text 0 to n-1." .
-
-wrd:hasTextPart a owl:ObjectProperty , owl:InverseFunctionalProperty ;
-	rdfs:label "has text part"@en ;
-	rdfs:domain wrd:Text ; rdfs:range wrd:TextPart ;
-	rdfs:comment "A part of a text. Each part belongs to exactly one text. Subject: a text. Value: a text part, which belongs to no other text." .
-
-wrd:partIndex a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "part index"@en ;
-	rdfs:domain wrd:TextPart ; rdfs:range xsd:nonNegativeInteger ;
-	rdfs:comment "The part's position in its text, from 0. Subject: a text part. Value: a non-negative integer, exactly one." .
-
-wrd:partText a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "part text"@en ;
-	rdfs:domain wrd:TextPart ; rdfs:range xsd:string ;
-	rdfs:comment "The literal text of a part, spaces included. Subject: a text part. Value: a string, at most one." .
-
-wrd:refersToVariable a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "refers to variable"@en ;
-	rdfs:domain wrd:TextPart ; rdfs:range fnd:PersistentIdentity ;
-	rdfs:comment "The variable whose value the part shows. Subject: a text part. Value: the variable's persistent identity, at most one, resolved to the version the wording holding the text declares (law W8)." .
-
-wrd:refersToObject a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "refers to object"@en ;
-	rdfs:domain wrd:TextPart ;
-	rdfs:range fnd:PersistentIdentity ;
-	rdfs:comment "The part, wording or document the part names: a defined word's definition, another clause, an annex, a regulation. Subject: a text part. Value: the target's persistent identity, at most one, resolved to the version the wording holds, or for a document outside it to the edition the wording relies on (law W8)." .
-
-wrd:displayText a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "display text"@en ;
-	rdfs:domain wrd:TextPart ; rdfs:range xsd:string ;
-	rdfs:comment "The words a reference part shows, as the drafter wrote them: an inflected form or a variable's printed name. Subject: a text part with a reference. Value: a string, at most one. Without one, a renderer shows the target's own label." .
-
-wrd:DocumentObject a owl:Class ;
-	rdfs:subClassOf prov:Entity , fnd:Versioned , wrd:LinkedDocument ;
-	rdfs:label "Document object"@en ;
-	rdfs:comment "An attachment the wording relies on whose content is not digitised." ;
-	fnd:utility "Each instance is one edition, with the attachment's persistent identity. A wording relies on one edition of it (wrd:reliesOnEdition)." .
-
-wrd:ExternalDocument a owl:Class ;
-	rdfs:subClassOf prov:Entity , fnd:Versioned , wrd:LinkedDocument ;
-	rdfs:label "External document"@en ;
-	rdfs:comment "A document outside the contract, that its wording relies on." ;
-	fnd:utility "Each instance is one edition, with the document's persistent identity and the date it came into force. A wording relies on one edition (wrd:reliesOnEdition) or on the document as amended (wrd:reliesAsAmended)." .
-
-wrd:LinkedDocument a owl:Class ;
-	owl:equivalentClass [ a owl:Class ; owl:unionOf ( wrd:DocumentObject wrd:ExternalDocument ) ] ;
-	rdfs:label "Linked document"@en ;
-	rdfs:comment "A document outside the wording tree that the wording relies on." ;
-	fnd:utility "Assertions should NOT be made using this class. Its subclasses are declared explicitly. For use by SHACL validators." .
-
-wrd:ReferenceTarget a owl:Class ;
-	owl:equivalentClass [ a owl:Class ; owl:unionOf ( wrd:WordingNode wrd:LinkedDocument ) ] ;
-	rdfs:label "Reference target"@en ;
-	rdfs:comment "Anything whose identity a text part or a reference element may name: a wording, an element, or a linked document." ;
-	fnd:utility "Assertions should NOT be made using this class. Its subclasses are declared explicitly. For use by SHACL validators." .
-
-wrd:WordingNode rdfs:subClassOf wrd:ReferenceTarget .
-wrd:LinkedDocument rdfs:subClassOf wrd:ReferenceTarget .
-
-wrd:documentKind a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "document kind"@en ;
-	rdfs:domain wrd:LinkedDocument ;
-	rdfs:range skos:Concept ;
-	rdfs:comment "What kind of document it is, drawn under wrd-voc:DocumentKindContract. Subject: a linked document. Value: a concept under wrd-voc:DocumentKindContract, at most one." .
-
-wrd:linksTo a owl:ObjectProperty ;
-	rdfs:label "links to"@en ;
-	rdfs:domain wrd:Reference ;
-	rdfs:range fnd:PersistentIdentity ;
-	rdfs:comment "What a reference element points to. Subject: a reference element. Value: the target's persistent identity, resolved as a text part's reference is (law W8)." .
-
-wrd:reliesOnEdition a owl:ObjectProperty ;
-	rdfs:label "relies on edition"@en ;
-	rdfs:domain wrd:Wording ; rdfs:range wrd:LinkedDocument ;
-	rdfs:comment "An edition of a document outside the wording that the wording relies on, as in force at that edition: a static reliance. Subject: a wording. Value: an edition, any number, at most one per document (law W8)." .
-
-wrd:reliesAsAmended a owl:ObjectProperty ;
-	rdfs:label "relies as amended"@en ;
-	rdfs:domain wrd:Wording ; rdfs:range fnd:PersistentIdentity ;
-	rdfs:comment "A document outside the wording that the wording relies on as amended from time to time: an ambulatory reliance. Subject: a wording. Value: the document's persistent identity, any number. The edition is whichever is in force when a case is evaluated." .
-
-[] a owl:AllDisjointClasses ;
-	owl:members ( wrd:Wording wrd:Element wrd:TextPart wrd:DocumentObject wrd:ExternalDocument wrd:PopulationMethod wrd:InclusionMode wrd:VariableValue
-		wrd:FieldOrientation wrd:Amendment wrd:AmendmentOperation ) .
-
-wrd:EmbeddedVariable a owl:Class ;
-	rdfs:subClassOf wrd:Variable ;
-	rdfs:label "Embedded variable"@en ;
-	rdfs:comment "A variable shown within text." .
-
-wrd:GoverningVariable a owl:Class ;
-	rdfs:subClassOf wrd:Variable ;
-	rdfs:label "Governing variable"@en ;
-	rdfs:comment "A variable never shown in text, read by inclusion conditions." .
-
-[] a owl:AllDisjointClasses ;
-	owl:members ( wrd:EmbeddedVariable wrd:GoverningVariable ) .
-
-wrd:PopulationMethod a owl:Class ;
-	rdfs:label "Population method"@en ;
-	rdfs:comment "How a variable's value is obtained: entered, picked from a list, looked up, taken from another variable, derived by rule." .
-
-wrd:variableKey a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "variable key"@en ;
-	rdfs:domain wrd:Variable ; rdfs:range xsd:string ;
-	rdfs:comment "The variable's stable key within its wording. Subject: a variable. Value: a string, at most one." .
-
-wrd:populationMethod a owl:ObjectProperty ;
-	rdfs:label "population method"@en ;
-	rdfs:domain wrd:Variable ; rdfs:range wrd:PopulationMethod ;
-	rdfs:comment "Subject: a variable. Value: a population method." .
-
-wrd:populatedFrom a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "populated from"@en ;
-	rdfs:domain wrd:Variable ; rdfs:range wrd:Variable ;
-	rdfs:comment "Another variable, often in another part, whose value this one takes. Subject: a variable. Value: another variable, at most one." .
-
-wrd:valueContract a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "value contract"@en ;
-	rdfs:domain wrd:Variable ; rdfs:range voc:SchemeContract ;
-	rdfs:comment "For a concept-valued variable, the scheme contract its values are drawn under. Subject: a variable. Value: a scheme contract, at most one." .
-
-wrd:valueSpace a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "value space"@en ;
-	rdfs:domain wrd:Variable ; rdfs:range qnt:ValueSpace ;
-	rdfs:comment "For a quantity-valued variable, the value space its values are in. Subject: a variable. Value: a value space, at most one." .
-
-wrd:admissibleValues a owl:ObjectProperty ;
-	rdfs:label "admissible values"@en ;
-	rdfs:domain wrd:Variable ; rdfs:range qnt:RangeSet ;
-	rdfs:comment "A range set every value must fall in. Subject: a variable. Value: a range set." .
-
-wrd:multiValued a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "multi-valued"@en ;
-	rdfs:domain wrd:Variable ; rdfs:range xsd:boolean ;
-	rdfs:comment "True when an instance may supply several values, as for a list of territories. Single-valued when absent. Subject: a variable. Value: a boolean, at most one." .
-
-wrd:Field a owl:Class ;
-	rdfs:subClassOf wrd:Element ;
-	rdfs:label "Field"@en ;
-	rdfs:comment "A field of a table, declared in the wording: what each entry records a value for." ;
-	fnd:utility "A table directly comprises its fields, in rank order. A field usually comprises its own variable too, so the variable has a place in the tree." .
-
-wrd:fieldKey a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "field key"@en ;
-	rdfs:domain wrd:Field ; rdfs:range xsd:string ;
-	rdfs:comment "What the field means, as its heading reads: Maximum limits, Screening sample volume. Subject: a field. Value: a string, at most one." .
-
-wrd:fieldVariable a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "field variable"@en ;
-	rdfs:domain wrd:Field ; rdfs:range wrd:Variable ;
-	rdfs:comment "The variable every entry supplies a value for in this field. Subject: a field. Value: a variable, exactly one." .
-
-wrd:Entry a owl:Class ;
-	rdfs:subClassOf wrd:Element ;
-	rdfs:label "Entry"@en ;
-	rdfs:comment "An entry of a table that the wording declares, so every instance has it." ;
-	fnd:utility "Declare entries only when the form fixes them. Entries an instance supplies are not elements: a cell names them with wrd:forEntry." .
-
-wrd:entryKey a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "entry key"@en ;
-	rdfs:domain wrd:Entry ; rdfs:range xsd:string ;
-	rdfs:comment "What the entry is, as its heading reads: Safety reporting. Subject: an entry. Value: a string, at most one." .
-
-wrd:FieldOrientation a owl:Class ;
-	rdfs:label "Field orientation"@en ;
-	rdfs:comment "Whether a table draws its fields as rows or as columns: Rows or Columns (wrd-voc)." .
-
-wrd:fieldsAs a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "fields as"@en ;
-	rdfs:domain wrd:Table ; rdfs:range wrd:FieldOrientation ;
-	rdfs:comment "Whether the table draws its fields as rows or as columns. Presentation only. Subject: a table. Value: a field orientation, at most one." .
-
-wrd:InclusionMode a owl:Class ;
-	rdfs:label "Inclusion mode"@en ;
-	rdfs:comment "How an element comes to be in an instance: Mandatory, Variation, Optional or Conditional (wrd-voc)." .
-
-wrd:inclusionMode a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "inclusion mode"@en ;
-	rdfs:domain wrd:Element ; rdfs:range wrd:InclusionMode ;
-	rdfs:comment "How the element comes to be in an instance. Mandatory when absent. Subject: an element. Value: one of the four inclusion modes, at most one." .
-
-wrd:VariationSlot a owl:Class ;
-	rdfs:subClassOf wrd:Element ;
-	rdfs:label "Variation slot"@en ;
-	rdfs:comment "A position in a form that holds exactly one of several variants in any instance." ;
-	fnd:utility "Give the slot the shared object id (1.4) and a rank key. Its variants carry inclusion mode Variation and a lettered object id (1.4A), and no rank key: they are alternatives, not siblings. The slot's variants' conditions are checked as a set (§8)." .
-
-wrd:hasVariant a owl:ObjectProperty ;
-	rdfs:label "has variant"@en ;
-	rdfs:subPropertyOf wrd:directlyComprises ;
-	rdfs:domain wrd:VariationSlot ; rdfs:range wrd:Element ;
-	rdfs:comment "One of the slot's variants. A variant is part of the slot, so it is in the tree. Subject: a variation slot. Value: an element, the variant of no other slot." ;
-	fnd:utility "Assert wrd:hasVariant, not wrd:directlyComprises, from a slot to its variants. A reasoner derives the part-whole edge. Shapes read both." .
-
-wrd:variantOf a owl:ObjectProperty ;
-	rdfs:label "variant of"@en ;
-	owl:inverseOf wrd:hasVariant ;
-	rdfs:comment "The slot an element is a variant of. Subject: an element. Value: a variation slot, several only when they are versions of one slot (law W1)." .
-
-wrd:includedWhen a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "included when"@en ;
-	rdfs:domain wrd:Element ; rdfs:range elg:AdmissionProfile ;
-	rdfs:comment "The inclusion condition of a conditional element or a variant, over the instance's governing variables. Subject: an element. Value: an admission profile, at most one." .
-
-wrd:readsVariable a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "reads variable"@en ;
-	rdfs:domain elg:Condition ; rdfs:range wrd:GoverningVariable ;
-	rdfs:comment "The governing variable whose instance value an inclusion condition is decided against. Subject: an Eligibility condition. Value: a governing variable, at most one." .
-
-wrd:AssembledWording a owl:Class ;
-	rdfs:subClassOf wrd:Wording ;
-	rdfs:label "Assembled wording"@en ;
-	rdfs:comment "The wording of one instance, drawn from forms or written for it alone." ;
-	fnd:utility "Assert it on every instance's wording. A wording not so typed is a library form. A changed instance text is a new assembled wording version with the same fnd:hasIdentity." .
-
-wrd:assembledFrom a owl:ObjectProperty ;
-	rdfs:label "assembled from"@en ;
-	rdfs:domain wrd:AssembledWording ; rdfs:range wrd:Wording ;
-	rdfs:comment "A library form the instance was drawn from. Subject: an assembled wording. Value: a wording, any number, none for a contract written from scratch." .
-
-wrd:includes a owl:ObjectProperty ;
-	rdfs:label "includes"@en ;
-	rdfs:domain wrd:AssembledWording ; rdfs:range wrd:Element ;
-	rdfs:comment "An element version the instance includes. Recorded at assembly, never recomputed. Subject: an assembled wording. Value: an element." .
-
-wrd:hasValue a owl:ObjectProperty ;
-	rdfs:label "has value"@en ;
-	rdfs:domain wrd:AssembledWording ; rdfs:range wrd:VariableValue ;
-	rdfs:comment "A value the instance supplies. A value record may be supplied by several assembled wordings, such as those of one instrument before and after an endorsement that leaves it alone. Subject: an assembled wording. Value: a variable value." .
-
-wrd:VariableValue a owl:Class ;
-	rdfs:label "Variable value"@en ;
-	rdfs:comment "An instance's value or values for one variable, and for one entry when the variable is a table field's." ;
-	rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wrd:forVariable ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
-	fnd:utility "Not a version: it is part of its assembled wording, and changes only with it." .
-
-wrd:forVariable a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "for variable"@en ;
-	rdfs:domain wrd:VariableValue ; rdfs:range wrd:Variable ;
-	rdfs:comment "The variable the record supplies a value for. Subject: a variable value. Value: a variable, exactly one." .
-
-wrd:value a owl:ObjectProperty ;
-	rdfs:label "value"@en ;
-	rdfs:domain wrd:VariableValue ;
-	rdfs:comment "A value that is a resource: a concept, a quantity, a party's occupancy, an instrument. Subject: a variable value. Value: any resource, several for a multi-valued variable." ;
-	fnd:utility "Deliberately has no range: what a value is depends on the variable's declaration, which a shape checks (wording 0.3.0, law W6)." .
-
-wrd:literalValue a owl:DatatypeProperty ;
-	rdfs:label "literal value"@en ;
-	rdfs:domain wrd:VariableValue ;
-	rdfs:comment "A value that is a literal: a number, a date, a string. Subject: a variable value. Value: a literal, several for a multi-valued variable." .
-
-wrd:forEntry a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "for entry"@en ;
-	rdfs:domain wrd:VariableValue ;
-	rdfs:comment "The entry a table cell's value is for: a declared entry, or a section, a party's occupancy, a study arm. Only for a table field's variable. Subject: a variable value. Value: any resource, at most one." .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix voc: <https://www.nebularis.org/neuro-semantic/lattice/vocabulary#> .
+@prefix wrd: <https://www.nebularis.org/neuro-semantic/lattice/wording#> .
+@prefix wrd-voc: <https://www.nebularis.org/neuro-semantic/lattice/wording/vocab#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://www.nebularis.org/neuro-semantic/wording> a owl:Ontology ;
+    owl:versionIRI <https://www.nebularis.org/neuro-semantic/lattice/wording/0.22.0> ;
+    owl:imports <https://www.nebularis.org/neuro-semantic/lattice/eligibility/0.22.0>, <https://www.nebularis.org/neuro-semantic/lattice/foundation/0.22.0>, <https://www.nebularis.org/neuro-semantic/lattice/quantification/0.22.0>, <https://www.nebularis.org/neuro-semantic/lattice/vocabulary/0.22.0> ;
+    dct:description """A contract's text has a structure of its own, independent of what it means in law. Parts nest and are ordered. Text embeds values supplied per instance and refers to defined words, other parts and documents outside the text. Wording models that structure. What the text means in law (terms, legal relations, parties) is the Instrument layer's, which states each term's meaning against the wording element that expresses it.
+
+The layer holds structure, text parts, references, document objects and variables, tables, assembly and the values an instance supplies, textual amendments with the shapes for the layer's laws, and references by identity, with editions and reliance for documents outside the wording.""" ;
+    dct:creator <https://github.com/nebularis> .
+
+dct:creator a owl:AnnotationProperty .
+
+dct:description a owl:AnnotationProperty .
 
 wrd:Amendment a owl:Class ;
-	rdfs:subClassOf prov:Activity ;
-	rdfs:label "Amendment"@en ;
-	rdfs:comment "A change to the text of a wording, stated in a document." ;
-	fnd:utility "Record what it changed with wrd:amendsElement and every version it produced with prov:generated or wrd:replacement." .
+    rdfs:label "Amendment"@en ;
+    rdfs:comment "A change to the text of a wording, stated in a document." ;
+    fnd:utility "Record what it changed with wrd:amendsElement and every version it produced with prov:generated or wrd:replacement." ;
+    rdfs:subClassOf prov:Activity .
 
 wrd:AmendmentOperation a owl:Class ;
-	rdfs:label "Amendment operation"@en ;
-	rdfs:comment "What an amendment does: Insert, Delete, Replace, Strike and substitute, or Append (wrd-voc)." .
+    rdfs:label "Amendment operation"@en ;
+    rdfs:comment "What an amendment does: Insert, Delete, Replace, Strike and substitute, or Append (wrd-voc)." .
 
-wrd:operation a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "operation"@en ;
-	rdfs:domain wrd:Amendment ; rdfs:range wrd:AmendmentOperation ;
-	rdfs:comment "What the amendment does. Subject: an amendment. Value: one of the five operations, exactly one." .
-
-wrd:amendsElement a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "amends element"@en ;
-	rdfs:subPropertyOf prov:used ;
-	rdfs:domain wrd:Amendment ; rdfs:range wrd:Element ;
-	rdfs:comment "The element version the amendment changed: the replaced or struck element, or the parent of an inserted or appended one. Subject: an amendment. Value: an element, exactly one." .
-
-wrd:replacement a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "replacement"@en ;
-	rdfs:subPropertyOf prov:generated ;
-	rdfs:domain wrd:Amendment ; rdfs:range wrd:Element ;
-	rdfs:comment "The new element of an insert, append or replace. Subject: an amendment. Value: an element, at most one." .
-
-wrd:struckText a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "struck text"@en ;
-	rdfs:domain wrd:Amendment ; rdfs:range xsd:string ;
-	rdfs:comment "The words a strike and substitute removes. Subject: an amendment. Value: a string, at most one." .
-
-wrd:substitutedText a owl:DatatypeProperty , owl:FunctionalProperty ;
-	rdfs:label "substituted text"@en ;
-	rdfs:domain wrd:Amendment ; rdfs:range xsd:string ;
-	rdfs:comment "The words a strike and substitute puts in their place. Subject: an amendment. Value: a string, at most one." .
-
-wrd:expressedIn a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "expressed in"@en ;
-	rdfs:domain wrd:Amendment ; rdfs:range wrd:WordingNode ;
-	rdfs:comment "The part of the amending document that states the change. Subject: an amendment. Value: a wording node, exactly one." .
-
-wrd:placedUnder a owl:ObjectProperty , owl:FunctionalProperty ;
-	rdfs:label "placed under"@en ;
-	rdfs:domain wrd:Element ; rdfs:range wrd:Element ;
-	rdfs:comment "The library element an instance's own new element is presented under. Not a part-whole edge: the element's parent is the instance's assembled wording. Subject: an element. Value: an element, at most one." .
+wrd:AssembledWording a owl:Class ;
+    rdfs:label "Assembled wording"@en ;
+    rdfs:comment "The wording of one instance, drawn from forms or written for it alone." ;
+    fnd:utility "Assert it on every instance's wording. A wording not so typed is a library form. A changed instance text is a new assembled wording version with the same fnd:hasIdentity." ;
+    rdfs:subClassOf wrd:Wording .
 
 wrd:AssemblyModel a owl:Class ;
-	rdfs:subClassOf fnd:Versioned , fnd:Governable ;
-	rdfs:label "Assembly model"@en ;
-	rdfs:comment "A set of rules for drawing an assembled wording from a form: how inclusion conditions are decided, what an undetermined one does, and how a variation slot is resolved." ;
-	fnd:utility "Declare one individual per model, with an identity. An assembler names the model version it applied on every assembled wording it produces, with wrd:assembledUnder." .
+    rdfs:label "Assembly model"@en ;
+    rdfs:comment "A set of rules for drawing an assembled wording from a form: how inclusion conditions are decided, what an undetermined one does, and how a variation slot is resolved." ;
+    fnd:utility "Declare one individual per model, with an identity. An assembler names the model version it applied on every assembled wording it produces, with wrd:assembledUnder." ;
+    rdfs:subClassOf fnd:Governable, fnd:Versioned .
+
+wrd:DocumentObject a owl:Class ;
+    rdfs:label "Document object"@en ;
+    rdfs:comment "An attachment the wording relies on whose content is not digitised." ;
+    fnd:utility "Each instance is one edition, with the attachment's persistent identity. A wording relies on one edition of it (wrd:reliesOnEdition)." ;
+    rdfs:subClassOf fnd:Versioned, prov:Entity, wrd:LinkedDocument .
+
+wrd:Element a owl:Class ;
+    rdfs:label "Element"@en ;
+    rdfs:comment "A nestable part of a wording." ;
+    fnd:utility "Typed with wrd:elementType. Use one of the content classes of §5.6 where the part carries content of its own. A changed element requires a new element version." ;
+    rdfs:subClassOf fnd:Governable, fnd:Versioned, wrd:WordingNode .
+
+wrd:EmbeddedVariable a owl:Class ;
+    rdfs:label "Embedded variable"@en ;
+    rdfs:comment "A variable shown within text." ;
+    rdfs:subClassOf wrd:Variable .
+
+wrd:Entry a owl:Class ;
+    rdfs:label "Entry"@en ;
+    rdfs:comment "An entry of a table that the wording declares, so every instance has it." ;
+    fnd:utility "Declare entries only when the form fixes them. Entries an instance supplies are not elements: a cell names them with wrd:forEntry." ;
+    rdfs:subClassOf wrd:Element .
+
+wrd:ExternalDocument a owl:Class ;
+    rdfs:label "External document"@en ;
+    rdfs:comment "A document outside the contract, that its wording relies on." ;
+    fnd:utility "Each instance is one edition, with the document's persistent identity and the date it came into force. A wording relies on one edition (wrd:reliesOnEdition) or on the document as amended (wrd:reliesAsAmended)." ;
+    rdfs:subClassOf fnd:Versioned, prov:Entity, wrd:LinkedDocument .
+
+wrd:Field a owl:Class ;
+    rdfs:label "Field"@en ;
+    rdfs:comment "A field of a table, declared in the wording: what each entry records a value for." ;
+    fnd:utility "A table directly comprises its fields, in rank order. A field usually comprises its own variable too, so the variable has a place in the tree." ;
+    rdfs:subClassOf wrd:Element .
+
+wrd:FieldOrientation a owl:Class ;
+    rdfs:label "Field orientation"@en ;
+    rdfs:comment "Whether a table draws its fields as rows or as columns: Rows or Columns (wrd-voc)." .
+
+wrd:GoverningVariable a owl:Class ;
+    rdfs:label "Governing variable"@en ;
+    rdfs:comment "A variable never shown in text, read by inclusion conditions." ;
+    rdfs:subClassOf wrd:Variable .
+
+wrd:InclusionMode a owl:Class ;
+    rdfs:label "Inclusion mode"@en ;
+    rdfs:comment "How an element comes to be in an instance: Mandatory, Variation, Optional or Conditional (wrd-voc)." .
+
+wrd:LinkedDocument a owl:Class ;
+    rdfs:label "Linked document"@en ;
+    rdfs:comment "A document outside the wording tree that the wording relies on." ;
+    fnd:utility "Assertions should NOT be made using this class. Its subclasses are declared explicitly. For use by SHACL validators." ;
+    rdfs:subClassOf wrd:ReferenceTarget ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf ( wrd:DocumentObject wrd:ExternalDocument ) ] .
+
+wrd:Metadata a owl:Class ;
+    rdfs:label "Metadata"@en ;
+    rdfs:comment "Descriptive or system metadata carried in the wording." ;
+    rdfs:subClassOf wrd:Element .
+
+wrd:PopulationMethod a owl:Class ;
+    rdfs:label "Population method"@en ;
+    rdfs:comment "How a variable's value is obtained: entered, picked from a list, looked up, taken from another variable, derived by rule." .
+
+wrd:Reference a owl:Class ;
+    rdfs:label "Reference"@en ;
+    rdfs:comment "An element linking to another part, a document object or an external document." ;
+    rdfs:subClassOf wrd:Element .
+
+wrd:ReferenceTarget a owl:Class ;
+    rdfs:label "Reference target"@en ;
+    rdfs:comment "Anything whose identity a text part or a reference element may name: a wording, an element, or a linked document." ;
+    fnd:utility "Assertions should NOT be made using this class. Its subclasses are declared explicitly. For use by SHACL validators." ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf ( wrd:WordingNode wrd:LinkedDocument ) ] .
+
+wrd:Table a owl:Class ;
+    rdfs:label "Table"@en ;
+    rdfs:comment "An element whose content is fields and entries, with a cell for each field and entry. Fields are declared in the wording, entries in the wording or per instance." ;
+    rdfs:subClassOf wrd:Element .
+
+wrd:Text a owl:Class ;
+    rdfs:label "Text"@en ;
+    rdfs:comment "An element whose content is an ordered sequence of text parts." ;
+    rdfs:subClassOf wrd:Element .
+
+wrd:TextPart a owl:Class ;
+    rdfs:label "Text part"@en ;
+    rdfs:comment "One inline piece of a text: literal text, a variable reference or an object reference." ;
+    fnd:utility "Give each part exactly one of wrd:partText, wrd:refersToVariable or wrd:refersToObject, and index the parts of one text 0 to n-1." ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wrd:partIndex ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+
+wrd:Variable a owl:Class ;
+    rdfs:label "Variable"@en ;
+    rdfs:comment "A declaration of a value an instance supplies." ;
+    rdfs:subClassOf wrd:Element .
+
+wrd:VariableValue a owl:Class ;
+    rdfs:label "Variable value"@en ;
+    rdfs:comment "An instance's value or values for one variable, and for one entry when the variable is a table field's." ;
+    fnd:utility "Not a version: it is part of its assembled wording, and changes only with it." ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wrd:forVariable ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+
+wrd:VariationSlot a owl:Class ;
+    rdfs:label "Variation slot"@en ;
+    rdfs:comment "A position in a form that holds exactly one of several variants in any instance." ;
+    fnd:utility "Give the slot the shared object id (1.4) and a rank key. Its variants carry inclusion mode Variation and a lettered object id (1.4A), and no rank key: they are alternatives, not siblings. The slot's variants' conditions are checked as a set." ;
+    rdfs:subClassOf wrd:Element .
+
+wrd:Wording a owl:Class ;
+    rdfs:label "Wording"@en ;
+    rdfs:comment "The root of one document's wording tree." ;
+    fnd:utility "One should exist per document. Changed text leads to a new wording version with the same fnd:hasIdentity superseding the old." ;
+    rdfs:subClassOf fnd:Governable, fnd:Versioned, wrd:WordingNode .
+
+wrd:WordingNode a owl:Class ;
+    rdfs:label "Wording node"@en ;
+    rdfs:comment "Anything in a wording tree: a wording or one of its elements." ;
+    fnd:utility "WordingNode is NOT meant to be used to make assertions. It names the subject of properties that apply to a whole wording and to its parts alike." ;
+    rdfs:subClassOf wrd:ReferenceTarget ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf ( wrd:Wording wrd:Element ) ] .
+
+wrd:admissibleValues a owl:ObjectProperty ;
+    rdfs:label "admissible values"@en ;
+    rdfs:comment "A range set every value must fall in. Subject: a variable. Value: a range set." ;
+    rdfs:domain wrd:Variable ;
+    rdfs:range qnt:RangeSet .
+
+wrd:amendsElement a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "amends element"@en ;
+    rdfs:comment "The element version the amendment changed: the replaced or struck element, or the parent of an inserted or appended one. Subject: an amendment. Value: an element, exactly one." ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:domain wrd:Amendment ;
+    rdfs:range wrd:Element .
+
+wrd:assembledFrom a owl:ObjectProperty ;
+    rdfs:label "assembled from"@en ;
+    rdfs:comment "A library form the instance was drawn from. Subject: an assembled wording. Value: a wording, any number, none for a contract written from scratch." ;
+    rdfs:domain wrd:AssembledWording ;
+    rdfs:range wrd:Wording .
 
 wrd:assembledUnder a owl:ObjectProperty ;
-	rdfs:label "assembled under"@en ;
-	rdfs:domain wrd:AssembledWording ; rdfs:range wrd:AssemblyModel ;
-	rdfs:comment "The assembly model version the assembled wording was produced under. Subject: an assembled wording. Value: an assembly model, exactly one for a wording drawn from a form (law WA1), none for a wording written from scratch." .
+    rdfs:label "assembled under"@en ;
+    rdfs:comment "The assembly model version the assembled wording was produced under. Subject: an assembled wording. Value: an assembly model, exactly one for a wording drawn from a form (law WA1), none for a wording written from scratch." ;
+    rdfs:domain wrd:AssembledWording ;
+    rdfs:range wrd:AssemblyModel .
+
+wrd:classification a owl:ObjectProperty ;
+    rdfs:label "classification"@en ;
+    rdfs:comment "A classification of a wording or element, beside its type: safety reporting, governing law, data protection. Subject: a wording node. Value: a concept under wrd-voc:ClassificationContract, any number." ;
+    fnd:utility "Drawn under wrd-voc:ClassificationContract. An element may carry several." ;
+    rdfs:domain wrd:WordingNode ;
+    rdfs:range skos:Concept .
+
+wrd:comprises a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:label "comprises"@en ;
+    rdfs:comment "The transitive part-whole relation of a wording tree. Subject: a wording node. Value: an element at any depth below it." ;
+    fnd:utility "wrd:comprises is NOT intended to be used for making assertions. Instead, wrd:directlyComprises should be used, whilst a reasoner or a compiled closure can supply skip-level containment." ;
+    rdfs:domain wrd:WordingNode ;
+    rdfs:range wrd:Element .
+
+wrd:directlyComprises a owl:ObjectProperty ;
+    rdfs:label "directly comprises"@en ;
+    rdfs:comment "A direct edge of a wording tree. Subject: a wording node. Value: one of its immediate parts, an element." ;
+    rdfs:subPropertyOf wrd:comprises ;
+    rdfs:domain wrd:WordingNode ;
+    rdfs:range wrd:Element .
+
+wrd:displayText a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "display text"@en ;
+    rdfs:comment "The words a reference part shows, as the drafter wrote them: an inflected form or a variable's printed name. Subject: a text part with a reference. Value: a string, at most one. Without one, a renderer shows the target's own label." ;
+    rdfs:domain wrd:TextPart ;
+    rdfs:range xsd:string .
+
+wrd:documentKind a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "document kind"@en ;
+    rdfs:comment "What kind of document it is, drawn under wrd-voc:DocumentKindContract. Subject: a linked document. Value: a concept under wrd-voc:DocumentKindContract, at most one." ;
+    rdfs:domain wrd:LinkedDocument ;
+    rdfs:range skos:Concept .
+
+wrd:elementType a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "element type"@en ;
+    rdfs:comment "What kind of part a wording or element is: a section, a clause, a schedule. Subject: a wording node. Value: a concept under wrd-voc:ElementTypeContract, at most one." ;
+    fnd:utility "Drawn under wrd-voc:ElementTypeContract. A section is a part with a determined meaning of its own (its parties, authority or capacity), as the Instrument layer reads it." ;
+    rdfs:domain wrd:WordingNode ;
+    rdfs:range skos:Concept .
+
+wrd:entryKey a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "entry key"@en ;
+    rdfs:comment "What the entry is, as its heading reads: Safety reporting. Subject: an entry. Value: a string, at most one." ;
+    rdfs:domain wrd:Entry ;
+    rdfs:range xsd:string .
+
+wrd:expressedIn a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "expressed in"@en ;
+    rdfs:comment "The part of the amending document that states the change. Subject: an amendment. Value: a wording node, exactly one." ;
+    rdfs:domain wrd:Amendment ;
+    rdfs:range wrd:WordingNode .
+
+wrd:fieldKey a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "field key"@en ;
+    rdfs:comment "What the field means, as its heading reads: Maximum limits, Screening sample volume. Subject: a field. Value: a string, at most one." ;
+    rdfs:domain wrd:Field ;
+    rdfs:range xsd:string .
+
+wrd:fieldVariable a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "field variable"@en ;
+    rdfs:comment "The variable every entry supplies a value for in this field. Subject: a field. Value: a variable, exactly one." ;
+    rdfs:domain wrd:Field ;
+    rdfs:range wrd:Variable .
+
+wrd:fieldsAs a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "fields as"@en ;
+    rdfs:comment "Whether the table draws its fields as rows or as columns. Presentation only. Subject: a table. Value: a field orientation, at most one." ;
+    rdfs:domain wrd:Table ;
+    rdfs:range wrd:FieldOrientation .
+
+wrd:forEntry a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "for entry"@en ;
+    rdfs:comment "The entry a table cell's value is for: a declared entry, or a section, a party's occupancy, a study arm. Only for a table field's variable. Subject: a variable value. Value: any resource, at most one." ;
+    rdfs:domain wrd:VariableValue .
+
+wrd:forVariable a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "for variable"@en ;
+    rdfs:comment "The variable the record supplies a value for. Subject: a variable value. Value: a variable, exactly one." ;
+    rdfs:domain wrd:VariableValue ;
+    rdfs:range wrd:Variable .
+
+wrd:hasTextPart a owl:InverseFunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "has text part"@en ;
+    rdfs:comment "A part of a text. Each part belongs to exactly one text. Subject: a text. Value: a text part, which belongs to no other text." ;
+    rdfs:domain wrd:Text ;
+    rdfs:range wrd:TextPart .
+
+wrd:hasValue a owl:ObjectProperty ;
+    rdfs:label "has value"@en ;
+    rdfs:comment "A value the instance supplies. A value record may be supplied by several assembled wordings, such as those of one instrument before and after an endorsement that leaves it alone. Subject: an assembled wording. Value: a variable value." ;
+    rdfs:domain wrd:AssembledWording ;
+    rdfs:range wrd:VariableValue .
+
+wrd:hasVariant a owl:ObjectProperty ;
+    rdfs:label "has variant"@en ;
+    rdfs:comment "One of the slot's variants. A variant is part of the slot, so it is in the tree. Subject: a variation slot. Value: an element, the variant of no other slot." ;
+    fnd:utility "Assert wrd:hasVariant, not wrd:directlyComprises, from a slot to its variants. A reasoner derives the part-whole edge. Shapes read both." ;
+    rdfs:subPropertyOf wrd:directlyComprises ;
+    rdfs:domain wrd:VariationSlot ;
+    rdfs:range wrd:Element .
+
+wrd:includedWhen a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "included when"@en ;
+    rdfs:comment "The inclusion condition of a conditional element or a variant, over the instance's governing variables. Subject: an element. Value: an admission profile, at most one." ;
+    rdfs:domain wrd:Element ;
+    rdfs:range elg:AdmissionProfile .
+
+wrd:includes a owl:ObjectProperty ;
+    rdfs:label "includes"@en ;
+    rdfs:comment "An element version the instance includes. Recorded at assembly, never recomputed. Subject: an assembled wording. Value: an element." ;
+    rdfs:domain wrd:AssembledWording ;
+    rdfs:range wrd:Element .
+
+wrd:inclusionMode a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "inclusion mode"@en ;
+    rdfs:comment "How the element comes to be in an instance. Mandatory when absent. Subject: an element. Value: one of the four inclusion modes, at most one." ;
+    rdfs:domain wrd:Element ;
+    rdfs:range wrd:InclusionMode .
+
+wrd:isComprisedBy a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:label "is comprised by"@en ;
+    rdfs:comment "Subject: an element. Value: a wording node at any depth above it." ;
+    owl:inverseOf wrd:comprises .
+
+wrd:isDirectlyComprisedBy a owl:ObjectProperty ;
+    rdfs:label "is directly comprised by"@en ;
+    rdfs:comment "Subject: an element. Value: the wording node immediately above it." ;
+    rdfs:subPropertyOf wrd:isComprisedBy ;
+    owl:inverseOf wrd:directlyComprises .
+
+wrd:linksTo a owl:ObjectProperty ;
+    rdfs:label "links to"@en ;
+    rdfs:comment "What a reference element points to. Subject: a reference element. Value: the target's persistent identity, resolved as a text part's reference is (law W8)." ;
+    rdfs:domain wrd:Reference ;
+    rdfs:range fnd:PersistentIdentity .
+
+wrd:literalValue a owl:DatatypeProperty ;
+    rdfs:label "literal value"@en ;
+    rdfs:comment "A value that is a literal: a number, a date, a string. Subject: a variable value. Value: a literal, several for a multi-valued variable." ;
+    rdfs:domain wrd:VariableValue .
+
+wrd:multiValued a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "multi-valued"@en ;
+    rdfs:comment "True when an instance may supply several values, as for a list of territories. Single-valued when absent. Subject: a variable. Value: a boolean, at most one." ;
+    rdfs:domain wrd:Variable ;
+    rdfs:range xsd:boolean .
+
+wrd:objectId a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "object id"@en ;
+    rdfs:comment "The number or label a reader sees: 4.1, 4.B(2), Schedule 1. Subject: a wording node. Value: a string, at most one." ;
+    fnd:utility "Presentation only. Two versions of a clause may carry different object ids and remain the same clause." ;
+    rdfs:domain wrd:WordingNode ;
+    rdfs:range xsd:string .
+
+wrd:operation a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "operation"@en ;
+    rdfs:comment "What the amendment does. Subject: an amendment. Value: one of the five operations, exactly one." ;
+    rdfs:domain wrd:Amendment ;
+    rdfs:range wrd:AmendmentOperation .
+
+wrd:partIndex a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "part index"@en ;
+    rdfs:comment "The part's position in its text, from 0. Subject: a text part. Value: a non-negative integer, exactly one." ;
+    rdfs:domain wrd:TextPart ;
+    rdfs:range xsd:nonNegativeInteger .
+
+wrd:partText a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "part text"@en ;
+    rdfs:comment "The literal text of a part, spaces included. Subject: a text part. Value: a string, at most one." ;
+    rdfs:domain wrd:TextPart ;
+    rdfs:range xsd:string .
+
+wrd:placedUnder a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "placed under"@en ;
+    rdfs:comment "The library element an instance's own new element is presented under. Not a part-whole edge: the element's parent is the instance's assembled wording. Subject: an element. Value: an element, at most one." ;
+    rdfs:domain wrd:Element ;
+    rdfs:range wrd:Element .
+
+wrd:populatedFrom a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "populated from"@en ;
+    rdfs:comment "Another variable, often in another part, whose value this one takes. Subject: a variable. Value: another variable, at most one." ;
+    rdfs:domain wrd:Variable ;
+    rdfs:range wrd:Variable .
+
+wrd:populationMethod a owl:ObjectProperty ;
+    rdfs:label "population method"@en ;
+    rdfs:comment "Subject: a variable. Value: a population method." ;
+    rdfs:domain wrd:Variable ;
+    rdfs:range wrd:PopulationMethod .
+
+wrd:rankKey a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "rank key"@en ;
+    rdfs:comment "A lexicographic key placing an element among its siblings. Subject: an element. Value: a string, at most one." ;
+    fnd:utility "Choose keys that leave room between them (a0, b0), so an insertion takes a key in between and no sibling changes." ;
+    rdfs:domain wrd:Element ;
+    rdfs:range xsd:string .
+
+wrd:readsVariable a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "reads variable"@en ;
+    rdfs:comment "The governing variable whose instance value an inclusion condition is decided against. Subject: an Eligibility condition. Value: a governing variable, at most one." ;
+    rdfs:domain elg:Condition ;
+    rdfs:range wrd:GoverningVariable .
+
+wrd:refersToObject a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "refers to object"@en ;
+    rdfs:comment "The part, wording or document the part names: a defined word's definition, another clause, an annex, a regulation. Subject: a text part. Value: the target's persistent identity, at most one, resolved to the version the wording holds, or for a document outside it to the edition the wording relies on (law W8)." ;
+    rdfs:domain wrd:TextPart ;
+    rdfs:range fnd:PersistentIdentity .
+
+wrd:refersToVariable a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "refers to variable"@en ;
+    rdfs:comment "The variable whose value the part shows. Subject: a text part. Value: the variable's persistent identity, at most one, resolved to the version the wording holding the text declares (law W8)." ;
+    rdfs:domain wrd:TextPart ;
+    rdfs:range fnd:PersistentIdentity .
+
+wrd:reliesAsAmended a owl:ObjectProperty ;
+    rdfs:label "relies as amended"@en ;
+    rdfs:comment "A document outside the wording that the wording relies on as amended from time to time: an ambulatory reliance. Subject: a wording. Value: the document's persistent identity, any number. The edition is whichever is in force when a case is evaluated." ;
+    rdfs:domain wrd:Wording ;
+    rdfs:range fnd:PersistentIdentity .
+
+wrd:reliesOnEdition a owl:ObjectProperty ;
+    rdfs:label "relies on edition"@en ;
+    rdfs:comment "An edition of a document outside the wording that the wording relies on, as in force at that edition: a static reliance. Subject: a wording. Value: an edition, any number, at most one per document (law W8)." ;
+    rdfs:domain wrd:Wording ;
+    rdfs:range wrd:LinkedDocument .
+
+wrd:replacement a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "replacement"@en ;
+    rdfs:comment "The new element of an insert, append or replace. Subject: an amendment. Value: an element, at most one." ;
+    rdfs:subPropertyOf prov:generated ;
+    rdfs:domain wrd:Amendment ;
+    rdfs:range wrd:Element .
+
+wrd:struckText a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "struck text"@en ;
+    rdfs:comment "The words a strike and substitute removes. Subject: an amendment. Value: a string, at most one." ;
+    rdfs:domain wrd:Amendment ;
+    rdfs:range xsd:string .
+
+wrd:substitutedText a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "substituted text"@en ;
+    rdfs:comment "The words a strike and substitute puts in their place. Subject: an amendment. Value: a string, at most one." ;
+    rdfs:domain wrd:Amendment ;
+    rdfs:range xsd:string .
+
+wrd:value a owl:ObjectProperty ;
+    rdfs:label "value"@en ;
+    rdfs:comment "A value that is a resource: a concept, a quantity, a party's occupancy, an instrument. Subject: a variable value. Value: any resource, several for a multi-valued variable." ;
+    fnd:utility "Deliberately has no range: what a value is depends on the variable's declaration, which a shape checks (law W6)." ;
+    rdfs:domain wrd:VariableValue .
+
+wrd:valueContract a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "value contract"@en ;
+    rdfs:comment "For a concept-valued variable, the scheme contract its values are drawn under. Subject: a variable. Value: a scheme contract, at most one." ;
+    rdfs:domain wrd:Variable ;
+    rdfs:range voc:SchemeContract .
+
+wrd:valueSpace a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:label "value space"@en ;
+    rdfs:comment "For a quantity-valued variable, the value space its values are in. Subject: a variable. Value: a value space, at most one." ;
+    rdfs:domain wrd:Variable ;
+    rdfs:range qnt:ValueSpace .
+
+wrd:variableKey a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "variable key"@en ;
+    rdfs:comment "The variable's stable key within its wording. Subject: a variable. Value: a string, at most one." ;
+    rdfs:domain wrd:Variable ;
+    rdfs:range xsd:string .
+
+wrd:variantOf a owl:ObjectProperty ;
+    rdfs:label "variant of"@en ;
+    rdfs:comment "The slot an element is a variant of. Subject: an element. Value: a variation slot, several only when they are versions of one slot (law W1)." ;
+    owl:inverseOf wrd:hasVariant .
+
+[ a owl:AllDisjointClasses ; owl:members ( wrd:EmbeddedVariable wrd:GoverningVariable ) ] .
+
+[ a owl:AllDisjointClasses ; owl:members ( wrd:Text wrd:Table wrd:Variable wrd:Reference wrd:Metadata wrd:Field wrd:Entry wrd:VariationSlot ) ] .
+
+[ a owl:AllDisjointClasses ; owl:members ( wrd:Wording wrd:Element wrd:TextPart wrd:DocumentObject wrd:ExternalDocument wrd:PopulationMethod wrd:InclusionMode wrd:VariableValue wrd:FieldOrientation wrd:Amendment wrd:AmendmentOperation ) ] .
+
+wrd:directlyComprises a owl:IrreflexiveProperty , owl:AsymmetricProperty .
+wrd:isDirectlyComprisedBy a owl:IrreflexiveProperty , owl:AsymmetricProperty .

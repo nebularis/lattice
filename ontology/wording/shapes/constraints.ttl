@@ -194,10 +194,10 @@ wrd:CellShape a sh:NodeShape ;
 					{ ?table wrd:directlyComprises ?value } UNION { ?value wrd:placedUnder ?table } }
 			}""" ] .
 
-# ---- A slot's conditions, as a set (C5-Q1) ----------------------------------------
+# ---- A slot's conditions, as a set ------------------------------------------------
 # ponytail: interval conditions over one governing variable only, by candidate points
-# (endpoints, a step either side, midpoints on dense spaces). The reasoner's check for
-# every kind of condition is slice C13a.
+# (endpoints, a step either side, midpoints on dense spaces). A check of every kind of
+# condition needs a reasoner.
 
 wrd:SlotConditionsShape a sh:NodeShape ;
 	sh:targetClass wrd:VariationSlot ;
@@ -283,7 +283,7 @@ wrd:SlotUncheckedShape a sh:NodeShape ;
 	sh:targetClass wrd:VariationSlot ;
 	sh:severity sh:Info ;
 	sh:sparql [ sh:prefixes wrd:LawPrefixes ;
-		sh:message "Unchecked: this slot's conditions are not all interval conditions over one governing variable (slice C13a checks them)." ;
+		sh:message "Unchecked: this slot's conditions are not all interval conditions over one governing variable." ;
 		sh:select """
 			SELECT $this WHERE {
 				$this wrd:hasVariant/wrd:includedWhen ?profile .

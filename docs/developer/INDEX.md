@@ -401,7 +401,7 @@ Every slice on a board, keyed by its id, with the record and section it was read
 | OD-8 | Foundation migrated | improved-ontology-documentation | briefed 2026-12-06 | MIG-Q4, the eligibility conformance unit's changes to Foundation, Quantification and Surface merged, and `main` paused | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-9 | Party migrated, closing TD-16 | improved-ontology-documentation | built 2026-12-28 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-10 | Quantification migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-8 | docs/developer/status/improved-ontology-documentation.md#slices |
-| OD-11 | Wording migrated | improved-ontology-documentation | building 2026-12-28 |  | docs/developer/status/improved-ontology-documentation.md#slices |
+| OD-11 | Wording migrated | improved-ontology-documentation | built 2026-12-28 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-12 | Behaviour migrated | improved-ontology-documentation | building 2026-12-28 |  | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-13a | Instrument's first spec document migrated | improved-ontology-documentation | briefed 2026-12-06 | ADR-A82 accepted or no longer cited | docs/developer/status/improved-ontology-documentation.md#slices |
 | OD-13b | Instrument's second spec document migrated | improved-ontology-documentation | briefed 2026-12-06 | OD-13a | docs/developer/status/improved-ontology-documentation.md#slices |

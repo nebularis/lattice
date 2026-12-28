@@ -45,7 +45,7 @@ and the versioning check passes against `main`.
 | OD-8 | Foundation migrated | briefed 2026-12-06 | MIG-Q4, the eligibility conformance unit's changes to Foundation, Quantification and Surface merged, and `main` paused |
 | OD-9 | Party migrated, closing TD-16 | built 2026-12-28, building 2026-12-28, briefed 2026-12-06 |  |
 | OD-10 | Quantification migrated | briefed 2026-12-06 | OD-8 |
-| OD-11 | Wording migrated | building 2026-12-28, briefed 2026-12-06 |  |
+| OD-11 | Wording migrated | built 2026-12-28, building 2026-12-28, briefed 2026-12-06 |  |
 | OD-12 | Behaviour migrated | building 2026-12-28, briefed 2026-12-06 |  |
 | OD-13a | Instrument's first spec document migrated | briefed 2026-12-06 | ADR-A82 accepted or no longer cited |
 | OD-13b | Instrument's second spec document migrated | briefed 2026-12-06 | OD-13a |
@@ -290,3 +290,4 @@ and the versioning check passes against `main`.
 - 2026-12-28: MIG-Q4 answered, autonomous. The maintainer accepted the eligibility conformance decision, to be recorded where that decision lives, and asked for one release for its terms and the migrations. Party, Wording and Behaviour go first and together, which amends OD-D61's order.
 - 2026-12-28: OD-9, OD-11 and OD-12 picked up together on this branch.
 - 2026-12-28: OD-9 built. Party's README is in the layout and is the source of its spec and vocabulary documents, the graphs are the same as before but for nine listed differences, and a second developer read the slice's choices before the handoff. Waiting on the maintainer's reading of [its Validation Pack](../validation/OD-9.md), for one utility literal changed, a rebuilt 0.8.0 release note whose migration path is inferred, and eleven terms whose paragraph and literal are worded differently.
+- 2026-12-28: OD-11 built. Wording's README is in the layout, its four files extract from it, and the graphs are the same as before but for the document metadata and three literals that lost a stale or working reference. A second developer read the slice's choices before the handoff. Waiting on the maintainer's reading of [its Validation Pack](../validation/OD-11.md), chiefly the choice to keep every shape hand-written, and on the publication pass for the five Accepted decisions it cites.
