@@ -27,7 +27,7 @@
 
 <!-- BEGIN GENERATED work-board-glance. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Built from the status records on 34 branches, the units' own state from this tree, the newest board day 2026-12-06.
+Built from the status records on 35 branches, the units' own state from this tree, the newest board day 2026-12-28.
 
 | Unit | Kind | State | Next | Slices | Moved on |
 |---|---|---|---|---|---|
@@ -42,11 +42,11 @@ Built from the status records on 34 branches, the units' own state from this tre
 | [formal-methods-track-b](plans/formal-methods-track-b.md) | phase | building 2026-10-09 · built 2026-10-09 on realign/config-authoring-studio | FMB-1 | 5 built, 1 planned, 1 building |  |
 | [formal-methods-track-c](plans/formal-methods-track-c.md) | phase | built 2026-10-27 | FMC-1 | 4 built, 3 planned |  |
 | [formal-methods-track-e](plans/formal-methods-track-e.md) | phase | built 2026-11-09 | FME-1.0 | 5 planned, 3 built, 1 merged, 1 dropped |  |
-| [formal-methods-track-h](plans/formal-methods-track-h.md) | phase | built 2026-11-01 · built 2026-11-02 on docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 | FMH-2.12 | 34 merged, 11 planned, 8 built, 1 briefed | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
+| [formal-methods-track-h](plans/formal-methods-track-h.md) | phase | built 2026-11-01 · built 2026-11-02 on docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 | FMH-2.12 | 34 merged, 11 planned, 8 built, 2 briefed | docs/placement-vehicles-structure, eligibility/conformance-corpus, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [formal-methods](plans/formal-methods.md) | epic | built 2026-11-02 | FM-D0 | 8 built, 1 merged, 1 planned | ccs-trunk, realign/config-authoring-studio |
 | [git-hooks](plans/git-hooks.md) | unit | built 2026-11-18 | GH-0 | 7 built |  |
 | [identity-minting](plans/identity-minting.md) | unit | built 2026-09-24 | IM-0 | 4 built, 1 planned |  |
-| [improved-ontology-documentation](plans/improved-ontology-documentation.md) | unit | built 2026-12-06 · verified 2026-10-17 on realign/config-authoring-studio | OD-0 | 17 merged, 12 built, 9 briefed, 1 planned | claude/literate-tools-for-projects, docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
+| [improved-ontology-documentation](plans/improved-ontology-documentation.md) | unit | built 2026-12-28 · verified 2026-10-17 on realign/config-authoring-studio | OD-0 | 17 merged, 15 built, 6 briefed, 1 planned | claude/literate-tools-for-projects, docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
 | [insurml-alignment](plans/insurml-alignment.md) | epic | planned | IMA-0.1 | 24 planned |  |
 | knowledge-index | unit | building 2026-10-26 |  | no board |  |
 | [lattice-tutorial](plans/lattice-tutorial.md) | multi-slice unit | building 2026-11-06 | TUT-0 | 5 built, 4 briefed, 1 merged, 1 building | docs/placement-vehicles-structure, spi/multi-store-architecture, spi/worktree-s, spi/worktree-s2 |
@@ -169,6 +169,7 @@ gantt
     FMH-2.11a the Persistence README as a :fmh211a, 2026-10-21, 2026-10-22
     FMH-2.11b the narrative the pictures :fmh211b, 2026-10-21, 2026-10-22
     FMH-2.12 the rows replace :fmh212, 2026-11-01, 2026-11-02
+    FMH-2.13 the members read bounded by a :fmh213, 2026-12-09, 2026-12-10
     FMH-2.2 equivalence harness :done, fmh22, 2026-10-12, 2026-11-02
     FMH-2.3 named-graph row writers. One :done, fmh23, 2026-10-12, 2026-11-02
     FMH-2.4a the composite ports. :done, fmh24a, 2026-10-12, 2026-11-02
@@ -300,8 +301,8 @@ gantt
     OD-0 ADRs the AGENTS.md rule :done, od0, 2026-10-17, 2026-11-02
     OD-1 scanner and markers :done, od1, 2026-10-17, 2026-11-02
     OD-10 Quantification migrated :od10, 2026-12-06, 2026-12-07
-    OD-11 Wording migrated :od11, 2026-12-06, 2026-12-07
-    OD-12 Behaviour migrated :od12, 2026-12-06, 2026-12-07
+    OD-11 Wording migrated :od11, 2026-12-06, 2026-12-28
+    OD-12 Behaviour migrated :od12, 2026-12-06, 2026-12-28
     OD-13a Instrument first spec :od13a, 2026-12-06, 2026-12-07
     OD-13b Instrument second spec :od13b, 2026-12-06, 2026-12-07
     OD-14 Surface migrated :od14, 2026-12-06, 2026-12-07
@@ -313,7 +314,7 @@ gantt
     OD-6 Eligibility pilot :done, od6, 2026-10-20, 2026-11-02
     OD-7 Vocabulary :done, od7, 2026-10-20, 2026-11-02
     OD-8 Foundation migrated :od8, 2026-12-06, 2026-12-07
-    OD-9 Party migrated closing TD-16 :od9, 2026-12-06, 2026-12-07
+    OD-9 Party migrated closing TD-16 :od9, 2026-12-06, 2026-12-28
     OD-DOC1 published decisions :done, oddoc1, 2026-10-19, 2026-11-02
     OD-DOC2 site sections :done, oddoc2, 2026-10-20, 2026-10-21
     OD-DOC2b working documents out of :oddoc2b, 2026-10-20, 2026-10-21
@@ -1065,16 +1066,17 @@ Branches with a commit `main` lacks, from the same reading.
 | `ccs-trunk` | 2026-11-04 | 54 | pushed | FM-4 |
 | `claude/dotnet-services-plan` | 2026-12-02 | 218 | pushed | no mark |
 | `claude/extractor-debt-and-upstream-backlog` | 2026-12-05 | 2 | pushed | no mark |
-| `claude/literate-tools-for-projects` | 2026-12-06 | 38 | pushed | OD-10, OD-11, OD-12, OD-13a, OD-13b, OD-14, OD-15, OD-8, OD-9, OD-DOC4, OD-RC4, OD-RC4a, OD-RC4b, OD-RC4c, OD-RC4d, OD-RC4e, OD-RC4f, OD-RC4g, OD-RC5, OD-RC6 |
+| `claude/literate-tools-for-projects` | 2026-12-28 | 51 | pushed | OD-10, OD-11, OD-12, OD-13a, OD-13b, OD-14, OD-15, OD-8, OD-9, OD-DOC4, OD-RC4, OD-RC4a, OD-RC4b, OD-RC4c, OD-RC4d, OD-RC4e, OD-RC4f, OD-RC4g, OD-RC5, OD-RC6 |
 | `claude/modest-ramanujan-cgvs0p` | 2026-12-02 | 224 | pushed | no mark |
 | `docs/placement-vehicles-structure` | 2026-12-03 | 155 | pushed | ADM-0, ADM-1, ADM-2, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-36, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, SVA-X3, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8, VR-10, VR-11, VR-12, VR-8, VR-9 |
-| `eligibility/conformance-corpus` | 2026-12-06 | 16 | pushed | ECC-0, ECC-1a, ECC-1b, ECC-1c, ECC-1d, ECC-1e, ECC-1f, ECC-2, ECC-3a, ECC-3b, ECC-3c, ECC-3d, ECC-3e, ECC-3f, ECC-4, ECC-5, ECC-6 |
+| `eligibility/conformance-corpus` | 2026-12-10 | 74 | pushed | ECC-0, ECC-1a, ECC-1b, ECC-1c, ECC-1d, ECC-1e, ECC-1f, ECC-1g, ECC-1h, ECC-1i, ECC-1j, ECC-1k, ECC-1l, ECC-1m, ECC-1n, ECC-2, ECC-3a, ECC-3b, ECC-3c, ECC-3d, ECC-3e, ECC-3f, ECC-4, ECC-5, ECC-6, FMH-2.13, MLK-1, MLK-2, MLK-3, MLK-4, MLK-5 |
 | `fix/vm-answers-promoted` | 2026-12-06 | 1 | pushed | no mark |
 | `fm/ledger-proofs-on-the-target-kernel` | 2026-11-16 | 11 | pushed | no mark |
 | `fml/isabelle-layers` | 2026-11-04 | 33 | pushed | no mark |
 | `getting-started-vyd` | 2026-11-09 | 3 | pushed | no mark |
 | `persistence-mbt` | 2026-09-23 | 1 | pushed | board not on the grammar, 26 rows. Run `mise run work:normalise -- --apply` and `mise run work:rename -- --apply` there |
 | `realign/config-authoring-studio` | 2026-11-03 | 167 | pushed | CCS-8a, CCS-9b.3, CCS-9b.4, CCS-9c, CCS-9d, FM-4 |
+| `spi/dotnet-messaging-research` | 2026-12-07 | 5 | pushed | no mark |
 | `spi/multi-store-architecture` | 2026-12-05 | 175 | pushed | ADM-0, ADM-1, ADM-2, ADM-3, AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-29, LG-30, LG-31, LG-32, LG-33, LG-34, LG-35, LG-7, LG-9, MSA-F1, MSA-F10, MSA-F11, MSA-F12, MSA-F13, MSA-F14, MSA-F15, MSA-F16, MSA-F17, MSA-F18, MSA-F19, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I10, MSA-I11, MSA-I12, MSA-I13, MSA-I14, MSA-I2, MSA-I3, MSA-I4, MSA-I5, MSA-I5a, MSA-I6, MSA-I7, MSA-I9, MSA-U1, MSA-U2, MSA-U3, MSA-U4, MSA-U5, MSA-U6, MSA-U7, MSA-U8, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8 |
 | `spi/sql-backend` | 2026-11-17 | 3 | pushed | no mark |
 | `spi/worktree-s` | 2026-11-19 | 69 | pushed | AOR-12, AOR-13, AOR-2, AOR-3, AOR-3b, AOR-4, AOR-5, AOR-6, AOR-7, AOR-8, AOR-9, CCS-0, CCS-1, CCS-2, FMH-1.1, FMH-1.2, FMH-1.2a, FMH-1.2b, FMH-1.2c, FMH-2, FMH-2.0, FMH-2.1, FMH-2.2, FMH-2.3, FMH-2.4a, FMH-2.4b, FMH-2.5, FMH-2.6, FMH-2.6b, FMH-2.6e, FMH-2.6f, FMH-2.8c, FMH-HO2, FMH-W65, LG-11, LG-12, LG-2, LG-20, LG-23, LG-24, LG-25, LG-26, LG-27, LG-28, LG-7, LG-9, MSA-F1, MSA-F2, MSA-F3, MSA-F4, MSA-F5, MSA-F6, MSA-F7, MSA-F8, MSA-F9, MSA-I1, MSA-I11, MSA-I12, MSA-I13, MSA-I2, MSA-I3, MSA-I4, MSA-I5a, MSA-I6, MSA-I9, OD-0, OD-1, OD-2, OD-3, OD-4, OD-5, OD-6, OD-7, OD-DOC1, OD-ELC1, OD-MC1, OD-RC1, OD-RC2, OD-RC3, OD-REL1, OD-VER1, TUT-0, VM-0, VM-1, VM-2, VM-3, VM-4, VM-5, VM-6, VM-7, VM-8 |
@@ -1138,7 +1140,7 @@ flowchart LR
 
 <!-- BEGIN GENERATED work-board-decisions. Written by `mise run build:roadmap` from the status records on every branch. Edit a status record, never this region. -->
 
-Read from the registers in this tree: 35 Proposed decisions, 22 pending design decisions, 133 rows of [technical debt](technical-debt.md), and 37 slices named only in prose, listed by unit in the identifier exceptions baseline.
+Read from the registers in this tree: 35 Proposed decisions, 23 pending design decisions, 135 rows of [technical debt](technical-debt.md), and 37 slices named only in prose, listed by unit in the identifier exceptions baseline.
 
 ### 9.1 Proposed decisions
 
@@ -1208,6 +1210,7 @@ Every row of [pending-design-decisions.md](pending-design-decisions.md), which l
 | PDD-21 | Whether the Configuration Studio guide's worked sample, a loan feed in JSON and XML mapped into the lending baseline, joins the studio's samples. |
 | PDD-25 | Whether the studio harness should leave Erlang's port mapper daemon, `epmd`, running after a suite. |
 | PDD-26 | Whether an exact share kept as two integers serves payments. |
+| PDD-28 | Whether a README in the layout may hand-write every structural shape. |
 
 <!-- END GENERATED work-board-decisions -->
 
@@ -1229,7 +1232,7 @@ In the order that unblocks the most work, proposed by the agent at each handoff 
 12. **Settle the ledger's writer on LG-17's figures**, added 2026-11-12 ([pack](validation/LG-17.md)). Decide LG-Q23, which the measurements support as (a) with (d). Decide where single-writer is provided for Oxigraph on disk, which loses guarded writes by a design choice of Oxigraph 0.5.0 (TSD-73, TD-162), and file the [drafted report](notes/upstream-sparql-engine-reports.md#oxigraph-on-disk-store-loses-concurrent-updates), whose patch is built and tested on `v0.5.13` and on `main`. Decide whether the guard is one revision per owner or the ledger runs one writer, since retries lose throughput on every store measured. Read LG-18, which ran in a cloud session on 2026-11-12 and is built, awaiting verification ([pack](validation/LG-18.md), [handoff](notes/lg-18-cloud-run-handoff.md)). Its figures bear on the writer: one writer per ledger matches the best guarded writer on each store and, keeping its balances, is 29 to 55 times its rate, and on Oxigraph on disk it equals the replay where guarded writers lose writes. LG-Q26 was decided on 2026-11-13: a reading by effective day is a derivation a report declares, and none is the ledger's. LG-Q23 was decided the same day as (b) with (d), the cut record, a checkpoint carries the two flow totals (STD-331), and STD-278 is narrowed. The ledger's open questions were all decided by 2026-11-13, LG-Q12, LG-Q13, LG-Q17, LG-Q18 and LG-Q22 last. Every posting scenario was ruled by 2026-11-15. Ranks are tiers of an account's rule, and a rank is an account only where it has an amount of its own or money must be held (MEC-110). Machine S receives whatever can be handed over safely and needs no benchmark, since it runs none. Its [brief](notes/machine-s-brief-2026-11-13.md) for LG-9 and LG-20 was amended on 2026-11-15, LG-20 gaining three parts, and waits on LG-21, the target kernel written here first, as LG-Q27 was decided (b) on 2026-11-15. LG-19 ran in a cloud session and is built, awaiting verification ([brief](notes/cloud-brief-lg-19-2026-11-13.md), [pack](validation/LG-19.md), [handoff](notes/lg-19-cloud-run-handoff.md)). The corpora refuse a debit beyond availability, and its figures leave the ratios between folds and LG-Q23's costs standing, change the shortcut's fallbacks at 5% credits and the late readings' impossible counts, and are for the maintainer to read. LG-22, its follow-ups, ran in a cloud session and is built, awaiting verification ([brief](notes/cloud-brief-lg-22-2026-11-15.md), [pack](validation/LG-22.md), [handoff](notes/lg-22-cloud-run-handoff.md)). Request lists continue the preload, so one writer refuses none, rows name the share they hold, and a refused request costs its path reads. The probes found that rdflib's read follows the named graphs a period length makes, which bears on how long a period should be and is for the maintainer, and that the sum less the cuts costs 1.05 and 1.23 of the kind-filtered read from the start and from a checkpoint on Jena, so LG-19's 1.85 did not hold. LG-19's note that a write got cheaper does not hold either. The maintainer decided LG-22's four questions on 2026-11-16: the period length is not chosen for rdflib (TSD-75), the rows drawn at 5% are still measured, the benchmark READMEs state current results only, and the refusals of several writers are left as the joint draw they are. A reading B that follows the account's policy (STD-336) is still owed in the benchmark. The maintainer verified every built ledger slice on 2026-11-16, LG-8, LG-10, LG-13 to LG-19, LG-21 and LG-22, each with an adversarial probe recorded in the status record, and closed LG-8 as it stands. The maintainer accepted three addenda to ADR-A131 on 2026-11-16, and decided the writer: one writer for each owner's ledger with the guard kept, and kept balances a permitted cache (MEC-113), written up as a third addendum of that day, which the maintainer accepted with STD-335 on 2026-11-16. All of it was merged into `main` that day. Machine S's bundle then arrived, LG-9 and LG-20 built with all 51 laws proved, and was merged into `docs/placement-vehicles-structure` and built again there. It waits for the maintainer's verdict, for decisions on the terms the README proposes, and for a release at the merge into `main`. LG-Q29 was decided (b), a credit posted to an account that does not accept its kind is refused, in a fourth addendum of 2026-11-16, which the maintainer accepted that day. LG-21, the target kernel, is drafted for review ([sketch](sketches/ledger-target-kernel.md)). Its six questions were decided on 2026-11-15 (LG-Q28) and LG-21 is built. LG-9 and LG-20 are restated on it, and machine S's [brief](notes/machine-s-brief-2026-11-15.md) is one bundle, handed over by the maintainer on 2026-11-16 on the branch `fm/ledger-proofs-on-the-target-kernel`. The verification rig runs after the design work.
 13. **Answer the multi-store architecture's questions**, added 2026-11-17 on `spi/sql-backend` ([status](status/multi-store-architecture.md)). Synchronise the ledger branch for MSA-I2 and MSA-I5, confirm MSA-Q14 and MSA-I1's threshold, choose TLA+ or Quint for MSA-I6, and decide MSA-I4's three choices before MSA-I5. Triage the findings about running code, of which MSAI9-06, the studio writer storing offsets it has not applied, can leave confirmed writes unapplied after a writer stops.
 14. **Read the `dotnet-services` proposal and answer DN-Q1 to DN-Q16**, added 2026-12-02 and revised the same day after a full read of the Java ([sketch](sketches/dotnet-services.md), [plan](plans/dotnet-services.md), [status](status/dotnet-services.md)). It proposes .NET versions of the studio's service, writer and caller libraries, held to a closed contract and one kit of cases, and its first slice spikes the .NET engines, SaxonCS-HE, a port of JOLT, and a simulation on Jena through a server against dotNetRDF's own engine. Nothing is built. Its first four phases change no .NET file and are worth having for the Java studio alone. The sketch's section 8 lists findings about the Java as it stands, a probable unread PATCH body among them. It is placed last, since it unblocks no work in flight.
-15. **Merge `claude/literate-tools-for-projects`**, added 2026-12-06 ([status](status/improved-ontology-documentation.md)). OD-RC4a to OD-RC4g are built and their suites passed, `main` is merged into the branch, and the 2026-12-06 addendum of ADR-A121 is accepted. OD-RC5, OD-RC4 and OD-RC6 were then built and run autonomously, and ADR-A159, the addendum on extension and the choices taken alone were accepted 2026-12-06. The merge gates and every conformance task passed that day, and `mise run check` fails only where `main` does (TD-280, TD-154). TD-278 is what it leaves.
+15. **Merge `claude/literate-tools-for-projects`**, added 2026-12-06 ([status](status/improved-ontology-documentation.md)). OD-RC4a to OD-RC4g are built and their suites passed, `main` is merged into the branch, and the 2026-12-06 addendum of ADR-A121 is accepted. OD-RC5, OD-RC4 and OD-RC6 were then built and run autonomously, and ADR-A159, the addendum on extension and the choices taken alone were accepted 2026-12-06. The merge gates and every conformance task passed that day, and `mise run check` fails only where `main` does (TD-280, TD-154). TD-278 is what it leaves. Since 2026-12-28 the branch also carries the migrations: Party, Wording and Behaviour are built (OD-9, OD-11, OD-12), and the merge now waits on the maintainer publishing the decisions the two larger layers cite, on PDD-28, and on where the eligibility conformance work lands before Foundation, Quantification and Surface are migrated. `check:knowledge` fails by the calendar (TD-285).
 
 ## 11. Completed units
 
